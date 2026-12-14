@@ -5,7 +5,8 @@ import os
 import re
 import subprocess
 
-from ..paths import STUDIO, FFMPEG_FULL
+from ..paths import FFMPEG_FULL
+from .. import fonts
 
 W, H, FPS = 1080, 1920, 30
 GAP = 0.25          # 每段旁白後的停頓（秒）
@@ -83,6 +84,50 @@ def build_srt(beats_timing, path):
     return idx - 1
 
 
+def _ass_ts(t):
+    cs = round(t * 100)
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def _srt_events(path):
+    def sec(x):
+        h, m, rest = x.split(":")
+        s, ms = rest.split(",")
+        return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000
+    with open(path, encoding="utf-8") as f:
+        blocks = f.read().strip().split("\n\n")
+    for b in blocks:
+        lines = b.splitlines()
+        t0, t1 = [x.strip() for x in lines[1].split("-->")]
+        yield sec(t0), sec(t1), "\\N".join(lines[2:])
+
+
+def burn_subs(src, srt, dst, work, flog):
+    """用 Noto Sans TC 粗體燒字幕（樣式比照 AI 工作室 burn_subs.py：淡黃字、半透明底框）。"""
+    if not fonts.ready():
+        raise RuntimeError("字幕字型還沒裝：執行 shorts-pilot fonts")
+    k = H / 1080
+    size, pad, side, bottom = round(int(46 * k) * 1.25), int(12 * k), int(60 * k), int(230 * k)
+    ass = "\n".join([
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 2",
+        "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+        "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+        "MarginR, MarginV, Encoding",
+        f"Style: ZH,{fonts.FAMILY},{size},&H00A0ECFF,&H00FFFFFF,&H6A000000,&H6A000000,-1,0,0,0,100,100,0,0,3,"
+        f"{pad},0,2,{side},{side},{bottom},1",
+        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ] + [f"Dialogue: 0,{_ass_ts(a)},{_ass_ts(b)},ZH,,0,0,0,,{t}" for a, b, t in _srt_events(srt)]) + "\n"
+    ass_path = os.path.join(work, "subs.ass")
+    with open(ass_path, "w", encoding="utf-8") as f:
+        f.write(ass)
+    if "'" in ass_path + fonts.BURN_DIR:
+        raise RuntimeError("路徑裡不能有單引號（ffmpeg 濾鏡會讀錯）")
+    _ff(["-v", "verbose", "-i", src, "-vf", f"ass='{ass_path}':fontsdir='{fonts.BURN_DIR}'",
+         "-map", "0:v", "-map", "0:a?", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p",
+         "-c:a", "copy", "-movflags", "+faststart", dst], flog)
+
+
 def assemble(ep, workdir, beats, images, voices, music_path, log):
     """beats：script 的 beats；images、voices：每段對應的檔案路徑。成品與封面放 ep，中間檔放 workdir。"""
     work = os.path.join(workdir, "build")
@@ -137,15 +182,7 @@ def assemble(ep, workdir, beats, images, voices, music_path, log):
     n = build_srt(timing, srt)
     log(f"字幕 {n} 句")
     final = os.path.join(ep, "final_9x16.mp4")
-    py = os.path.join(STUDIO, "comfyui/.venv/bin/python")
-    env = dict(os.environ, PATH=FFMPEG_FULL + ":" + os.environ.get("PATH", ""))
-    r = subprocess.run([py, "-I", os.path.join(STUDIO, "tools/subtitles/burn_subs.py"), nosub, final,
-                        "--zh", srt, "--zh-size", "46", "--bottom", "230", "--crf", "19"],
-                       capture_output=True, text=True, env=env)
-    with open(flog, "a", encoding="utf-8") as f:
-        f.write("burn_subs\n" + r.stdout[-2000:] + r.stderr[-3000:] + "\n")
-    if r.returncode != 0 or not os.path.exists(final):
-        raise RuntimeError(f"燒字幕失敗，看 {flog}")
+    burn_subs(nosub, srt, final, work, flog)
 
     cover = os.path.join(ep, "cover.jpg")
     _ff(["-ss", "0.5", "-i", final, "-frames:v", "1", "-q:v", "2", cover], flog)

@@ -122,9 +122,8 @@ def make(topic, seconds=40):
     if os.path.exists(music_path):
         prov.append({"file": os.path.relpath(music_path, ep), "kind": "music", "model": "ace-step-1.5",
                      "license": "MIT", "tags": script["music"]["tags"]})
-    prov.append({"file": "工作檔/subs.srt", "kind": "subtitle-font", "model": "PingFang TC（macOS 內建，燒字幕）",
-                 "license": "Apple-macOS-bundled-font",
-                 "note": "macOS 內建字型，授權不在白名單 → 品管會標紅；待換成 Noto Sans TC（OFL-1.1）"})
+    prov.append({"file": "工作檔/subs.ass", "kind": "subtitle-font", "model": "Noto Sans TC Bold（燒字幕）",
+                 "license": "OFL-1.1", "source": "https://github.com/google/fonts/tree/main/ofl/notosanstc"})
     with open(os.path.join(work, "provenance.json"), "w", encoding="utf-8") as f:
         json.dump({"topic": topic, "created": dt.datetime.now().isoformat(timespec="seconds"),
                    "assets": prov, "brain": "claude-code"}, f, ensure_ascii=False, indent=2)

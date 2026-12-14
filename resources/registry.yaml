@@ -71,7 +71,9 @@ local:
     kind: local-model
     use: font
     license: OFL-1.1
-    source: https://github.com/notofonts/noto-cjk
+    source: https://github.com/google/fonts/tree/main/ofl/notosanstc
+    note: 字幕用。shorts-pilot fonts 會下載可變字型並切出靜態粗體（OFL 允許修改；檔名不用保留字）
+    sha256_variable: 864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f
     commercial: yes
     last_checked: 2026-12-14
     enabled: true
