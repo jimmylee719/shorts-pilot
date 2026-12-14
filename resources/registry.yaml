@@ -1,0 +1,228 @@
+# 免費資源與授權登記簿
+# router 只會用 commercial: yes 且 enabled: true 的項目；commercial: unclear 一律停用。
+# 每週六 04:00 `shorts-pilot resources refresh` 重查；last_checked 是最後查證日期。
+# 欄位：kind（local-model / cloud-llm / cloud-gen / asset-source / api / software）
+
+license_allowlist: [Apache-2.0, MIT, BSD-3-Clause, CC0-1.0, OFL-1.1, Unlicense, Pexels-License, Pixabay-Content-License, PD]
+
+local:
+  - id: z-image-turbo
+    kind: local-model
+    use: image
+    license: Apache-2.0
+    source: https://huggingface.co/Tongyi-MAI/Z-Image-Turbo
+    commercial: yes
+    notes: GGUF Q5_K_M + Qwen3-4B Q4_K_M，1024² 約 65 秒，峰值 14.3GB
+    last_checked: 2026-11-18
+    enabled: true
+  - id: fastwan2.2-ti2v-5b
+    kind: local-model
+    use: image-to-video
+    license: Apache-2.0
+    source: https://huggingface.co/FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers
+    commercial: yes
+    notes: 640x352 81 格約 80 秒；後半段會偏色，只當點綴
+    last_checked: 2026-11-30
+    enabled: true
+  - id: qwen3-tts-1.7b-customvoice
+    kind: local-model
+    use: voice-zh
+    license: Apache-2.0
+    source: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice
+    commercial: yes
+    notes: 約 1 秒做 1 秒語音；不模仿真人聲音
+    last_checked: 2026-12-14
+    enabled: true
+  - id: ace-step-1.5
+    kind: local-model
+    use: music
+    license: MIT
+    source: https://huggingface.co/ACE-Step/Ace-Step1.5
+    commercial: yes
+    last_checked: 2026-11-25
+    enabled: true
+  - id: moss-soundeffect-v2
+    kind: local-model
+    use: sfx
+    license: Apache-2.0
+    source: https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0
+    commercial: yes
+    last_checked: 2026-11-25
+    enabled: true
+  - id: whisper-large-v3-turbo
+    kind: local-model
+    use: transcribe
+    license: MIT
+    source: https://huggingface.co/openai/whisper-large-v3-turbo
+    commercial: yes
+    notes: whisper.cpp q5_0 + silero VAD（Argus 已在用）
+    last_checked: 2026-12-14
+    enabled: true
+  - id: qwen3.5-9b
+    kind: local-model
+    use: llm-classify
+    license: Apache-2.0
+    source: https://ollama.com/library/qwen3.5
+    commercial: yes
+    notes: 只做留言分類這類簡單題，不寫文案
+    last_checked: 2026-12-14
+    enabled: true
+  - id: noto-sans-tc
+    kind: local-model
+    use: font
+    license: OFL-1.1
+    source: https://github.com/notofonts/noto-cjk
+    commercial: yes
+    last_checked: 2026-12-14
+    enabled: true
+
+cloud:
+  - id: claude-code
+    kind: cloud-llm
+    use: brain
+    free_quota: 使用者自己的 Claude 訂閱額度
+    commercial: yes
+    terms: https://www.anthropic.com/legal/consumer-terms
+    last_checked: 2026-12-14
+    enabled: true
+  - id: groq
+    kind: cloud-llm
+    use: brain-fallback, transcribe-fallback
+    free_quota: 依模型；例 gpt-oss-120b 每天 1,000 次、whisper-large-v3 每天 2,000 次（以主控台為準）
+    commercial: yes
+    terms: https://groq.com/terms-of-use
+    last_checked: 2026-12-14
+    enabled: true
+  - id: gemini-free
+    kind: cloud-llm
+    use: brain-fallback
+    free_quota: 每個專案在 AI Studio 顯示，官方不公開數字
+    commercial: yes
+    notes: 免費層輸入輸出可能被用於訓練、人工審閱 → 只送公開內容
+    terms: https://ai.google.dev/gemini-api/terms
+    last_checked: 2026-12-14
+    enabled: true
+  - id: cloudflare-workers-ai
+    kind: cloud-gen
+    use: image-fallback, brain-fallback
+    free_quota: 每天 10,000 Neurons，UTC 00:00 重置
+    commercial: yes
+    notes: 每個模型要各自查授權後才啟用
+    terms: https://developers.cloudflare.com/workers-ai/platform/pricing/
+    last_checked: 2026-12-14
+    enabled: true
+  - id: openrouter-free
+    kind: cloud-llm
+    use: brain-fallback
+    free_quota: 每天 50 次（儲值過 10 美元為 1,000 次）、20 RPM
+    commercial: unclear
+    notes: 依上游模型授權；免費端點常記錄提示
+    last_checked: 2026-12-14
+    enabled: false
+  - id: hf-zerogpu
+    kind: cloud-gen
+    use: occasional-gpu
+    free_quota: 免費帳號每天 5 分鐘（PRO 40 分鐘）
+    commercial: unclear
+    notes: 每個 Space 授權不同，要逐一登記
+    last_checked: 2026-12-14
+    enabled: false
+  - id: hf-inference-providers
+    kind: cloud-gen
+    free_quota: 2026-10 起免費帳號無額度
+    commercial: n/a
+    last_checked: 2026-12-14
+    enabled: false
+  - id: github-models
+    kind: cloud-llm
+    free_quota: 2026-07-30 停止服務
+    commercial: n/a
+    last_checked: 2026-12-14
+    enabled: false
+  - id: mistral-experiment
+    kind: cloud-llm
+    commercial: no
+    notes: 限評估用途，不能用在正式營運
+    last_checked: 2026-12-14
+    enabled: false
+  - id: pollinations
+    kind: cloud-gen
+    commercial: unclear
+    notes: 匿名圖可能有浮水印、商用條款互相矛盾
+    last_checked: 2026-12-14
+    enabled: false
+
+assets:
+  - id: pexels
+    kind: asset-source
+    use: stock-photo, stock-video
+    license: Pexels-License
+    free_quota: 每小時 200 次、每月 2 萬次
+    commercial: yes
+    notes: 程式要放 Pexels 連結、盡量標註攝影師；不能原樣販售
+    terms: https://www.pexels.com/license/
+    last_checked: 2026-12-14
+    enabled: true
+  - id: pixabay
+    kind: asset-source
+    use: stock-photo, stock-video
+    license: Pixabay-Content-License
+    free_quota: 每 60 秒 100 次，結果快取 24 小時
+    commercial: yes
+    notes: 不用音樂（部分有 Content ID）；不可餵給 AI 生成工具
+    terms: https://pixabay.com/service/license-summary/
+    last_checked: 2026-12-14
+    enabled: true
+  - id: openverse
+    kind: asset-source
+    use: image, audio
+    license: CC0-1.0
+    commercial: yes
+    notes: 只收 CC0／PDM，逐項再查原始授權
+    last_checked: 2026-12-14
+    enabled: true
+  - id: wikimedia-commons
+    kind: asset-source
+    use: image
+    license: CC0-1.0
+    commercial: yes
+    notes: 只收 CC0／公有領域；BY-SA 排除
+    last_checked: 2026-12-14
+    enabled: true
+  - id: freesound
+    kind: asset-source
+    use: sfx
+    license: CC0-1.0
+    free_quota: 每天 2,000 次
+    commercial: yes
+    notes: 只收 CC0
+    last_checked: 2026-12-14
+    enabled: true
+
+apis:
+  - id: youtube-data-v3
+    kind: api
+    free_quota: 上傳每天 100 支（獨立桶，1 單位）；search.list 每天 100 次；其他 10,000 單位
+    notes: 2026-11-02 起未稽核專案上傳不再強制私人
+    last_checked: 2026-12-14
+    enabled: true
+  - id: youtube-analytics
+    kind: api
+    free_quota: 免費
+    last_checked: 2026-12-14
+    enabled: true
+  - id: instagram-api-ig-login
+    kind: api
+    free_quota: 每 24 小時 100 篇（同頁另寫 50，程式先查 content_publishing_limit）
+    notes: 不用 FB 粉專；video_url 要公開網址；token 60 天
+    last_checked: 2026-12-14
+    enabled: true
+
+never_use:
+  - instagrapi: 非官方私有 API，違反 Meta 條款
+  - dcard-scraping: 條款禁止自動收集
+  - reddit-api: 免費方案限非商業
+  - pixabay-music: 部分曲目登記 Content ID
+  - flux-1-dev / flux-2-klein: 非商業授權
+  - stable-audio-open: Stability Community License
+  - pytrends: 已封存、常被擋

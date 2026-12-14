@@ -1,0 +1,33 @@
+# shorts-pilot 用到的 Claude Code 技能（只記上游與 commit，不複製內容）
+# 格式：owner/repo  commit  repo內路徑  安裝名稱  授權
+# 每天 03:00 `shorts-pilot skills sync` 檢查上游新版（見 docs/設計方案.md 第 14-1 節）
+# 這台 Mac 的正本是 mac-claude-skill repo 的 skills.lock；這份是給開源使用者的同一組清單
+
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-plan yt-plan MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-script yt-script MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-shorts yt-shorts MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-seo yt-seo MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-package yt-package MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-edit yt-edit MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-chapters yt-chapters MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-comment yt-comment MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-retention yt-retention MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-viral yt-viral MIT
+Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-audit yt-audit MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-plan ig-plan MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-reel ig-reel MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-repurpose ig-repurpose MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-caption ig-caption MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-story ig-story MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-carousel ig-carousel MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-comment ig-comment MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-reply ig-reply MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-viral ig-viral MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-audit ig-audit MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-profile ig-profile MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-human ig-human MIT
+Jakeschincariol/instagram-agent-skill d03c56bb598be770c60b201f94237e5d1a4268a6 skills/ig-dm ig-dm MIT
+coreyhaines31/marketingskills 96e5a47bc9a68d1ddc556cd653890d62795c9dcd skills/social social MIT
+coreyhaines31/marketingskills 96e5a47bc9a68d1ddc556cd653890d62795c9dcd skills/video video MIT
+kajisho5/ffmpeg-skill b94e605d6ed5deb0d89113c92dad1248013f6793 . ffmpeg-skill MIT
+jimmylee719/local-aI-generated e75be5e43e8f268e04aa468e196dbb0ee81c0dbf skill local-media-studio MIT
