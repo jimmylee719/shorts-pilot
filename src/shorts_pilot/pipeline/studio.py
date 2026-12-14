@@ -1,0 +1,108 @@
+"""呼叫 AI 工作室（~/ai-studio）的既有腳本。負責：工作室鎖、卸載 Ollama 模型、開關 ComfyUI。"""
+import contextlib
+import fcntl
+import json
+import os
+import subprocess
+import time
+import urllib.request
+
+from ..paths import STUDIO, OUTPUT, STUDIO_LOCK, DATA
+
+COMFY = "http://127.0.0.1:8188"
+
+
+def _comfy_up():
+    try:
+        urllib.request.urlopen(COMFY + "/system_stats", timeout=2)
+        return True
+    except OSError:
+        return False
+
+
+def unload_ollama(log):
+    """16GB 不能同時放 ComfyUI 和 9b：卸載 Ollama 目前載入的所有模型。"""
+    try:
+        ps = subprocess.run(["ollama", "ps"], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    for line in ps.splitlines()[1:]:
+        if line.strip():
+            name = line.split()[0]
+            subprocess.run(["ollama", "stop", name], capture_output=True, timeout=30)
+            log(f"已卸載 Ollama 模型 {name}（Argus 下次回話會自動重新載入）")
+
+
+@contextlib.contextmanager
+def studio_session(log, need_comfy=True):
+    """拿工作室鎖 → 卸載 Ollama → 開 ComfyUI；結束時若是我們開的就關掉。"""
+    os.makedirs(DATA, exist_ok=True)
+    lockf = open(STUDIO_LOCK, "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        raise RuntimeError("AI 工作室正被另一個工作使用中（studio.lock）")
+    started = False
+    try:
+        unload_ollama(log)
+        if need_comfy and not _comfy_up():
+            logf = open(os.path.join(STUDIO, "logs", "comfyui.log"), "a")
+            subprocess.Popen([os.path.join(STUDIO, "scripts", "start-comfyui.sh"), "--disable-auto-launch"],
+                             stdout=logf, stderr=subprocess.STDOUT, start_new_session=True)
+            started = True
+            for _ in range(120):
+                if _comfy_up():
+                    break
+                time.sleep(1)
+            else:
+                raise RuntimeError("ComfyUI 兩分鐘內沒有啟動，看 ~/ai-studio/logs/comfyui.log")
+            log("ComfyUI 已啟動")
+        yield
+    finally:
+        if started:
+            subprocess.run([os.path.join(STUDIO, "scripts", "comfyui-close.sh")], capture_output=True, timeout=60)
+            log("ComfyUI 已關閉，記憶體已釋放")
+        fcntl.flock(lockf, fcntl.LOCK_UN)
+        lockf.close()
+
+
+def _run(py, script, jobs, workdir, log, label, env_output=None):
+    jobfile = os.path.join(workdir, f"_{label}_jobs.json")
+    with open(jobfile, "w", encoding="utf-8") as f:
+        json.dump(jobs, f, ensure_ascii=False, indent=1)
+    env = dict(os.environ)
+    if env_output:
+        env["AI_OUTPUT"] = env_output
+    t = time.time()
+    r = subprocess.run([py, "-I", os.path.join(STUDIO, "scripts", script), jobfile],
+                       capture_output=True, text=True, env=env, cwd=workdir)
+    with open(os.path.join(workdir, f"_{label}.log"), "w", encoding="utf-8") as f:
+        f.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
+    if r.returncode != 0:
+        raise RuntimeError(f"{label} 失敗（{script} 結束代碼 {r.returncode}），紀錄在 _{label}.log")
+    log(f"{label} 完成，{time.time() - t:.0f} 秒")
+
+
+def images(prompts, ep_rel, workdir, log, w=864, h=1536, style=""):
+    """prompts: [(name, text)]。輸出在 AI素材/<ep_rel>/img/<name>_00001_.png"""
+    jobs = {"root": ep_rel, "style": style, "cfg": 1,
+            "jobs": [{"name": n, "folder": "img", "w": w, "h": h, "text": t, "seed": 1000 + i}
+                     for i, (n, t) in enumerate(prompts)]}
+    _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-batch.py", jobs, workdir, log, "生圖")
+
+
+def voice(lines, ep_dir, workdir, log, speaker="Serena",
+          instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快"):
+    """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav"""
+    jobs = {"folder": "vo", "jobs": [{"name": n, "text": t, "speaker": speaker, "instruct": instruct,
+                                       "language": "Chinese"} for n, t in lines]}
+    _run(os.path.join(STUDIO, "tts-zh-env/bin/python"), "gen-voice-zh.py", jobs, workdir, log, "配音",
+         env_output=ep_dir)
+
+
+def music(tags, bpm, seconds, ep_rel, workdir, log):
+    """輸出在 AI素材/<ep_rel>/music/bgm.mp3（gen-music-best 會挑最平穩的一版）"""
+    jobs = {"root": ep_rel, "jobs": [{"folder": "music", "name": "bgm", "tags": tags, "lyrics": "[Instrumental]",
+                                       "seconds": seconds + 15, "keep": seconds, "bpm": bpm, "language": "en",
+                                       "seed": 7, "takes": 1, "max_takes": 2}]}
+    _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-music-best.py", jobs, workdir, log, "配樂")

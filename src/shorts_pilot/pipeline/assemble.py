@@ -1,0 +1,152 @@
+"""合成：每段一張圖做推鏡／平移 → 1080×1920 30fps；旁白＋配樂（自動壓低）→ 響度 -14 LUFS；字幕燒入。"""
+import json
+import math
+import os
+import re
+import subprocess
+
+from ..paths import STUDIO, FFMPEG_FULL
+
+W, H, FPS = 1080, 1920, 30
+GAP = 0.25          # 每段旁白後的停頓（秒）
+TAIL = 0.8          # 最後一段多留的時間
+SUB_MAX = 12        # 每句字幕最多幾個字（直式一行放得下）
+FF = os.path.join(FFMPEG_FULL, "ffmpeg")
+FP = os.path.join(FFMPEG_FULL, "ffprobe")
+
+
+def duration(path):
+    out = subprocess.run([FP, "-v", "error", "-show_entries", "format=duration", "-of", "json", path],
+                         capture_output=True, text=True, check=True).stdout
+    return float(json.loads(out)["format"]["duration"])
+
+
+def _ff(args, log_path):
+    r = subprocess.run([FF, "-hide_banner", "-y", *args], capture_output=True, text=True)
+    with open(log_path, "a", encoding="utf-8") as f:
+        f.write(" ".join(args)[:2000] + "\n" + r.stderr[-4000:] + "\n\n")
+    if r.returncode != 0:
+        raise RuntimeError(f"ffmpeg 失敗，看 {log_path}")
+
+
+MOTIONS = {
+    # zoompan 表達式：on＝目前格數，N＝總格數（由程式代入）
+    "zoom_in":  ("1+0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "zoom_out": ("1.10-0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "pan_left": ("1.10", "(iw-iw/zoom)*(1-on/{N})", "ih/2-(ih/zoom/2)"),
+    "pan_right": ("1.10", "(iw-iw/zoom)*on/{N}", "ih/2-(ih/zoom/2)"),
+    "pan_up":   ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-on/{N})"),
+    "pan_down": ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*on/{N}"),
+}
+
+
+def segment(img, seconds, motion, out, log_path):
+    n = max(1, round(seconds * FPS))
+    z, x, y = (s.format(N=n) for s in MOTIONS.get(motion, MOTIONS["zoom_in"]))
+    # 先放大到 2 倍再 zoompan，推鏡才不會抖
+    vf = (f"scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},"
+          f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},format=yuv420p")
+    _ff(["-loop", "1", "-i", img, "-vf", vf, "-frames:v", str(n), "-c:v", "libx264", "-preset", "medium",
+         "-crf", "18", "-r", str(FPS), out], log_path)
+
+
+def split_subs(text):
+    """依標點切句、去掉句尾標點；超過 SUB_MAX 字平均切開。"""
+    parts = [p.strip() for p in re.split(r"[，。！？、；：,.!?;:…—「」『』（）()\"]+", text) if p.strip()]
+    out = []
+    for p in parts:
+        k = math.ceil(len(p) / SUB_MAX)
+        step = math.ceil(len(p) / k)
+        out += [p[i:i + step] for i in range(0, len(p), step)]
+    return out
+
+
+def _ts(t):
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def build_srt(beats_timing, path):
+    """beats_timing: [(start, voice_seconds, narration)]。字幕時間依字數比例分配在該段旁白內。"""
+    lines, idx = [], 1
+    for start, vsec, text in beats_timing:
+        chunks = split_subs(text)
+        total = sum(len(c) for c in chunks) or 1
+        t = start
+        for c in chunks:
+            d = vsec * len(c) / total
+            lines.append(f"{idx}\n{_ts(t)} --> {_ts(t + d)}\n{c}\n")
+            idx += 1
+            t += d
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    return idx - 1
+
+
+def assemble(ep, beats, images, voices, music_path, log):
+    """beats：script 的 beats；images、voices：每段對應的檔案路徑。回傳成品路徑。"""
+    work = os.path.join(ep, "build")
+    os.makedirs(work, exist_ok=True)
+    flog = os.path.join(work, "ffmpeg.log")
+    timing, segs, t = [], [], 0.0
+    for i, (b, img, vo) in enumerate(zip(beats, images, voices)):
+        vsec = duration(vo)
+        seg_sec = vsec + (TAIL if i == len(beats) - 1 else GAP)
+        seg = os.path.join(work, f"seg{i:02d}.mp4")
+        if not os.path.exists(seg):
+            segment(img, seg_sec, b.get("motion", "zoom_in" if i % 2 == 0 else "zoom_out"), seg, flog)
+        timing.append((t, vsec, b["narration"]))
+        segs.append((seg, vo, seg_sec))
+        t += seg_sec
+    total = t
+    log(f"畫面完成：{len(segs)} 段，共 {total:.1f} 秒")
+
+    # 畫面串接
+    lst = os.path.join(work, "segs.txt")
+    with open(lst, "w") as f:
+        f.writelines(f"file '{s}'\n" for s, _, _ in segs)
+    video = os.path.join(work, "video.mp4")
+    _ff(["-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", video], flog)
+
+    # 旁白：每段補靜音到該段長度再串接
+    ins, flt = [], []
+    for i, (_, vo, sec) in enumerate(segs):
+        ins += ["-i", vo]
+        flt.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{sec:.3f}[v{i}]")
+    flt.append("".join(f"[v{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=0:a=1[vo]")
+    vo_all = os.path.join(work, "voice.wav")
+    _ff([*ins, "-filter_complex", ";".join(flt), "-map", "[vo]", vo_all], flog)
+
+    # 配樂：循環補滿、旁白出現時自動壓低、整體響度 -14 LUFS
+    mix = os.path.join(work, "mix.wav")
+    if music_path and os.path.exists(music_path):
+        fc = (f"[1:a]aresample=48000,aformat=channel_layouts=stereo,aloop=loop=-1:size=2e9,atrim=0:{total:.3f},"
+              f"volume=-14dB,afade=t=in:d=0.5,afade=t=out:st={max(0, total - 1.2):.3f}:d=1.2[m];"
+              f"[0:a]asplit=2[vo1][vo2];"
+              f"[m][vo1]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=350[md];"
+              f"[vo2][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[out]")
+        _ff(["-i", vo_all, "-i", music_path, "-filter_complex", fc, "-map", "[out]", "-ar", "48000", mix], flog)
+    else:
+        _ff(["-i", vo_all, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", mix], flog)
+
+    nosub = os.path.join(work, "nosub.mp4")
+    _ff(["-i", video, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+         "-shortest", "-movflags", "+faststart", nosub], flog)
+
+    srt = os.path.join(ep, "subs.srt")
+    n = build_srt(timing, srt)
+    log(f"字幕 {n} 句")
+    final = os.path.join(ep, "final_9x16.mp4")
+    py = os.path.join(STUDIO, "comfyui/.venv/bin/python")
+    env = dict(os.environ, PATH=FFMPEG_FULL + ":" + os.environ.get("PATH", ""))
+    r = subprocess.run([py, "-I", os.path.join(STUDIO, "tools/subtitles/burn_subs.py"), nosub, final,
+                        "--zh", srt, "--zh-size", "46", "--bottom", "230", "--crf", "19"],
+                       capture_output=True, text=True, env=env)
+    with open(flog, "a", encoding="utf-8") as f:
+        f.write("burn_subs\n" + r.stdout[-2000:] + r.stderr[-3000:] + "\n")
+    if r.returncode != 0 or not os.path.exists(final):
+        raise RuntimeError(f"燒字幕失敗，看 {flog}")
+
+    cover = os.path.join(ep, "cover.jpg")
+    _ff(["-ss", "0.5", "-i", final, "-frames:v", "1", "-q:v", "2", cover], flog)
+    return final, timing
