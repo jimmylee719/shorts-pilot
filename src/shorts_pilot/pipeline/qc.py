@@ -30,7 +30,7 @@ def _allowlist():
         return set(yaml.safe_load(f)["license_allowlist"])
 
 
-def run(ep, script, provenance):
+def run(ep, work, script, provenance):
     final = os.path.join(ep, "final_9x16.mp4")
     res = []
     p = _probe(final)
@@ -46,7 +46,7 @@ def run(ep, script, provenance):
     res.append(("檔案 < 50MB（Telegram 預覽上限；IG 上限 300MB）", size_mb < 50, f"{size_mb:.1f} MB"))
     lu = _loudness(final)
     res.append(("響度 -14 ±1.5 LUFS", lu is not None and abs(lu + 14) <= 1.5, f"{lu} LUFS"))
-    with open(os.path.join(ep, "subs.srt"), encoding="utf-8") as f:
+    with open(os.path.join(work, "subs.srt"), encoding="utf-8") as f:
         subs = [l for l in f.read().splitlines() if l and not l[0].isdigit()]
     long = [s for s in subs if len(s) > 12]
     res.append(("字幕每句 ≤12 字", not long, f"{len(subs)} 句" + (f"，超長：{long[:3]}" if long else "")))

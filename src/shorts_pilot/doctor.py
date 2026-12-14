@@ -3,7 +3,7 @@ import os
 import shutil
 import subprocess
 
-from .paths import STUDIO, OUTPUT, FFMPEG_FULL
+from .paths import STUDIO, OUTPUT, FFMPEG_FULL, SOCIAL_HOME
 
 
 def _check(label, ok, fix=""):
@@ -28,6 +28,7 @@ def run():
                           "brew install ffmpeg-full"))
     results.append(_check("ffprobe", shutil.which("ffprobe") is not None, "brew install ffmpeg"))
     results.append(_check("輸出資料夾 " + OUTPUT, os.path.isdir(OUTPUT), f"mkdir -p '{OUTPUT}'"))
+    results.append(_check("社群經營資料夾 " + SOCIAL_HOME, os.path.isdir(SOCIAL_HOME), f"mkdir -p '{SOCIAL_HOME}'"))
     claude = shutil.which("claude")
     results.append(_check("Claude Code（大腦）", claude is not None, "沒有的話會改用免費雲端模型"))
     try:

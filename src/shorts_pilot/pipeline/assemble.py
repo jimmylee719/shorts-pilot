@@ -83,9 +83,9 @@ def build_srt(beats_timing, path):
     return idx - 1
 
 
-def assemble(ep, beats, images, voices, music_path, log):
-    """beats：script 的 beats；images、voices：每段對應的檔案路徑。回傳成品路徑。"""
-    work = os.path.join(ep, "build")
+def assemble(ep, workdir, beats, images, voices, music_path, log):
+    """beats：script 的 beats；images、voices：每段對應的檔案路徑。成品與封面放 ep，中間檔放 workdir。"""
+    work = os.path.join(workdir, "build")
     os.makedirs(work, exist_ok=True)
     flog = os.path.join(work, "ffmpeg.log")
     timing, segs, t = [], [], 0.0
@@ -133,7 +133,7 @@ def assemble(ep, beats, images, voices, music_path, log):
     _ff(["-i", video, "-i", mix, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
          "-shortest", "-movflags", "+faststart", nosub], flog)
 
-    srt = os.path.join(ep, "subs.srt")
+    srt = os.path.join(workdir, "subs.srt")
     n = build_srt(timing, srt)
     log(f"字幕 {n} 句")
     final = os.path.join(ep, "final_9x16.mp4")
