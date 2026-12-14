@@ -28,6 +28,7 @@ def run():
                           "brew install ffmpeg-full"))
     results.append(_check("ffprobe", shutil.which("ffprobe") is not None, "brew install ffmpeg"))
     results.append(_check("輸出資料夾 " + OUTPUT, os.path.isdir(OUTPUT), f"mkdir -p '{OUTPUT}'"))
+    results.append(_check("OpenCC（配音前繁轉簡，避免唸錯字）", shutil.which("opencc") is not None, "brew install opencc"))
     from . import fonts
     results.append(_check("字幕字型 Noto Sans TC", fonts.ready(), "shorts-pilot fonts"))
     results.append(_check("社群經營資料夾 " + SOCIAL_HOME, os.path.isdir(SOCIAL_HOME), f"mkdir -p '{SOCIAL_HOME}'"))

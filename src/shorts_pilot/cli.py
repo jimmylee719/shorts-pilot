@@ -11,6 +11,18 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("doctor", help="檢查這台 Mac 的環境（全部 ✅ 才能用）")
     sub.add_parser("fonts", help="下載字幕字型 Noto Sans TC（OFL，可商用）")
+    a = sub.add_parser("auth", help="授權平台帳號（瀏覽器登入，token 存鑰匙圈）")
+    a.add_argument("platform", choices=["youtube"])
+    a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
+    y = sub.add_parser("youtube", help="YouTube：查綁定頻道、上傳、查狀態")
+    ysub = y.add_subparsers(dest="ycmd", required=True)
+    ysub.add_parser("whoami", help="目前授權的是哪個頻道")
+    u = ysub.add_parser("upload", help="把一支作品以私人上傳（品管全過才會傳）")
+    u.add_argument("folder", help="社群經營/日期/主題 資料夾")
+    u.add_argument("--publish-at", help="排程公開時間（ISO 8601，例如 2026-12-15T10:00:00Z）")
+    u.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
+    v = ysub.add_parser("status", help="用 videos.list 查一支影片的實際狀態")
+    v.add_argument("video_id")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
@@ -22,6 +34,25 @@ def main(argv=None):
     if args.cmd == "fonts":
         from .fonts import install
         install()
+        return 0
+    if args.cmd in ("auth", "youtube"):
+        import json as _json
+        from .publish import youtube as yt
+        try:
+            if args.cmd == "auth":
+                yt.auth(args.client_file)
+            elif args.ycmd == "whoami":
+                print(yt.whoami())
+            elif args.ycmd == "status":
+                print(_json.dumps(yt.verify(args.video_id), ensure_ascii=False, indent=2))
+            elif args.ycmd == "upload":
+                if not args.yes and input("確定要上傳嗎？輸入 yes：").strip() != "yes":
+                    print("已取消")
+                    return 1
+                print(_json.dumps(yt.upload(args.folder, args.publish_at), ensure_ascii=False, indent=2))
+        except yt.YouTubeError as e:
+            print("❌", e)
+            return 1
         return 0
     if args.cmd == "make":
         from .pipeline.run import make

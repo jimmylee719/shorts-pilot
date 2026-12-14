@@ -1,0 +1,169 @@
+"""YouTube 上傳（YouTube Data API v3）。
+
+- 授權：shorts-pilot auth youtube --client-file <下載的 OAuth 用戶端 JSON>
+  用戶端設定和授權 token 都存進鑰匙圈，不寫檔、不印出。
+- 安全鎖：授權時記下頻道 ID；之後只准上傳到這個頻道（先綁測試頻道，正式上線再換）。
+- 上傳後一定用 videos.list 查回實際狀態，寫進 工作檔/youtube.json。
+"""
+import datetime as dt
+import json
+import os
+import time
+
+from .. import secrets, settings
+
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
+          "https://www.googleapis.com/auth/youtube.readonly"]
+K_CLIENT, K_TOKEN = "youtube-client", "youtube-token"
+
+
+class YouTubeError(RuntimeError):
+    pass
+
+
+def auth(client_file=None, log=print):
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    if client_file:
+        with open(os.path.expanduser(client_file), encoding="utf-8") as f:
+            cfg = json.load(f)
+        if "installed" not in cfg:
+            raise YouTubeError("這個 JSON 不是「電腦版應用程式」的 OAuth 用戶端，請重新建立（類型選電腦版應用程式）")
+        secrets.put(K_CLIENT, json.dumps(cfg))
+        log("✅ OAuth 用戶端已存進鑰匙圈（之後可以把下載的 JSON 檔刪掉）")
+    raw = secrets.get(K_CLIENT)
+    if not raw:
+        raise YouTubeError("鑰匙圈裡沒有 OAuth 用戶端：加上 --client-file <JSON 路徑>")
+    flow = InstalledAppFlow.from_client_config(json.loads(raw), SCOPES)
+    log("瀏覽器會打開 Google 登入頁：請選要綁定的頻道（先選測試頻道），按允許。")
+    creds = flow.run_local_server(port=0, prompt="consent", access_type="offline",
+                                  authorization_prompt_message="", success_message="授權完成，可以關掉這個分頁。")
+    if not creds.refresh_token:
+        raise YouTubeError("沒拿到 refresh token，請再執行一次")
+    secrets.put(K_TOKEN, creds.to_json())
+    ch = whoami()
+    cfg = settings.load()
+    cfg.setdefault("youtube", {}).update({"channel_id": ch["id"], "channel_title": ch["title"],
+                                          "bound_at": dt.datetime.now().isoformat(timespec="seconds")})
+    settings.save(cfg)
+    log(f"✅ 已綁定頻道：{ch['title']}（{ch['id']}）。之後只會上傳到這個頻道。")
+    return ch
+
+
+def _client():
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from googleapiclient.discovery import build
+    raw = secrets.get(K_TOKEN)
+    if not raw:
+        raise YouTubeError("還沒授權：執行 shorts-pilot auth youtube")
+    creds = Credentials.from_authorized_user_info(json.loads(raw), SCOPES)
+    if not creds.valid:
+        try:
+            creds.refresh(Request())
+        except Exception as e:
+            raise YouTubeError(f"授權失效，請重新執行 shorts-pilot auth youtube（{type(e).__name__}）") from None
+        secrets.put(K_TOKEN, creds.to_json())
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def whoami():
+    r = _client().channels().list(part="snippet", mine=True).execute()
+    items = r.get("items", [])
+    if not items:
+        raise YouTubeError("這個 Google 帳號底下沒有 YouTube 頻道")
+    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]}
+
+
+def _body(pub, publish_at=None):
+    y = pub["youtube"]
+    title = y["title"].strip()
+    if not 0 < len(title) <= 100:
+        raise YouTubeError(f"標題長度 {len(title)}，要 1–100 字")
+    if len(y["description"]) > 5000:
+        raise YouTubeError("說明超過 5000 字")
+    tags, total = [], 0
+    for t in y.get("tags", []):
+        total += len(t) + (2 if " " in t else 0) + 1
+        if total > 480:
+            break
+        tags.append(t)
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": bool(y["selfDeclaredMadeForKids"]),
+              "containsSyntheticMedia": bool(y["containsSyntheticMedia"])}
+    if publish_at:
+        status["publishAt"] = publish_at
+    return {"snippet": {"title": title, "description": y["description"], "tags": tags,
+                        "categoryId": y.get("categoryId", "27"),
+                        "defaultLanguage": "zh-Hant", "defaultAudioLanguage": "zh-Hant"},
+            "status": status,
+            "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(y["hasPaidProductPlacement"])}}
+
+
+def upload(ep, publish_at=None, log=print):
+    """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。"""
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+    work = os.path.join(ep, "工作檔")
+    video, cover = os.path.join(ep, "final_9x16.mp4"), os.path.join(ep, "cover.jpg")
+    with open(os.path.join(work, "publish.json"), encoding="utf-8") as f:
+        pub = json.load(f)
+    with open(os.path.join(work, "qc.json"), encoding="utf-8") as f:
+        bad = [c["check"] for c in json.load(f) if not c["ok"]]
+    if bad:
+        raise YouTubeError(f"品管沒全過，不上傳：{bad}")
+    done = os.path.join(work, "youtube.json")
+    if os.path.exists(done):
+        raise YouTubeError(f"這支已經上傳過了（{done}），避免重複上傳")
+    allowed = settings.load().get("youtube", {}).get("channel_id")
+    yt = _client()
+    me = whoami()
+    if not allowed or me["id"] != allowed:
+        raise YouTubeError(f"授權的頻道 {me['title']}（{me['id']}）不是設定裡綁定的頻道，停止上傳")
+    body = _body(pub, publish_at)
+    log(f"上傳到「{me['title']}」：{body['snippet']['title']}（私人{'，排程 ' + publish_at if publish_at else ''}）")
+    req = yt.videos().insert(part=",".join(body), body=body,
+                             media_body=MediaFileUpload(video, mimetype="video/mp4", chunksize=8 * 1024 * 1024,
+                                                        resumable=True))
+    resp, tries = None, 0
+    while resp is None:
+        try:
+            st, resp = req.next_chunk()
+            if st:
+                log(f"  上傳中 {st.progress() * 100:.0f}%")
+        except HttpError as e:
+            if e.resp.status in (500, 502, 503, 504) and tries < 5:
+                tries += 1
+                time.sleep(2 ** tries)
+                continue
+            raise YouTubeError(f"上傳失敗：HTTP {e.resp.status} {e._get_reason()}") from None
+    vid = resp["id"]
+    log(f"  影片 ID：{vid}")
+    thumb = "未設定"
+    if os.path.exists(cover):
+        try:
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(cover, mimetype="image/jpeg")).execute()
+            thumb = "已設定"
+        except HttpError as e:
+            thumb = f"失敗：HTTP {e.resp.status} {e._get_reason()}（自訂縮圖要先完成頻道手機驗證）"
+    log(f"  封面：{thumb}")
+    rec = verify(vid, yt)
+    rec.update({"channel": me, "thumbnail": thumb, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
+                "url": f"https://youtube.com/shorts/{vid}"})
+    with open(done, "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=2)
+    return rec
+
+
+def verify(vid, yt=None):
+    """查回實際狀態（不相信上傳回應）。"""
+    yt = yt or _client()
+    r = yt.videos().list(part="snippet,status,processingDetails,contentDetails", id=vid).execute()
+    if not r.get("items"):
+        raise YouTubeError(f"videos.list 查不到 {vid}")
+    it = r["items"][0]
+    s = it["status"]
+    return {"id": vid, "title": it["snippet"]["title"], "uploadStatus": s.get("uploadStatus"),
+            "privacyStatus": s.get("privacyStatus"), "publishAt": s.get("publishAt"),
+            "containsSyntheticMedia": s.get("containsSyntheticMedia"),
+            "selfDeclaredMadeForKids": s.get("selfDeclaredMadeForKids"),
+            "processingStatus": it.get("processingDetails", {}).get("processingStatus"),
+            "duration": it.get("contentDetails", {}).get("duration")}
