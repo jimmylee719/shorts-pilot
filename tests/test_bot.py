@@ -6,6 +6,14 @@ from shorts_pilot.bot import server
 from shorts_pilot.bot.telegram import split_text
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _tmp_log(tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "LOG", str(tmp_path / "bot.log"))  # 測試不寫進真的窗口紀錄
+
+
 class FakeBot:
     def __init__(self):
         self.sent, self.videos, self.docs = [], [], []
