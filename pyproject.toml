@@ -1,7 +1,7 @@
 [project]
 name = "shorts-pilot"
 version = "0.0.1"
-description = "Local-first YouTube Shorts + Instagram Reels autopilot for Apple Silicon Macs, with Telegram approval."
+description = "Local-first YouTube Shorts autopilot for Apple Silicon Macs, with automatic quality gates and weekly retention review."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12"
