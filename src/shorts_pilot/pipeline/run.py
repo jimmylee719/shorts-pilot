@@ -17,6 +17,9 @@ STYLE = "vertical 9:16 composition, cinematic soft lighting, rich color, clean s
 
 
 def _slug(topic):
+    if topic.isascii():  # 英文主題：空白換成 -，保留可讀性（Why-cats-knock-things-off-tables）
+        s = re.sub(r"[^A-Za-z0-9]+", "-", topic).strip("-")
+        return s[:48].rstrip("-") or "untitled"
     s = re.sub(r"[\\/:*?\"<>|\s]+", "", topic)
     return s[:20] or "untitled"
 
