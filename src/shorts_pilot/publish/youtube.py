@@ -35,7 +35,7 @@ class YouTubeError(RuntimeError):
     pass
 
 
-def auth(channel=DEFAULT_CHANNEL, client_file=None, log=print):
+def auth(channel=DEFAULT_CHANNEL, client_file=None, no_browser=False, log=print):
     k_token = _k_token(channel)
     from google_auth_oauthlib.flow import InstalledAppFlow
     if client_file:
@@ -50,8 +50,10 @@ def auth(channel=DEFAULT_CHANNEL, client_file=None, log=print):
         raise YouTubeError("鑰匙圈裡沒有 OAuth 用戶端：加上 --client-file <JSON 路徑>")
     flow = InstalledAppFlow.from_client_config(json.loads(raw), SCOPES)
     log(f"瀏覽器會打開 Google 登入頁：請選要綁定到「{channel}」的頻道（品牌帳號），按允許。")
-    creds = flow.run_local_server(port=0, prompt="consent", access_type="offline",
-                                  authorization_prompt_message="", success_message="授權完成，可以關掉這個分頁。")
+    msg = ("用這台 Mac 上的瀏覽器打開下面的網址登入（遠端操作時可用 Claude App 的瀏覽器窗格）：\n{url}\n"
+           if no_browser else "")
+    creds = flow.run_local_server(port=0, prompt="consent", access_type="offline", open_browser=not no_browser,
+                                  authorization_prompt_message=msg, success_message="授權完成，可以關掉這個分頁。")
     if not creds.refresh_token:
         raise YouTubeError("沒拿到 refresh token，請再執行一次")
     secrets.put(k_token, creds.to_json())

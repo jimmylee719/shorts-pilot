@@ -15,6 +15,7 @@ def main(argv=None):
     a.add_argument("platform", choices=["youtube"])
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
     a.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
+    a.add_argument("--no-browser", action="store_true", help="不自動開瀏覽器，只印出登入網址（遠端操作時用）")
     y = sub.add_parser("youtube", help="YouTube：查綁定頻道、上傳、查狀態")
     y.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
     ysub = y.add_subparsers(dest="ycmd", required=True)
@@ -43,7 +44,7 @@ def main(argv=None):
         from .publish import youtube as yt
         try:
             if args.cmd == "auth":
-                yt.auth(args.channel, args.client_file)
+                yt.auth(args.channel, args.client_file, args.no_browser)
             elif args.ycmd == "channels":
                 from . import settings as _st
                 chans = _st.load().get("youtube", {}).get("channels", {})
