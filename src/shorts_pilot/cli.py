@@ -27,6 +27,9 @@ def main(argv=None):
     u.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
     v = ysub.add_parser("status", help="用 videos.list 查一支影片的實際狀態")
     v.add_argument("video_id")
+    ysub.add_parser("list", help="列出這個頻道最近上傳的影片（含私人）")
+    d = ysub.add_parser("delete", help="永久刪除一支影片（會顯示標題，要輸入影片 ID 確認）")
+    d.add_argument("video_id")
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
     r.add_argument("query", nargs="+", help="關鍵字，可以給多個")
     r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
@@ -58,6 +61,11 @@ def main(argv=None):
                 print(yt.whoami(args.channel))
             elif args.ycmd == "status":
                 print(_json.dumps(yt.verify(args.video_id, channel=args.channel), ensure_ascii=False, indent=2))
+            elif args.ycmd == "list":
+                for v in yt.list_videos(args.channel):
+                    print(f"{v['id']}  {v['privacyStatus']:<8} {v['publishAt'] or v['publishedAt'][:10]}  {v['title']}")
+            elif args.ycmd == "delete":
+                return 0 if yt.delete(args.video_id, args.channel) else 1
             elif args.ycmd == "upload":
                 if not args.yes and input(f"確定要上傳到代號「{args.channel}」的頻道嗎？輸入 yes：").strip() != "yes":
                     print("已取消")

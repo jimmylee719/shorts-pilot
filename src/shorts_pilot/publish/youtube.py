@@ -15,8 +15,13 @@ import time
 
 from .. import secrets, settings
 
+# youtube.force-ssl：管理頻道（刪片、改標題說明、留言、播放清單），本身已包含上傳與讀取。
+# yt-analytics.readonly：讀觀看數據（第 F 部分週檢討用）。
+# 刪除與改公開影片都要先經過使用者確認（見 delete()）。
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
-          "https://www.googleapis.com/auth/youtube.readonly"]
+          "https://www.googleapis.com/auth/youtube.readonly",
+          "https://www.googleapis.com/auth/youtube.force-ssl",
+          "https://www.googleapis.com/auth/yt-analytics.readonly"]
 K_CLIENT = "youtube-client"
 DEFAULT_CHANNEL = "test"
 
@@ -78,7 +83,12 @@ def _client(channel=DEFAULT_CHANNEL):
     raw = secrets.get(k_token)
     if not raw:
         raise YouTubeError(f"代號「{channel}」還沒授權：執行 shorts-pilot auth youtube --channel {channel}")
-    creds = Credentials.from_authorized_user_info(json.loads(raw), SCOPES)
+    info = json.loads(raw)
+    missing = [x.rsplit("/", 1)[-1] for x in SCOPES if x not in (info.get("scopes") or SCOPES)]
+    if missing:
+        raise YouTubeError(f"代號「{channel}」的授權少了新權限（{', '.join(missing)}）："
+                           f"請重新執行 shorts-pilot auth youtube --channel {channel}")
+    creds = Credentials.from_authorized_user_info(info, SCOPES)
     if not creds.valid:
         try:
             creds.refresh(Request())
@@ -189,3 +199,45 @@ def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
             "selfDeclaredMadeForKids": s.get("selfDeclaredMadeForKids"),
             "processingStatus": it.get("processingDetails", {}).get("processingStatus"),
             "duration": it.get("contentDetails", {}).get("duration")}
+
+
+def _check_owner(yt, vid, channel):
+    r = yt.videos().list(part="snippet,status", id=vid).execute()
+    if not r.get("items"):
+        raise YouTubeError(f"查不到影片 {vid}")
+    it = r["items"][0]
+    b = bound(channel)
+    if not b or it["snippet"]["channelId"] != b["channel_id"]:
+        raise YouTubeError(f"影片 {vid} 不屬於代號「{channel}」綁定的頻道，拒絕操作")
+    return it
+
+
+def list_videos(channel=DEFAULT_CHANNEL, n=20):
+    """列出這個頻道最近上傳的影片（含私人），每支 1 單位配額左右。"""
+    yt = _client(channel)
+    ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    items = yt.playlistItems().list(part="contentDetails", playlistId=up, maxResults=min(n, 50)).execute().get("items", [])
+    ids = [i["contentDetails"]["videoId"] for i in items]
+    if not ids:
+        return []
+    r = yt.videos().list(part="snippet,status", id=",".join(ids)).execute()
+    return [{"id": v["id"], "title": v["snippet"]["title"], "privacyStatus": v["status"]["privacyStatus"],
+             "publishAt": v["status"].get("publishAt"), "publishedAt": v["snippet"]["publishedAt"]}
+            for v in r.get("items", [])]
+
+
+def delete(vid, channel=DEFAULT_CHANNEL, confirm=input, log=print):
+    """刪除一支影片（不可復原）。一定先顯示標題、要使用者輸入影片 ID 才刪。"""
+    yt = _client(channel)
+    it = _check_owner(yt, vid, channel)
+    log(f"即將「永久刪除」：{it['snippet']['title']}（{vid}，{it['status']['privacyStatus']}）")
+    log("刪除後無法復原，觀看數、留言都會一起消失。")
+    if confirm(f"確定要刪除的話，請輸入影片 ID（{vid}）：").strip() != vid:
+        log("已取消，沒有刪除")
+        return False
+    yt.videos().delete(id=vid).execute()
+    if yt.videos().list(part="id", id=vid).execute().get("items"):
+        raise YouTubeError(f"刪除指令送出了，但 {vid} 還查得到，請到 YouTube Studio 確認")
+    log(f"✅ 已刪除 {vid}（videos.list 已查不到）")
+    return True
