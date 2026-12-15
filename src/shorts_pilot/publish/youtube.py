@@ -1,27 +1,42 @@
 """YouTube 上傳（YouTube Data API v3）。
 
-- 授權：shorts-pilot auth youtube --client-file <下載的 OAuth 用戶端 JSON>
-  用戶端設定和授權 token 都存進鑰匙圈，不寫檔、不印出。
-- 安全鎖：授權時記下頻道 ID；之後只准上傳到這個頻道（先綁測試頻道，正式上線再換）。
+- 授權：shorts-pilot auth youtube --channel <代號> --client-file <下載的 OAuth 用戶端 JSON>
+  用戶端設定（全部頻道共用一份）和各頻道的授權 token 都存進鑰匙圈，不寫檔、不印出。
+- 多頻道：每個頻道一個代號（預設 test＝測試頻道），token 存在 youtube-token:<代號>，
+  頻道 ID 記在 settings.yaml 的 youtube.channels.<代號>。
+- 安全鎖：上傳時比對授權帳號的頻道 ID 和該代號綁定的 ID，不符就拒絕。
 - 上傳後一定用 videos.list 查回實際狀態，寫進 工作檔/youtube.json。
 """
 import datetime as dt
 import json
 import os
+import re
 import time
 
 from .. import secrets, settings
 
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.readonly"]
-K_CLIENT, K_TOKEN = "youtube-client", "youtube-token"
+K_CLIENT = "youtube-client"
+DEFAULT_CHANNEL = "test"
+
+
+def _k_token(channel):
+    if not re.fullmatch(r"[a-z0-9_-]{1,32}", channel):
+        raise YouTubeError("頻道代號只能用小寫英文、數字、- 和 _（例如 test、cats）")
+    return f"youtube-token:{channel}"
+
+
+def bound(channel=DEFAULT_CHANNEL):
+    return settings.load().get("youtube", {}).get("channels", {}).get(channel)
 
 
 class YouTubeError(RuntimeError):
     pass
 
 
-def auth(client_file=None, log=print):
+def auth(channel=DEFAULT_CHANNEL, client_file=None, log=print):
+    k_token = _k_token(channel)
     from google_auth_oauthlib.flow import InstalledAppFlow
     if client_file:
         with open(os.path.expanduser(client_file), encoding="utf-8") as f:
@@ -34,40 +49,45 @@ def auth(client_file=None, log=print):
     if not raw:
         raise YouTubeError("鑰匙圈裡沒有 OAuth 用戶端：加上 --client-file <JSON 路徑>")
     flow = InstalledAppFlow.from_client_config(json.loads(raw), SCOPES)
-    log("瀏覽器會打開 Google 登入頁：請選要綁定的頻道（先選測試頻道），按允許。")
+    log(f"瀏覽器會打開 Google 登入頁：請選要綁定到「{channel}」的頻道（品牌帳號），按允許。")
     creds = flow.run_local_server(port=0, prompt="consent", access_type="offline",
                                   authorization_prompt_message="", success_message="授權完成，可以關掉這個分頁。")
     if not creds.refresh_token:
         raise YouTubeError("沒拿到 refresh token，請再執行一次")
-    secrets.put(K_TOKEN, creds.to_json())
-    ch = whoami()
+    secrets.put(k_token, creds.to_json())
+    ch = whoami(channel)
     cfg = settings.load()
-    cfg.setdefault("youtube", {}).update({"channel_id": ch["id"], "channel_title": ch["title"],
-                                          "bound_at": dt.datetime.now().isoformat(timespec="seconds")})
+    chans = cfg.setdefault("youtube", {}).setdefault("channels", {})
+    for other, info in chans.items():
+        if other != channel and info.get("channel_id") == ch["id"]:
+            log(f"⚠️ 這個頻道已經綁在代號「{other}」，同一個頻道綁了兩個代號")
+    chans[channel] = {"channel_id": ch["id"], "channel_title": ch["title"],
+                      "bound_at": dt.datetime.now().isoformat(timespec="seconds")}
     settings.save(cfg)
-    log(f"✅ 已綁定頻道：{ch['title']}（{ch['id']}）。之後只會上傳到這個頻道。")
+    log(f"✅ 代號「{channel}」已綁定頻道：{ch['title']}（{ch['id']}）。用這個代號只會上傳到這個頻道。")
     return ch
 
 
-def _client():
+def _client(channel=DEFAULT_CHANNEL):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    raw = secrets.get(K_TOKEN)
+    k_token = _k_token(channel)
+    raw = secrets.get(k_token)
     if not raw:
-        raise YouTubeError("還沒授權：執行 shorts-pilot auth youtube")
+        raise YouTubeError(f"代號「{channel}」還沒授權：執行 shorts-pilot auth youtube --channel {channel}")
     creds = Credentials.from_authorized_user_info(json.loads(raw), SCOPES)
     if not creds.valid:
         try:
             creds.refresh(Request())
         except Exception as e:
-            raise YouTubeError(f"授權失效，請重新執行 shorts-pilot auth youtube（{type(e).__name__}）") from None
-        secrets.put(K_TOKEN, creds.to_json())
+            raise YouTubeError(f"授權失效，請重新執行 shorts-pilot auth youtube --channel {channel}（{type(e).__name__}）") from None
+        secrets.put(k_token, creds.to_json())
     return build("youtube", "v3", credentials=creds, cache_discovery=False)
 
 
-def whoami():
-    r = _client().channels().list(part="snippet", mine=True).execute()
+def whoami(channel=DEFAULT_CHANNEL):
+    r = _client(channel).channels().list(part="snippet", mine=True).execute()
     items = r.get("items", [])
     if not items:
         raise YouTubeError("這個 Google 帳號底下沒有 YouTube 頻道")
@@ -98,7 +118,7 @@ def _body(pub, publish_at=None):
             "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(y["hasPaidProductPlacement"])}}
 
 
-def upload(ep, publish_at=None, log=print):
+def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
     """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。"""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -113,9 +133,9 @@ def upload(ep, publish_at=None, log=print):
     done = os.path.join(work, "youtube.json")
     if os.path.exists(done):
         raise YouTubeError(f"這支已經上傳過了（{done}），避免重複上傳")
-    allowed = settings.load().get("youtube", {}).get("channel_id")
-    yt = _client()
-    me = whoami()
+    allowed = (bound(channel) or {}).get("channel_id")
+    yt = _client(channel)
+    me = whoami(channel)
     if not allowed or me["id"] != allowed:
         raise YouTubeError(f"授權的頻道 {me['title']}（{me['id']}）不是設定裡綁定的頻道，停止上傳")
     body = _body(pub, publish_at)
@@ -146,16 +166,16 @@ def upload(ep, publish_at=None, log=print):
             thumb = f"失敗：HTTP {e.resp.status} {e._get_reason()}（自訂縮圖要先完成頻道手機驗證）"
     log(f"  封面：{thumb}")
     rec = verify(vid, yt)
-    rec.update({"channel": me, "thumbnail": thumb, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
+    rec.update({"channel": me, "channel_code": channel, "thumbnail": thumb, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
                 "url": f"https://youtube.com/shorts/{vid}"})
     with open(done, "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=2)
     return rec
 
 
-def verify(vid, yt=None):
+def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
     """查回實際狀態（不相信上傳回應）。"""
-    yt = yt or _client()
+    yt = yt or _client(channel)
     r = yt.videos().list(part="snippet,status,processingDetails,contentDetails", id=vid).execute()
     if not r.get("items"):
         raise YouTubeError(f"videos.list 查不到 {vid}")

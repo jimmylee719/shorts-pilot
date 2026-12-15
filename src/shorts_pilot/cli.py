@@ -14,8 +14,11 @@ def main(argv=None):
     a = sub.add_parser("auth", help="授權平台帳號（瀏覽器登入，token 存鑰匙圈）")
     a.add_argument("platform", choices=["youtube"])
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
+    a.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
     y = sub.add_parser("youtube", help="YouTube：查綁定頻道、上傳、查狀態")
+    y.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
     ysub = y.add_subparsers(dest="ycmd", required=True)
+    ysub.add_parser("channels", help="列出已綁定的頻道代號")
     ysub.add_parser("whoami", help="目前授權的是哪個頻道")
     u = ysub.add_parser("upload", help="把一支作品以私人上傳（品管全過才會傳）")
     u.add_argument("folder", help="社群經營/日期/主題 資料夾")
@@ -40,16 +43,20 @@ def main(argv=None):
         from .publish import youtube as yt
         try:
             if args.cmd == "auth":
-                yt.auth(args.client_file)
+                yt.auth(args.channel, args.client_file)
+            elif args.ycmd == "channels":
+                from . import settings as _st
+                chans = _st.load().get("youtube", {}).get("channels", {})
+                print(_json.dumps(chans, ensure_ascii=False, indent=2) if chans else "還沒有綁定任何頻道")
             elif args.ycmd == "whoami":
-                print(yt.whoami())
+                print(yt.whoami(args.channel))
             elif args.ycmd == "status":
-                print(_json.dumps(yt.verify(args.video_id), ensure_ascii=False, indent=2))
+                print(_json.dumps(yt.verify(args.video_id, channel=args.channel), ensure_ascii=False, indent=2))
             elif args.ycmd == "upload":
-                if not args.yes and input("確定要上傳嗎？輸入 yes：").strip() != "yes":
+                if not args.yes and input(f"確定要上傳到代號「{args.channel}」的頻道嗎？輸入 yes：").strip() != "yes":
                     print("已取消")
                     return 1
-                print(_json.dumps(yt.upload(args.folder, args.publish_at), ensure_ascii=False, indent=2))
+                print(_json.dumps(yt.upload(args.folder, args.publish_at, args.channel), ensure_ascii=False, indent=2))
         except yt.YouTubeError as e:
             print("❌", e)
             return 1
