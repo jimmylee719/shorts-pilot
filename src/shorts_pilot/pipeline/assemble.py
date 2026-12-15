@@ -1,4 +1,5 @@
-"""合成：每段一張圖做推鏡／平移 → 1080×1920 30fps；旁白＋配樂（自動壓低）→ 響度 -14 LUFS；字幕燒入。"""
+"""合成：每段用 AI 動態片段（圖生影片），沒有就用圖片做推鏡／平移 → 1080×1920 30fps；
+旁白＋配樂（自動壓低）→ 響度 -14 LUFS；字幕燒入。"""
 import json
 import math
 import os
@@ -32,14 +33,19 @@ def _ff(args, log_path):
 
 
 MOTIONS = {
-    # zoompan 表達式：on＝目前格數，N＝總格數（由程式代入）
-    "zoom_in":  ("1+0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
-    "zoom_out": ("1.10-0.10*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
-    "pan_left": ("1.10", "(iw-iw/zoom)*(1-on/{N})", "ih/2-(ih/zoom/2)"),
-    "pan_right": ("1.10", "(iw-iw/zoom)*on/{N}", "ih/2-(ih/zoom/2)"),
-    "pan_up":   ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-on/{N})"),
-    "pan_down": ("1.10", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*on/{N}"),
+    # zoompan 表達式：on＝目前格數，N＝總格數（由程式代入）。幅度 18%，推鏡同時帶一點平移，比較像在拍
+    "zoom_in":  ("1+0.18*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "zoom_out": ("1.18-0.18*on/{N}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+    "pan_left": ("1.18", "(iw-iw/zoom)*(1-on/{N})", "ih/2-(ih/zoom/2)"),
+    "pan_right": ("1.18", "(iw-iw/zoom)*on/{N}", "ih/2-(ih/zoom/2)"),
+    "pan_up":   ("1.18", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*(1-on/{N})"),
+    "pan_down": ("1.18", "iw/2-(iw/zoom/2)", "(ih-ih/zoom)*on/{N}"),
+    "zoom_in_left": ("1+0.18*on/{N}", "(iw-iw/zoom)*(0.7-0.4*on/{N})", "ih/2-(ih/zoom/2)"),
+    "zoom_in_right": ("1+0.18*on/{N}", "(iw-iw/zoom)*(0.3+0.4*on/{N})", "ih/2-(ih/zoom/2)"),
 }
+KB_CYCLE = ["zoom_in", "pan_right", "zoom_out", "zoom_in_left", "pan_up", "zoom_in_right", "pan_left", "zoom_out"]
+CLIP_FPS = 24           # FastWan 輸出 24fps
+CLIP_MAX_STRETCH = 1.5  # 片段比該段短時，最多放慢 1.5 倍，再不夠就停在最後一格
 
 
 def segment(img, seconds, motion, out, log_path):
@@ -50,6 +56,28 @@ def segment(img, seconds, motion, out, log_path):
           f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},format=yuv420p")
     _ff(["-loop", "1", "-i", img, "-vf", vf, "-frames:v", str(n), "-c:v", "libx264", "-preset", "medium",
          "-crf", "18", "-r", str(FPS), out], log_path)
+
+
+def clip_frames(seconds):
+    """該段要幾格 AI 片段：24fps、4 的倍數＋1、33～121 格（最多 5 秒；更長的段落靠放慢補）。"""
+    n = max(33, min(121, math.ceil(seconds * CLIP_FPS)))
+    return n + (1 - n) % 4
+
+
+def clip_segment(clip, seconds, out, log_path):
+    """AI 動態片段 → 放大到 1080×1920、30fps、剛好該段長度（短了先放慢，再不夠就停在最後一格）。"""
+    src = duration(clip)
+    stretch = min(CLIP_MAX_STRETCH, max(1.0, seconds / src))
+    hold = max(0.0, seconds - src * stretch)
+    vf = (f"setpts={stretch:.4f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+          f"unsharp=5:5:0.6,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.1:.3f},format=yuv420p")
+    _ff(["-i", clip, "-an", "-vf", vf, "-frames:v", str(round(seconds * FPS)), "-c:v", "libx264",
+         "-preset", "medium", "-crf", "18", "-r", str(FPS), out], log_path)
+
+
+def beat_seconds(voice_path, i, n):
+    """第 i 段畫面要多長：旁白長度＋停頓（最後一段多留一點）。"""
+    return duration(voice_path) + (TAIL if i == n - 1 else GAP)
 
 
 def split_subs_en(text):
@@ -154,24 +182,31 @@ def burn_subs(src, srt, dst, work, flog):
          "-c:a", "copy", "-movflags", "+faststart", dst], flog)
 
 
-def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh"):
-    """beats：script 的 beats；images、voices：每段對應的檔案路徑。成品與封面放 ep，中間檔放 workdir。"""
+def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", clips=None):
+    """beats：script 的 beats；images、voices：每段對應的檔案路徑；clips：每段的 AI 動態片段（沒有就用推鏡）。
+    成品與封面放 ep，中間檔放 workdir。"""
     work = os.path.join(workdir, "build")
     os.makedirs(work, exist_ok=True)
     flog = os.path.join(work, "ffmpeg.log")
-    timing, segs, t = [], [], 0.0
-    for i, (b, img, vo) in enumerate(zip(beats, images, voices)):
+    timing, segs, t, n_clip = [], [], 0.0, 0
+    clips = clips or [None] * len(beats)
+    for i, (b, img, vo, clip) in enumerate(zip(beats, images, voices, clips)):
         vsec = duration(vo)
-        seg_sec = vsec + (TAIL if i == len(beats) - 1 else GAP)
-        seg = os.path.join(work, f"seg{i:02d}.mp4")
+        seg_sec = beat_seconds(vo, i, len(beats))
+        use_clip = bool(clip and os.path.exists(clip))
+        seg = os.path.join(work, f"seg{i:02d}_{'clip' if use_clip else 'kb'}.mp4")
         # 快取的畫面片段長度要跟這次的旁白對得上（重做配音後長度會變），對不上就重做
         if not os.path.exists(seg) or abs(duration(seg) - round(seg_sec * FPS) / FPS) > 0.05:
-            segment(img, seg_sec, b.get("motion", "zoom_in" if i % 2 == 0 else "zoom_out"), seg, flog)
+            if use_clip:
+                clip_segment(clip, seg_sec, seg, flog)
+            else:
+                segment(img, seg_sec, b.get("motion", KB_CYCLE[i % len(KB_CYCLE)]), seg, flog)
+        n_clip += use_clip
         timing.append((t, vsec, b["narration"]))
         segs.append((seg, vo, seg_sec))
         t += seg_sec
     total = t
-    log(f"畫面完成：{len(segs)} 段，共 {total:.1f} 秒")
+    log(f"畫面完成：{len(segs)} 段（AI 動態 {n_clip} 段、推鏡 {len(segs) - n_clip} 段），共 {total:.1f} 秒")
 
     # 畫面串接
     lst = os.path.join(work, "segs.txt")

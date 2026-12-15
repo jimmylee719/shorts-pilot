@@ -134,3 +134,16 @@ def music(tags, bpm, seconds, ep_rel, workdir, log):
                                        "seconds": seconds + 15, "keep": seconds, "bpm": bpm, "language": "en",
                                        "seed": 7, "takes": 1, "max_takes": 2}]}
     _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-music-best.py", jobs, workdir, log, "配樂")
+
+
+def clips(jobs, ep_rel, workdir, log, timeout_min=15):
+    """jobs: [(name, image, motion_text, frames)]。用 FastWan2.2 5B 圖生影片，544×960（直式，32 的倍數）。
+    輸出在 AI素材/videos/<ep_rel>/clips/<name>_00001_.mp4。某段失敗或超時不會中斷整批，由呼叫端改用推鏡。"""
+    cfg = {"timeout_min": timeout_min,
+           "jobs": [{"name": n, "image": img, "text": t, "folder": f"{ep_rel}/clips", "w": 544, "h": 960,
+                     "frames": fr, "seed": 1 + i} for i, (n, img, t, fr) in enumerate(jobs)]}
+    try:
+        _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-wan-i2v.py", cfg, workdir, log, "動態")
+    except RuntimeError as e:  # 有段落失敗：已完成的照用，其餘退回推鏡
+        log(f"動態片段有部分沒做成（{e}），那幾段改用推鏡")
+

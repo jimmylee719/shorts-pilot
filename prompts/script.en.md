@@ -10,6 +10,7 @@ Rules:
 3. The last beat closes with a callback to the opening or a question that invites comments. Do not ask for likes or subscriptions.
 4. narration_zh: a faithful Traditional Chinese (Taiwan usage) translation of that beat's narration, for an optional caption track. Natural Taiwanese wording, no Mainland terms.
 5. visual (English, for an AI image model): vertical 9:16 composition, clear subject, absolutely no text or letters, no real celebrities, no brand logos, no existing cartoon characters or copyrighted characters. Keep one consistent visual style across the whole video.
+   motion_prompt (English, for an AI image-to-video model that animates that picture for about 5 seconds): one simple, physically plausible action of the main subject (e.g. "the cat slowly stretches its paw toward the mug, tail swaying"), plus "static camera". No camera moves, no scene changes, no new characters, no text.
 6. Facts: only write what you are sure of. Every specific number, year or study result needs a verifiable URL in sources; leave out anything uncertain. Never present yourself or a narrator as a vet, doctor, financial or legal expert.
 7. music.tags: English description of genre, instruments and mood; never name artists, bands or songs.
 8. YouTube title, description, tags and IG caption must follow the Viral Copy Playbook below (the playbook overrides your own habits). Everything in youtube and instagram is in English.

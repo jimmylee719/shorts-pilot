@@ -2,53 +2,168 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "shorts-pilot script v1",
   "type": "object",
-  "required": ["topic", "hook", "beats", "music", "youtube", "instagram", "sources", "synthetic_realistic"],
+  "required": [
+    "topic",
+    "hook",
+    "beats",
+    "music",
+    "youtube",
+    "instagram",
+    "sources",
+    "synthetic_realistic"
+  ],
   "additionalProperties": false,
   "properties": {
-    "topic": {"type": "string", "minLength": 2, "maxLength": 60},
-    "hook": {"type": "string", "minLength": 4, "maxLength": 40, "description": "開頭第一句（也是第一段旁白的開頭）"},
+    "topic": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 60
+    },
+    "hook": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 40,
+      "description": "開頭第一句（也是第一段旁白的開頭）"
+    },
     "beats": {
-      "type": "array", "minItems": 4, "maxItems": 10,
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 10,
       "items": {
         "type": "object",
-        "required": ["narration", "visual"],
+        "required": [
+          "narration",
+          "visual"
+        ],
         "additionalProperties": false,
         "properties": {
-          "narration": {"type": "string", "minLength": 4, "maxLength": 80, "description": "這一段要念的繁體中文旁白"},
-          "visual": {"type": "string", "minLength": 10, "maxLength": 400, "description": "給生圖模型的英文畫面描述，直式構圖、不含文字"},
-          "motion": {"enum": ["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "pan_down"]}
+          "narration": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 80,
+            "description": "這一段要念的繁體中文旁白"
+          },
+          "visual": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400,
+            "description": "給生圖模型的英文畫面描述，直式構圖、不含文字"
+          },
+          "motion": {
+            "enum": [
+              "zoom_in",
+              "zoom_out",
+              "pan_left",
+              "pan_right",
+              "pan_up",
+              "pan_down"
+            ]
+          },
+          "motion_prompt": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300,
+            "description": "English action description for the image-to-video model: what moves in this shot (one simple action), static camera"
+          }
         }
       }
     },
     "music": {
-      "type": "object", "required": ["tags", "bpm"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "tags",
+        "bpm"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "tags": {"type": "string", "minLength": 5, "maxLength": 200, "description": "英文曲風描述，不能提歌手或曲名"},
-        "bpm": {"type": "integer", "minimum": 60, "maximum": 160}
+        "tags": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "英文曲風描述，不能提歌手或曲名"
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 160
+        }
       }
     },
     "youtube": {
-      "type": "object", "required": ["title", "description", "tags"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "title",
+        "description",
+        "tags"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "title": {"type": "string", "minLength": 4, "maxLength": 100},
-        "description": {"type": "string", "minLength": 10, "maxLength": 4500},
-        "tags": {"type": "array", "items": {"type": "string", "maxLength": 30}, "maxItems": 15}
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4500
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "maxItems": 15
+        }
       }
     },
     "instagram": {
-      "type": "object", "required": ["caption", "hashtags"], "additionalProperties": false,
+      "type": "object",
+      "required": [
+        "caption",
+        "hashtags"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "caption": {"type": "string", "minLength": 10, "maxLength": 2000},
-        "hashtags": {"type": "array", "items": {"type": "string", "pattern": "^#\\S+$"}, "maxItems": 5}
+        "caption": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#\\S+$"
+          },
+          "maxItems": 5
+        }
       }
     },
     "sources": {
       "type": "array",
       "items": {
-        "type": "object", "required": ["claim", "url"], "additionalProperties": false,
-        "properties": {"claim": {"type": "string"}, "url": {"type": "string", "pattern": "^https?://"}}
+        "type": "object",
+        "required": [
+          "claim",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        }
       }
     },
-    "synthetic_realistic": {"type": "boolean", "description": "畫面是否會被誤認為真實拍攝（YouTube containsSyntheticMedia）"}
+    "synthetic_realistic": {
+      "type": "boolean",
+      "description": "畫面是否會被誤認為真實拍攝（YouTube containsSyntheticMedia）"
+    }
   }
 }

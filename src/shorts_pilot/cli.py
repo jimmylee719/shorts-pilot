@@ -45,6 +45,8 @@ def main(argv=None):
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
     p.add_argument("--lang", choices=["en", "zh"], help="語言（預設看 settings.yaml 的 content.lang，沒有就是 en）")
+    p.add_argument("--motion", choices=["i2v", "kenburns"],
+                   help="畫面動態：i2v＝AI 圖生影片（預設，慢）；kenburns＝圖片推鏡平移（快）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
 
@@ -109,7 +111,7 @@ def main(argv=None):
         return 0
     if args.cmd == "make":
         from .pipeline.run import make
-        return make(args.topic, seconds=args.seconds, day=args.day, lang=args.lang)
+        return make(args.topic, seconds=args.seconds, day=args.day, lang=args.lang, motion=args.motion)
     return 2
 
 

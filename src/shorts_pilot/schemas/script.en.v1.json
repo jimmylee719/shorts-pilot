@@ -65,6 +65,12 @@
             "minLength": 2,
             "maxLength": 120,
             "description": "Traditional Chinese (Taiwan) translation of narration, for the optional zh-Hant caption track"
+          },
+          "motion_prompt": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300,
+            "description": "English action description for the image-to-video model: what moves in this shot (one simple action), static camera"
           }
         }
       }

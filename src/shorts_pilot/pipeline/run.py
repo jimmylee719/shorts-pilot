@@ -79,8 +79,22 @@ def _size(text, lang):
     return len(text.split()) if lang == "en" else len(text)
 
 
-def make(topic, seconds=40, day=None, lang=None):
+MOTION_HINT = ("Subtle natural movement: the subject breathes, blinks and shifts slightly, "
+               "soft ambient motion in the background, static camera, smooth and stable")
+
+
+def default_motion():
+    return settings.load().get("content", {}).get("motion", "i2v")
+
+
+def _motion_text(b):
+    """給圖生影片模型的動作描述：腳本有 motion_prompt 就用，沒有就用畫面描述加通用動作。"""
+    return b.get("motion_prompt") or f"{b['visual']}. {MOTION_HINT}"
+
+
+def make(topic, seconds=40, day=None, lang=None, motion=None):
     lang = lang or default_lang()
+    motion = motion or default_motion()
     L = LANGS[lang]
     ep, assets, work, stage, stage_rel = _episode_dir(topic, day)
     logf = open(os.path.join(work, "run.log"), "a", encoding="utf-8")
@@ -140,8 +154,28 @@ def make(topic, seconds=40, day=None, lang=None):
     if missing:
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
 
+    # 4b. 動態畫面：每段用圖生影片（FastWan2.2 5B），長度依旁白；做不出來的段落合成時自動改用推鏡
+    clip_paths = [os.path.join(assets, "clips", f"{n}.mp4") for n in names]
+    if motion == "i2v":
+        need_clip = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats))))
+                     for i, (n, b, img, vo, cp) in enumerate(zip(names, beats, img_paths, vo_paths, clip_paths))
+                     if not os.path.exists(cp)]
+        if need_clip:
+            log(f"動態畫面：{len(need_clip)} 段要做，每段約 4–6 分鐘")
+            with studio.studio_session(log, need_comfy=True):
+                studio.clips(need_clip, stage_rel, work, log)
+            src = os.path.join(OUTPUT, "videos", stage_rel, "clips")
+            os.makedirs(os.path.join(assets, "clips"), exist_ok=True)
+            for n, cp in zip(names, clip_paths):
+                got = sorted(glob.glob(os.path.join(src, f"{n}_*.mp4")))
+                if got and not os.path.exists(cp):
+                    shutil.move(got[-1], cp)
+    else:
+        clip_paths = [None] * len(beats)
+
     # 5. 合成
-    final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log, lang=lang)
+    final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log, lang=lang,
+                                      clips=clip_paths)
     if lang == "en" and all(b.get("narration_zh") for b in beats):
         # 繁中「可選字幕」：同一套時間軸，上傳時另外加成 YouTube 字幕軌（不燒進畫面）
         zh_timing = [(t0_, vsec, b["narration_zh"]) for (t0_, vsec, _), b in zip(timing, beats)]
@@ -153,6 +187,10 @@ def make(topic, seconds=40, day=None, lang=None):
     for i, (b, p) in enumerate(zip(beats, img_paths)):
         prov.append({"file": os.path.relpath(p, ep), "kind": "image", "model": "z-image-turbo",
                      "license": "Apache-2.0", "prompt": f"{STYLE}, {b['visual']}", "seed": 1000 + i})
+    for b, p in zip(beats, clip_paths):
+        if p and os.path.exists(p):
+            prov.append({"file": os.path.relpath(p, ep), "kind": "video-clip", "model": "FastWan2.2-TI2V-5B (Q6_K)",
+                         "license": "Apache-2.0", "prompt": _motion_text(b)})
     for p in vo_paths:
         prov.append({"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice",
                      "license": "Apache-2.0", "speaker": L["speaker"]})
