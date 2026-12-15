@@ -23,19 +23,22 @@ def _comfy_up():
 def wait_comfy_idle(log, max_wait=3600):
     """ComfyUI 是共用的：別的工作（例如另一個 session 在做影片）還在跑時，先等它做完再送我們的工作。
     不能直接送：生圖腳本等太久會呼叫 /interrupt，會把別人正在跑的工作中斷掉。"""
-    t, told = time.time(), False
+    t, told, down_since = time.time(), False, None
     while True:
         try:
             q = json.load(urllib.request.urlopen(COMFY + "/queue", timeout=5))
+            busy = len(q.get("queue_running", [])) + len(q.get("queue_pending", []))
         except OSError:
-            return
-        busy = len(q.get("queue_running", [])) + len(q.get("queue_pending", []))
+            busy = -1  # 別人把 ComfyUI 關掉或重開中：等它回來
+        down_since = (down_since or time.time()) if busy == -1 else None
+        if down_since and time.time() - down_since > 300:
+            raise RuntimeError("ComfyUI 停掉超過 5 分鐘沒回來（可能被別的工作關掉了），請重跑 make")
         if not busy:
             if told:
                 log(f"ComfyUI 空出來了（等了 {time.time() - t:.0f} 秒），開始我們的工作")
             return
         if not told:
-            log(f"ComfyUI 正在跑別的工作（{busy} 個），先等它做完，最多等 {max_wait // 60} 分鐘")
+            log(f"ComfyUI 正在跑別的工作（{'重開中' if busy < 0 else f'{busy} 個'}），先等它做完，最多等 {max_wait // 60} 分鐘")
             told = True
         if time.time() - t > max_wait:
             raise RuntimeError("ComfyUI 一直被別的工作佔用，已放棄（沒有中斷別人的工作）")
@@ -95,8 +98,8 @@ def _run(py, script, jobs, workdir, log, label, env_output=None):
     env = dict(os.environ)
     if env_output:
         env["AI_OUTPUT"] = env_output
-    if _comfy_up():
-        wait_comfy_idle(log)
+    if script.startswith("gen-") and "voice" not in script:  # 生圖、配樂走 ComfyUI
+        wait_comfy_idle(log, max_wait=3 * 3600)
     t = time.time()
     r = subprocess.run([py, "-I", os.path.join(STUDIO, "scripts", script), jobfile],
                        capture_output=True, text=True, env=env, cwd=workdir)
