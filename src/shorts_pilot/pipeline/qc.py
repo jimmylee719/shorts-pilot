@@ -10,6 +10,9 @@ from ..paths import FFMPEG_FULL, STUDIO
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 BANNED = ["保證", "穩賺", "必漲", "根治", "神藥", "100%有效", "一定會", "簡體", "转发"]
+BANNED_EN = ["guaranteed", "miracle", "cure", "100% effective", "you won't believe", "shocking", "doctors hate"]
+NUM = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
+       "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "twenty": "20", "hundred": "100"}
 
 
 def _probe(path):
@@ -46,6 +49,12 @@ def _norm(t):
     return re.sub(r"[^\w]", "", t).translate(_SAME)
 
 
+def _norm_en(t):
+    """英文比對用：小寫、去標點、數字字統一成阿拉伯數字、縮寫拆開不影響（it's → its 兩邊一樣處理）。"""
+    words = re.sub(r"[^a-z0-9' ]", " ", t.lower().replace("’", "'")).replace("'", "").split()
+    return [NUM.get(w, w) for w in words]
+
+
 def _diffs(a, b):
     """逐字比對，回傳不一樣的片段 [(腳本, 聽到)]。同音代名詞（牠／他／它）不算錯。"""
     import difflib
@@ -53,7 +62,7 @@ def _diffs(a, b):
     return [(a[i1:i2], b[j1:j2]) for op, i1, i2, j1, j2 in sm.get_opcodes() if op != "equal"]
 
 
-def asr_check(ep, work, script):
+def asr_check(ep, work, script, lang="zh"):
     """配音逐段聽寫比對：用 AI 工作室的 whisper（listen.py）把每段配音轉成文字，跟腳本旁白比相似度。
     抓得到 TTS 唸錯字（例如「獵人」唸成「迪安人」）。結果寫進 工作檔/asr.json。"""
     py = os.path.join(STUDIO, "sfx-env", "bin", "python")
@@ -66,10 +75,13 @@ def asr_check(ep, work, script):
     for i, b in enumerate(script["beats"]):
         wav = os.path.join(ep, "素材", "voice", "vo", f"b{i:02d}.wav")
         pre = os.path.join(out_dir, f"b{i:02d}")
-        subprocess.run([py, "-I", tool, "transcribe", wav, "--lang", "zh", "--out", pre],
+        subprocess.run([py, "-I", tool, "transcribe", wav, "--lang", lang, "--out", pre],
                        capture_output=True, text=True, timeout=300)
         heard = open(pre + ".txt", encoding="utf-8").read().strip() if os.path.exists(pre + ".txt") else ""
-        d = _diffs(_norm(b["narration"]), _norm(heard))
+        if lang == "en":
+            d = [(" ".join(x), " ".join(y)) for x, y in _diffs(_norm_en(b["narration"]), _norm_en(heard))]
+        else:
+            d = _diffs(_norm(b["narration"]), _norm(heard))
         rows.append({"beat": i, "script": b["narration"], "heard": heard, "diffs": d})
     with open(os.path.join(work, "asr.json"), "w", encoding="utf-8") as f:
         json.dump(rows, f, ensure_ascii=False, indent=2)
@@ -80,7 +92,7 @@ def asr_check(ep, work, script):
         "（可能是唸錯，也可能是聽寫誤差：請聽一下，確定沒問題再放行）"
 
 
-def run(ep, work, script, provenance):
+def run(ep, work, script, provenance, lang="zh"):
     final = os.path.join(ep, "final_9x16.mp4")
     res = []
     p = _probe(final)
@@ -100,18 +112,19 @@ def run(ep, work, script, provenance):
         subs = [l for l in f.read().splitlines() if l and not l[0].isdigit()]
     end = _srt_end(os.path.join(work, "subs.srt"))
     res.append(("結尾沒被切掉（最後一句字幕在影片長度內）", end <= dur + 0.05, f"字幕到 {end:.1f} 秒／影片 {dur:.1f} 秒"))
-    long = [s for s in subs if len(s) > 12]
-    res.append(("字幕每句 ≤12 字", not long, f"{len(subs)} 句" + (f"，超長：{long[:3]}" if long else "")))
+    lim = 30 if lang == "en" else 12
+    long = [s for s in subs if len(s) > lim]
+    res.append((f"字幕每句 ≤{lim} 字{'元' if lang == 'en' else ''}", not long, f"{len(subs)} 句" + (f"，超長：{long[:3]}" if long else "")))
     allow = _allowlist()
     bad = [x for x in provenance if x.get("license") not in allow]
     res.append(("所有素材授權在白名單內", not bad, f"{len(provenance)} 項" + (f"，不合格：{bad[:3]}" if bad else "")))
     text = " ".join([script["hook"], *[b["narration"] for b in script["beats"]], script["youtube"]["title"],
                      script["youtube"]["description"], script["instagram"]["caption"]])
-    hit = [w for w in BANNED if w in text]
+    hit = [w for w in BANNED if w in text] + [w for w in BANNED_EN if w in text.lower()]
     res.append(("沒有誇大／禁用詞", not hit, "、".join(hit) or "無"))
     res.append(("事實類內容有附來源", True, f"{len(script['sources'])} 個來源"))
     res.append(("AI 標示已決定（containsSyntheticMedia）", isinstance(script["synthetic_realistic"], bool),
                 str(script["synthetic_realistic"]).lower()))
-    ok, msg = asr_check(ep, work, script)
+    ok, msg = asr_check(ep, work, script, lang)
     res.append(("配音逐段聽寫比對（抓唸錯字）", ok is not False, msg))
     return res

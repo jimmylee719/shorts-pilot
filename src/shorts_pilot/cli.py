@@ -33,10 +33,12 @@ def main(argv=None):
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
     r.add_argument("query", nargs="+", help="關鍵字，可以給多個")
     r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
-    r.add_argument("--region", default="TW")
+    r.add_argument("--region", default="US", help="地區代碼，預設 US（英文頻道）；中文頻道用 TW")
+    r.add_argument("--lang", default="en", help="語言，預設 en；中文用 zh-Hant")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
+    p.add_argument("--lang", choices=["en", "zh"], help="語言（預設看 settings.yaml 的 content.lang，沒有就是 en）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
 
@@ -80,14 +82,14 @@ def main(argv=None):
         from .research.viral import search
         try:
             for q in args.query:
-                search(q, days=args.days, region=args.region)
+                search(q, days=args.days, region=args.region, lang=args.lang)
         except YouTubeError as e:
             print("❌", e)
             return 1
         return 0
     if args.cmd == "make":
         from .pipeline.run import make
-        return make(args.topic, seconds=args.seconds, day=args.day)
+        return make(args.topic, seconds=args.seconds, day=args.day, lang=args.lang)
     return 2
 
 

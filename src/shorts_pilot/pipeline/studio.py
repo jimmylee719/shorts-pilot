@@ -116,10 +116,11 @@ def images(prompts, ep_rel, workdir, log, w=864, h=1536, style=""):
 
 
 def voice(lines, ep_dir, workdir, log, speaker="Serena",
-          instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快"):
-    """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav"""
-    jobs = {"folder": "vo", "jobs": [{"name": n, "text": t, "speaker": speaker, "instruct": instruct,
-                                       "language": "Chinese"} for n, t in lines]}
+          instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快", language="Chinese"):
+    """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav。英文不做繁轉簡（simplify false）。"""
+    jobs = {"folder": "vo", "simplify": language == "Chinese",
+            "jobs": [{"name": n, "text": t, "speaker": speaker, "instruct": instruct,
+                      "language": language} for n, t in lines]}
     _run(os.path.join(STUDIO, "tts-zh-env/bin/python"), "gen-voice-zh.py", jobs, workdir, log, "配音",
          env_output=ep_dir)
 

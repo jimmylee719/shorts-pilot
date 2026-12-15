@@ -8,6 +8,7 @@ import shutil
 import time
 
 from ..paths import OUTPUT, SOCIAL_HOME, STAGING
+from .. import settings
 from ..providers.brain import ask_json, load_schema
 from . import assemble, qc, studio
 
@@ -56,7 +57,28 @@ def _write_copy(ep, script, pub):
         f.write("\n".join(lines) + "\n")
 
 
-def make(topic, seconds=40, day=None):
+LANGS = {
+    # 語言設定（2026-12-15 決定：英文頻道為主，中文頻道之後再開）
+    "en": {"script": "script.en.md", "playbook": "copy-playbook.en.md", "schema": "script.en.v1.json",
+           "yt_lang": "en", "speaker": "Ryan", "tts_lang": "English",
+           "instruct": "Warm, upbeat American English short-video narrator, natural and slightly fast"},
+    "zh": {"script": "script.md", "playbook": "copy-playbook.md", "schema": "script.v1.json",
+           "yt_lang": "zh-Hant", "speaker": "Serena", "tts_lang": "Chinese",
+           "instruct": "用台灣口音、自然有精神的短影音旁白語氣說，語速稍快"},
+}
+
+
+def default_lang():
+    return settings.load().get("content", {}).get("lang", "en")
+
+
+def _size(text, lang):
+    return len(text.split()) if lang == "en" else len(text)
+
+
+def make(topic, seconds=40, day=None, lang=None):
+    lang = lang or default_lang()
+    L = LANGS[lang]
     ep, assets, work, stage, stage_rel = _episode_dir(topic, day)
     logf = open(os.path.join(work, "run.log"), "a", encoding="utf-8")
 
@@ -67,26 +89,30 @@ def make(topic, seconds=40, day=None):
         logf.flush()
 
     t0 = time.time()
-    log(f"開始：{topic}（目標 {seconds} 秒）→ {ep}")
+    log(f"開始：{topic}（目標 {seconds} 秒，語言 {lang}）→ {ep}")
 
     # 1. 腳本（大腦）
     sp = os.path.join(work, "script.json")
     if not os.path.exists(sp):
-        schema = load_schema("script.v1.json")
-        with open(os.path.join(ROOT, "prompts", "script.md"), encoding="utf-8") as f:
+        schema = load_schema(L["schema"])
+        with open(os.path.join(ROOT, "prompts", L["script"]), encoding="utf-8") as f:
             tpl = f.read()
-        with open(os.path.join(ROOT, "prompts", "copy-playbook.md"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "prompts", L["playbook"]), encoding="utf-8") as f:
             playbook = f.read()
         n = max(4, min(8, round(seconds / 6)))
-        prompt = tpl.format(playbook=playbook, topic=topic, seconds=seconds, chars=seconds * 4, beats_min=n - 1, beats_max=n + 1,
-                            schema=json.dumps(schema, ensure_ascii=False))
+        prompt = tpl.format(playbook=playbook, topic=topic, seconds=seconds, chars=seconds * 4, words=round(seconds * 2.6),
+                            beats_min=n - 1, beats_max=n + 1, schema=json.dumps(schema, ensure_ascii=False))
         script = ask_json(prompt, schema, log=log, purpose="script")
+        script["lang"] = lang
         with open(sp, "w", encoding="utf-8") as f:
             json.dump(script, f, ensure_ascii=False, indent=2)
     with open(sp, encoding="utf-8") as f:
         script = json.load(f)
     beats = script["beats"]
-    log(f"腳本：{len(beats)} 段，旁白 {sum(len(b['narration']) for b in beats)} 字；標題「{script['youtube']['title']}」")
+    lang = script.get("lang", "zh")  # 舊的中文片沒有 lang 欄位
+    L = LANGS[lang]
+    unit = "個英文字" if lang == "en" else "字"
+    log(f"腳本：{len(beats)} 段，旁白 {sum(_size(b['narration'], lang) for b in beats)} {unit}；標題「{script['youtube']['title']}」")
 
     # 2–4. 本機生成（拿工作室鎖、卸載 9b、開 ComfyUI）
     names = [f"b{i:02d}" for i in range(len(beats))]
@@ -103,7 +129,8 @@ def make(topic, seconds=40, day=None):
             if need_music:
                 studio.music(script["music"]["tags"], script["music"]["bpm"], seconds + 5, stage_rel, work, log)
             if need_vo:
-                studio.voice(need_vo, assets, work, log)
+                studio.voice(need_vo, assets, work, log, speaker=L["speaker"], instruct=L["instruct"],
+                             language=L["tts_lang"])
     _collect(stage, assets, "img")
     _collect(stage, assets, "music")
     missing = [p for p in img_paths + vo_paths if not os.path.exists(p)]
@@ -111,7 +138,12 @@ def make(topic, seconds=40, day=None):
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
 
     # 5. 合成
-    final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log)
+    final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log, lang=lang)
+    if lang == "en" and all(b.get("narration_zh") for b in beats):
+        # 繁中「可選字幕」：同一套時間軸，上傳時另外加成 YouTube 字幕軌（不燒進畫面）
+        zh_timing = [(t0_, vsec, b["narration_zh"]) for (t0_, vsec, _), b in zip(timing, beats)]
+        n_zh = assemble.build_srt(zh_timing, os.path.join(work, "subs.zh-Hant.srt"), lang="zh")
+        log(f"繁中可選字幕 {n_zh} 句（工作檔/subs.zh-Hant.srt）")
 
     # 6. 出處紀錄
     prov = []
@@ -120,7 +152,7 @@ def make(topic, seconds=40, day=None):
                      "license": "Apache-2.0", "prompt": f"{STYLE}, {b['visual']}", "seed": 1000 + i})
     for p in vo_paths:
         prov.append({"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice",
-                     "license": "Apache-2.0", "speaker": "Serena"})
+                     "license": "Apache-2.0", "speaker": L["speaker"]})
     if os.path.exists(music_path):
         prov.append({"file": os.path.relpath(music_path, ep), "kind": "music", "model": "ace-step-1.5",
                      "license": "MIT", "tags": script["music"]["tags"]})
@@ -135,7 +167,8 @@ def make(topic, seconds=40, day=None):
     # 不管畫面寫實或卡通。只有使用者自己拍的素材（未來的 own-footage 流程）才另外判斷。
     pub = {"youtube": {**script["youtube"], "categoryId": "27", "privacyStatus": "private",
                        "containsSyntheticMedia": True, "aiStyleRealistic": script["synthetic_realistic"],
-                       "selfDeclaredMadeForKids": False, "hasPaidProductPlacement": False},
+                       "selfDeclaredMadeForKids": False, "hasPaidProductPlacement": False,
+                       "defaultLanguage": L["yt_lang"], "defaultAudioLanguage": L["yt_lang"]},
            "instagram": script["instagram"], "sources": script["sources"]}
     pp = os.path.join(work, "publish.json")
     if os.path.exists(pp):  # 已經人工或大腦改過的文案要保留，不覆蓋
@@ -148,7 +181,7 @@ def make(topic, seconds=40, day=None):
     _write_copy(ep, script, pub)
 
     # 8. 品管
-    results = qc.run(ep, work, script, prov)
+    results = qc.run(ep, work, script, prov, lang=lang)
     with open(os.path.join(work, "qc.json"), "w", encoding="utf-8") as f:
         json.dump([{"check": c, "ok": ok, "detail": d} for c, ok, d in results], f, ensure_ascii=False, indent=2)
     for c, ok, d in results:

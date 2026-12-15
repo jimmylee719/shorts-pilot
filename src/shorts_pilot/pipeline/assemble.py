@@ -11,7 +11,8 @@ from .. import fonts
 W, H, FPS = 1080, 1920, 30
 GAP = 0.25          # 每段旁白後的停頓（秒）
 TAIL = 0.8          # 最後一段多留的時間
-SUB_MAX = 12        # 每句字幕最多幾個字（直式一行放得下）
+SUB_MAX = 12        # 中文：每句字幕最多幾個字（直式一行放得下）
+SUB_MAX_EN = 26     # 英文：每句字幕最多幾個字元（約 3–5 個字，短影音常見的跳字幕節奏）
 FF = os.path.join(FFMPEG_FULL, "ffmpeg")
 FP = os.path.join(FFMPEG_FULL, "ffprobe")
 
@@ -51,8 +52,33 @@ def segment(img, seconds, motion, out, log_path):
          "-crf", "18", "-r", str(FPS), out], log_path)
 
 
-def split_subs(text):
-    """依標點切句、去掉句尾標點；超過 SUB_MAX 字平均切開。"""
+def split_subs_en(text):
+    """英文：先依句讀切，再按字組成 ≤SUB_MAX_EN 字元的短句；保留撇號（don't）。"""
+    out = []
+    text = re.sub(r"\s*[—–]\s*", ", ", text.strip())
+    for p in re.split(r"(?<=[.!?;:,])\s+", text):
+        cur = ""
+        for w in p.split():
+            w2 = w.strip(".,!?;:—\"“”")
+            if not w2:
+                continue
+            if cur and len(cur) + 1 + len(w2) > SUB_MAX_EN:
+                out.append(cur)
+                cur = w2
+            else:
+                cur = f"{cur} {w2}".strip()
+        if cur:
+            if out and len(cur) <= 6 and len(out[-1]) + 1 + len(cur) <= SUB_MAX_EN + 4:
+                out[-1] += " " + cur  # 只剩一個短字就併回上一句，避免單字閃一下
+            else:
+                out.append(cur)
+    return out
+
+
+def split_subs(text, lang="zh"):
+    """依標點切句、去掉句尾標點；超過 SUB_MAX 字平均切開。英文改用 split_subs_en。"""
+    if lang == "en":
+        return split_subs_en(text)
     parts = [p.strip() for p in re.split(r"[，。！？、；：,.!?;:…—「」『』（）()\"]+", text) if p.strip()]
     out = []
     for p in parts:
@@ -67,11 +93,11 @@ def _ts(t):
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
-def build_srt(beats_timing, path):
+def build_srt(beats_timing, path, lang="zh"):
     """beats_timing: [(start, voice_seconds, narration)]。字幕時間依字數比例分配在該段旁白內。"""
     lines, idx = [], 1
     for start, vsec, text in beats_timing:
-        chunks = split_subs(text)
+        chunks = split_subs(text, lang)
         total = sum(len(c) for c in chunks) or 1
         t = start
         for c in chunks:
@@ -128,7 +154,7 @@ def burn_subs(src, srt, dst, work, flog):
          "-c:a", "copy", "-movflags", "+faststart", dst], flog)
 
 
-def assemble(ep, workdir, beats, images, voices, music_path, log):
+def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh"):
     """beats：script 的 beats；images、voices：每段對應的檔案路徑。成品與封面放 ep，中間檔放 workdir。"""
     work = os.path.join(workdir, "build")
     os.makedirs(work, exist_ok=True)
@@ -180,7 +206,7 @@ def assemble(ep, workdir, beats, images, voices, music_path, log):
          "-shortest", "-movflags", "+faststart", nosub], flog)
 
     srt = os.path.join(workdir, "subs.srt")
-    n = build_srt(timing, srt)
+    n = build_srt(timing, srt, lang)
     log(f"字幕 {n} 句")
     final = os.path.join(ep, "final_9x16.mp4")
     burn_subs(nosub, srt, final, work, flog)

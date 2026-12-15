@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shorts-pilot script v1 (English channel)",
+  "type": "object",
+  "required": [
+    "topic",
+    "hook",
+    "beats",
+    "music",
+    "youtube",
+    "instagram",
+    "sources",
+    "synthetic_realistic"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "topic": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100
+    },
+    "hook": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 140,
+      "description": "Opening line (also the start of beat 1 narration)"
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "narration",
+          "narration_zh",
+          "visual"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "narration": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 240,
+            "description": "English narration for this beat"
+          },
+          "visual": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 400,
+            "description": "給生圖模型的英文畫面描述，直式構圖、不含文字"
+          },
+          "motion": {
+            "enum": [
+              "zoom_in",
+              "zoom_out",
+              "pan_left",
+              "pan_right",
+              "pan_up",
+              "pan_down"
+            ]
+          },
+          "narration_zh": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120,
+            "description": "Traditional Chinese (Taiwan) translation of narration, for the optional zh-Hant caption track"
+          }
+        }
+      }
+    },
+    "music": {
+      "type": "object",
+      "required": [
+        "tags",
+        "bpm"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tags": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "英文曲風描述，不能提歌手或曲名"
+        },
+        "bpm": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 160
+        }
+      }
+    },
+    "youtube": {
+      "type": "object",
+      "required": [
+        "title",
+        "description",
+        "tags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4500
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "maxItems": 15
+        }
+      }
+    },
+    "instagram": {
+      "type": "object",
+      "required": [
+        "caption",
+        "hashtags"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#\\S+$"
+          },
+          "maxItems": 5
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "claim",
+          "url"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          }
+        }
+      }
+    },
+    "synthetic_realistic": {
+      "type": "boolean",
+      "description": "畫面是否會被誤認為真實拍攝（YouTube containsSyntheticMedia）"
+    }
+  }
+}

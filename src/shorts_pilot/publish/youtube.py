@@ -125,7 +125,8 @@ def _body(pub, publish_at=None):
         status["publishAt"] = publish_at
     return {"snippet": {"title": title, "description": y["description"], "tags": tags,
                         "categoryId": y.get("categoryId", "27"),
-                        "defaultLanguage": "zh-Hant", "defaultAudioLanguage": "zh-Hant"},
+                        "defaultLanguage": y.get("defaultLanguage", "zh-Hant"),
+                        "defaultAudioLanguage": y.get("defaultAudioLanguage", "zh-Hant")},
             "status": status,
             "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(y["hasPaidProductPlacement"])}}
 
@@ -177,12 +178,36 @@ def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
         except HttpError as e:
             thumb = f"失敗：HTTP {e.resp.status} {e._get_reason()}（自訂縮圖要先完成頻道手機驗證）"
     log(f"  封面：{thumb}")
+    caps = add_captions(yt, vid, work, log)
     rec = verify(vid, yt)
-    rec.update({"channel": me, "channel_code": channel, "thumbnail": thumb, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
+    rec.update({"channel": me, "channel_code": channel, "thumbnail": thumb, "captions": caps, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
                 "url": f"https://youtube.com/shorts/{vid}"})
     with open(done, "w", encoding="utf-8") as f:
         json.dump(rec, f, ensure_ascii=False, indent=2)
     return rec
+
+
+CAPTION_TRACKS = [("subs.zh-Hant.srt", "zh-Hant", "繁體中文")]
+
+
+def add_captions(yt, vid, work, log=print):
+    """把「可選字幕」上傳成 YouTube 字幕軌（觀眾自己切換，不燒在畫面上）。每軌約 400 單位配額。"""
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
+    done = []
+    for fname, lang, name in CAPTION_TRACKS:
+        path = os.path.join(work, fname)
+        if not os.path.exists(path):
+            continue
+        try:
+            r = yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": lang, "name": name}},
+                                     media_body=MediaFileUpload(path, mimetype="application/octet-stream")).execute()
+            done.append({"language": lang, "id": r["id"]})
+            log(f"  字幕軌：{name}（{lang}）已加上")
+        except HttpError as e:
+            log(f"  字幕軌 {name} 失敗：HTTP {e.resp.status} {e._get_reason()}")
+            done.append({"language": lang, "error": e.resp.status})
+    return done
 
 
 def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
