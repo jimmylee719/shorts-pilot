@@ -12,4 +12,5 @@ def test_split_subs_en_short_lines():
 
 def test_norm_en_numbers_and_contractions():
     assert _diffs(_norm_en("It's three times faster."), _norm_en("Its 3 times faster")) == []
-    assert _diffs(_norm_en("hunters chase prey"), _norm_en("hunters chase pray")) == [(["prey"], ["pray"])]
+    assert _diffs(_norm_en("kittens knead their mom"), _norm_en("kittens need there mom")) == []
+    assert _diffs(_norm_en("helps the milk flow"), _norm_en("P-huh. helps the milk flow")) != []

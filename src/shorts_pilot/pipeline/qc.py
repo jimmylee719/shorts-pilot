@@ -13,6 +13,10 @@ BANNED = ["保證", "穩賺", "必漲", "根治", "神藥", "100%有效", "一�
 BANNED_EN = ["guaranteed", "miracle", "cure", "100% effective", "you won't believe", "shocking", "doctors hate"]
 NUM = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
        "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "twenty": "20", "hundred": "100"}
+# 同音字：聽寫分不出來，不算唸錯（例如 knead／need）。遇到新的同音字誤判就加在這裡。
+HOMOPHONES = {"knead": "need", "kneads": "needs", "kneaded": "needed", "kneading": "needing", "prey": "pray",
+              "paws": "pause", "tail": "tale", "tails": "tales", "whiskers": "whiskers", "purr": "per",
+              "mewing": "mewing", "meow": "meow", "their": "there", "theyre": "there", "your": "youre"}
 
 
 def _probe(path):
@@ -52,7 +56,7 @@ def _norm(t):
 def _norm_en(t):
     """英文比對用：小寫、去標點、數字字統一成阿拉伯數字、縮寫拆開不影響（it's → its 兩邊一樣處理）。"""
     words = re.sub(r"[^a-z0-9' ]", " ", t.lower().replace("’", "'")).replace("'", "").split()
-    return [NUM.get(w, w) for w in words]
+    return [HOMOPHONES.get(w, w) for w in (NUM.get(w, w) for w in words)]
 
 
 def _diffs(a, b):

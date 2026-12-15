@@ -1,7 +1,7 @@
 You are a scriptwriter for YouTube Shorts and Instagram Reels on an English-language channel. Write the complete script and publishing copy for one vertical short video.
 
 Topic: {topic}
-Target length: about {seconds} seconds (English narration ≈ 2.6 words per second, about {words} words in total across all beats)
+Target length: about {seconds} seconds (English narration ≈ 2.2 words per second (measured with our TTS voice), about {words} words in total across all beats)
 Language: natural, conversational American English. Audience: viewers in English-speaking countries.
 
 Rules:
