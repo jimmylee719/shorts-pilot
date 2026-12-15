@@ -51,7 +51,7 @@ def _write_copy(ep, script, pub):
              "", "標籤：" + "、".join(y["tags"]), "", "## Instagram Reels", ig["caption"], "",
              " ".join(ig["hashtags"]), "", "## 資料來源"]
     lines += [f"- {s['claim']}：{s['url']}" for s in pub["sources"]]
-    lines += ["", f"AI 生成內容標示：{'要勾（畫面像真的）' if y['containsSyntheticMedia'] else '不用勾'}"]
+    lines += ["", f"AI 生成內容標示：{'已標示（變造或合成內容：是）' if y['containsSyntheticMedia'] else '未標示'}"]
     with open(os.path.join(ep, "文案.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -130,9 +130,11 @@ def make(topic, seconds=40):
         json.dump({"topic": topic, "created": dt.datetime.now().isoformat(timespec="seconds"),
                    "assets": prov, "brain": "claude-code"}, f, ensure_ascii=False, indent=2)
 
-    # 7. 發佈資料（P1 才會真的用）
+    # 7. 發佈資料
+    # AI 標示政策（2026-12-15 使用者決定）：這條流水線做的片全部是 AI 生成，一律標示「變造或合成內容」，
+    # 不管畫面寫實或卡通。只有使用者自己拍的素材（未來的 own-footage 流程）才另外判斷。
     pub = {"youtube": {**script["youtube"], "categoryId": "27", "privacyStatus": "private",
-                       "containsSyntheticMedia": script["synthetic_realistic"],
+                       "containsSyntheticMedia": True, "aiStyleRealistic": script["synthetic_realistic"],
                        "selfDeclaredMadeForKids": False, "hasPaidProductPlacement": False},
            "instagram": script["instagram"], "sources": script["sources"]}
     with open(os.path.join(work, "publish.json"), "w", encoding="utf-8") as f:
