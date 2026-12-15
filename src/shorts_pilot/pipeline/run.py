@@ -20,10 +20,10 @@ def _slug(topic):
     return s[:20] or "untitled"
 
 
-def _episode_dir(topic):
+def _episode_dir(topic, day=None):
     """社群經營/YYYY-MM-DD/主題/：最上層放成品與文案，素材/ 放圖音，工作檔/ 放流水線的紀錄。
-    同一天同主題沿用同一個資料夾（可以接著做）。"""
-    day = f"{dt.date.today():%Y-%m-%d}"
+    同一天同主題沿用同一個資料夾（可以接著做）；day 給了就接著做那天的（例如重做配音）。"""
+    day = day or f"{dt.date.today():%Y-%m-%d}"
     ep = os.path.join(SOCIAL_HOME, day, _slug(topic))
     assets, work = os.path.join(ep, "素材"), os.path.join(ep, "工作檔")
     stage = os.path.join(STAGING, f"{day}_{_slug(topic)}")
@@ -56,8 +56,8 @@ def _write_copy(ep, script, pub):
         f.write("\n".join(lines) + "\n")
 
 
-def make(topic, seconds=40):
-    ep, assets, work, stage, stage_rel = _episode_dir(topic)
+def make(topic, seconds=40, day=None):
+    ep, assets, work, stage, stage_rel = _episode_dir(topic, day)
     logf = open(os.path.join(work, "run.log"), "a", encoding="utf-8")
 
     def log(msg):
@@ -137,8 +137,14 @@ def make(topic, seconds=40):
                        "containsSyntheticMedia": True, "aiStyleRealistic": script["synthetic_realistic"],
                        "selfDeclaredMadeForKids": False, "hasPaidProductPlacement": False},
            "instagram": script["instagram"], "sources": script["sources"]}
-    with open(os.path.join(work, "publish.json"), "w", encoding="utf-8") as f:
-        json.dump(pub, f, ensure_ascii=False, indent=2)
+    pp = os.path.join(work, "publish.json")
+    if os.path.exists(pp):  # 已經人工或大腦改過的文案要保留，不覆蓋
+        with open(pp, encoding="utf-8") as f:
+            pub = json.load(f)
+        log("發佈文字：沿用既有的 publish.json")
+    else:
+        with open(pp, "w", encoding="utf-8") as f:
+            json.dump(pub, f, ensure_ascii=False, indent=2)
     _write_copy(ep, script, pub)
 
     # 8. 品管

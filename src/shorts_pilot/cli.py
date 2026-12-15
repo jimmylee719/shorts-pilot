@@ -34,6 +34,7 @@ def main(argv=None):
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
+    p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
 
     if args.cmd == "doctor":
@@ -78,7 +79,7 @@ def main(argv=None):
         return 0
     if args.cmd == "make":
         from .pipeline.run import make
-        return make(args.topic, seconds=args.seconds)
+        return make(args.topic, seconds=args.seconds, day=args.day)
     return 2
 
 

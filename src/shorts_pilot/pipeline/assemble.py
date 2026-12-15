@@ -138,7 +138,8 @@ def assemble(ep, workdir, beats, images, voices, music_path, log):
         vsec = duration(vo)
         seg_sec = vsec + (TAIL if i == len(beats) - 1 else GAP)
         seg = os.path.join(work, f"seg{i:02d}.mp4")
-        if not os.path.exists(seg):
+        # 快取的畫面片段長度要跟這次的旁白對得上（重做配音後長度會變），對不上就重做
+        if not os.path.exists(seg) or abs(duration(seg) - round(seg_sec * FPS) / FPS) > 0.05:
             segment(img, seg_sec, b.get("motion", "zoom_in" if i % 2 == 0 else "zoom_out"), seg, flog)
         timing.append((t, vsec, b["narration"]))
         segs.append((seg, vo, seg_sec))
