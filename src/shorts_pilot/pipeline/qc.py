@@ -127,8 +127,9 @@ def run(ep, work, script, provenance, lang="zh"):
     hit = [w for w in BANNED if w in text] + [w for w in BANNED_EN if w in text.lower()]
     res.append(("沒有誇大／禁用詞", not hit, "、".join(hit) or "無"))
     res.append(("事實類內容有附來源", True, f"{len(script['sources'])} 個來源"))
-    res.append(("AI 標示已決定（containsSyntheticMedia）", isinstance(script["synthetic_realistic"], bool),
-                str(script["synthetic_realistic"]).lower()))
+    # 上傳一律送 containsSyntheticMedia=True（見 run.py）；這裡顯示的是實際會送出的值
+    res.append(("AI 標示（變造或合成內容）", isinstance(script["synthetic_realistic"], bool),
+                f"上傳時標示：是；畫面寫實：{'是' if script['synthetic_realistic'] else '否'}"))
     ok, msg = asr_check(ep, work, script, lang)
     res.append(("配音逐段聽寫比對（抓唸錯字）", ok is not False, msg))
     return res
