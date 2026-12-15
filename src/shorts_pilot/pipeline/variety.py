@@ -164,4 +164,12 @@ def lint(script):
         warn.append(f"標題放了 {len(tags)} 個 hashtag（建議 ≤3）")
     if _title(script) and _title(script) in re.sub(r"[^\w\s]", "", hook).lower():
         warn.append("標題跟開頭一字不差，浪費一次吸引注意的機會")
+    # 以下三條整理自 yt-script／yt-shorts 技能（寫在 prompts/script*.md 的留住觀眾規則）
+    if re.search(r"\b(because|so that|which means)\b", first.lower()) or re.search(r"因為|所以", first):
+        warn.append("開頭第一句自己先給了答案（因為／所以），好奇心缺口被關掉")
+    last = script["beats"][-1]["narration"].strip()
+    if len(re.findall(r"[?？]", last)) > 1:
+        warn.append("結尾問了不只一個問題（只留一個請求）")
+    if re.search(r"(\.\.\.|…)\s*$", last):
+        warn.append("結尾用刪節號收尾，像沒講完（要停在一句完整的話）")
     return warn

@@ -16,6 +16,15 @@ Rules:
 8. YouTube title, description, tags and IG caption must follow the Viral Copy Playbook below (the playbook overrides your own habits). Everything in youtube and instagram is in English.
 9. synthetic_realistic: true if the visuals are photorealistic and could be mistaken for real footage; false for illustration, cartoon or obviously AI art.
 
+Retention rules (from the yt-script / yt-shorts / yt-retention skills; they apply to every video):
+A. The first 3 seconds do three jobs: confirm what the title promised, open a question the viewer cannot answer yet, and hint that the answer is coming. Before writing, silently draft five different hooks (each a different angle: surprising fact, "you've been misreading this", concrete number, a stake for the viewer or their pet, a "most people get this wrong" contrast), then keep the strongest one. A strong hook is concrete (a named thing or a real number from your sources), talks to "you", and does NOT answer itself: no "because" / "so that" in the hook. Its first sentence is at most 12 words (it must fit in the first 3 seconds).
+B. Beat 2 starts delivering immediately. No setup, no "let's find out", no "first, some background".
+C. Every beat adds one new thing (a reason, a twist, a proof). When the video moves to the next point, signpost it in a few words ("Reason two:", "But here's the catch:") so nobody feels lost; an unannounced topic change is where viewers leave.
+D. Deliver the payoff the hook promised clearly, and say it plainly, before the final beat; never hold the answer back to the last second.
+E. Loop: the last line should set up or echo the first line, so a replay feels natural. End on a complete line, not a trail-off ("...").
+F. One ask at most: either one comment question or nothing. Never two questions, never "like, subscribe and comment".
+G. Cut every word that does not move the viewer forward: no filler ("basically", "actually", "literally"), no vague hype ("amazing", "insane", "mind-blowing").
+
 Viral Copy Playbook:
 
 {playbook}

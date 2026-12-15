@@ -15,7 +15,7 @@ The brain must follow this when writing titles, descriptions, tags and IG captio
    - Evidence: 2026-12-15 research, 73 US Shorts ("cat facts", "why do cats", "animal facts"); only 9/73 titles were questions. "Why …" works as a statement without the question mark.
 2. **Use "you / your"** to put the viewer in the title.
 3. **One concrete hook word:** a number, a named breed/body part, or a surprising claim ("10x faster", "tail", "13-hour flight"). No vague adjectives.
-4. **Length:** 35–60 characters of title text; optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
+4. **Length:** 35–50 characters of title text (longer gets cut off on phones; the QC lint warns above 50); optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
    - Evidence: median title 46 characters; 31/73 had hashtags in the title, usually 1–3.
 5. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe".
 
@@ -60,4 +60,5 @@ The brain must follow this when writing titles, descriptions, tags and IG captio
 
 ## Changelog
 
+- 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).
 - 2026-12-15: First version. Research: 3 queries, 73 US Shorts (last 365 days, region US, language en). Non-English titles in the results (Indonesian, Hindi, Uzbek) were ignored for title rules.
