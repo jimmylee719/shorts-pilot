@@ -27,6 +27,10 @@ def main(argv=None):
     u.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
     v = ysub.add_parser("status", help="用 videos.list 查一支影片的實際狀態")
     v.add_argument("video_id")
+    r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
+    r.add_argument("query", nargs="+", help="關鍵字，可以給多個")
+    r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
+    r.add_argument("--region", default="TW")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
@@ -59,6 +63,16 @@ def main(argv=None):
                     return 1
                 print(_json.dumps(yt.upload(args.folder, args.publish_at, args.channel), ensure_ascii=False, indent=2))
         except yt.YouTubeError as e:
+            print("❌", e)
+            return 1
+        return 0
+    if args.cmd == "research":
+        from .publish.youtube import YouTubeError
+        from .research.viral import search
+        try:
+            for q in args.query:
+                search(q, days=args.days, region=args.region)
+        except YouTubeError as e:
             print("❌", e)
             return 1
         return 0

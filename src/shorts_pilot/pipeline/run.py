@@ -75,8 +75,10 @@ def make(topic, seconds=40):
         schema = load_schema("script.v1.json")
         with open(os.path.join(ROOT, "prompts", "script.md"), encoding="utf-8") as f:
             tpl = f.read()
+        with open(os.path.join(ROOT, "prompts", "copy-playbook.md"), encoding="utf-8") as f:
+            playbook = f.read()
         n = max(4, min(8, round(seconds / 6)))
-        prompt = tpl.format(topic=topic, seconds=seconds, chars=seconds * 4, beats_min=n - 1, beats_max=n + 1,
+        prompt = tpl.format(playbook=playbook, topic=topic, seconds=seconds, chars=seconds * 4, beats_min=n - 1, beats_max=n + 1,
                             schema=json.dumps(schema, ensure_ascii=False))
         script = ask_json(prompt, schema, log=log, purpose="script")
         with open(sp, "w", encoding="utf-8") as f:
