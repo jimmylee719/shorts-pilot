@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telegram 自由對話轉成的指令",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "reply"],
+  "properties": {
+    "action": {"enum": ["make", "review", "status", "quota", "doctor", "help", "none"]},
+    "topic": {"type": "string", "minLength": 3, "maxLength": 120},
+    "seconds": {"type": "integer", "minimum": 20, "maximum": 60},
+    "motion": {"enum": ["i2v", "kenburns"]},
+    "days": {"type": "integer", "minimum": 1, "maximum": 90},
+    "reply": {"type": "string", "minLength": 1, "maxLength": 600}
+  }
+}

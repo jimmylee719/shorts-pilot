@@ -75,6 +75,14 @@ def run():
                "YouTube 測試頻道還沒授權（選用）→ shorts-pilot auth youtube --channel test", True)
     except (OSError, subprocess.TimeoutExpired):
         pass
+    try:  # 選用：Telegram 窗口（只看鑰匙圈有沒有這兩項，不讀內容）
+        have = [subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", k],
+                               capture_output=True, timeout=5).returncode == 0
+                for k in ("telegram_bot_token", "telegram_chat_id")]
+        _check("Telegram 窗口已設定" if all(have) else
+               "Telegram 窗口還沒設定（選用）→ shorts-pilot auth telegram", True)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     bad = results.count(False)
     print(f"\n{len(results) - bad}/{len(results)} 項通過")
     return 0 if bad == 0 else 1

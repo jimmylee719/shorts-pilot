@@ -12,7 +12,7 @@ def main(argv=None):
     sub.add_parser("doctor", help="檢查這台 Mac 的環境（全部 ✅ 才能用）")
     sub.add_parser("fonts", help="下載字幕字型 Noto Sans TC（OFL，可商用）")
     a = sub.add_parser("auth", help="授權平台帳號（瀏覽器登入，token 存鑰匙圈）")
-    a.add_argument("platform", choices=["youtube", "instagram"])
+    a.add_argument("platform", choices=["youtube", "instagram", "telegram"])
     a.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
     a.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
@@ -46,6 +46,7 @@ def main(argv=None):
     rv = sub.add_parser("review", help="週檢討：倍數（贏過頻道中位數幾倍）、留存曲線、依格式／畫風分組（只讀）")
     rv.add_argument("--days", type=int, default=7)
     rv.add_argument("--channel", default="test")
+    sub.add_parser("bot", help="啟動 Telegram 窗口（在手機上交辦、收成品；只回應登記過的你）")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
@@ -63,6 +64,12 @@ def main(argv=None):
         from .fonts import install
         install()
         return 0
+    if args.cmd == "auth" and args.platform == "telegram":
+        from .bot.setup import auth as tg_auth
+        return tg_auth()
+    if args.cmd == "bot":
+        from .bot.server import main as bot_main
+        return bot_main()
     if args.cmd == "instagram" or (args.cmd == "auth" and args.platform == "instagram"):
         import json as _json
         from .publish import instagram as ig

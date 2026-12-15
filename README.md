@@ -2,7 +2,7 @@
 
 在自己的 Mac 上自動經營 YouTube Shorts 的開源系統。給一個主題，系統會在本機完成腳本、生圖、AI 動態畫面、配音、配樂、剪接、字幕，通過自動品管後上傳到 YouTube，再用官方數據每週檢討、調整下一支片。
 
-> **狀態（2026-12-15）：** 做片、品管、上傳、AI 標示、每週檢討都能用；夜間自動排程和 Telegram 通知開發中。目前只做 YouTube（英文頻道為主），IG 暫停。
+> **狀態（2026-12-15）：** 做片、品管、上傳、AI 標示、每週檢討都能用；Telegram 窗口（手機交辦、傳回成品）程式完成待實測；夜間自動排程開發中。目前只做 YouTube（英文頻道為主），IG 暫停。
 >
 > - **安裝與設定（從零開始照做）：** [docs/安裝與設定教學.md](docs/安裝與設定教學.md)
 > - **用到的工具、模型、授權、裝好沒有：** [docs/工具與技能清單.md](docs/工具與技能清單.md)
@@ -63,6 +63,7 @@
 .venv/bin/shorts-pilot youtube upload <作品資料夾>               # 品管全過才上傳（預設私人）
 .venv/bin/shorts-pilot review --days 7                          # 每週檢討
 .venv/bin/shorts-pilot quota                                    # 今天用了多少 API 配額
+.venv/bin/shorts-pilot bot                                      # Telegram 窗口（先 auth telegram；背景服務用 scripts/install-bot-service.sh）
 ```
 
 做好的片放在 `~/Desktop/社群經營/<日期>/<主題>/`：成品 mp4、`文案.md`、`工作檔/`（腳本、品管結果、上傳紀錄）、`素材/`。

@@ -1,0 +1,355 @@
+"""Telegram 窗口：在手機上直接交辦，做好的片傳回來。
+
+- 只回應鑰匙圈裡登記的那一個聊天（你自己）；其他人傳來的訊息一律不理，只記一行紀錄。
+- 指令直接對應 shorts-pilot 的現有功能；打字說的話交給 Claude 判斷要做哪一件，先給你按鈕確認才開始。
+- 這個 Claude 不能用任何工具，只能從固定的幾個動作裡選一個，所以改不了程式、刪不了檔。
+- 不會上傳任何東西：測試期間上傳仍由你自己下指令。
+"""
+import datetime as dt
+import glob
+import json
+import os
+import queue
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+import uuid
+
+from .. import secrets
+from ..paths import DATA, SOCIAL_HOME
+from .telegram import CHAT_KEY, Bot, TelegramError
+
+LOG = os.path.join(DATA, "bot.log")
+PY = [sys.executable, "-m", "shorts_pilot.cli"]
+DONE_RE = re.compile(r"成品：(?P<path>.+?\.mp4)（品管 (?P<ok>\d+)/(?P<all>\d+) 通過）")
+
+HELP = """我是 shorts-pilot 的窗口。可以這樣用：
+
+/make 主題 — 做一支片（AI 圖生影片，約 1 小時）
+/fast 主題 — 做一支片（圖片推鏡，比較快）
+/status — 現在在做什麼、排隊中有幾支
+/cancel — 停掉正在做的那支
+/review — 這週的檢討（最近 7 天）
+/quota — 今天 YouTube 配額用了多少
+/doctor — 環境檢查
+
+也可以直接打字，例如「做一支貓為什麼怕小黃瓜的片，快一點的那種」。我會先回你要做什麼，按「開始」才會動。
+做好會把成品、文案和品管結果傳給你。測試期間不會自動上傳。"""
+
+
+def log(msg):
+    os.makedirs(DATA, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
+
+
+def parse_command(text):
+    """'/make 主題' → ('make', '主題')；不是指令回傳 (None, 原文)。"""
+    text = (text or "").strip()
+    if not text.startswith("/"):
+        return None, text
+    head, _, rest = text.partition(" ")
+    return head[1:].split("@")[0].lower(), rest.strip()
+
+
+def parse_done(log_text):
+    """從 make 的輸出找最後一行「成品：…（品管 x/y 通過）」。"""
+    found = None
+    for m in DONE_RE.finditer(log_text or ""):
+        found = {"path": m["path"].strip(), "ok": int(m["ok"]), "all": int(m["all"])}
+    return found
+
+
+def qc_summary(ep):
+    """讀 工作檔/qc.json，回傳 (沒過的項目, 總數)。"""
+    try:
+        with open(os.path.join(ep, "工作檔", "qc.json"), encoding="utf-8") as f:
+            items = json.load(f)
+    except (OSError, ValueError):
+        return None, 0
+    return [f"❌ {x['check']}：{x['detail']}" for x in items if not x["ok"]], len(items)
+
+
+def intent_prompt(text):
+    return f"""你是 shorts-pilot（YouTube Shorts 自動製作系統）的 Telegram 窗口。把使用者的一句話轉成一個動作。
+
+可用的動作：
+- make：做一支新片。topic 寫成清楚的影片主題（使用者用中文講也照他的意思寫，系統會自己處理語言）；
+  說「快」「簡單」「圖片就好」用 motion=kenburns，否則不填；有說長度才填 seconds（20–60）。
+- review：看週檢討；有說天數才填 days。
+- status：問現在在做什麼、進度、排隊。
+- quota：問 YouTube 配額。
+- doctor：問環境、哪裡壞了、能不能跑。
+- help：問怎麼用。
+- none：其他所有事情，包括要改程式、改規則、改設定、上傳、刪影片、改影片設定。這些窗口不能做，
+  reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題，reply 簡短回答。
+
+reply 用繁體中文、一兩句話，說你理解要做什麼。不要承諾做不到的事。
+
+使用者說：{text}"""
+
+
+class Job:
+    def __init__(self, kind, topic=None, motion=None, seconds=None, days=None):
+        self.id = uuid.uuid4().hex[:6]
+        self.kind, self.topic, self.motion, self.seconds, self.days = kind, topic, motion, seconds, days
+        self.proc, self.started, self.logpath, self.cancelled = None, None, None, False
+
+    def label(self):
+        if self.kind == "make":
+            return f"「{self.topic}」" + ("（推鏡）" if self.motion == "kenburns" else "")
+        return self.kind
+
+    def argv(self):
+        if self.kind == "make":
+            a = ["make", self.topic]
+            if self.motion:
+                a += ["--motion", self.motion]
+            if self.seconds:
+                a += ["--seconds", str(self.seconds)]
+            return a
+        if self.kind == "review":
+            return ["review", "--days", str(self.days or 7)]
+        return [self.kind]
+
+
+class Server:
+    def __init__(self, bot=None, chat_id=None):
+        self.bot = bot or Bot()
+        cid = chat_id or secrets.get(CHAT_KEY)
+        if not cid:
+            raise TelegramError("鑰匙圈裡沒有你的聊天 ID：先執行 shorts-pilot auth telegram")
+        self.chat = int(cid)
+        self.jobs = queue.Queue()      # 做片排隊，一次只做一支（16GB 一次只能跑一個生成）
+        self.current = None
+        self.pending = {}              # 等你按「開始」的動作
+        self.offset = None
+
+    # ---------- 收訊息 ----------
+    def run_forever(self):
+        log("窗口啟動")
+        threading.Thread(target=self._worker, daemon=True).start()
+        self.say("✅ shorts-pilot 窗口上線了。打 /help 看怎麼用。")
+        while True:
+            try:
+                for u in self.bot.updates(self.offset):
+                    self.offset = u["update_id"] + 1
+                    try:
+                        self.handle(u)
+                    except Exception as e:  # 一則訊息出錯不能讓整個窗口停掉
+                        log(f"處理訊息出錯：{type(e).__name__}: {e}")
+                        self.say(f"⚠️ 處理這則訊息時出錯：{e}")
+            except TelegramError as e:
+                log(str(e))
+                time.sleep(10)
+
+    def say(self, text, buttons=None):
+        try:
+            return self.bot.send(self.chat, text, buttons)
+        except TelegramError as e:
+            log(f"傳訊息失敗：{e}")
+
+    def handle(self, u):
+        if "callback_query" in u:
+            q = u["callback_query"]
+            if q.get("from", {}).get("id") != self.chat:
+                return log(f"忽略陌生人的按鈕 {q.get('from', {}).get('id')}")
+            self.bot.answer(q["id"])
+            if q.get("message"):
+                self.bot.clear_buttons(self.chat, q["message"]["message_id"])
+            return self.on_button(q.get("data", ""))
+        msg = u.get("message") or {}
+        if msg.get("chat", {}).get("id") != self.chat:
+            return log(f"忽略陌生聊天 {msg.get('chat', {}).get('id')}")
+        text = msg.get("text")
+        if not text:
+            return self.say("目前只看得懂文字。")
+        cmd, arg = parse_command(text)
+        if cmd is None:
+            return self.on_text(text)
+        return self.on_command(cmd, arg)
+
+    def on_command(self, cmd, arg):
+        if cmd in ("start", "help"):
+            return self.say(HELP)
+        if cmd in ("make", "fast"):
+            if len(arg) < 3:
+                return self.say(f"要給主題，例如：/{cmd} 為什麼貓咪喜歡紙箱")
+            return self.enqueue(Job("make", arg, "kenburns" if cmd == "fast" else None))
+        if cmd == "status":
+            return self.say(self.status())
+        if cmd == "cancel":
+            return self.cancel()
+        if cmd == "review":
+            return self.run_side(Job("review", days=int(arg) if arg.isdigit() else 7))
+        if cmd in ("quota", "doctor"):
+            return self.run_side(Job(cmd))
+        return self.say("沒有這個指令。打 /help 看可以用哪些。")
+
+    def on_text(self, text):
+        from ..providers.brain import BrainError, ask_json, load_schema
+        try:
+            it = ask_json(intent_prompt(text), load_schema("bot_intent.v1.json"), retries=1, timeout=120,
+                          model="sonnet", purpose="bot-intent")
+        except BrainError as e:
+            return self.say(f"⚠️ Claude 沒有回應：{e}\n可以改用指令，打 /help 看。")
+        act = it["action"]
+        if act == "make" and not it.get("topic"):
+            act = "none"
+        if act == "help":
+            return self.say(HELP)
+        if act == "status":
+            return self.say(self.status())
+        if act == "none":
+            return self.say(it["reply"])
+        key = uuid.uuid4().hex[:8]
+        self.pending[key] = Job(act, it.get("topic"), it.get("motion"), it.get("seconds"), it.get("days"))
+        return self.say(it["reply"], buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
+
+    def on_button(self, data):
+        op, _, key = data.partition(":")
+        job = self.pending.pop(key, None)
+        if not job:
+            return self.say("這個按鈕已經過期了。")
+        if op != "go":
+            return self.say("好，不做。")
+        if job.kind == "make":
+            return self.enqueue(job)
+        return self.run_side(job)
+
+    # ---------- 工作 ----------
+    def enqueue(self, job):
+        ahead = self.jobs.qsize() + (1 if self.current else 0)
+        self.jobs.put(job)
+        self.say(f"收到，排進佇列：{job.label()}" + (f"（前面還有 {ahead} 支）" if ahead else "，馬上開始。"))
+
+    def status(self):
+        lines = []
+        if self.current:
+            mins = (time.time() - self.current.started) / 60
+            lines.append(f"正在做：{self.current.label()}，已經 {mins:.0f} 分鐘")
+            last = _tail(self.current.logpath)
+            if last:
+                lines.append(f"最新進度：{last}")
+        else:
+            lines.append("現在沒有在做片。")
+        waiting = [j.label() for j in list(self.jobs.queue)]
+        if waiting:
+            lines.append("排隊中：" + "、".join(waiting))
+        return "\n".join(lines)
+
+    def cancel(self):
+        j = self.current
+        if not j or not j.proc or j.proc.poll() is not None:
+            return self.say("現在沒有在做片。")
+        j.cancelled = True
+        j.proc.send_signal(signal.SIGINT)  # 用 Ctrl-C 的方式停，讓流水線收尾（釋放 ComfyUI、studio.lock）
+        self.say(f"正在停 {j.label()}…已經做好的步驟會保留，之後用同主題再做一次會接著做。")
+
+    def _spawn(self, job):
+        os.makedirs(os.path.join(DATA, "bot-jobs"), exist_ok=True)
+        job.logpath = os.path.join(DATA, "bot-jobs", f"{dt.datetime.now():%Y%m%d-%H%M%S}-{job.id}.log")
+        job.started = time.time()
+        with open(job.logpath, "w", encoding="utf-8") as out:
+            job.proc = subprocess.Popen(PY + job.argv(), stdout=out, stderr=subprocess.STDOUT,
+                                        stdin=subprocess.DEVNULL, text=True)
+            code = job.proc.wait()
+        with open(job.logpath, encoding="utf-8") as f:
+            return code, f.read()
+
+    def _worker(self):
+        while True:
+            job = self.jobs.get()
+            self.current = job
+            self.say(f"🎬 開始做 {job.label()}")
+            log(f"開始 {job.label()}")
+            try:
+                code, out = self._spawn(job)
+                self.deliver(job, code, out)
+            except Exception as e:
+                log(f"工作出錯：{type(e).__name__}: {e}")
+                self.say(f"⚠️ {job.label()} 出錯：{e}")
+            finally:
+                self.current = None
+
+    def run_side(self, job):
+        """不用生成的工作（檢討、配額、環境檢查）不排隊，另開一條執行。"""
+        def go():
+            code, out = self._spawn(job)
+            self.deliver(job, code, out)
+        self.say(f"⏳ 執行 {job.kind}…")
+        threading.Thread(target=go, daemon=True).start()
+
+    # ---------- 回報 ----------
+    def deliver(self, job, code, out):
+        if job.kind == "make":
+            return self.deliver_make(job, code, out)
+        if job.kind == "review":
+            path = _newest(os.path.join(SOCIAL_HOME, "週檢討", "*.md"))
+            if code != 0 or not path:
+                return self.say("⚠️ 週檢討沒做成：\n" + _last_lines(out, 15))
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            m = re.search(r"## 這週的結論\n(.*?)(\n## |\Z)", text, re.S)
+            self.say("📊 這週的結論\n" + (m.group(1).strip() if m else _last_lines(text, 12)))
+            try:
+                self.bot.send_document(self.chat, path, "完整週檢討")
+            except TelegramError as e:
+                self.say(f"週檢討檔案傳不上來：{e}\n位置：{path}")
+            return
+        self.say(("" if code == 0 else "⚠️ ") + _last_lines(out, 40))
+
+    def deliver_make(self, job, code, out):
+        done = parse_done(out)
+        if job.cancelled:
+            return self.say(f"⏹ 已停止 {job.label()}。")
+        if not done or not os.path.exists(done["path"]):
+            return self.say(f"⚠️ {job.label()} 沒有做出成品（結束代碼 {code}）。最後的紀錄：\n" + _last_lines(out, 15))
+        ep = os.path.dirname(done["path"])
+        bad, total = qc_summary(ep)
+        mins = (time.time() - job.started) / 60
+        head = (f"✅ {job.label()} 做好了，品管 {done['ok']}/{done['all']} 全過" if done["ok"] == done["all"]
+                else f"⚠️ {job.label()} 做好了，但品管 {done['ok']}/{done['all']}，沒過的不能上傳")
+        caption = f"{head}（{mins:.0f} 分鐘）"
+        try:
+            self.bot.send_video(self.chat, done["path"], caption)
+        except TelegramError as e:
+            self.say(f"{caption}\n影片傳不上來：{e}\n位置：{done['path']}")
+        if bad:
+            self.say("沒過的項目：\n" + "\n".join(bad))
+        copy = os.path.join(ep, "文案.md")
+        if os.path.exists(copy):
+            with open(copy, encoding="utf-8") as f:
+                self.say("📝 文案\n\n" + f.read())
+        self.say(f"成品在 Mac mini：{ep}\n測試期間不會自動上傳。")
+
+
+def _tail(path):
+    if not path or not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        lines = [x.strip() for x in f.readlines() if x.strip()]
+    return lines[-1][:200] if lines else ""
+
+
+def _last_lines(text, n):
+    lines = [x for x in (text or "").splitlines() if x.strip()]
+    return "\n".join(lines[-n:]) or "（沒有輸出）"
+
+
+def _newest(pattern):
+    files = glob.glob(pattern)
+    return max(files, key=os.path.getmtime) if files else None
+
+
+def main():
+    try:
+        Server().run_forever()
+    except TelegramError as e:
+        print("❌", e)
+        return 1
+    except KeyboardInterrupt:
+        return 0
