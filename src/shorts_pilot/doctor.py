@@ -22,6 +22,15 @@ def run():
         ("ComfyUI Python", "comfyui/.venv/bin/python"),
         ("中文配音環境 tts-zh-env", "tts-zh-env/bin/python"),
         ("中文配音模型 Qwen3-TTS", "models-tts-zh/Qwen3-TTS-12Hz-1.7B-CustomVoice/model.safetensors"),
+        ("圖生影片腳本 gen-wan-i2v.py", "scripts/gen-wan-i2v.py"),
+        ("生圖模型 Z-Image-Turbo", "comfyui/models/diffusion_models/z-image-turbo-Q5_K_M.gguf"),
+        ("圖生影片模型 FastWan2.2 5B", "comfyui/models/diffusion_models/FastWan2.2-TI2V-5B-Q6_K-comfy.gguf"),
+        ("圖生影片文字編碼器 umt5-xxl", "comfyui/models/text_encoders/umt5-xxl-encoder-Q4_K_M.gguf"),
+        ("圖生影片 VAE wan2.2", "comfyui/models/vae/wan2.2_vae.safetensors"),
+        ("ComfyUI-GGUF 節點（讀 GGUF 模型）", "comfyui/custom_nodes/ComfyUI-GGUF"),
+        ("配樂模型 ACE-Step 1.5", "comfyui/models/diffusion_models/acestep_v1.5_turbo.safetensors"),
+        ("聽寫工具 listen.py（配音品管）", "tools/ears/listen.py"),
+        ("聽寫模型 whisper large-v3-turbo", "models-ears/ggml-large-v3-turbo-q8_0.bin"),
     ]:
         results.append(_check(label, os.path.exists(os.path.join(STUDIO, rel))))
     results.append(_check("ffmpeg-full（燒字幕用 libass）", os.access(os.path.join(FFMPEG_FULL, "ffmpeg"), os.X_OK),
@@ -29,6 +38,16 @@ def run():
     results.append(_check("ffprobe", shutil.which("ffprobe") is not None, "brew install ffmpeg"))
     results.append(_check("輸出資料夾 " + OUTPUT, os.path.isdir(OUTPUT), f"mkdir -p '{OUTPUT}'"))
     results.append(_check("OpenCC（配音前繁轉簡，避免唸錯字）", shutil.which("opencc") is not None, "brew install opencc"))
+    results.append(_check("whisper.cpp（聽寫用）", bool(shutil.which("whisper-cli") or shutil.which("whisper-cpp")),
+                          "brew install whisper-cpp"))
+    try:
+        import googleapiclient  # noqa: F401
+        import keyring  # noqa: F401
+        yt_ok = True
+    except ImportError:
+        yt_ok = False
+    results.append(_check("YouTube API 套件（google-api-python-client、keyring）", yt_ok,
+                          ".venv/bin/pip install -e ."))
     from . import fonts
     results.append(_check("字幕字型 Noto Sans TC", fonts.ready(), "shorts-pilot fonts"))
     results.append(_check("社群經營資料夾 " + SOCIAL_HOME, os.path.isdir(SOCIAL_HOME), f"mkdir -p '{SOCIAL_HOME}'"))
@@ -41,6 +60,13 @@ def run():
                f"Ollama 載入中：{', '.join(loaded)}（生成時會自動卸載）", True)
     except (OSError, subprocess.TimeoutExpired):
         _check("Ollama（選用）", True)
+    try:  # 選用：有沒有授權過 YouTube（只看鑰匙圈有沒有這一項，不讀內容）
+        r = subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", "youtube-token:test"],
+                           capture_output=True, timeout=5)
+        _check("YouTube 測試頻道已授權" if r.returncode == 0 else
+               "YouTube 測試頻道還沒授權（選用）→ shorts-pilot auth youtube --channel test", True)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
     bad = results.count(False)
     print(f"\n{len(results) - bad}/{len(results)} 項通過")
     return 0 if bad == 0 else 1
