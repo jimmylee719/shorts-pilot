@@ -122,6 +122,17 @@
             "maxLength": 30
           },
           "maxItems": 15
+        },
+        "search_queries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 60
+          },
+          "description": "The 3 searches this video should win (words viewers actually type); title + first 2 description lines must contain their key words"
         }
       }
     },

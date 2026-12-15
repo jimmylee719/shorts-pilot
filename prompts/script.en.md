@@ -13,6 +13,11 @@ Rules:
    motion_prompt (English, for an AI image-to-video model that animates that picture for about 5 seconds): one simple, physically plausible action of the main subject (e.g. "the cat slowly stretches its paw toward the mug, tail swaying"), plus "static camera". No camera moves, no scene changes, no new characters, no text.
 6. Facts: only write what you are sure of. Every specific number, year or study result needs a verifiable URL in sources; leave out anything uncertain. Never present yourself or a narrator as a vet, doctor, financial or legal expert.
 7. music.tags: English description of genre, instruments and mood; never name artists, bands or songs.
+Packaging rules (from the yt-package / yt-seo skills):
+H. Before the title, write youtube.search_queries: the 3 searches this video should win, in the words a viewer would actually type (e.g. "why do cats knock things off tables"). The title plus the first two lines of the description must contain the key words of those queries.
+I. Silently draft ten titles and keep the best one. The subject (the animal and the behavior) must appear in the first 40 characters, because the mobile feed cuts there. At most 2 ALL-CAPS words. A number, a name or a body part beats any adjective.
+J. The first two description lines are the search snippet: say what the viewer gets, in the words of the search queries.
+
 8. YouTube title, description, tags and IG caption must follow the Viral Copy Playbook below (the playbook overrides your own habits). Everything in youtube and instagram is in English.
 9. synthetic_realistic: true if the visuals are photorealistic and could be mistaken for real footage; false for illustration, cartoon or obviously AI art.
 

@@ -172,4 +172,40 @@ def lint(script):
         warn.append("結尾問了不只一個問題（只留一個請求）")
     if re.search(r"(\.\.\.|…)\s*$", last):
         warn.append("結尾用刪節號收尾，像沒講完（要停在一句完整的話）")
+    warn += _package_lint(script, lang, bare)
+    return warn
+
+
+def _stem(w):
+    return w[:-1] if w.endswith("s") and len(w) > 3 else w
+
+
+def _cover(query, text, lang):
+    """搜尋字有幾成出現在標題＋說明前兩行（英文看內容字，中文看兩字詞）。"""
+    if lang == "en":
+        q = {_stem(w) for w in _tokens(query, "en")}
+        t = {_stem(w) for w in _tokens(text, "en")}
+    else:
+        q, t = _tokens(query, "zh"), _tokens(text, "zh")
+    return len(q & t) / len(q) if q else 1.0
+
+
+def _package_lint(script, lang, bare_title):
+    """整理自 yt-package、yt-seo 技能：搜尋字覆蓋、手機截斷前看得到主角、全大寫字數。"""
+    warn = []
+    yt = script["youtube"]
+    head = "\n".join(yt["description"].strip().splitlines()[:2])
+    for q in yt.get("search_queries", []):
+        c = _cover(q, bare_title + " " + head, lang)
+        if c < 0.5:
+            warn.append(f"搜尋「{q}」的關鍵字只有 {c:.0%} 出現在標題和說明前兩行")
+    cut = 40 if lang == "en" else 15
+    norm = (lambda ws: {_stem(w) for w in ws}) if lang == "en" else (lambda ws: ws)
+    topic_words = norm(_tokens(script.get("topic", ""), lang))
+    if topic_words and not (topic_words & norm(_tokens(bare_title[:cut], lang))):
+        warn.append(f"標題前 {cut} 個字看不到主題的關鍵字（手機首頁會截在那裡）")
+    if lang == "en":
+        caps = [w for w in re.findall(r"\b[A-Z]{2,}\b", bare_title) if w not in {"AI", "TV", "OK", "USA", "UK"}]
+        if len(caps) > 2:
+            warn.append(f"標題有 {len(caps)} 個全大寫的字，看起來像垃圾訊息（最多 2 個）")
     return warn

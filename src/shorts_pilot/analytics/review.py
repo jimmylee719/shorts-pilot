@@ -91,6 +91,38 @@ def review(days=7, channel="test", log=print):
     return path
 
 
+def diagnose(rows):
+    """整理自 yt-retention、yt-audit 技能：只點名一個最大的流失點和一個改法，再列出做得好的地方。
+    門檻是初始假設（Shorts 前 3 秒留 70%），累積 30 支以上公開影片後改用頻道自己的中位數。"""
+    have = [r for r in rows if r.get("keep_3s") is not None and r.get("keep_half") is not None
+            and r.get("keep_end") is not None]
+    if not have:
+        return ["還沒有留存曲線數據（影片太新或觀看太少），先不下結論。"]
+    med = lambda k: statistics.median(r[k] for r in have)
+    k3, kh, ke = med("keep_3s"), med("keep_half"), med("keep_end")
+    leaks = {"hook": 1 - k3, "middle": max(0.0, k3 - kh), "tail": max(0.0, kh - ke)}
+    fixes = {
+        "hook": ("開頭流失", f"前 3 秒就走了 {1 - k3:.0%}", "改開頭第一句和第一個畫面：更具體、對「你」說、不要自己先給答案。"),
+        "middle": ("中段滑落", f"3 秒到一半之間又走了 {k3 - kh:.0%}", "中段太慢或重複：每段只留一個新重點、換重點時加提示，總長縮短 5–10 秒。"),
+        "tail": ("結尾前離開", f"後半又走了 {kh - ke:.0%}", "答案太晚出現：把答案提前到倒數第二段，結尾只留回扣開頭的一句。"),
+    }
+    # 開頭流失超過 30% 一律先修開頭（yt-retention：永遠先修開頭）
+    worst = "hook" if leaks["hook"] > 0.30 else max(leaks, key=leaks.get)
+    name, what, fix = fixes[worst]
+    out = [f"**最該改的一件事：{name}。** {what}（{len(have)} 支片的中位數）。{fix}"]
+    good = []
+    if k3 >= 0.70:
+        good.append(f"開頭留得住人（3 秒後還有 {k3:.0%}）")
+    if ke >= 0.50:
+        good.append(f"看到最後的人有 {ke:.0%}")
+    best = max(have, key=lambda r: r.get("multiple") or 0)
+    if (best.get("multiple") or 0) >= 2:
+        good.append(f"「{best['title'][:30]}」是頻道平常的 {best['multiple']}×，格式 {best['format']}，同角度可以多做")
+    if good:
+        out.append("做得好、不要改壞的：" + "；".join(good) + "。")
+    return out
+
+
 def ytmod_duration(iso):
     import re
     m = re.fullmatch(r"P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
@@ -119,6 +151,7 @@ def _write(rows, median, n_public, n_all, days, channel):
             lines.append(f"| [{r['title'][:40]}](https://youtube.com/shorts/{r['id']}) | {r['multiple'] or '—'}× | "
                          f"{r['views_week']} | {r['avg_view_sec']:.0f} 秒（{r['avg_view_pct']:.0f}%） | {_pct(r['keep_3s'])} | "
                          f"{_pct(r['keep_half'])} | {_pct(r['keep_end'])} | {r['subs']} | {r['format']} | {r['style']} | {r['pillar']} |")
+        lines += ["", "## 這週的結論", ""] + diagnose(rows)
         lines += ["", "## 依格式／畫風分組（倍數中位數）", ""]
         for key in ("format", "style", "pillar"):
             groups = {}
