@@ -130,7 +130,7 @@ def run(ep, work, script, provenance, lang="zh"):
     # 上傳一律送 containsSyntheticMedia=True（見 run.py）；這裡顯示的是實際會送出的值
     res.append(("AI 標示（變造或合成內容）", isinstance(script["synthetic_realistic"], bool),
                 f"上傳時標示：是；畫面寫實：{'是' if script['synthetic_realistic'] else '否'}"))
-    n_clip = sum(1 for a in prov if a.get("kind") == "video-clip")
+    n_clip = sum(1 for a in provenance if a.get("kind") == "video-clip")
     res.append(("畫面動態（AI 圖生影片段數）", True, f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"))
     ok, msg = asr_check(ep, work, script, lang)
     res.append(("配音逐段聽寫比對（抓唸錯字）", ok is not False, msg))

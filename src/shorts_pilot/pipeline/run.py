@@ -161,7 +161,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
                      for i, (n, b, img, vo, cp) in enumerate(zip(names, beats, img_paths, vo_paths, clip_paths))
                      if not os.path.exists(cp)]
         if need_clip:
-            log(f"動態畫面：{len(need_clip)} 段要做，每段約 4–6 分鐘")
+            log(f"動態畫面：{len(need_clip)} 段要做，每段約 7 分鐘（5 秒片段）")
             with studio.studio_session(log, need_comfy=True):
                 studio.clips(need_clip, stage_rel, work, log)
             src = os.path.join(OUTPUT, "videos", stage_rel, "clips")
