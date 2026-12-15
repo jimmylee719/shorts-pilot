@@ -54,6 +54,9 @@ def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel
                          regionCode=region, relevanceLanguage=lang, publishedAfter=after,
                          maxResults=max_results).execute()
     ids = [it["id"]["videoId"] for it in r.get("items", [])]
+    from ..analytics import quota
+    quota.spend("search.list", channel=channel)
+    quota.spend("videos.list", n=max(1, len(ids) // 50 + 1), channel=channel)
     rows, medians = [], {}
     for v in _videos(yt, ids):
         sn, st = v["snippet"], v["statistics"]

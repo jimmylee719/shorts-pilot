@@ -164,6 +164,11 @@
     "synthetic_realistic": {
       "type": "boolean",
       "description": "畫面是否會被誤認為真實拍攝（YouTube containsSyntheticMedia）"
+    },
+    "pillar": {
+      "type": "string",
+      "maxLength": 40,
+      "description": "Topic pillar id from config/niche.yaml"
     }
   }
 }

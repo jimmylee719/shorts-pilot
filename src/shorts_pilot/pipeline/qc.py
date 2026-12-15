@@ -7,6 +7,7 @@ import subprocess
 import yaml
 
 from ..paths import FFMPEG_FULL, STUDIO
+from . import variety
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 BANNED = ["保證", "穩賺", "必漲", "根治", "神藥", "100%有效", "一定會", "簡體", "转发"]
@@ -132,6 +133,10 @@ def run(ep, work, script, provenance, lang="zh"):
                 f"上傳時標示：是；畫面寫實：{'是' if script['synthetic_realistic'] else '否'}"))
     n_clip = sum(1 for a in provenance if a.get("kind") == "video-clip")
     res.append(("畫面動態（AI 圖生影片段數）", True, f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"))
+    ok, msg = variety.similarity_check(script, ep)
+    res.append(("跟最近作品不雷同（頻道整體處罰風險）", ok, msg))
+    warn = variety.lint(script)
+    res.append(("開頭與標題檢查（只提醒、不擋）", True, "；".join(warn) or "沒有問題"))
     ok, msg = asr_check(ep, work, script, lang)
     res.append(("配音逐段聽寫比對（抓唸錯字）", ok is not False, msg))
     return res

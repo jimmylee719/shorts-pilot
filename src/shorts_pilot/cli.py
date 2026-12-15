@@ -34,6 +34,8 @@ def main(argv=None):
     igsub.add_parser("whoami", help="目前權杖對應的 IG 帳號")
     igsub.add_parser("limit", help="24 小時內還能發幾則（content_publishing_limit）")
     ysub.add_parser("list", help="列出這個頻道最近上傳的影片（含私人）")
+    al = ysub.add_parser("ai-label", help="設定並確認 AI 標示（變造或合成內容＝是）；videos.list 讀不到，只能從寫入回應確認")
+    al.add_argument("video_id", nargs="+")
     d = ysub.add_parser("delete", help="永久刪除一支影片（會顯示標題，要輸入影片 ID 確認）")
     d.add_argument("video_id")
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
@@ -41,6 +43,10 @@ def main(argv=None):
     r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
     r.add_argument("--region", default="US", help="地區代碼，預設 US（英文頻道）；中文頻道用 TW")
     r.add_argument("--lang", default="en", help="語言，預設 en；中文用 zh-Hant")
+    rv = sub.add_parser("review", help="週檢討：倍數（贏過頻道中位數幾倍）、留存曲線、依格式／畫風分組（只讀）")
+    rv.add_argument("--days", type=int, default=7)
+    rv.add_argument("--channel", default="test")
+    sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
@@ -88,6 +94,9 @@ def main(argv=None):
             elif args.ycmd == "list":
                 for v in yt.list_videos(args.channel):
                     print(f"{v['id']}  {v['privacyStatus']:<8} {v['publishAt'] or v['publishedAt'][:10]}  {v['title']}")
+            elif args.ycmd == "ai-label":
+                for vid in args.video_id:
+                    print(f"{vid}  AI 標示：{'是' if yt.set_ai_label(vid, True, channel=args.channel) else '否'}（YouTube 回應確認）")
             elif args.ycmd == "delete":
                 return 0 if yt.delete(args.video_id, args.channel) else 1
             elif args.ycmd == "upload":
@@ -108,6 +117,22 @@ def main(argv=None):
         except YouTubeError as e:
             print("❌", e)
             return 1
+        return 0
+    if args.cmd == "review":
+        from .analytics.review import review
+        from .publish.youtube import YouTubeError
+        try:
+            review(args.days, args.channel)
+        except YouTubeError as e:
+            print("❌", e)
+            return 1
+        return 0
+    if args.cmd == "quota":
+        from .analytics import quota
+        u = quota.used_today()
+        print(f"今天已用 {u['units']} / {quota.DAILY} 單位，還能上傳約 {quota.remaining() // quota.upload_cost()} 支")
+        for k, n in sorted(u["calls"].items()):
+            print(f"  {k} × {n}")
         return 0
     if args.cmd == "make":
         from .pipeline.run import make

@@ -110,10 +110,15 @@ def _run(py, script, jobs, workdir, log, label, env_output=None):
     log(f"{label} 完成，{time.time() - t:.0f} 秒")
 
 
+def _idx(name, i):
+    """種子跟著段落編號（b03 → 3），只重做其中一段時畫面種子不會跑掉。"""
+    return int(name[1:]) if name[1:].isdigit() else i
+
+
 def images(prompts, ep_rel, workdir, log, w=864, h=1536, style=""):
     """prompts: [(name, text)]。輸出在 AI素材/<ep_rel>/img/<name>_00001_.png"""
     jobs = {"root": ep_rel, "style": style, "cfg": 1,
-            "jobs": [{"name": n, "folder": "img", "w": w, "h": h, "text": t, "seed": 1000 + i}
+            "jobs": [{"name": n, "folder": "img", "w": w, "h": h, "text": t, "seed": 1000 + _idx(n, i)}
                      for i, (n, t) in enumerate(prompts)]}
     _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-batch.py", jobs, workdir, log, "生圖")
 
@@ -141,7 +146,7 @@ def clips(jobs, ep_rel, workdir, log, timeout_min=15):
     輸出在 AI素材/videos/<ep_rel>/clips/<name>_00001_.mp4。某段失敗或超時不會中斷整批，由呼叫端改用推鏡。"""
     cfg = {"timeout_min": timeout_min,
            "jobs": [{"name": n, "image": img, "text": t, "folder": f"{ep_rel}/clips", "w": 544, "h": 960,
-                     "frames": fr, "seed": 1 + i} for i, (n, img, t, fr) in enumerate(jobs)]}
+                     "frames": fr, "seed": 1 + _idx(n, i)} for i, (n, img, t, fr) in enumerate(jobs)]}
     try:
         _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-wan-i2v.py", cfg, workdir, log, "動態")
     except RuntimeError as e:  # 有段落失敗：已完成的照用，其餘退回推鏡

@@ -10,7 +10,8 @@ import time
 from ..paths import OUTPUT, SOCIAL_HOME, STAGING
 from .. import settings
 from ..providers.brain import ask_json, load_schema
-from . import assemble, qc, studio
+from . import assemble, qc, studio, variety
+from .cache import BeatCache, file_hash, fingerprint
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 STYLE = "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject, no text, no letters, no watermark"
@@ -79,6 +80,9 @@ def _size(text, lang):
     return len(text.split()) if lang == "en" else len(text)
 
 
+IMAGE_MODEL, CLIP_MODEL = "z-image-turbo", "FastWan2.2-TI2V-5B (Q6_K)"
+VOICE_MODEL, MUSIC_MODEL = "qwen3-tts-1.7b-customvoice", "ace-step-1.5"
+
 MOTION_HINT = ("Subtle natural movement: the subject breathes, blinks and shifts slightly, "
                "soft ambient motion in the background, static camera, smooth and stable")
 
@@ -119,8 +123,11 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         n = max(4, min(8, round(seconds / 6)))
         prompt = tpl.format(playbook=playbook, topic=topic, seconds=seconds, chars=seconds * 4, words=round(seconds * 2.2),
                             beats_min=n - 1, beats_max=n + 1, schema=json.dumps(schema, ensure_ascii=False))
-        script = ask_json(prompt, schema, log=log, purpose="script")
+        rot = variety.pick_rotation(exclude=ep)  # 格式與畫風輪替（config/niche.yaml）
+        log(f"輪替：格式 {rot['format']}、畫風 {rot['style']}")
+        script = ask_json(prompt + variety.rotation_prompt(rot), schema, log=log, purpose="script")
         script["lang"] = lang
+        script["rotation"] = rot
         with open(sp, "w", encoding="utf-8") as f:
             json.dump(script, f, ensure_ascii=False, indent=2)
     with open(sp, encoding="utf-8") as f:
@@ -136,13 +143,19 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     img_paths = [os.path.join(assets, "img", f"{n}_00001_.png") for n in names]
     vo_paths = [os.path.join(assets, "voice", "vo", f"{n}.wav") for n in names]
     music_path = os.path.join(assets, "music", "bgm.mp3")
-    need_img = [(n, b["visual"]) for n, b, p in zip(names, beats, img_paths) if not os.path.exists(p)]
-    need_vo = [(n, b["narration"]) for n, b, p in zip(names, beats, vo_paths) if not os.path.exists(p)]
-    need_music = not os.path.exists(music_path)
+    style = variety.style_prompt(script, STYLE)
+    # 每段素材記指紋：只有輸入改過的段落會重做（見 cache.py）
+    cache = BeatCache(ep, work, log)
+    fp_img = [fingerprint("img", IMAGE_MODEL, style, b["visual"], 1000 + i) for i, b in enumerate(beats)]
+    fp_vo = [fingerprint("vo", VOICE_MODEL, L["speaker"], L["instruct"], L["tts_lang"], b["narration"]) for b in beats]
+    fp_music = fingerprint("music", MUSIC_MODEL, script["music"]["tags"], script["music"]["bpm"], seconds + 5)
+    need_img = [(n, b["visual"]) for n, b, p, f in zip(names, beats, img_paths, fp_img) if cache.need(p, f)]
+    need_vo = [(n, b["narration"]) for n, b, p, f in zip(names, beats, vo_paths, fp_vo) if cache.need(p, f)]
+    need_music = cache.need(music_path, fp_music)
     if need_img or need_vo or need_music:
         with studio.studio_session(log, need_comfy=bool(need_img or need_music)):
             if need_img:
-                studio.images(need_img, stage_rel, work, log, style=STYLE)
+                studio.images(need_img, stage_rel, work, log, style=style)
             if need_music:
                 studio.music(script["music"]["tags"], script["music"]["bpm"], seconds + 5, stage_rel, work, log)
             if need_vo:
@@ -150,6 +163,9 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
                              language=L["tts_lang"])
     _collect(stage, assets, "img")
     _collect(stage, assets, "music")
+    for p, f in zip(img_paths + vo_paths + [music_path], fp_img + fp_vo + [fp_music]):
+        cache.done(p, f)
+    cache.save()
     missing = [p for p in img_paths + vo_paths if not os.path.exists(p)]
     if missing:
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
@@ -157,9 +173,10 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     # 4b. 動態畫面：每段用圖生影片（FastWan2.2 5B），長度依旁白；做不出來的段落合成時自動改用推鏡
     clip_paths = [os.path.join(assets, "clips", f"{n}.mp4") for n in names]
     if motion == "i2v":
-        need_clip = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats))))
-                     for i, (n, b, img, vo, cp) in enumerate(zip(names, beats, img_paths, vo_paths, clip_paths))
-                     if not os.path.exists(cp)]
+        clip_jobs = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats))))
+                     for i, (n, b, img, vo) in enumerate(zip(names, beats, img_paths, vo_paths))]
+        fp_clip = [fingerprint("clip", CLIP_MODEL, file_hash(img), t, fr) for _, img, t, fr in clip_jobs]
+        need_clip = [j for j, cp, f in zip(clip_jobs, clip_paths, fp_clip) if cache.need(cp, f)]
         if need_clip:
             log(f"動態畫面：{len(need_clip)} 段要做，每段約 7 分鐘（5 秒片段）")
             with studio.studio_session(log, need_comfy=True):
@@ -170,6 +187,9 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
                 got = sorted(glob.glob(os.path.join(src, f"{n}_*.mp4")))
                 if got and not os.path.exists(cp):
                     shutil.move(got[-1], cp)
+        for cp, f in zip(clip_paths, fp_clip):
+            cache.done(cp, f)
+        cache.save()
     else:
         clip_paths = [None] * len(beats)
 
@@ -186,7 +206,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     prov = []
     for i, (b, p) in enumerate(zip(beats, img_paths)):
         prov.append({"file": os.path.relpath(p, ep), "kind": "image", "model": "z-image-turbo",
-                     "license": "Apache-2.0", "prompt": f"{STYLE}, {b['visual']}", "seed": 1000 + i})
+                     "license": "Apache-2.0", "prompt": f"{style}, {b['visual']}", "seed": 1000 + i})
     for b, p in zip(beats, clip_paths):
         if p and os.path.exists(p):
             prov.append({"file": os.path.relpath(p, ep), "kind": "video-clip", "model": "FastWan2.2-TI2V-5B (Q6_K)",

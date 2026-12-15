@@ -15,6 +15,14 @@ def run():
     results = []
     results.append(_check("AI 工作室 " + STUDIO, os.path.isdir(STUDIO),
                           "安裝 https://github.com/jimmylee719/local-aI-generated"))
+    try:
+        from .pipeline import variety
+        prof = variety.profile()
+        on = [x for x in prof["styles"] if x.get("enabled")]
+        results.append(_check(f"頻道設定 config/niche.yaml（格式 {len(prof['formats'])} 種、啟用畫風 {len(on)} 種）",
+                              len(prof["formats"]) >= 2 and bool(on), "至少要 2 種格式、1 種 enabled: true 的畫風"))
+    except Exception as e:  # 設定檔壞掉要看得出來
+        results.append(_check("頻道設定 config/niche.yaml", False, f"讀不到或格式錯：{e}"))
     for label, rel in [
         ("生圖腳本 gen-batch.py", "scripts/gen-batch.py"),
         ("中文配音腳本 gen-voice-zh.py", "scripts/gen-voice-zh.py"),

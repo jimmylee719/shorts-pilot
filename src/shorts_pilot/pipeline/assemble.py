@@ -196,7 +196,9 @@ def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", cli
         use_clip = bool(clip and os.path.exists(clip))
         seg = os.path.join(work, f"seg{i:02d}_{'clip' if use_clip else 'kb'}.mp4")
         # 快取的畫面片段長度要跟這次的旁白對得上（重做配音後長度會變），對不上就重做
-        if not os.path.exists(seg) or abs(duration(seg) - round(seg_sec * FPS) / FPS) > 0.05:
+        src = clip if use_clip else img
+        stale = os.path.exists(seg) and os.path.getmtime(src) > os.path.getmtime(seg)  # 素材重做過就重剪
+        if stale or not os.path.exists(seg) or abs(duration(seg) - round(seg_sec * FPS) / FPS) > 0.05:
             if use_clip:
                 clip_segment(clip, seg_sec, seg, flog)
             else:

@@ -14,6 +14,7 @@ import re
 import time
 
 from .. import secrets, settings
+from ..analytics import quota
 
 # youtube.force-ssl：管理頻道（刪片、改標題說明、留言、播放清單），本身已包含上傳與讀取。
 # yt-analytics.readonly：讀觀看數據（第 F 部分週檢討用）。
@@ -75,7 +76,7 @@ def auth(channel=DEFAULT_CHANNEL, client_file=None, no_browser=False, log=print)
     return ch
 
 
-def _client(channel=DEFAULT_CHANNEL):
+def _creds(channel=DEFAULT_CHANNEL):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
@@ -95,7 +96,18 @@ def _client(channel=DEFAULT_CHANNEL):
         except Exception as e:
             raise YouTubeError(f"授權失效，請重新執行 shorts-pilot auth youtube --channel {channel}（{type(e).__name__}）") from None
         secrets.put(k_token, creds.to_json())
-    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+    return creds
+
+
+def _client(channel=DEFAULT_CHANNEL):
+    from googleapiclient.discovery import build
+    return build("youtube", "v3", credentials=_creds(channel), cache_discovery=False)
+
+
+def analytics_client(channel=DEFAULT_CHANNEL):
+    """YouTube Analytics API v2（週檢討用；授權時已包含 yt-analytics.readonly）。"""
+    from googleapiclient.discovery import build
+    return build("youtubeAnalytics", "v2", credentials=_creds(channel), cache_discovery=False)
 
 
 def whoami(channel=DEFAULT_CHANNEL):
@@ -151,6 +163,9 @@ def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
     me = whoami(channel)
     if not allowed or me["id"] != allowed:
         raise YouTubeError(f"授權的頻道 {me['title']}（{me['id']}）不是設定裡綁定的頻道，停止上傳")
+    need = quota.upload_cost()
+    if quota.remaining() < need:
+        raise YouTubeError(f"今天的 API 配額只剩 {quota.remaining()} 單位，上傳一支要約 {need}；明天（太平洋時間午夜後）再傳")
     body = _body(pub, publish_at)
     log(f"上傳到「{me['title']}」：{body['snippet']['title']}（私人{'，排程 ' + publish_at if publish_at else ''}）")
     req = yt.videos().insert(part=",".join(body), body=body,
@@ -169,10 +184,19 @@ def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
                 continue
             raise YouTubeError(f"上傳失敗：HTTP {e.resp.status} {e._get_reason()}") from None
     vid = resp["id"]
+    quota.spend("videos.insert", channel=channel)
     log(f"  影片 ID：{vid}")
+    # AI 標示只會出現在「寫入的回應」裡，videos.list 不回傳（官方 schema 寫明），所以在這裡核對
+    sent = body["status"]["containsSyntheticMedia"]
+    echo = (resp.get("status") or {}).get("containsSyntheticMedia")
+    if echo is not sent:
+        log(f"  AI 標示回應不符（送 {sent}、回 {echo}），改用 videos.update 補標")
+        echo = set_ai_label(vid, sent, yt=yt, channel=channel)
+    log(f"  AI 標示（變造或合成內容）：{'是' if echo else '否'}（YouTube 回應已確認）")
     thumb = "未設定"
     if os.path.exists(cover):
         try:
+            quota.spend("thumbnails.set", channel=channel)
             yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(cover, mimetype="image/jpeg")).execute()
             thumb = "已設定"
         except HttpError as e:
@@ -180,6 +204,8 @@ def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
     log(f"  封面：{thumb}")
     caps = add_captions(yt, vid, work, log)
     rec = verify(vid, yt)
+    rec["containsSyntheticMedia"] = echo
+    rec["aiLabelSource"] = "write-response"
     rec.update({"channel": me, "channel_code": channel, "thumbnail": thumb, "captions": caps, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
                 "url": f"https://youtube.com/shorts/{vid}"})
     with open(done, "w", encoding="utf-8") as f:
@@ -200,6 +226,7 @@ def add_captions(yt, vid, work, log=print):
         if not os.path.exists(path):
             continue
         try:
+            quota.spend("captions.insert")
             r = yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": lang, "name": name}},
                                      media_body=MediaFileUpload(path, mimetype="application/octet-stream")).execute()
             done.append({"language": lang, "id": r["id"]})
@@ -213,6 +240,7 @@ def add_captions(yt, vid, work, log=print):
 def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
     """查回實際狀態（不相信上傳回應）。"""
     yt = yt or _client(channel)
+    quota.spend("videos.list", channel=channel)
     r = yt.videos().list(part="snippet,status,processingDetails,contentDetails", id=vid).execute()
     if not r.get("items"):
         raise YouTubeError(f"videos.list 查不到 {vid}")
@@ -224,6 +252,26 @@ def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
             "selfDeclaredMadeForKids": s.get("selfDeclaredMadeForKids"),
             "processingStatus": it.get("processingDetails", {}).get("processingStatus"),
             "duration": it.get("contentDetails", {}).get("duration")}
+
+
+def set_ai_label(vid, value=True, yt=None, channel=DEFAULT_CHANNEL):
+    """用 videos.update 設定 AI 標示，回傳 YouTube 回應裡的值（這是唯一能用 API 確認的地方）。
+    part=status 會整段覆寫，所以先讀回現有的 status（含排程時間）原樣送回，只改這一欄。"""
+    yt = yt or _client(channel)
+    it = _check_owner(yt, vid, channel)
+    cur = it["status"]
+    keep = ("privacyStatus", "publishAt", "embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids")
+    status = {k: cur[k] for k in keep if k in cur}
+    status["containsSyntheticMedia"] = bool(value)
+    quota.spend("videos.update", channel=channel)
+    r = yt.videos().update(part="status", body={"id": vid, "status": status}).execute()
+    echo = r.get("status", {}).get("containsSyntheticMedia")
+    if echo is not bool(value):
+        raise YouTubeError(f"AI 標示設定後回應是 {echo}，不是 {value}")
+    for k in ("privacyStatus", "publishAt"):
+        if r["status"].get(k) != cur.get(k):
+            raise YouTubeError(f"更新後 {k} 變了：{cur.get(k)} → {r['status'].get(k)}")
+    return echo
 
 
 def _check_owner(yt, vid, channel):
