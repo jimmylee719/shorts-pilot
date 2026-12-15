@@ -12,7 +12,8 @@ def main(argv=None):
     sub.add_parser("doctor", help="檢查這台 Mac 的環境（全部 ✅ 才能用）")
     sub.add_parser("fonts", help="下載字幕字型 Noto Sans TC（OFL，可商用）")
     a = sub.add_parser("auth", help="授權平台帳號（瀏覽器登入，token 存鑰匙圈）")
-    a.add_argument("platform", choices=["youtube"])
+    a.add_argument("platform", choices=["youtube", "instagram"])
+    a.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
     a.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
     a.add_argument("--no-browser", action="store_true", help="不自動開瀏覽器，只印出登入網址（遠端操作時用）")
@@ -27,6 +28,11 @@ def main(argv=None):
     u.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
     v = ysub.add_parser("status", help="用 videos.list 查一支影片的實際狀態")
     v.add_argument("video_id")
+    ig = sub.add_parser("instagram", help="Instagram：查綁定帳號、發佈額度")
+    ig.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
+    igsub = ig.add_subparsers(dest="icmd", required=True)
+    igsub.add_parser("whoami", help="目前權杖對應的 IG 帳號")
+    igsub.add_parser("limit", help="24 小時內還能發幾則（content_publishing_limit）")
     ysub.add_parser("list", help="列出這個頻道最近上傳的影片（含私人）")
     d = ysub.add_parser("delete", help="永久刪除一支影片（會顯示標題，要輸入影片 ID 確認）")
     d.add_argument("video_id")
@@ -48,6 +54,20 @@ def main(argv=None):
     if args.cmd == "fonts":
         from .fonts import install
         install()
+        return 0
+    if args.cmd == "instagram" or (args.cmd == "auth" and args.platform == "instagram"):
+        import json as _json
+        from .publish import instagram as ig
+        try:
+            if args.cmd == "auth":
+                ig.auth(args.account)
+            elif args.icmd == "whoami":
+                print(_json.dumps(ig.whoami(args.account), ensure_ascii=False, indent=2))
+            elif args.icmd == "limit":
+                print(_json.dumps(ig.publishing_limit(args.account), ensure_ascii=False, indent=2))
+        except ig.InstagramError as e:
+            print("❌", e)
+            return 1
         return 0
     if args.cmd in ("auth", "youtube"):
         import json as _json
