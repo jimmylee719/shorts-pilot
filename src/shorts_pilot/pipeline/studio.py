@@ -45,6 +45,17 @@ def wait_comfy_idle(log, max_wait=3600):
         time.sleep(10)
 
 
+def _free_comfy(log):
+    """ComfyUI 官方的 /free：卸載已載入的模型、釋放記憶體，不關掉程式、不動使用者的畫布。"""
+    try:
+        req = urllib.request.Request(COMFY + "/free", data=json.dumps({"unload_models": True, "free_memory": True}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=10)
+        log("ComfyUI 是你自己開的，保留不關；已請它卸載模型、釋放記憶體")
+    except Exception as e:  # 釋放失敗不影響成品
+        log(f"請 ComfyUI 釋放記憶體失敗（不影響成品）：{e}")
+
+
 def unload_ollama(log):
     """16GB 不能同時放 ComfyUI 和 9b：卸載 Ollama 目前載入的所有模型。"""
     try:
@@ -87,6 +98,8 @@ def studio_session(log, need_comfy=True):
         if started:
             subprocess.run([os.path.join(STUDIO, "scripts", "comfyui-close.sh")], capture_output=True, timeout=60)
             log("ComfyUI 已關閉，記憶體已釋放")
+        elif need_comfy and _comfy_up():
+            _free_comfy(log)  # 使用者自己開著的 ComfyUI 不關，只請它卸載模型、釋放記憶體
         fcntl.flock(lockf, fcntl.LOCK_UN)
         lockf.close()
 
