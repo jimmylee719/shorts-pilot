@@ -20,6 +20,28 @@ def _comfy_up():
         return False
 
 
+def wait_comfy_idle(log, max_wait=3600):
+    """ComfyUI 是共用的：別的工作（例如另一個 session 在做影片）還在跑時，先等它做完再送我們的工作。
+    不能直接送：生圖腳本等太久會呼叫 /interrupt，會把別人正在跑的工作中斷掉。"""
+    t, told = time.time(), False
+    while True:
+        try:
+            q = json.load(urllib.request.urlopen(COMFY + "/queue", timeout=5))
+        except OSError:
+            return
+        busy = len(q.get("queue_running", [])) + len(q.get("queue_pending", []))
+        if not busy:
+            if told:
+                log(f"ComfyUI 空出來了（等了 {time.time() - t:.0f} 秒），開始我們的工作")
+            return
+        if not told:
+            log(f"ComfyUI 正在跑別的工作（{busy} 個），先等它做完，最多等 {max_wait // 60} 分鐘")
+            told = True
+        if time.time() - t > max_wait:
+            raise RuntimeError("ComfyUI 一直被別的工作佔用，已放棄（沒有中斷別人的工作）")
+        time.sleep(10)
+
+
 def unload_ollama(log):
     """16GB 不能同時放 ComfyUI 和 9b：卸載 Ollama 目前載入的所有模型。"""
     try:
@@ -73,6 +95,8 @@ def _run(py, script, jobs, workdir, log, label, env_output=None):
     env = dict(os.environ)
     if env_output:
         env["AI_OUTPUT"] = env_output
+    if _comfy_up():
+        wait_comfy_idle(log)
     t = time.time()
     r = subprocess.run([py, "-I", os.path.join(STUDIO, "scripts", script), jobfile],
                        capture_output=True, text=True, env=env, cwd=workdir)
