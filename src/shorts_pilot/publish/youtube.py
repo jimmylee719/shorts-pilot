@@ -237,7 +237,11 @@ def delete(vid, channel=DEFAULT_CHANNEL, confirm=input, log=print):
         log("已取消，沒有刪除")
         return False
     yt.videos().delete(id=vid).execute()
-    if yt.videos().list(part="id", id=vid).execute().get("items"):
+    for _ in range(6):  # YouTube 刪除後要幾秒才會查不到
+        time.sleep(3)
+        if not yt.videos().list(part="id", id=vid).execute().get("items"):
+            break
+    else:
         raise YouTubeError(f"刪除指令送出了，但 {vid} 還查得到，請到 YouTube Studio 確認")
     log(f"✅ 已刪除 {vid}（videos.list 已查不到）")
     return True
