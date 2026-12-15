@@ -15,7 +15,7 @@
 
 - 流水線每一步的輸入輸出都是 JSON，格式在 `src/shorts_pilot/schemas/`。AI 只填 JSON，程式負責驗證與執行。
 - 生成一律呼叫 AI 工作室（`~/ai-studio`，公開版 github.com/jimmylee719/local-aI-generated）的既有腳本，不重寫。用 `AI_OUTPUT` 環境變數把輸出導到每支片的資料夾。
-- 16GB 不能同時跑 ComfyUI 和 Ollama 的 9b：本機生成前要 `ollama stop`，並拿 `studio.lock`。
+- 16GB 不能同時跑 ComfyUI 和 Ollama 的 9b：本機生成前要暫停 Argus gateway（設定開啟時）、`ollama stop`，並拿 `studio.lock`（見設計方案 14-4）。
 - 素材授權白名單在 `resources/registry.yaml`，不在名單內的一律拒用；每支片要寫 `provenance.json`。
 - 不用任何非官方 API（例如 instagrapi）。不抓 Dcard、不下載別人的影片。
 - 不把 GPL／AGPL／fair-code 的程式碼複製進來（Postiz、n8n、RedditVideoMakerBot 等），本 repo 維持 MIT。
