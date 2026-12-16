@@ -165,3 +165,57 @@ def test_topic_commands():
 def test_split_text():
     parts = split_text(("一行字\n" * 2000))
     assert all(len(p) <= 4000 for p in parts) and "".join(parts).count("一行字") == 2000
+
+
+def _press(s, n=5):
+    key = s.bot.sent[-1][2][0][0][1].split(":")[1]
+    s.handle({"update_id": n, "callback_query": {"id": "x", "from": {"id": 42}, "data": f"go:{key}"}})
+
+
+def test_schedule_by_text_needs_button(monkeypatch):
+    s = make_server()
+    from shorts_pilot.providers import brain
+    monkeypatch.setattr(brain, "ask_json", lambda *a, **k: {"action": "schedule_set", "time": "01:00",
+                                                             "motion": "kenburns", "reply": "每天凌晨 1 點做一支推鏡的。"})
+    s.handle(msg(42, "每天凌晨 1 點做一支推鏡的"))
+    assert schedule.rules() == [] and "按「開始」才會存" in s.bot.sent[-1][1]
+    _press(s)
+    r = schedule.rules()[0]
+    assert r["enabled"] and r["time"] == "01:00" and r["days"] == schedule.DAYS and r["publish"]["mode"] == "off"
+    assert "排程已存" in s.bot.sent[-1][1]
+    # 只講要改的地方，其他沿用
+    monkeypatch.setattr(brain, "ask_json", lambda *a, **k: {"action": "schedule_set", "count": 2,
+                                                             "reply": "改成一次做兩支。"})
+    s.handle(msg(42, "改成一次做兩支"))
+    assert "目前：" in s.bot.sent[-1][1]
+    _press(s, 6)
+    r = schedule.rules()[0]
+    assert r["count"] == 2 and r["time"] == "01:00" and r["motion"] == "kenburns"
+
+
+def test_schedule_upload_warns_and_checks_channel(monkeypatch):
+    s = make_server()
+    from shorts_pilot import settings
+    from shorts_pilot.providers import brain
+    monkeypatch.setattr(settings, "load", lambda: {"youtube": {"channels": {"test": {}}}})
+    monkeypatch.setattr(brain, "ask_json", lambda *a, **k: {"action": "schedule_set", "publish": "scheduled",
+                                                             "at": "18:00", "channel": "main", "reply": "好。"})
+    s.handle(msg(42, "品管過就上傳到正式頻道，晚上六點公開"))
+    assert "還沒綁定" in s.bot.sent[-1][1] and schedule.rules() == []
+    monkeypatch.setattr(brain, "ask_json", lambda *a, **k: {"action": "schedule_set", "publish": "scheduled",
+                                                             "at": "18:00", "reply": "好。"})
+    s.handle(msg(42, "品管過就上傳，晚上六點公開"))
+    assert "會自動上傳" in s.bot.sent[-1][1]
+    _press(s)
+    assert schedule.rules()[0]["publish"] == {"mode": "scheduled", "channel": "test", "at": "18:00"}
+
+
+def test_schedule_on_off():
+    s = make_server()
+    s.handle(msg(42, "/schedule off"))
+    assert "還沒有排程規則" in s.bot.sent[-1][1]
+    schedule.set_rule({"id": "nightly", "enabled": True, "days": schedule.DAYS, "time": "01:00"})
+    s.handle(msg(42, "/schedule off"))
+    assert "已暫停" in s.bot.sent[-1][1] and not schedule.rules()[0]["enabled"]
+    s.handle(msg(42, "/schedule on"))
+    assert "已啟用" in s.bot.sent[-1][1] and schedule.rules()[0]["enabled"]

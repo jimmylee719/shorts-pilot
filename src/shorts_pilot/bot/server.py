@@ -36,7 +36,8 @@ HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 /cancel — 停掉正在做的那支
 /topic 主題 — 加進主題清單（夜間排程從這裡拿）
 /topics — 看主題清單
-/schedule — 看排程規則
+/schedule — 看排程規則；/schedule on、/schedule off 啟用或暫停
+也可以打字設定排程，例如「每天凌晨 1 點做一支推鏡的」，確認後才會存
 /review — 這週的檢討（最近 7 天）
 /quota — 今天 YouTube 配額用了多少
 /doctor — 環境檢查
@@ -80,10 +81,16 @@ def intent_prompt(text):
 - status：問現在在做什麼、進度、排隊。
 - quota：問 YouTube 配額。
 - topic：把一個主題加進主題清單，之後讓夜間排程做（不是現在做）；topic 寫成清楚的影片主題。
-- schedule：問排程、什麼時候會自動做片、主題清單裡有什麼。
+- schedule：問排程、什麼時候會自動做片、主題清單裡有什麼（只是問，不改）。
+- schedule_set：新增或修改每天自動做片的規則。只填使用者有講到的欄位，沒講的不要填（會沿用目前的設定）：
+  time（幾點開始做，24 小時制 HH:MM，「凌晨 1 點」＝01:00）、weekdays（只在星期幾做，例如 ["mon","wed","fri"]；
+  「每天」就七天都列）、count（一次做幾支 1–4）、motion（說「快」「推鏡」用 kenburns，說「AI 動態」「影片」用 i2v）、
+  seconds（片長）、publish（off＝只做片不上傳、private＝品管全過私人上傳、scheduled＝品管全過上傳並排程公開）、
+  at（scheduled 的公開時間 HH:MM）、channel（頻道代號，使用者沒講就不要填）。
+- schedule_on：啟用（恢復）自動排程。schedule_off：暫停自動排程。
 - doctor：問環境、哪裡壞了、能不能跑。
 - help：問怎麼用。
-- none：其他所有事情，包括要改程式、改規則、改設定、改排程時間、上傳、刪影片、改影片設定。這些窗口不能做，
+- none：其他所有事情，包括要改程式、改品管規則、改設定、上傳既有的影片、刪影片、改影片設定。這些窗口不能做，
   reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題，reply 簡短回答。
 
 reply 用繁體中文、一兩句話，說你理解要做什麼。不要承諾做不到的事。
@@ -96,6 +103,7 @@ class Job:
     def __init__(self, kind, topic=None, motion=None, seconds=None, days=None):
         self.kind, self.topic, self.motion, self.seconds, self.days = kind, topic, motion, seconds, days
         self.started = None
+        self.rule = None  # schedule_set：按「開始」後要存的完整規則
 
     def label(self):
         if self.kind == "make":
@@ -189,6 +197,8 @@ class Server:
             return self.cancel()
         if cmd == "topic":
             return self.add_topic(arg)
+        if cmd == "schedule" and arg.lower() in ("on", "off"):
+            return self.toggle_schedule(arg.lower() == "on")
         if cmd in ("topics", "schedule"):
             return self.say(self.schedule_text())
         if cmd == "review":
@@ -215,6 +225,10 @@ class Server:
             return self.say(self.schedule_text())
         if act == "none":
             return self.say(it["reply"])
+        if act in ("schedule_on", "schedule_off"):
+            return self.toggle_schedule(act == "schedule_on")
+        if act == "schedule_set":
+            return self.propose_schedule(it)
         key = uuid.uuid4().hex[:8]
         self.pending[key] = Job(act, it.get("topic"), it.get("motion"), it.get("seconds"), it.get("days"))
         return self.say(it["reply"], buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
@@ -230,6 +244,14 @@ class Server:
             return self.enqueue(job)
         if job.kind == "topic":
             return self.add_topic(job.topic)
+        if job.kind == "schedule_set":
+            try:
+                schedule.set_rule(job.rule)
+            except ValueError as e:
+                return self.say(f"沒存進去：{e}")
+            nxt = schedule.next_run()
+            return self.say("✅ 排程已存：\n" + schedule.describe(job.rule)
+                            + (f"\n下次自動做片：{nxt:%m/%d %H:%M}（主題清單 {len(schedule.topics())} 個）" if nxt else ""))
         return self.run_side(job)
 
     # ---------- 工作 ----------
@@ -246,6 +268,53 @@ class Server:
         nxt = schedule.next_run()
         when = f"下次排程 {nxt:%m/%d %H:%M}" if nxt else "目前沒有啟用的排程，要做的話用 /make"
         self.say(f"已加進主題清單（第 {n} 個）：{topic}\n{when}")
+
+    def propose_schedule(self, it):
+        """把打字的內容套到目前的規則上（沒講的沿用），先給你看完整規則，按「開始」才存。"""
+        cur = next((r for r in schedule.rules() if r["id"] == "nightly"), None)
+        rule = dict(cur or {"id": "nightly", "days": schedule.DAYS, "time": "01:00", "count": 1,
+                            "motion": "kenburns", "seconds": 40, "publish": {"mode": "off", "channel": "test"}})
+        rule["enabled"] = True
+        for k_in, k_rule in (("time", "time"), ("weekdays", "days"), ("count", "count"), ("motion", "motion"),
+                             ("seconds", "seconds")):
+            if it.get(k_in) is not None:
+                rule[k_rule] = it[k_in]
+        pub = dict(rule.get("publish") or {"mode": "off", "channel": "test"})
+        if it.get("publish"):
+            pub["mode"] = it["publish"]
+        if it.get("at"):
+            pub["at"] = it["at"]
+        if it.get("channel"):
+            pub["channel"] = it["channel"]
+        pub.setdefault("channel", "test")
+        rule["publish"] = pub
+        err = schedule.check_rule(rule)
+        if not err and pub["mode"] != "off":
+            from .. import settings as _settings
+            chans = _settings.load().get("youtube", {}).get("channels", {})
+            if pub["channel"] not in chans:
+                err = f"頻道代號「{pub['channel']}」還沒綁定（已綁定：{', '.join(chans) or '沒有'}）"
+        if err:
+            return self.say(f"⚠️ 這樣設不行：{err}")
+        job = Job("schedule_set")
+        job.rule = rule
+        key = uuid.uuid4().hex[:8]
+        self.pending[key] = job
+        before = f"\n\n目前：{schedule.describe(cur)}" if cur else ""
+        warn = ("\n⚠️ 這條規則會自動上傳到 YouTube（品管 16 項全過才傳）。" if pub["mode"] != "off" else "")
+        return self.say(f"{it['reply']}\n\n要存成：{schedule.describe(rule)}{before}{warn}\n\n按「開始」才會存。",
+                        buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
+
+    def toggle_schedule(self, on):
+        rs = schedule.rules()
+        if not rs:
+            return self.say("還沒有排程規則。可以直接打字，例如「每天凌晨 1 點做一支推鏡的」。")
+        for r in rs:
+            schedule.enable(r["id"], on)
+        lines = [schedule.describe(r) for r in schedule.rules()]
+        nxt = schedule.next_run()
+        tail = f"\n下次自動做片：{nxt:%m/%d %H:%M}" if nxt else "\n目前不會自動做片。"
+        return self.say(("▶️ 已啟用排程：\n" if on else "⏸ 已暫停排程：\n") + "\n".join(lines) + tail)
 
     def status(self):
         lines = []
@@ -269,7 +338,7 @@ class Server:
 
     def schedule_text(self):
         rs = schedule.rules()
-        lines = ["⏰ 排程規則："] + ([schedule.describe(r) for r in rs] or ["（還沒有。要在 Mac 上用 shorts-pilot schedule set 設定）"])
+        lines = ["⏰ 排程規則："] + ([schedule.describe(r) for r in rs] or ["（還沒有。可以直接打字，例如「每天凌晨 1 點做一支推鏡的」）"])
         ts = schedule.topics()
         lines.append(f"\n📋 主題清單（{len(ts)} 個）：")
         lines += [f"{i}. {t['topic']}" for i, t in enumerate(ts, 1)] or ["（空的，用 /topic 主題 加）"]
