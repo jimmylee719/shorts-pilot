@@ -1,0 +1,150 @@
+"""做片引擎、排程、生成閘門：不真的做片，用假的子程式代替 shorts-pilot make。"""
+import datetime as dt
+import fcntl
+import sys
+import threading
+import time
+
+import pytest
+
+from shorts_pilot.engine import jobs, schedule, worker
+from shorts_pilot.pipeline import gate
+
+
+def fake_make(monkeypatch, tmp_path, script):
+    """把 make 換成一支小 Python 程式。"""
+    f = tmp_path / "fake_make.py"
+    f.write_text(script, encoding="utf-8")
+    monkeypatch.setattr(worker, "PY", [sys.executable, str(f)])
+
+
+def run_until_idle(eng, limit=10):
+    t = time.time()
+    while time.time() - t < limit:
+        eng.step()
+        if not eng.job_id and not jobs.queued():
+            return
+        time.sleep(0.05)
+    raise AssertionError("引擎沒有做完")
+
+
+def test_engine_runs_jobs_one_by_one(monkeypatch, tmp_path):
+    video = tmp_path / "ep" / "final_9x16.mp4"
+    video.parent.mkdir()
+    video.write_bytes(b"0")
+    fake_make(monkeypatch, tmp_path, f"import sys\nprint('成品：{video}（品管 16/16 通過）')\n")
+    a = jobs.add("make", {"topic": "cats"}, notify=["telegram"])
+    b = jobs.add("make", {"topic": "dogs", "motion": "kenburns"})
+    eng = worker.Engine(log=lambda m: None)
+    eng.step()
+    assert jobs.get(a["id"])["state"] == "running" and jobs.get(b["id"])["state"] == "queued"
+    run_until_idle(eng)
+    for j in (a, b):
+        got = jobs.get(j["id"])
+        assert got["state"] == "done" and got["result"] == {"path": str(video), "ok": 16, "all": 16}
+
+
+def test_engine_failure_and_cancel(monkeypatch, tmp_path):
+    fake_make(monkeypatch, tmp_path, "import time, sys\nprint('開始', flush=True)\ntime.sleep(30)\n")
+    j = jobs.add("make", {"topic": "slow"})
+    eng = worker.Engine(log=lambda m: None)
+    eng.step()
+    jobs.cancel(j["id"])
+    run_until_idle(eng)
+    assert jobs.get(j["id"])["state"] == "cancelled"
+    fake_make(monkeypatch, tmp_path, "import sys\nprint('出錯了')\nsys.exit(1)\n")
+    k = jobs.add("make", {"topic": "broken"})
+    run_until_idle(eng)
+    assert jobs.get(k["id"])["state"] == "failed" and "結束代碼 1" in jobs.get(k["id"])["error"]
+
+
+def test_queued_cancel_and_single_engine():
+    j = jobs.add("make", {"topic": "never"})
+    jobs.cancel(j["id"])
+    assert jobs.get(j["id"])["state"] == "cancelled" and jobs.queued() == []
+    first, second = worker.Engine(log=lambda m: None), worker.Engine(log=lambda m: None)
+    assert first.claim() and not second.claim()  # 整台只能有一個引擎
+
+
+def test_recover_marks_dead_jobs():
+    j = jobs.add("make", {"topic": "crashed"})
+    jobs.update(j["id"], state="running", pid=999999)
+    worker.Engine(log=lambda m: None).recover()
+    assert jobs.get(j["id"])["state"] == "failed"
+
+
+def test_schedule_rule_fires_once_and_uses_topics():
+    with pytest.raises(ValueError):
+        schedule.set_rule({"id": "x", "days": ["mon"], "time": "25:00"})
+    schedule.set_rule({"id": "nightly", "enabled": True, "days": schedule.DAYS, "time": "01:00", "count": 2,
+                       "motion": "kenburns", "seconds": 40,
+                       "publish": {"mode": "scheduled", "channel": "test", "at": "18:00"}})
+    schedule.add_topic("Why cats knead")
+    eng = worker.Engine(log=lambda m: None)
+    early = dt.datetime(2026, 12, 17, 0, 59)
+    eng.check_schedule(early)
+    assert jobs.all_jobs() == []
+    assert schedule.next_run(early) == dt.datetime(2026, 12, 17, 1, 0)
+    at = dt.datetime(2026, 12, 17, 1, 5)
+    eng.check_schedule(at)
+    eng.check_schedule(at)  # 同一天不會重複
+    made = [j for j in jobs.all_jobs() if j["kind"] == "make"]
+    notes = [j for j in jobs.all_jobs() if j["kind"] == "notice"]
+    assert len(made) == 1 and made[0]["args"] == {"topic": "Why cats knead", "seconds": 40, "motion": "kenburns"}
+    assert made[0]["publish"] == {"channel": "test", "at": "18:00"} and made[0]["source"] == "schedule:nightly"
+    assert len(notes) == 1 and "主題清單是空的" in notes[0]["text"]  # 第二支沒有主題
+    late = dt.datetime(2026, 12, 18, 5, 0)  # 超過 3 小時就不補做
+    eng.check_schedule(late)
+    assert len([j for j in jobs.all_jobs() if j["kind"] == "make"]) == 1
+
+
+def test_disabled_rule_and_publish_time():
+    schedule.set_rule({"id": "nightly", "enabled": False, "days": schedule.DAYS, "time": "01:00"})
+    assert schedule.due(dt.datetime(2026, 12, 17, 1, 5)) == [] and schedule.next_run() is None
+    tz = dt.timezone(dt.timedelta(hours=8))
+    assert schedule.publish_time("18:00", dt.datetime(2026, 12, 17, 2, 0, tzinfo=tz)) == "2026-12-17T10:00:00Z"
+    assert schedule.publish_time("18:00", dt.datetime(2026, 12, 17, 17, 50, tzinfo=tz)) == "2026-12-18T10:00:00Z"
+
+
+def test_publish_only_when_qc_passes(monkeypatch, tmp_path):
+    j = jobs.add("make", {"topic": "cats"}, publish={"channel": "test", "at": None})
+    log = tmp_path / "j.log"
+    log.write_text("", encoding="utf-8")
+    jobs.update(j["id"], log=str(log), result={"path": str(tmp_path / "x.mp4"), "ok": 15, "all": 16})
+    worker.Engine(log=lambda m: None).publish(jobs.get(j["id"]))
+    assert jobs.get(j["id"])["published"]["ok"] is False
+
+
+def test_gate_waits_for_lock_and_console(tmp_path):
+    lock = tmp_path / "studio.lock"
+    msgs, entered = [], []
+    holder = open(lock, "w")
+    fcntl.flock(holder, fcntl.LOCK_EX)
+    busy = {"v": True}
+
+    def go():
+        with gate.hold(msgs.append, poll=0.05, lock_path=str(lock), busy=lambda: busy["v"]):
+            entered.append(time.time())
+
+    t = threading.Thread(target=go)
+    t.start()
+    time.sleep(0.3)
+    assert not entered and "另一個 shorts-pilot" in msgs[0]
+    fcntl.flock(holder, fcntl.LOCK_UN)
+    time.sleep(0.3)
+    assert not entered and "AI 工作室控制台" in msgs[-1]
+    busy["v"] = False
+    t.join(3)
+    assert entered and "輪到我們了" in msgs[-1]
+
+
+def test_console_busy_reads_history(tmp_path, monkeypatch):
+    h = tmp_path / "history.json"
+    h.write_text('[{"status": "完成"}, {"status": "排隊中"}]', encoding="utf-8")
+    monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    assert gate.console_busy(str(h))
+    h.write_text('[{"status": "完成"}]', encoding="utf-8")
+    assert not gate.console_busy(str(h))
+    monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 1})())
+    h.write_text('[{"status": "執行中"}]', encoding="utf-8")
+    assert not gate.console_busy(str(h))  # 控制台沒在跑，舊紀錄不算

@@ -1,0 +1,134 @@
+"""工作清單：每件工作一個 JSON 檔（DATA/jobs/<id>.json），任何程式都能加、能讀，重開機也不會掉。
+
+狀態：queued 排隊中 → running 做片中 → done 完成／failed 失敗／cancelled 已停止。
+notify 記要通知哪裡（例如 telegram），delivered 記已經通知過的地方，通知的程式自己負責補發。
+kind="notice" 是給你的一則通知（例如主題清單空了），不用做，直接算完成。
+"""
+import contextlib
+import datetime as dt
+import fcntl
+import json
+import os
+import uuid
+
+from ..paths import DATA
+
+DIR = os.path.join(DATA, "jobs")
+FINISHED = ("done", "failed", "cancelled")
+STATE_ZH = {"queued": "排隊中", "running": "做片中", "done": "完成", "failed": "失敗", "cancelled": "已停止"}
+
+
+def _now():
+    return dt.datetime.now().isoformat(timespec="seconds")
+
+
+@contextlib.contextmanager
+def _locked():
+    os.makedirs(DIR, exist_ok=True)
+    with open(os.path.join(DIR, ".lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _path(jid):
+    return os.path.join(DIR, f"{jid}.json")
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _write(job):
+    tmp = _path(job["id"]) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(job, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, _path(job["id"]))
+
+
+def add(kind, args=None, source="cli", notify=(), publish=None, text=None):
+    """加一件工作。args：make 用 topic／motion／seconds／lang。publish：品管全過後要不要上傳（見 worker）。"""
+    # 編號照時間排（含微秒），同一秒加的工作也照順序做
+    job = {"id": f"{dt.datetime.now():%Y%m%d-%H%M%S-%f}-{uuid.uuid4().hex[:3]}", "kind": kind, "args": args or {},
+           "source": source, "notify": list(notify), "publish": publish, "state": "queued", "created": _now(),
+           "started": None, "finished": None, "pid": None, "log": None, "result": None, "error": None,
+           "cancel": False, "delivered": {}}
+    if kind == "notice":
+        job.update(state="done", text=text, finished=job["created"])
+    with _locked():
+        _write(job)
+    return job
+
+
+def get(jid):
+    return _read(_path(jid))
+
+
+def all_jobs():
+    """全部工作，舊的在前。"""
+    if not os.path.isdir(DIR):
+        return []
+    out = [_read(os.path.join(DIR, n)) for n in sorted(os.listdir(DIR)) if n.endswith(".json")]
+    return [j for j in out if j]
+
+
+def update(jid, **fields):
+    with _locked():
+        job = get(jid)
+        if job is None:
+            return None
+        job.update(fields)
+        _write(job)
+        return job
+
+
+def work():
+    """要做的工作（不含通知），舊的在前。"""
+    return [j for j in all_jobs() if j["kind"] != "notice"]
+
+
+def queued():
+    return [j for j in work() if j["state"] == "queued"]
+
+
+def running():
+    return next((j for j in work() if j["state"] == "running"), None)
+
+
+def cancel(jid):
+    """排隊中的直接取消；做片中的做記號，由引擎用 Ctrl-C 的方式停（讓流水線收尾、放掉生成鎖）。"""
+    with _locked():
+        job = get(jid)
+        if not job or job["state"] in FINISHED:
+            return None
+        if job["state"] == "queued":
+            job.update(state="cancelled", finished=_now())
+        else:
+            job["cancel"] = True
+        _write(job)
+        return job
+
+
+def label(job):
+    a = job.get("args") or {}
+    if job["kind"] == "make":
+        return f"「{a.get('topic')}」" + ("（推鏡）" if a.get("motion") == "kenburns" else "")
+    return job["kind"]
+
+
+def argv(job):
+    """對應的 shorts-pilot 指令。"""
+    a = job.get("args") or {}
+    if job["kind"] != "make":
+        raise ValueError(f"引擎只做片，不跑 {job['kind']}")
+    out = ["make", a["topic"]]
+    for k in ("motion", "seconds", "lang"):
+        if a.get(k):
+            out += [f"--{k}", str(a[k])]
+    return out

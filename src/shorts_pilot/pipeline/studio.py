@@ -1,13 +1,12 @@
 """呼叫 AI 工作室（~/ai-studio）的既有腳本。負責：工作室鎖、卸載 Ollama 模型、開關 ComfyUI。"""
 import contextlib
-import fcntl
 import json
 import os
 import subprocess
 import time
 import urllib.request
 
-from ..paths import STUDIO, OUTPUT, STUDIO_LOCK, DATA
+from ..paths import STUDIO, OUTPUT, DATA
 
 COMFY = "http://127.0.0.1:8188"
 
@@ -71,13 +70,14 @@ def unload_ollama(log):
 
 @contextlib.contextmanager
 def studio_session(log, need_comfy=True):
-    """拿工作室鎖 → 卸載 Ollama → 開 ComfyUI；結束時若是我們開的就關掉。"""
+    """拿生成鎖（拿不到就排隊等，見 gate.py）→ 卸載 Ollama → 開 ComfyUI；結束時若是我們開的就關掉。"""
+    from . import gate
     os.makedirs(DATA, exist_ok=True)
-    lockf = open(STUDIO_LOCK, "w")
-    try:
-        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except BlockingIOError:
-        raise RuntimeError("AI 工作室正被另一個工作使用中（studio.lock）")
+    with gate.hold(log):
+        yield from _session(log, need_comfy)
+
+
+def _session(log, need_comfy):
     started = False
     try:
         unload_ollama(log)
@@ -100,8 +100,6 @@ def studio_session(log, need_comfy=True):
             log("ComfyUI 已關閉，記憶體已釋放")
         elif need_comfy and _comfy_up():
             _free_comfy(log)  # 使用者自己開著的 ComfyUI 不關，只請它卸載模型、釋放記憶體
-        fcntl.flock(lockf, fcntl.LOCK_UN)
-        lockf.close()
 
 
 def _run(py, script, jobs, workdir, log, label, env_output=None):

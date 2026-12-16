@@ -47,6 +47,30 @@ def main(argv=None):
     rv.add_argument("--days", type=int, default=7)
     rv.add_argument("--channel", default="test")
     sub.add_parser("bot", help="啟動 Telegram 窗口（在手機上交辦、收成品；只回應登記過的你）")
+    sub.add_parser("engine", help="單獨執行做片引擎與排程（有開 Telegram 窗口的話不用，窗口裡已經有）")
+    sc = sub.add_parser("schedule", help="排程：每天幾點自動做片、要不要上傳（不帶參數＝看目前設定）")
+    scsub = sc.add_subparsers(dest="scmd")
+    ss = scsub.add_parser("set", help="新增或修改一條規則（預設先不啟用，用 schedule on 開）")
+    ss.add_argument("--id", default="nightly", help="規則名稱，預設 nightly")
+    ss.add_argument("--time", default="01:00", help="幾點開始做，HH:MM，預設 01:00")
+    ss.add_argument("--days", default="daily", help="daily 或 mon,wed,fri 這種寫法")
+    ss.add_argument("--count", type=int, default=1, help="一次做幾支（1–4）")
+    ss.add_argument("--motion", choices=["i2v", "kenburns"], default="kenburns", help="預設 kenburns（推鏡，一支約 15 分鐘）")
+    ss.add_argument("--seconds", type=int, default=40)
+    ss.add_argument("--publish", choices=["off", "private", "scheduled"], default="off",
+                    help="off＝只做片；private＝品管全過就私人上傳；scheduled＝再加排程公開")
+    ss.add_argument("--at", help="scheduled 的公開時間 HH:MM（本地時間）")
+    ss.add_argument("--channel", default="test", help="上傳到哪個頻道代號，預設 test（測試頻道）")
+    ss.add_argument("--on", action="store_true", help="設定完直接啟用")
+    for name, h in (("on", "啟用"), ("off", "暫停")):
+        x = scsub.add_parser(name, help=f"{h}一條規則")
+        x.add_argument("id", nargs="?", default="nightly")
+    tp = sub.add_parser("topics", help="主題清單：排程從最上面一個拿來做（不帶參數＝列出）")
+    tpsub = tp.add_subparsers(dest="tcmd")
+    ta = tpsub.add_parser("add", help="加主題")
+    ta.add_argument("topic", nargs="+")
+    tr = tpsub.add_parser("rm", help="刪掉第幾個")
+    tr.add_argument("index", type=int)
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
@@ -133,6 +157,45 @@ def main(argv=None):
         except YouTubeError as e:
             print("❌", e)
             return 1
+        return 0
+    if args.cmd == "engine":
+        from .engine.worker import main as engine_main
+        return engine_main()
+    if args.cmd == "schedule":
+        from .engine import schedule as sch
+        try:
+            if args.scmd == "set":
+                days = sch.DAYS if args.days == "daily" else [d.strip() for d in args.days.split(",")]
+                rule = {"id": args.id, "enabled": args.on, "days": days, "time": args.time, "count": args.count,
+                        "motion": args.motion, "seconds": args.seconds,
+                        "publish": {"mode": args.publish, "channel": args.channel, "at": args.at}}
+                sch.set_rule(rule)
+            elif args.scmd in ("on", "off"):
+                if not sch.enable(args.id, args.scmd == "on"):
+                    print(f"❌ 沒有叫 {args.id} 的規則")
+                    return 1
+        except ValueError as e:
+            print("❌", e)
+            return 1
+        rs = sch.rules()
+        print("\n".join(sch.describe(r) for r in rs) if rs else "還沒有排程規則（shorts-pilot schedule set --help）")
+        nxt = sch.next_run()
+        print(f"下次自動做片：{nxt:%Y-%m-%d %H:%M}" if nxt else "目前不會自動做片")
+        print(f"主題清單：{len(sch.topics())} 個（shorts-pilot topics）")
+        return 0
+    if args.cmd == "topics":
+        from .engine import schedule as sch
+        try:
+            if args.tcmd == "add":
+                n = sch.add_topic(" ".join(args.topic))
+                print(f"✅ 已加入，第 {n} 個")
+            elif args.tcmd == "rm":
+                print(f"✅ 已刪掉：{sch.remove_topic(args.index)}")
+        except ValueError as e:
+            print("❌", e)
+            return 1
+        ts = sch.topics()
+        print("\n".join(f"{i}. {t['topic']}" for i, t in enumerate(ts, 1)) if ts else "主題清單是空的")
         return 0
     if args.cmd == "quota":
         from .analytics import quota

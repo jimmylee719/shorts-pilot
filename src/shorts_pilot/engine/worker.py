@@ -1,0 +1,203 @@
+"""引擎：照工作清單一次做一支片，並檢查排程規則。
+
+- 整台 Mac 只會有一個引擎（DATA/engine.lock）。Telegram 窗口啟動時會順便把引擎帶起來；
+  沒用 Telegram 的人可以單獨跑 `shorts-pilot engine`。
+- 做片用子程式跑 `shorts-pilot make`，紀錄寫在 DATA/jobs/<id>.log。
+- 引擎重開時，上次沒做完的工作：子程式還活著就接著等它；已經結束就從紀錄判斷成敗。
+- 品管全過、而且這件工作有指定發佈，才上傳（一律先私人；有排程時間就到時間由 YouTube 公開）。
+"""
+import datetime as dt
+import fcntl
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+from ..paths import DATA
+from . import jobs, schedule
+
+LOCK = os.path.join(DATA, "engine.lock")
+PY = [sys.executable, "-m", "shorts_pilot.cli"]
+DONE_RE = re.compile(r"成品：(?P<path>.+?\.mp4)（品管 (?P<ok>\d+)/(?P<all>\d+) 通過）")
+
+
+def parse_done(text):
+    """從 make 的輸出找最後一行「成品：…（品管 x/y 通過）」。"""
+    found = None
+    for m in DONE_RE.finditer(text or ""):
+        found = {"path": m["path"].strip(), "ok": int(m["ok"]), "all": int(m["all"])}
+    return found
+
+
+def _alive(pid):
+    try:
+        os.kill(pid, 0)
+        return True
+    except (OSError, TypeError):
+        return False
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except (OSError, TypeError):
+        return ""
+
+
+def _now():
+    return dt.datetime.now().isoformat(timespec="seconds")
+
+
+class Engine:
+    def __init__(self, log=print, tick=2):
+        self.log, self.tick = log, tick
+        self.proc = None      # 這個引擎開的子程式
+        self.pid = None       # 上一個引擎留下、還在跑的子程式
+        self.job_id = None
+        self.sigint_sent = False
+        self._lockf = None
+
+    # ---------- 啟動 ----------
+    def claim(self):
+        """拿引擎鎖；已經有別的引擎在跑就回傳 False。"""
+        os.makedirs(DATA, exist_ok=True)
+        f = open(LOCK, "w")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            f.close()
+            return False
+        self._lockf = f
+        return True
+
+    def start_thread(self):
+        if not self.claim():
+            return False
+        threading.Thread(target=self.loop, daemon=True, name="shorts-pilot-engine").start()
+        return True
+
+    def loop(self):
+        self.recover()
+        self.log("引擎啟動")
+        while True:
+            try:
+                self.step()
+            except Exception as e:  # 一次出錯不能讓引擎停掉
+                self.log(f"引擎出錯：{type(e).__name__}: {e}")
+            time.sleep(self.tick)
+
+    def recover(self):
+        """上次沒做完的工作。"""
+        for j in jobs.work():
+            if j["state"] != "running":
+                continue
+            if _alive(j.get("pid")):
+                self.pid, self.job_id = j["pid"], j["id"]
+                self.log(f"接著等上次的工作 {jobs.label(j)}（pid {j['pid']}）")
+            else:
+                self.finish(j, None)
+
+    # ---------- 每一輪 ----------
+    def step(self, now=None):
+        self.check_schedule(now)
+        if self.job_id:
+            job = jobs.get(self.job_id)
+            if job and job.get("cancel") and not self.sigint_sent:
+                pid = self.proc.pid if self.proc else self.pid
+                if _alive(pid):
+                    os.kill(pid, signal.SIGINT)  # 跟按 Ctrl-C 一樣：流水線會收尾、放掉生成鎖
+                self.sigint_sent = True
+            if self.proc is not None:
+                code = self.proc.poll()
+                if code is None:
+                    return
+                self.finish(job, code)
+            elif _alive(self.pid):
+                return
+            else:
+                self.finish(job, None)
+            return
+        nxt = jobs.queued()
+        if nxt:
+            self.start(nxt[0])
+
+    def check_schedule(self, now=None):
+        for r in schedule.due(now):
+            for _ in range(int(r.get("count", 1))):
+                topic = schedule.pop_topic()
+                if not topic:
+                    jobs.add("notice", source="schedule", notify=["telegram"],
+                             text=f"⏰ 排程「{r['id']}」到時間了，但主題清單是空的，這次沒做。用 /topic 加幾個主題。")
+                    self.log(f"排程 {r['id']}：主題清單空了")
+                    break
+                p = r.get("publish") or {"mode": "off"}
+                pub = None
+                if p["mode"] != "off":
+                    pub = {"channel": p.get("channel", "test"), "at": p.get("at") if p["mode"] == "scheduled" else None}
+                args = {"topic": topic, "seconds": r.get("seconds", 40)}
+                if r.get("motion"):
+                    args["motion"] = r["motion"]
+                j = jobs.add("make", args, source=f"schedule:{r['id']}", notify=["telegram"], publish=pub)
+                self.log(f"排程 {r['id']}：排進 {jobs.label(j)}")
+
+    def start(self, job):
+        logpath = os.path.join(jobs.DIR, f"{job['id']}.log")
+        out = open(logpath, "w", encoding="utf-8")
+        self.proc = subprocess.Popen(PY + jobs.argv(job), stdout=out, stderr=subprocess.STDOUT,
+                                     stdin=subprocess.DEVNULL, text=True)
+        out.close()
+        self.job_id, self.pid, self.sigint_sent = job["id"], None, False
+        jobs.update(job["id"], state="running", started=_now(), pid=self.proc.pid, log=logpath)
+        self.log(f"開始做 {jobs.label(job)}")
+
+    def finish(self, job, code):
+        self.proc, self.pid, self.job_id = None, None, None
+        if not job:
+            return
+        text = _read(job.get("log"))
+        done = parse_done(text)
+        if job.get("cancel"):
+            state, err = "cancelled", None
+        elif done and os.path.exists(done["path"]):
+            state, err = "done", None
+        else:
+            state = "failed"
+            err = "引擎重開時這支已經中斷" if code is None and not done else f"沒有做出成品（結束代碼 {code}）"
+        job = jobs.update(job["id"], state=state, finished=_now(), result=done, error=err)
+        self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}" + (f"（{err}）" if err else ""))
+        if state == "done" and job.get("publish"):
+            self.publish(job)
+
+    def publish(self, job):
+        """品管全過才上傳（upload 自己也會再檢查一次品管、頻道、配額、有沒有傳過）。"""
+        r, p = job["result"], job["publish"]
+        if r["ok"] != r["all"]:
+            jobs.update(job["id"], published={"ok": False, "error": f"品管 {r['ok']}/{r['all']}，沒過的不上傳"})
+            return
+        from ..publish import youtube as yt
+        lines = []
+        try:
+            at = schedule.publish_time(p["at"]) if p.get("at") else None
+            res = yt.upload(os.path.dirname(r["path"]), at, p.get("channel", "test"), log=lines.append)
+            info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": p.get("channel", "test")}
+        except Exception as e:  # 上傳失敗不影響成品，記下來通知你
+            info = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+        with open(job["log"], "a", encoding="utf-8") as f:
+            f.write("\n".join(["", "[上傳]"] + lines + [str(info)]) + "\n")
+        jobs.update(job["id"], published=info)
+        self.log(f"{jobs.label(job)} 上傳：{info}")
+
+
+def main():
+    eng = Engine(log=lambda m: print(f"{dt.datetime.now():%H:%M:%S} {m}", flush=True))
+    if not eng.claim():
+        print("已經有一個引擎在跑了（例如 Telegram 窗口裡），不用再開。")
+        return 0
+    try:
+        eng.loop()
+    except KeyboardInterrupt:
+        return 0

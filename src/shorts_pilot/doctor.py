@@ -83,6 +83,25 @@ def run():
                "Telegram 窗口還沒設定（選用）→ shorts-pilot auth telegram", True)
     except (OSError, subprocess.TimeoutExpired):
         pass
+    try:  # 選用：做片引擎與排程（只看狀態，不改任何東西）
+        import fcntl
+        from .engine import schedule as sch
+        from .engine.worker import LOCK
+        running = False
+        if os.path.exists(LOCK):
+            with open(LOCK) as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(f, fcntl.LOCK_UN)
+                except BlockingIOError:
+                    running = True
+        nxt = sch.next_run()
+        _check("做片引擎執行中（Telegram 窗口或 shorts-pilot engine）" if running else
+               "做片引擎沒在跑（選用）→ 開 Telegram 窗口，或執行 shorts-pilot engine", True)
+        _check(f"自動排程：下次 {nxt:%m/%d %H:%M}，主題清單 {len(sch.topics())} 個" if nxt else
+               "自動排程沒有啟用（選用）→ shorts-pilot schedule set --help", True)
+    except Exception as e:  # 選用項目出錯不影響其他檢查
+        _check(f"排程狀態讀不到：{e}", True)
     bad = results.count(False)
     print(f"\n{len(results) - bad}/{len(results)} 項通過")
     return 0 if bad == 0 else 1

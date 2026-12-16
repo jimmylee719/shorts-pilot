@@ -3,15 +3,15 @@
 - 只回應鑰匙圈裡登記的那一個聊天（你自己）；其他人傳來的訊息一律不理，只記一行紀錄。
 - 指令直接對應 shorts-pilot 的現有功能；打字說的話交給 Claude 判斷要做哪一件，先給你按鈕確認才開始。
 - 這個 Claude 不能用任何工具，只能從固定的幾個動作裡選一個，所以改不了程式、刪不了檔。
-- 不會上傳任何東西：測試期間上傳仍由你自己下指令。
+- 做片交給共用的引擎（engine/）：Telegram、控制台、夜間排程排進同一份工作清單，一次做一支。
+  窗口啟動時順便把引擎帶起來；做好的片不管是誰排的，只要有標要通知 Telegram，都由這裡傳給你。
+- 這裡交辦的片不會上傳：測試期間上傳仍由你自己下指令；夜間排程有沒有上傳看排程規則。
 """
 import datetime as dt
 import glob
 import json
 import os
-import queue
 import re
-import signal
 import subprocess
 import sys
 import threading
@@ -19,25 +19,30 @@ import time
 import uuid
 
 from .. import secrets
+from ..engine import jobs, schedule
+from ..engine.worker import Engine, parse_done  # noqa: F401  （parse_done 給舊程式與測試用）
 from ..paths import DATA, SOCIAL_HOME
 from .telegram import CHAT_KEY, Bot, TelegramError
 
 LOG = os.path.join(DATA, "bot.log")
 PY = [sys.executable, "-m", "shorts_pilot.cli"]
-DONE_RE = re.compile(r"成品：(?P<path>.+?\.mp4)（品管 (?P<ok>\d+)/(?P<all>\d+) 通過）")
+FRESH = dt.timedelta(hours=24)  # 超過一天的舊結果不補傳
 
 HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 
 /make 主題 — 做一支片（AI 圖生影片，約 1 小時）
 /fast 主題 — 做一支片（圖片推鏡，比較快）
-/status — 現在在做什麼、排隊中有幾支
+/status — 現在在做什麼、排隊中有幾支、下次排程
 /cancel — 停掉正在做的那支
+/topic 主題 — 加進主題清單（夜間排程從這裡拿）
+/topics — 看主題清單
+/schedule — 看排程規則
 /review — 這週的檢討（最近 7 天）
 /quota — 今天 YouTube 配額用了多少
 /doctor — 環境檢查
 
 也可以直接打字，例如「做一支貓為什麼怕小黃瓜的片，快一點的那種」。我會先回你要做什麼，按「開始」才會動。
-做好會把成品、文案和品管結果傳給你。測試期間不會自動上傳。"""
+做好會把成品、文案和品管結果傳給你。這裡交辦的片不會自動上傳。"""
 
 
 def log(msg):
@@ -53,14 +58,6 @@ def parse_command(text):
         return None, text
     head, _, rest = text.partition(" ")
     return head[1:].split("@")[0].lower(), rest.strip()
-
-
-def parse_done(log_text):
-    """從 make 的輸出找最後一行「成品：…（品管 x/y 通過）」。"""
-    found = None
-    for m in DONE_RE.finditer(log_text or ""):
-        found = {"path": m["path"].strip(), "ok": int(m["ok"]), "all": int(m["all"])}
-    return found
 
 
 def qc_summary(ep):
@@ -82,9 +79,11 @@ def intent_prompt(text):
 - review：看週檢討；有說天數才填 days。
 - status：問現在在做什麼、進度、排隊。
 - quota：問 YouTube 配額。
+- topic：把一個主題加進主題清單，之後讓夜間排程做（不是現在做）；topic 寫成清楚的影片主題。
+- schedule：問排程、什麼時候會自動做片、主題清單裡有什麼。
 - doctor：問環境、哪裡壞了、能不能跑。
 - help：問怎麼用。
-- none：其他所有事情，包括要改程式、改規則、改設定、上傳、刪影片、改影片設定。這些窗口不能做，
+- none：其他所有事情，包括要改程式、改規則、改設定、改排程時間、上傳、刪影片、改影片設定。這些窗口不能做，
   reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題，reply 簡短回答。
 
 reply 用繁體中文、一兩句話，說你理解要做什麼。不要承諾做不到的事。
@@ -93,45 +92,50 @@ reply 用繁體中文、一兩句話，說你理解要做什麼。不要承諾�
 
 
 class Job:
+    """等你按「開始」的動作，或要另外執行的查詢（review、quota、doctor）。做片本身交給引擎。"""
     def __init__(self, kind, topic=None, motion=None, seconds=None, days=None):
-        self.id = uuid.uuid4().hex[:6]
         self.kind, self.topic, self.motion, self.seconds, self.days = kind, topic, motion, seconds, days
-        self.proc, self.started, self.logpath, self.cancelled = None, None, None, False
+        self.started = None
 
     def label(self):
         if self.kind == "make":
             return f"「{self.topic}」" + ("（推鏡）" if self.motion == "kenburns" else "")
         return self.kind
 
+    def make_args(self):
+        a = {"topic": self.topic}
+        if self.motion:
+            a["motion"] = self.motion
+        if self.seconds:
+            a["seconds"] = self.seconds
+        return a
+
     def argv(self):
         if self.kind == "make":
-            a = ["make", self.topic]
-            if self.motion:
-                a += ["--motion", self.motion]
-            if self.seconds:
-                a += ["--seconds", str(self.seconds)]
-            return a
+            return jobs.argv({"kind": "make", "args": self.make_args()})
         if self.kind == "review":
             return ["review", "--days", str(self.days or 7)]
         return [self.kind]
 
 
 class Server:
-    def __init__(self, bot=None, chat_id=None):
+    def __init__(self, bot=None, chat_id=None, engine=True):
         self.bot = bot or Bot()
         cid = chat_id or secrets.get(CHAT_KEY)
         if not cid:
             raise TelegramError("鑰匙圈裡沒有你的聊天 ID：先執行 shorts-pilot auth telegram")
         self.chat = int(cid)
-        self.jobs = queue.Queue()      # 做片排隊，一次只做一支（16GB 一次只能跑一個生成）
-        self.current = None
         self.pending = {}              # 等你按「開始」的動作
         self.offset = None
+        self.with_engine = engine
 
     # ---------- 收訊息 ----------
     def run_forever(self):
         log("窗口啟動")
-        threading.Thread(target=self._worker, daemon=True).start()
+        if self.with_engine:
+            started = Engine(log=lambda m: log("引擎：" + m)).start_thread()
+            log("引擎在這個窗口裡執行" if started else "引擎已經在別的程式裡執行，窗口只負責收發")
+        threading.Thread(target=self._watch, daemon=True).start()
         self.say("✅ shorts-pilot 窗口上線了。打 /help 看怎麼用。")
         while True:
             try:
@@ -183,6 +187,10 @@ class Server:
             return self.say(self.status())
         if cmd == "cancel":
             return self.cancel()
+        if cmd == "topic":
+            return self.add_topic(arg)
+        if cmd in ("topics", "schedule"):
+            return self.say(self.schedule_text())
         if cmd == "review":
             return self.run_side(Job("review", days=int(arg) if arg.isdigit() else 7))
         if cmd in ("quota", "doctor"):
@@ -197,12 +205,14 @@ class Server:
         except BrainError as e:
             return self.say(f"⚠️ Claude 沒有回應：{e}\n可以改用指令，打 /help 看。")
         act = it["action"]
-        if act == "make" and not it.get("topic"):
+        if act in ("make", "topic") and not it.get("topic"):
             act = "none"
         if act == "help":
             return self.say(HELP)
         if act == "status":
             return self.say(self.status())
+        if act == "schedule":
+            return self.say(self.schedule_text())
         if act == "none":
             return self.say(it["reply"])
         key = uuid.uuid4().hex[:8]
@@ -218,62 +228,69 @@ class Server:
             return self.say("好，不做。")
         if job.kind == "make":
             return self.enqueue(job)
+        if job.kind == "topic":
+            return self.add_topic(job.topic)
         return self.run_side(job)
 
     # ---------- 工作 ----------
     def enqueue(self, job):
-        ahead = self.jobs.qsize() + (1 if self.current else 0)
-        self.jobs.put(job)
+        ahead = len(jobs.queued()) + (1 if jobs.running() else 0)
+        jobs.add("make", job.make_args(), source="telegram", notify=["telegram"])
         self.say(f"收到，排進佇列：{job.label()}" + (f"（前面還有 {ahead} 支）" if ahead else "，馬上開始。"))
+
+    def add_topic(self, topic):
+        try:
+            n = schedule.add_topic(topic, source="telegram")
+        except ValueError as e:
+            return self.say(f"沒加進去：{e}")
+        nxt = schedule.next_run()
+        when = f"下次排程 {nxt:%m/%d %H:%M}" if nxt else "目前沒有啟用的排程，要做的話用 /make"
+        self.say(f"已加進主題清單（第 {n} 個）：{topic}\n{when}")
 
     def status(self):
         lines = []
-        if self.current:
-            mins = (time.time() - self.current.started) / 60
-            lines.append(f"正在做：{self.current.label()}，已經 {mins:.0f} 分鐘")
-            last = _tail(self.current.logpath)
+        cur = jobs.running()
+        if cur:
+            started = dt.datetime.fromisoformat(cur["started"])
+            mins = (dt.datetime.now() - started).total_seconds() / 60
+            lines.append(f"正在做：{jobs.label(cur)}，已經 {mins:.0f} 分鐘")
+            last = _tail(cur.get("log"))
             if last:
                 lines.append(f"最新進度：{last}")
         else:
             lines.append("現在沒有在做片。")
-        waiting = [j.label() for j in list(self.jobs.queue)]
+        waiting = [jobs.label(j) for j in jobs.queued()]
         if waiting:
             lines.append("排隊中：" + "、".join(waiting))
+        nxt = schedule.next_run()
+        if nxt:
+            lines.append(f"下次排程：{nxt:%m/%d %H:%M}（主題清單還有 {len(schedule.topics())} 個）")
+        return "\n".join(lines)
+
+    def schedule_text(self):
+        rs = schedule.rules()
+        lines = ["⏰ 排程規則："] + ([schedule.describe(r) for r in rs] or ["（還沒有。要在 Mac 上用 shorts-pilot schedule set 設定）"])
+        ts = schedule.topics()
+        lines.append(f"\n📋 主題清單（{len(ts)} 個）：")
+        lines += [f"{i}. {t['topic']}" for i, t in enumerate(ts, 1)] or ["（空的，用 /topic 主題 加）"]
         return "\n".join(lines)
 
     def cancel(self):
-        j = self.current
-        if not j or not j.proc or j.proc.poll() is not None:
+        cur = jobs.running()
+        if not cur:
             return self.say("現在沒有在做片。")
-        j.cancelled = True
-        j.proc.send_signal(signal.SIGINT)  # 用 Ctrl-C 的方式停，讓流水線收尾（釋放 ComfyUI、studio.lock）
-        self.say(f"正在停 {j.label()}…已經做好的步驟會保留，之後用同主題再做一次會接著做。")
+        jobs.cancel(cur["id"])
+        self.say(f"正在停 {jobs.label(cur)}…已經做好的步驟會保留，之後用同主題再做一次會接著做。")
 
     def _spawn(self, job):
         os.makedirs(os.path.join(DATA, "bot-jobs"), exist_ok=True)
-        job.logpath = os.path.join(DATA, "bot-jobs", f"{dt.datetime.now():%Y%m%d-%H%M%S}-{job.id}.log")
+        logpath = os.path.join(DATA, "bot-jobs", f"{dt.datetime.now():%Y%m%d-%H%M%S}-{job.kind}.log")
         job.started = time.time()
-        with open(job.logpath, "w", encoding="utf-8") as out:
-            job.proc = subprocess.Popen(PY + job.argv(), stdout=out, stderr=subprocess.STDOUT,
-                                        stdin=subprocess.DEVNULL, text=True)
-            code = job.proc.wait()
-        with open(job.logpath, encoding="utf-8") as f:
+        with open(logpath, "w", encoding="utf-8") as out:
+            code = subprocess.run(PY + job.argv(), stdout=out, stderr=subprocess.STDOUT,
+                                  stdin=subprocess.DEVNULL, text=True).returncode
+        with open(logpath, encoding="utf-8") as f:
             return code, f.read()
-
-    def _worker(self):
-        while True:
-            job = self.jobs.get()
-            self.current = job
-            self.say(f"🎬 開始做 {job.label()}")
-            log(f"開始 {job.label()}")
-            try:
-                code, out = self._spawn(job)
-                self.deliver(job, code, out)
-            except Exception as e:
-                log(f"工作出錯：{type(e).__name__}: {e}")
-                self.say(f"⚠️ {job.label()} 出錯：{e}")
-            finally:
-                self.current = None
 
     def run_side(self, job):
         """不用生成的工作（檢討、配額、環境檢查）不排隊，另開一條執行。"""
@@ -284,9 +301,48 @@ class Server:
         threading.Thread(target=go, daemon=True).start()
 
     # ---------- 回報 ----------
+    def _watch(self):
+        while True:
+            try:
+                self.sync()
+            except Exception as e:
+                log(f"回報出錯：{type(e).__name__}: {e}")
+            time.sleep(10)
+
+    def sync(self, now=None):
+        """把工作清單裡要通知 Telegram 的開始、完成、通知傳出去（每件只傳一次）。"""
+        now = now or dt.datetime.now()
+        for j in jobs.all_jobs():
+            if "telegram" not in j.get("notify", []):
+                continue
+            sent = j.get("delivered") or {}
+            if j["state"] == "running" and not sent.get("telegram_start"):
+                who = "" if j["source"] == "telegram" else f"（{_source_zh(j['source'])}）"
+                self.say(f"🎬 開始做 {jobs.label(j)}{who}")
+                jobs.update(j["id"], delivered={**sent, "telegram_start": True})
+            elif j["state"] in jobs.FINISHED and not sent.get("telegram"):
+                if now - dt.datetime.fromisoformat(j["finished"]) < FRESH:
+                    self.deliver_job(j)
+                jobs.update(j["id"], delivered={**sent, "telegram": True, "telegram_start": True})
+
+    def deliver_job(self, j):
+        if j["kind"] == "notice":
+            return self.say(j.get("text") or "")
+        if j["state"] == "cancelled":
+            return self.say(f"⏹ 已停止 {jobs.label(j)}。")
+        r = j.get("result")
+        if j["state"] != "done" or not r:
+            return self.say(f"⚠️ {jobs.label(j)} 沒有做出成品（{j.get('error')}）。最後的紀錄：\n"
+                            + _last_lines(_read(j.get("log")), 15))
+        mins = (dt.datetime.fromisoformat(j["finished"]) - dt.datetime.fromisoformat(j["started"])).total_seconds() / 60
+        self.deliver_make(jobs.label(j), r, mins, j.get("publish"), j.get("published"))
+
     def deliver(self, job, code, out):
-        if job.kind == "make":
-            return self.deliver_make(job, code, out)
+        if job.kind == "make":  # 舊路徑：直接給 make 的輸出
+            done = parse_done(out)
+            if not done or not os.path.exists(done["path"]):
+                return self.say(f"⚠️ {job.label()} 沒有做出成品（結束代碼 {code}）。最後的紀錄：\n" + _last_lines(out, 15))
+            return self.deliver_make(job.label(), done, (time.time() - (job.started or time.time())) / 60)
         if job.kind == "review":
             path = _newest(os.path.join(SOCIAL_HOME, "週檢討", "*.md"))
             if code != 0 or not path:
@@ -302,17 +358,11 @@ class Server:
             return
         self.say(("" if code == 0 else "⚠️ ") + _last_lines(out, 40))
 
-    def deliver_make(self, job, code, out):
-        done = parse_done(out)
-        if job.cancelled:
-            return self.say(f"⏹ 已停止 {job.label()}。")
-        if not done or not os.path.exists(done["path"]):
-            return self.say(f"⚠️ {job.label()} 沒有做出成品（結束代碼 {code}）。最後的紀錄：\n" + _last_lines(out, 15))
+    def deliver_make(self, label, done, mins, publish=None, published=None):
         ep = os.path.dirname(done["path"])
         bad, total = qc_summary(ep)
-        mins = (time.time() - job.started) / 60
-        head = (f"✅ {job.label()} 做好了，品管 {done['ok']}/{done['all']} 全過" if done["ok"] == done["all"]
-                else f"⚠️ {job.label()} 做好了，但品管 {done['ok']}/{done['all']}，沒過的不能上傳")
+        head = (f"✅ {label} 做好了，品管 {done['ok']}/{done['all']} 全過" if done["ok"] == done["all"]
+                else f"⚠️ {label} 做好了，但品管 {done['ok']}/{done['all']}，沒過的不能上傳")
         caption = f"{head}（{mins:.0f} 分鐘）"
         try:
             self.bot.send_video(self.chat, done["path"], caption)
@@ -324,7 +374,28 @@ class Server:
         if os.path.exists(copy):
             with open(copy, encoding="utf-8") as f:
                 self.say("📝 文案\n\n" + f.read())
-        self.say(f"成品在 Mac mini：{ep}\n測試期間不會自動上傳。")
+        if not publish:
+            return self.say(f"成品在 Mac mini：{ep}\n這支沒有設定上傳，不會自動上傳。")
+        if published and published.get("ok"):
+            at = published.get("publish_at")
+            when = (f"，{dt.datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone():%m/%d %H:%M} 公開"
+                    if at else "，維持私人")
+            return self.say(f"📤 已上傳到頻道 {published.get('channel')}{when}：{published.get('url')}")
+        self.say(f"📤 沒有上傳：{(published or {}).get('error', '原因不明')}\n成品在 Mac mini：{ep}")
+
+
+def _source_zh(src):
+    if src.startswith("schedule:"):
+        return f"排程 {src.split(':', 1)[1]}"
+    return {"panel": "控制台", "cli": "命令列"}.get(src, src)
+
+
+def _read(path):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except (OSError, TypeError):
+        return ""
 
 
 def _tail(path):
