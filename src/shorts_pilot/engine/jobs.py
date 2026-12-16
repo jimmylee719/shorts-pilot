@@ -9,6 +9,7 @@ import datetime as dt
 import fcntl
 import json
 import os
+import re
 import uuid
 
 from ..paths import DATA
@@ -22,9 +23,19 @@ def _now():
     return dt.datetime.now().isoformat(timespec="seconds")
 
 
+def _private_dirs():
+    """工作清單、紀錄裡有主題、檔案路徑：資料夾設成只有自己的帳號讀得到（0700）。"""
+    for d in (os.path.dirname(DIR), DIR):
+        os.makedirs(d, exist_ok=True)
+        try:
+            os.chmod(d, 0o700)
+        except OSError:
+            pass
+
+
 @contextlib.contextmanager
 def _locked():
-    os.makedirs(DIR, exist_ok=True)
+    _private_dirs()
     with open(os.path.join(DIR, ".lock"), "w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
@@ -34,6 +45,8 @@ def _locked():
 
 
 def _path(jid):
+    if not re.fullmatch(r"[0-9A-Za-z-]{1,60}", str(jid or "")):
+        raise ValueError("工作編號格式不對")
     return os.path.join(DIR, f"{jid}.json")
 
 
@@ -67,7 +80,10 @@ def add(kind, args=None, source="cli", notify=(), publish=None, text=None):
 
 
 def get(jid):
-    return _read(_path(jid))
+    try:
+        return _read(_path(jid))
+    except ValueError:
+        return None
 
 
 def all_jobs():
@@ -127,8 +143,8 @@ def argv(job):
     a = job.get("args") or {}
     if job["kind"] != "make":
         raise ValueError(f"引擎只做片，不跑 {job['kind']}")
-    out = ["make", a["topic"]]
+    out = ["make"]
     for k in ("motion", "seconds", "lang"):
         if a.get(k):
             out += [f"--{k}", str(a[k])]
-    return out
+    return out + ["--", a["topic"]]  # 「--」之後一律當主題，主題寫成 --xxx 也不會被當成參數

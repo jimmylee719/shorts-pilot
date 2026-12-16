@@ -55,6 +55,51 @@ def rules():
     return _load(RULES, {"rules": []})["rules"]
 
 
+# ---------- 每週選題 ----------
+def planner():
+    """每週選題的設定；預設關閉。"""
+    return {"enabled": False, "day": "sun", "time": "10:00", "count": 7, **_load(RULES, {}).get("planner", {})}
+
+
+def set_planner(**kw):
+    p = {**planner(), **{k: v for k, v in kw.items() if v is not None}}
+    if p["day"] not in DAYS:
+        raise ValueError(f"星期要從 {', '.join(DAYS)} 裡選")
+    try:
+        dt.datetime.strptime(p["time"], "%H:%M")
+    except ValueError:
+        raise ValueError("時間要寫成 HH:MM")
+    if not 1 <= int(p["count"]) <= 14:
+        raise ValueError("一次想 1–14 個主題")
+    with _locked():
+        data = _load(RULES, {"rules": []})
+        data["planner"] = p
+        _save(RULES, data)
+    return p
+
+
+def describe_planner(p=None):
+    p = p or planner()
+    return (f"{'✅' if p['enabled'] else '⏸'} 每週{DAYS_ZH[p['day']]} {p['time']} 請 Claude 想 {p['count']} 個新主題"
+            f"（另外主題清單空了、排程又到時間時，也會先想再做）")
+
+
+def planner_due(now=None):
+    now = now or dt.datetime.now()
+    p = planner()
+    if not p["enabled"] or DAYS[now.weekday()] != p["day"]:
+        return None
+    h, m = map(int, p["time"].split(":"))
+    t = dt.datetime.combine(now.date(), dt.time(h, m))
+    with _locked():
+        state = _load(STATE, {})
+        if t <= now < t + GRACE and state.get("_planner") != now.date().isoformat():
+            state["_planner"] = now.date().isoformat()
+            _save(STATE, state)
+            return p
+    return None
+
+
 def check_rule(r):
     """回傳錯誤訊息；沒問題回傳 None。"""
     try:
@@ -124,6 +169,37 @@ def enable(rule_id, on):
             r["enabled"] = on
         _save(RULES, data)
     return bool(hit)
+
+
+def upcoming(days=14, now=None):
+    """接下來幾天會發生的自動化：哪天幾點做片（預計用哪些主題）、哪天想主題。給控制台週曆用。"""
+    now = now or dt.datetime.now()
+    queue = [t["topic"] for t in topics()]
+    out, p = [], planner()
+    for add in range(days):
+        day = now.date() + dt.timedelta(days=add)
+        wd = DAYS[day.weekday()]
+        evs = []
+        for r in rules():
+            if r.get("enabled") and wd in r["days"]:
+                evs.append((r["time"], r))
+        if p["enabled"] and wd == p["day"]:
+            evs.append((p["time"], None))
+        for tm, r in sorted(evs, key=lambda x: x[0]):
+            h, m = map(int, tm.split(":"))
+            at = dt.datetime.combine(day, dt.time(h, m))
+            if at < now:
+                continue
+            if r is None:
+                out.append({"at": at.isoformat(timespec="minutes"), "kind": "plan", "text": f"Claude 想 {p['count']} 個新主題"})
+                continue
+            n = int(r.get("count", 1))
+            picked, queue = queue[:n], queue[n:]
+            out.append({"at": at.isoformat(timespec="minutes"), "kind": "make", "rule": r["id"],
+                        "text": f"自動做 {n} 支（{'推鏡' if r.get('motion') == 'kenburns' else 'AI 動態'}）",
+                        "topics": picked, "missing": n - len(picked),
+                        "publish": (r.get("publish") or {}).get("mode", "off")})
+    return out
 
 
 def describe(r):

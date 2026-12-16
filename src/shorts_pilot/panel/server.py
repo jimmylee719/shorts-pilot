@@ -28,6 +28,8 @@ PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
 LOG = os.path.join(DATA, "panel.log")
 TOKEN = pysecrets.token_urlsafe(24)
 _pending = {}            # 打字交辦、等你按確認的動作
+SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
+                    "Cross-Origin-Resource-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin"}
 _cache = {}
 
 
@@ -123,7 +125,9 @@ def status():
 
 
 def schedule_view():
+    p = schedule.planner()
     return {"rules": [dict(r, text=schedule.describe(r)) for r in schedule.rules()], "topics": schedule.topics(),
+            "planner": dict(p, text=schedule.describe_planner(p)),
             "next_run": _iso(schedule.next_run()),
             "channels": _channels()}
 
@@ -135,6 +139,29 @@ def _iso(t):
 def _channels():
     from .. import settings
     return list(settings.load().get("youtube", {}).get("channels", {}))
+
+
+def calendar(days=14):
+    """週曆：排程做片（預計主題）、每週選題、已排好的公開時間、排隊中指定公開時間的片。"""
+    now = dt.datetime.now().astimezone()
+    end = now + dt.timedelta(days=days)
+    evs = schedule.upcoming(days)
+    for e in library.scan():
+        y = e["platforms"]["youtube"]
+        at = y and y["state"].get("publish_at")
+        if at:
+            t = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone()
+            if now <= t < end:
+                evs.append({"at": t.replace(tzinfo=None).isoformat(timespec="minutes"), "kind": "publish",
+                            "text": "YouTube 公開：" + e["title"], "id": e["id"]})
+    for j in jobs.work():
+        at = (j.get("publish") or {}).get("at_iso")
+        if at and j["state"] in ("queued", "running"):
+            t = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone()
+            evs.append({"at": t.replace(tzinfo=None).isoformat(timespec="minutes"), "kind": "publish",
+                        "text": f"YouTube 公開（做好後）：{jobs.label(j)}"})
+    evs.sort(key=lambda e: e["at"])
+    return {"from": now.date().isoformat(), "days": days, "events": evs}
 
 
 # ---------- 會改東西的動作 ----------
@@ -259,6 +286,14 @@ def schedule_action(body):
     if act == "topic_add":
         n = schedule.add_topic(body.get("topic"), source="panel")
         return {"ok": True, "msg": f"已加入，第 {n} 個"}
+    if act == "plan":
+        from ..engine import planner
+        added = planner.plan(min(max(int(body.get("count") or 7), 1), 14), log=lambda m: log("選題：" + m))
+        return {"ok": True, "msg": (f"加進 {len(added)} 個：" + "、".join(added)) if added else "想的都跟做過的太像，沒有加新的"}
+    if act == "planner":
+        p = schedule.set_planner(day=body.get("day"), time=body.get("time"), count=body.get("count"),
+                                 enabled=body.get("enabled"))
+        return {"ok": True, "msg": "已存：" + schedule.describe_planner(p)}
     if act == "topic_rm":
         return {"ok": True, "msg": "已刪掉：" + schedule.remove_topic(int(body.get("index")))}
     return {"error": "不認得的動作"}
@@ -272,7 +307,10 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def host_ok(self):
-        return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")
+        """只接受本機網址（擋 DNS rebinding），也擋其他網站從你的瀏覽器偷發來的請求（含 <video src> 這種內嵌）。"""
+        if (self.headers.get("Host") or "").split(":")[0] not in ("127.0.0.1", "localhost"):
+            return False
+        return self.headers.get("Sec-Fetch-Site", "same-origin") in ("same-origin", "none")
 
     def send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
         if isinstance(body, (dict, list)):
@@ -283,6 +321,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -312,8 +352,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, e) if e else self.send(404, {"error": "找不到這支片"})
             if u.path == "/api/schedule":
                 return self.send(200, schedule_view())
+            if u.path == "/api/calendar":
+                return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
             if u.path == "/api/log":
-                j = jobs.get(q.get("id", ""))
+                j = jobs.get(q.get("id", "")) if re.fullmatch(r"[0-9A-Za-z-]{1,60}", q.get("id", "")) else None
                 if not j:
                     return self.send(404, {"error": "沒有這件工作"})
                 return self.send(200, {"lines": _tail(j.get("log"), int(q.get("n", 200)))})
@@ -345,6 +387,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(206 if rng and (rng.group(1) or rng.group(2)) else 200)
         self.send_header("Content-Type", ctype)
         self.send_header("Accept-Ranges", "bytes")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(length))
         if rng and (rng.group(1) or rng.group(2)):
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
@@ -373,7 +417,13 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(min(n, 1 << 20)) or b"{}")
+            if n > 64 * 1024:
+                return self.send(413, {"error": "內容太大"})
+            if not (self.headers.get("Content-Type") or "").startswith("application/json"):
+                return self.send(415, {"error": "只收 JSON"})
+            body = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(body, dict):
+                return self.send(400, {"error": "格式不對"})
             if u.path == "/api/make":
                 r = make(body)
             elif u.path == "/api/cancel":

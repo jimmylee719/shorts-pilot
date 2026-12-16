@@ -148,3 +148,20 @@ def test_console_busy_reads_history(tmp_path, monkeypatch):
     monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 1})())
     h.write_text('[{"status": "執行中"}]', encoding="utf-8")
     assert not gate.console_busy(str(h))  # 控制台沒在跑，舊紀錄不算
+
+
+def test_topic_cannot_inject_options():
+    from shorts_pilot import cli
+    argv = jobs.argv({"kind": "make", "args": {"topic": "--day 2020-01-01", "motion": "kenburns", "seconds": 30}})
+    seen = {}
+    import shorts_pilot.pipeline.run as run
+    orig = run.make
+    run.make = lambda topic, **kw: seen.update(topic=topic, **kw) or 0
+    try:
+        cli.main(argv)
+    finally:
+        run.make = orig
+    assert seen["topic"] == "--day 2020-01-01" and seen["day"] is None and seen["motion"] == "kenburns"
+    with pytest.raises(ValueError):
+        jobs._path("../../etc/passwd")
+    assert jobs.get("../x") is None

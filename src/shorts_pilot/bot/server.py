@@ -36,6 +36,7 @@ HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 /cancel — 停掉正在做的那支
 /topic 主題 — 加進主題清單（夜間排程從這裡拿）
 /topics — 看主題清單
+/plan — 請 Claude 想 7 個新主題加進清單
 /schedule — 看排程規則；/schedule on、/schedule off 啟用或暫停
 也可以打字設定排程，例如「每天凌晨 1 點做一支推鏡的」，確認後才會存
 /review — 這週的檢討（最近 7 天）
@@ -199,6 +200,8 @@ class Server:
             return self.add_topic(arg)
         if cmd == "schedule" and arg.lower() in ("on", "off"):
             return self.toggle_schedule(arg.lower() == "on")
+        if cmd == "plan":
+            return self.plan_topics()
         if cmd in ("topics", "schedule"):
             return self.say(self.schedule_text())
         if cmd == "review":
@@ -284,6 +287,19 @@ class Server:
         return self.say(f"{it['reply']}\n\n要存成：{schedule.describe(rule)}{before}{warn}\n\n按「開始」才會存。",
                         buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
 
+    def plan_topics(self):
+        from ..engine import planner
+
+        def go():
+            try:
+                added = planner.plan(schedule.planner()["count"], log=lambda m: log("選題：" + m))
+            except Exception as e:
+                return self.say(f"⚠️ 選題失敗：{e}")
+            self.say((f"🧠 加進主題清單 {len(added)} 個：\n" + "\n".join(f"• {t}" for t in added)) if added
+                     else "🧠 這次想的都跟做過的太像，沒有加新的。")
+        self.say("🧠 請 Claude 想主題中…（約 1 分鐘）")
+        threading.Thread(target=go, daemon=True).start()
+
     def toggle_schedule(self, on):
         rs = schedule.rules()
         if not rs:
@@ -319,6 +335,7 @@ class Server:
         rs = schedule.rules()
         lines = ["⏰ 排程規則："] + ([schedule.describe(r) for r in rs] or ["（還沒有。可以直接打字，例如「每天凌晨 1 點做一支推鏡的」）"])
         ts = schedule.topics()
+        lines.append(schedule.describe_planner())
         lines.append(f"\n📋 主題清單（{len(ts)} 個）：")
         lines += [f"{i}. {t['topic']}" for i, t in enumerate(ts, 1)] or ["（空的，用 /topic 主題 加）"]
         return "\n".join(lines)

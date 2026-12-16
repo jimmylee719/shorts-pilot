@@ -117,6 +117,17 @@
   #logbox .box { width:min(1000px, 100%); max-height:85vh; overflow:auto; background:#0b1224; border:1px solid var(--cyan); border-radius:16px; padding:18px; }
   #logbox pre { font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; color:#cfe3ff; }
   .empty { color:var(--mute); padding:20px 0; text-align:center; }
+  .cal { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
+  .cal .d { min-height:110px; border:1px solid var(--line); border-radius:12px; padding:8px; background:rgba(3,6,14,.55); font-size:12px; }
+  .cal .d.today { border-color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.18) inset; }
+  .cal .d .h { font:600 12px var(--mono); color:var(--mute); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .cal .ev { border-radius:8px; padding:4px 6px; margin-bottom:4px; line-height:1.35; border-left:3px solid var(--mute); background:rgba(255,255,255,.04); }
+  .cal .ev.make { border-color:var(--cyan); } .cal .ev.publish { border-color:var(--red); } .cal .ev.plan { border-color:var(--violet); }
+  .cal .ev small { display:block; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cal .ev .miss { color:var(--warn); }
+  .legend { display:flex; gap:14px; font-size:12px; color:var(--mute); }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  @media (max-width:900px) { .cal { grid-template-columns:repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -210,6 +221,10 @@
 
   <!-- 排程 -->
   <section class="tab" id="t-sched">
+    <div class="card"><h2>接下來兩週<small>會自動發生的事</small></h2>
+      <div class="legend"><span><i style="background:var(--cyan)"></i>自動做片（預計主題）</span><span><i style="background:var(--red)"></i>YouTube 公開</span><span><i style="background:var(--violet)"></i>Claude 想主題</span></div>
+      <div class="cal" id="cal" style="margin-top:10px"></div>
+    </div>
     <div class="grid2">
       <div class="card"><h2>每天自動做片<small id="s-next"></small></h2>
         <div id="s-rules"></div>
@@ -239,7 +254,18 @@
       <div class="card topics"><h2>主題清單<small>排程從最上面拿</small></h2>
         <div class="chat"><input type="text" id="t-new" placeholder="加一個主題"><button class="btn" id="t-add">加入</button></div>
         <div class="msg" id="t-out"></div>
+        <div class="row" style="margin:6px 0 10px"><button class="btn" id="t-plan" style="flex:0">🧠 請 Claude 想 7 個主題</button><span class="hint" style="flex:1">約 10 秒；跟做過的太像會自動跳過</span></div>
         <ol id="t-list"></ol>
+        <h2 style="margin-top:22px">每週自動選題</h2>
+        <div id="p-text" class="mute" style="font-size:13px"></div>
+        <div class="row">
+          <div><label class="f">星期</label><select id="p-day"></select></div>
+          <div><label class="f">時間</label><input type="time" id="p-time" value="10:00"></div>
+          <div><label class="f">想幾個</label><input type="number" id="p-count" min="1" max="14" value="7"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><div class="seg" style="flex:0"><label><input type="checkbox" id="p-on"> 啟用</label></div>
+          <button class="btn" id="p-save" style="flex:0">儲存選題設定</button></div>
+        <div class="msg" id="p-out"></div>
       </div>
     </div>
   </section>
@@ -468,8 +494,41 @@ function syncSPub() {
   $("#s-pub-opts").style.display = m === "off" ? "none" : ""; $("#s-at-wrap").style.display = m === "scheduled" ? "" : "none";
 }
 $$("[name=s-pub]").forEach(r => r.onchange = syncSPub);
+async function loadCal() {
+  const c = await get("/api/calendar?days=14");
+  const start = new Date(c.from + "T00:00");
+  const byDay = {};
+  c.events.forEach(e => (byDay[e.at.slice(0, 10)] ||= []).push(e));
+  const p = n => String(n).padStart(2, "0");
+  let html = "";
+  for (let i = 0; i < 14; i++) {
+    const d = new Date(start.getTime() + i * 864e5), key = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
+    const evs = (byDay[key] || []).map(e => {
+      let sub = "";
+      if (e.kind === "make") sub = (e.topics || []).map(t => `<small>• ${esc(t)}</small>`).join("") +
+        (e.missing ? `<small class="miss">• 還缺 ${e.missing} 個主題${ST && ST.next_run ? "" : ""}</small>` : "") +
+        (e.publish !== "off" ? `<small>品管過就${e.publish === "scheduled" ? "排程公開" : "私人上傳"}</small>` : "");
+      return `<div class="ev ${e.kind}"><b>${esc(e.at.slice(11))}</b> ${esc(e.text)}${sub}</div>`;
+    }).join("");
+    html += `<div class="d ${i === 0 ? "today" : ""}"><div class="h"><span>${d.getMonth()+1}/${d.getDate()}</span><span>週${DAYS_ZH[(d.getDay() + 6) % 7]}</span></div>${evs}</div>`;
+  }
+  $("#cal").innerHTML = html;
+}
+$("#p-day").innerHTML = DAYS.map((d, i) => `<option value="${d}">週${DAYS_ZH[i]}</option>`).join("");
+$("#p-save").onclick = async () => {
+  const r = await post("/api/schedule", {action:"planner", day:$("#p-day").value, time:$("#p-time").value, count:+$("#p-count").value, enabled:$("#p-on").checked});
+  say($("#p-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSched();
+};
+$("#t-plan").onclick = async () => {
+  const b = $("#t-plan"); b.disabled = true; say($("#t-out"), "Claude 想主題中…", "mute");
+  const r = await post("/api/schedule", {action:"plan", count:7});
+  b.disabled = false; say($("#t-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSched(); tick();
+};
 async function loadSched() {
   const s = await get("/api/schedule");
+  loadCal();
+  $("#p-text").textContent = s.planner.text;
+  if (!$("#p-day").dataset.loaded) { $("#p-day").value = s.planner.day; $("#p-time").value = s.planner.time; $("#p-count").value = s.planner.count; $("#p-on").checked = !!s.planner.enabled; $("#p-day").dataset.loaded = "1"; }
   CHANNELS = s.channels;
   for (const sel of ["#s-ch", "#m-ch"]) { const keep = $(sel).value; $(sel).innerHTML = CHANNELS.map(c => `<option>${esc(c)}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`; if (keep) $(sel).value = keep; }
   $("#s-next").textContent = s.next_run ? "下次 " + ago(s.next_run) : "目前不會自動做片";

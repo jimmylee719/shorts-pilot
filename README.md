@@ -2,7 +2,7 @@
 
 在自己的 Mac 上自動經營 YouTube Shorts 的開源系統。給一個主題，系統會在本機完成腳本、生圖、AI 動態畫面、配音、配樂、剪接、字幕，通過自動品管後上傳到 YouTube，再用官方數據每週檢討、調整下一支片。
 
-> **狀態（2026-12-16）：** 做片、品管、上傳、AI 標示、每週檢討、Telegram 窗口（手機交辦、傳回成品）都能用；每天自動做片（排程規則＋主題清單，預設不啟用）、本機控制台（做片、素材庫、排程、打字交辦）都能用；控制台的數據與週曆開發中。目前只做 YouTube（英文頻道為主），IG 暫停。
+> **狀態（2026-12-16）：** 做片、品管、上傳、AI 標示、每週檢討、Telegram 窗口（手機交辦、傳回成品）都能用；每天自動做片（排程規則＋主題清單，預設不啟用）、本機控制台（做片、素材庫、排程、打字交辦）都能用；排程週曆、每週自動選題、Dock 按鈕都能用；控制台的觀看數據與檢討頁開發中。目前只做 YouTube（英文頻道為主），IG 暫停。
 >
 > - **安裝與設定（從零開始照做）：** [docs/安裝與設定教學.md](docs/安裝與設定教學.md)
 > - **用到的工具、模型、授權、裝好沒有：** [docs/工具與技能清單.md](docs/工具與技能清單.md)
@@ -64,7 +64,8 @@
 .venv/bin/shorts-pilot review --days 7                          # 每週檢討
 .venv/bin/shorts-pilot quota                                    # 今天用了多少 API 配額
 .venv/bin/shorts-pilot bot                                      # Telegram 窗口＋做片引擎（先 auth telegram；背景服務用 scripts/install-bot-service.sh）
-.venv/bin/shorts-pilot panel --open                             # 本機控制台 http://127.0.0.1:8791（背景服務用 scripts/install-panel-service.sh）
+.venv/bin/shorts-pilot panel --open                             # 本機控制台 http://127.0.0.1:8791（背景服務用 scripts/install-panel-service.sh，Dock 按鈕用 scripts/make-app.sh）
+.venv/bin/shorts-pilot topics plan                              # 請 Claude 想 7 個新主題（避開做過的）
 .venv/bin/shorts-pilot topics add "Why cats knead blankets"     # 加進主題清單
 .venv/bin/shorts-pilot schedule set --time 01:00 --on            # 每天 01:00 自動做一支（預設只做片、不上傳）
 ```

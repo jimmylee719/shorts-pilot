@@ -66,7 +66,7 @@ def test_make_and_fast_enqueue():
     s = make_server()
     s.handle(msg(42, "/make Why cats love boxes"))
     s.handle(msg(42, "/fast 貓為什麼怕小黃瓜"))
-    assert queued_argv() == [["make", "Why cats love boxes"], ["make", "貓為什麼怕小黃瓜", "--motion", "kenburns"]]
+    assert queued_argv() == [["make", "--", "Why cats love boxes"], ["make", "--motion", "kenburns", "--", "貓為什麼怕小黃瓜"]]
     assert all(j["notify"] == ["telegram"] and j["source"] == "telegram" and not j["publish"] for j in jobs.queued())
     s.handle(msg(42, "/make"))
     assert "要給主題" in s.bot.sent[-1][1]
@@ -82,7 +82,7 @@ def test_free_text_needs_button(monkeypatch):
     assert jobs.queued() == [] and buttons  # 還沒按就不會開始
     key = buttons[0][0][1].split(":")[1]
     s.handle({"update_id": 3, "callback_query": {"id": "x", "from": {"id": 42}, "data": f"go:{key}"}})
-    assert queued_argv() == [["make", "cats and cucumbers", "--motion", "kenburns"]]
+    assert queued_argv() == [["make", "--motion", "kenburns", "--", "cats and cucumbers"]]
     s.handle({"update_id": 4, "callback_query": {"id": "y", "from": {"id": 42}, "data": f"go:{key}"}})
     assert "過期" in s.bot.sent[-1][1]  # 同一個按鈕不能按兩次
 

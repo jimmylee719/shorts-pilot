@@ -64,6 +64,13 @@ def main(argv=None):
     ss.add_argument("--at", help="scheduled 的公開時間 HH:MM（本地時間）")
     ss.add_argument("--channel", default="test", help="上傳到哪個頻道代號，預設 test（測試頻道）")
     ss.add_argument("--on", action="store_true", help="設定完直接啟用")
+    sp = scsub.add_parser("planner", help="每週自動選題：哪天幾點請 Claude 想幾個主題")
+    sp.add_argument("--day", choices=["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
+    sp.add_argument("--time", help="HH:MM")
+    sp.add_argument("--count", type=int, help="一次想幾個（1–14），預設 7")
+    g = sp.add_mutually_exclusive_group()
+    g.add_argument("--on", action="store_true", help="啟用")
+    g.add_argument("--off", action="store_true", help="暫停")
     for name, h in (("on", "啟用"), ("off", "暫停")):
         x = scsub.add_parser(name, help=f"{h}一條規則")
         x.add_argument("id", nargs="?", default="nightly")
@@ -71,6 +78,8 @@ def main(argv=None):
     tpsub = tp.add_subparsers(dest="tcmd")
     ta = tpsub.add_parser("add", help="加主題")
     ta.add_argument("topic", nargs="+")
+    tpl = tpsub.add_parser("plan", help="現在就請 Claude 想幾個新主題加進清單（約 1 分鐘）")
+    tpl.add_argument("--count", type=int, default=7)
     tr = tpsub.add_parser("rm", help="刪掉第幾個")
     tr.add_argument("index", type=int)
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
@@ -175,6 +184,9 @@ def main(argv=None):
                         "motion": args.motion, "seconds": args.seconds,
                         "publish": {"mode": args.publish, "channel": args.channel, "at": args.at}}
                 sch.set_rule(rule)
+            elif args.scmd == "planner":
+                on = True if args.on else False if args.off else None
+                sch.set_planner(day=args.day, time=args.time, count=args.count, enabled=on)
             elif args.scmd in ("on", "off"):
                 if not sch.enable(args.id, args.scmd == "on"):
                     print(f"❌ 沒有叫 {args.id} 的規則")
@@ -186,6 +198,7 @@ def main(argv=None):
         print("\n".join(sch.describe(r) for r in rs) if rs else "還沒有排程規則（shorts-pilot schedule set --help）")
         nxt = sch.next_run()
         print(f"下次自動做片：{nxt:%Y-%m-%d %H:%M}" if nxt else "目前不會自動做片")
+        print(sch.describe_planner())
         print(f"主題清單：{len(sch.topics())} 個（shorts-pilot topics）")
         return 0
     if args.cmd == "topics":
@@ -194,6 +207,9 @@ def main(argv=None):
             if args.tcmd == "add":
                 n = sch.add_topic(" ".join(args.topic))
                 print(f"✅ 已加入，第 {n} 個")
+            elif args.tcmd == "plan":
+                from .engine import planner
+                planner.plan(args.count)
             elif args.tcmd == "rm":
                 print(f"✅ 已刪掉：{sch.remove_topic(args.index)}")
         except ValueError as e:

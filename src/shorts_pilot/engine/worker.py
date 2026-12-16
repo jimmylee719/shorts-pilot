@@ -126,9 +126,15 @@ class Engine:
             self.start(nxt[0])
 
     def check_schedule(self, now=None):
+        if schedule.planner_due(now):
+            threading.Thread(target=self.run_planner, daemon=True).start()
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
                 topic = schedule.pop_topic()
+                if not topic and schedule.planner()["enabled"]:
+                    self.log("主題清單空了，先請 Claude 想主題")
+                    self.run_planner()
+                    topic = schedule.pop_topic()
                 if not topic:
                     jobs.add("notice", source="schedule", notify=["telegram"],
                              text=f"⏰ 排程「{r['id']}」到時間了，但主題清單是空的，這次沒做。用 /topic 加幾個主題。")
@@ -143,6 +149,19 @@ class Engine:
                     args["motion"] = r["motion"]
                 j = jobs.add("make", args, source=f"schedule:{r['id']}", notify=["telegram"], publish=pub)
                 self.log(f"排程 {r['id']}：排進 {jobs.label(j)}")
+
+    def run_planner(self):
+        """請 Claude 想主題，加進清單，並通知你想了哪些。"""
+        from . import planner
+        try:
+            added = planner.plan(schedule.planner()["count"], log=self.log)
+            text = (f"🧠 Claude 想了 {len(added)} 個新主題，已加進主題清單：\n" + "\n".join(f"• {t}" for t in added)
+                    + "\n不要的用 /topics 看編號，到控制台或 shorts-pilot topics rm 刪掉。") if added else \
+                "🧠 這次 Claude 想的主題都跟做過的太像，沒有加新的。"
+        except Exception as e:
+            text = f"⚠️ 自動選題失敗：{type(e).__name__}: {e}"
+            self.log(text)
+        jobs.add("notice", source="planner", notify=["telegram"], text=text)
 
     def start(self, job):
         logpath = os.path.join(jobs.DIR, f"{job['id']}.log")

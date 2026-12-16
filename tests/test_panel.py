@@ -122,3 +122,25 @@ def test_ask_confirm_and_schedule(srv, monkeypatch):
     assert call(srv + "/api/schedule", {"action": "off", "id": "nightly"})[0] == 200 and not schedule.rules()[0]["enabled"]
     bad = {"action": "set", "rule": {"time": "02:00", "days": ["mon"], "publish": {"mode": "private", "channel": "main"}}}
     assert call(srv + "/api/schedule", bad)[0] == 400
+
+
+def test_cross_site_requests_blocked(srv):
+    assert call(srv + "/media/2026-12-16/cats/cover.jpg", headers={"Sec-Fetch-Site": "cross-site"})[0] == 403
+    assert call(srv + "/api/status", headers={"Sec-Fetch-Site": "same-site"})[0] == 403
+    code, _, h = call(srv + "/api/library", headers={"Sec-Fetch-Site": "same-origin"})
+    assert code == 200 and h["X-Frame-Options"] == "DENY" and h["Cross-Origin-Resource-Policy"] == "same-origin"
+    req = urllib.request.Request(srv + "/api/make", data=b"topic=x", headers={"X-Panel-Token": server.TOKEN,
+                                 "Content-Type": "application/x-www-form-urlencoded"})
+    with pytest.raises(urllib.error.HTTPError) as e:
+        urllib.request.urlopen(req)
+    assert e.value.code == 415
+    assert call(srv + "/api/log?id=../../x")[0] == 404
+
+
+def test_calendar_endpoint(srv):
+    schedule.set_rule({"id": "nightly", "enabled": True, "days": schedule.DAYS, "time": "23:59", "count": 1})
+    code, body, _ = call(srv + "/api/calendar?days=7")
+    d = json.loads(body)
+    assert code == 200 and d["days"] == 7 and any(e["kind"] == "make" for e in d["events"])
+    code, body, _ = call(srv + "/api/schedule")
+    assert "planner" in json.loads(body)
