@@ -6,7 +6,7 @@ import subprocess
 import time
 import urllib.request
 
-from ..paths import STUDIO, OUTPUT, DATA
+from ..paths import STUDIO, OUTPUT, DATA, FFMPEG_FULL
 
 COMFY = "http://127.0.0.1:8188"
 
@@ -177,6 +177,33 @@ def clips(jobs, ep_rel, workdir, log, timeout_min=25):
     except RuntimeError as e:  # 有段落失敗：已完成的照用，其餘退回推鏡
         log(f"動態片段有部分沒做成（{e}），那幾段改用推鏡")
 
+
+
+DRIFT_MIN = 85.0  # 最後一格對起始圖的相似度下限（%）
+
+
+def drift_min():
+    """AI 動態片段可接受的最低相似度：settings.yaml 的 content.i2v_min_similarity，預設 85。
+    校準（2026-12-17）：上一支貓片 6 段鎖色後 89.8–95.0%；AI 工作室黏土小丑魚失敗版 82%、成功版 91%。"""
+    from .. import settings
+    try:
+        return float(settings.load().get("content", {}).get("i2v_min_similarity", DRIFT_MIN))
+    except (TypeError, ValueError):
+        return DRIFT_MIN
+
+
+def drift(clip, ref_image):
+    """用 AI 工作室 tools/video/i2v_drift.py 量片段從起始圖飄走多少（要在 color_lock 之後量）。
+    回傳 {"d08": 開頭重畫, "d8e": 後段漂移, "sim": 最後一格對起始圖相似度%}；量不到回傳 None。"""
+    import re
+    tool = os.path.join(STUDIO, "tools/video/i2v_drift.py")
+    if not os.path.exists(tool):
+        return None
+    env = dict(os.environ, PATH=f"{FFMPEG_FULL}:/opt/homebrew/bin:" + os.environ.get("PATH", ""))
+    r = subprocess.run([os.path.join(STUDIO, "comfyui/.venv/bin/python"), "-I", tool, clip, "--vs", ref_image],
+                       capture_output=True, text=True, env=env, timeout=300)
+    m = re.search(r"0→8 差\s*([\d.]+)\s+8→尾 差\s*([\d.]+).*相似度\s*([\d.]+)%", r.stdout)
+    return {"d08": float(m.group(1)), "d8e": float(m.group(2)), "sim": float(m.group(3))} if m else None
 
 
 def color_lock(clip, ref_image, log):

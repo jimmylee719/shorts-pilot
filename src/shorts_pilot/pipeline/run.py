@@ -217,6 +217,31 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         for cp, f in zip(clip_paths, fp_clip):
             cache.done(cp, f)
         cache.save()
+        # 漂移把關（AI 工作室 training-method.md：先鎖色再量）：最後一格離起始圖太遠＝模型重畫了，這段改用推鏡
+        dp = os.path.join(work, "drift.json")
+        try:
+            with open(dp, encoding="utf-8") as f:
+                drifts = json.load(f)
+        except (OSError, ValueError):
+            drifts = {}
+        lo = studio.drift_min()
+        for i, (n, cp, img, f) in enumerate(zip(names, clip_paths, img_paths, fp_clip)):
+            if not os.path.exists(cp):
+                continue
+            if (drifts.get(n) or {}).get("fp") != f:
+                d = studio.drift(cp, img)
+                if d:
+                    drifts[n] = dict(d, fp=f)
+            d = drifts.get(n)
+            if d:
+                ok = d["sim"] >= lo
+                d["ok"] = ok
+                log(f"{n}：漂移 開頭 {d['d08']:.1f}、後段 {d['d8e']:.1f}、最後一格像起始圖 {d['sim']:.1f}%"
+                    + ("" if ok else f"（低於 {lo:.0f}%，這段改用推鏡）"))
+                if not ok:
+                    clip_paths[i] = None
+        with open(dp, "w", encoding="utf-8") as f:
+            json.dump(drifts, f, ensure_ascii=False, indent=2)
     elif shots:
         # Blender 動畫：每段渲染剛好旁白長度的 3D 片段（AI 工作室 blender_shot.py），再取一格當這段的圖
         bw, bh = blender.size()
@@ -258,10 +283,16 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     for i, (b, p) in enumerate([] if shots else zip(beats, img_paths)):
         prov.append({"file": os.path.relpath(p, ep), "kind": "image", "model": "z-image-turbo",
                      "license": "Apache-2.0", "prompt": f"{style}, {b['visual']}", "seed": 1000 + i})
-    for b, p in zip(beats, clip_paths):
+    drifts = {}
+    if not shots and os.path.exists(os.path.join(work, "drift.json")):
+        with open(os.path.join(work, "drift.json"), encoding="utf-8") as f:
+            drifts = json.load(f)
+    for n, b, p in zip(names, beats, clip_paths):
         if p and os.path.exists(p) and not shots:
+            d = drifts.get(n) or {}
             prov.append({"file": os.path.relpath(p, ep), "kind": "video-clip", "model": "FastWan2.2-TI2V-5B (Q6_K)",
-                         "license": "Apache-2.0", "prompt": _motion_text(b)})
+                         "license": "Apache-2.0", "prompt": _motion_text(b),
+                         **({"similarity": d["sim"]} if "sim" in d else {})})
     for p in vo_paths:
         prov.append({"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice",
                      "license": "Apache-2.0", "speaker": L["speaker"]})

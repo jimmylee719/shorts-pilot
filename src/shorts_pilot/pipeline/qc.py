@@ -140,7 +140,9 @@ def run(ep, work, script, provenance, lang="zh", pub=None):
     n_3d = sum(1 for a in provenance if a.get("kind") == "video-clip" and a.get("asset"))
     res.append(("畫面動態（AI 圖生影片段數）", True,
                 f"{n_3d}/{len(script['beats'])} 段是 Blender 3D 動畫" if n_3d else
-                f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"))
+                f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"
+                + (lambda s: f"；最後一格像起始圖 {min(s):.0f}–{max(s):.0f}%" if s else "")(
+                    [a["similarity"] for a in provenance if "similarity" in a])))
     ok, msg = variety.similarity_check(script, ep)
     res.append(("跟最近作品不雷同（頻道整體處罰風險）", ok, msg))
     warn = variety.lint(script)

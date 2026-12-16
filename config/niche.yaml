@@ -34,6 +34,7 @@ styles:
     realistic: false
     prompt: "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject, no text, no letters, no watermark"
   - id: storybook
+    # 水彩這類畫在紙上的風格，FastWan 會重畫成卡通（AI 工作室 video.md 2026-12-17 實測）：打開前先試，漂移把關會把重畫的段落改成推鏡
     enabled: false
     realistic: false
     prompt: "vertical 9:16 composition, children's storybook illustration, soft watercolor and gouache, simple shapes, warm palette, no text, no letters, no watermark"

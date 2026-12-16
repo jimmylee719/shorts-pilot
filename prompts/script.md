@@ -9,6 +9,7 @@
 2. 分成 {beats_min}–{beats_max} 段，每段一個畫面。每段旁白 10–35 字，句子短，一句一個重點。
 3. 最後一段給一個收尾：一句回扣開頭的話，或一個讓人想留言的問題。不要求按讚訂閱。
 4. 畫面描述（visual）用英文，給 AI 生圖用：直式 9:16 構圖、主體清楚、不要任何文字或字母、不要真實名人、不要品牌商標、不要既有的卡通角色或作品人物。風格整支片要一致。
+   AI 工作室 2026-12-17 實測有效的生圖寫法：寫出長相（形狀、顏色、材質），不要只給名稱；顏色寫在主體上（"an orange tabby with white paws and green eyes"，不是只寫 a cat）；用位置和大小控制構圖（"the cat fills the lower half of the frame"、"the head fills the right half of the frame, the rest of the body out of frame"），不要只寫 close-up、low angle；兩個主體要分開寫（"a cat on the left, a separate dog in the upper right"），寫「A and B together」會黏在一起；風格要寫看得到的特徵（"soft film grain, warm window light"），不要只寫風格名稱。
    畫面描述要把主角停在「影片要接著做的動作中途」（跨步中抬起一隻前腳、手已經放在貓背上），寫出會動部位的姿勢（尾巴豎直、耳朵朝前），只寫一個光源和方向。
    動作描述（motion_prompt）用英文，給「圖生影片」模型把那張圖動起來約 4 秒，40–90 個英文字，照這個實測過的寫法：
    - 延續同一個動作，依身體部位寫具體的物理細節，不能和畫面描述的姿勢矛盾（畫面寫尾巴豎直，就不能寫 "tail swaying low"）。範例："The tabby cat walks slowly toward the camera with a smooth natural cat gait, paws placed one after another, head level and steady. Its upright tail follows the body naturally, the tip bending loosely and swaying gently like a soft rope."
@@ -19,6 +20,7 @@
    - 動作只能是「畫面那一刻」的延續：畫面寫手放在頭頂，動作就只能是手順著頭往後摸；不能改成貓用臉頰去蹭手指這種畫面裡還沒開始、位置也對不上的動作（2026-12-16 實測：對不上時模型做不出來，貓會一直張嘴像在叫）。要拍「貓蹭手」，畫面描述就要先寫好「臉頰已經貼在手指上」。
    - 拍到貓臉的鏡頭，動作描述一定要加 "its mouth stays closed"；除非這段本來就在講貓叫或打哈欠。
    - 一段只寫一個動作，不要同時要求眨眼又要求蹭頭。
+   - 寫出哪裡要保持不動（2026-12-17 實測：使用者評「非常好」的黏土小丑魚、後段漂移從 53 降到 16 的龍）：說出保持的姿勢或朝向（"the cat stays in side profile facing right"）、動作在原地做（"gently shifts its weight in place"，不要 "walks across the room"）、形狀和顏色不變（"its eyes, shape and orange fur stay the same"）。少了這些句子，模型會讓主角轉頭面向鏡頭、大眼睛變小、顏色被重畫。
    slow（可省略）：只給「手正在摸、或身體正在貼著手蹭」的鏡頭填 1.5（放慢 1.5 倍最自然）；單純眨眼、走路、沒有接觸的鏡頭都不要填。
 5. 事實內容：只寫你確定的事。每一個具體的數字、年份、研究結果都要在 sources 附可以查到的網址；不確定的就不要寫。純娛樂或觀點內容 sources 可以是空陣列。
 6. 配樂（music.tags）用英文描述曲風、樂器、情緒，不能提任何歌手、樂團或曲名。
