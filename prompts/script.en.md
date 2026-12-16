@@ -17,7 +17,10 @@ Rules:
    - Then one identity line naming the subject's look: "Its face, stripes and white paws stay the same."
    - End with exactly: "Fixed camera, <the light source> stays soft and steady, colors remain stable."
    - Never: camera moves, scene changes, new characters, text, "in slow motion", "purr" (the cat opens its mouth), "sound waves". Speed words do not slow the model down; use slow instead.
-   slow (optional): 1.5 for gentle touching or petting shots, which look most natural slowed down 1.5×; leave it out for walking and everything else.
+   - The motion may only continue the exact moment shown in visual. If visual shows the hand resting on top of the head, the motion is the hand stroking back over the head, never the cat rubbing its cheek along the fingers, which has not started and is in the wrong place (tested 2026-12-16: when they do not match, the model cannot do it and the cat keeps opening its mouth as if meowing). To show a cheek rub, visual must already show the cheek pressed against the fingers.
+   - Any shot that shows the cat's face must include "its mouth stays closed" in motion_prompt, unless the beat is about meowing or yawning.
+   - One action per beat: do not ask for a blink and a head rub in the same clip.
+   slow (optional): 1.5 only for shots where a hand is stroking the animal or the animal is rubbing against a hand, which look most natural slowed down 1.5×; leave it out for blinking, walking and any shot without contact.
 6. Facts: only write what you are sure of. Every specific number, year or study result needs a verifiable URL in sources; leave out anything uncertain. Never present yourself or a narrator as a vet, doctor, financial or legal expert.
 7. music.tags: English description of genre, instruments and mood; never name artists, bands or songs.
 Packaging rules (from the yt-package / yt-seo skills):
