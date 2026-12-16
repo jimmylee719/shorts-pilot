@@ -1,0 +1,124 @@
+"""控制台：用暫存資料夾開一個真的本機伺服器，測素材庫、路徑安全、通行碼、做片表單。"""
+import datetime as dt
+import json
+import threading
+import urllib.error
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from shorts_pilot.engine import jobs, schedule
+from shorts_pilot.panel import library, server
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    h = tmp_path / "社群經營"
+    ep = h / "2026-12-16" / "cats"
+    (ep / "工作檔").mkdir(parents=True)
+    (ep / "final_9x16.mp4").write_bytes(b"0123456789")
+    (ep / "cover.jpg").write_bytes(b"jpg")
+    (ep / "文案.md").write_text("# Why cats <b>purr</b>", encoding="utf-8")
+    (ep / "工作檔" / "publish.json").write_text(json.dumps({"youtube": {"title": "Why Cats Purr"}}), encoding="utf-8")
+    (ep / "工作檔" / "qc.json").write_text(json.dumps([{"check": "a", "ok": True}, {"check": "b", "ok": False, "detail": "x"}]),
+                                         encoding="utf-8")
+    (ep / "工作檔" / "youtube.json").write_text(json.dumps(
+        {"privacyStatus": "private", "publishAt": "2020-12-16T11:00:00Z", "url": "https://youtube.com/shorts/x",
+         "channel_code": "test"}), encoding="utf-8")
+    (h / "2026-12-16" / "half-done" / "工作檔").mkdir(parents=True)  # 沒有成品的不列
+    (h / "週檢討").mkdir()
+    (tmp_path / "secret.txt").write_text("no")
+    monkeypatch.setattr(library, "SOCIAL_HOME", str(h))
+    monkeypatch.setattr(library.scan, "__defaults__", (str(h),))
+    monkeypatch.setattr(library.episode, "__defaults__", (str(h), False))
+    monkeypatch.setattr(library.safe_path, "__defaults__", (str(h),))
+    monkeypatch.setattr(server, "_channels", lambda: ["test"])
+    return h
+
+
+@pytest.fixture
+def srv(home, monkeypatch, tmp_path):
+    monkeypatch.setattr(server, "LOG", str(tmp_path / "panel.log"))
+    s = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{s.server_address[1]}"
+    s.shutdown()
+
+
+def call(url, body=None, token=True, headers=None):
+    h = dict(headers or {})
+    if body is not None:
+        h["Content-Type"] = "application/json"
+        if token:
+            h["X-Panel-Token"] = server.TOKEN
+    req = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers=h)
+    try:
+        with urllib.request.urlopen(req) as r:
+            return r.status, r.read(), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        return e.code, e.read(), dict(e.headers)
+
+
+def test_library_scan(home):
+    items = library.scan()
+    assert [e["slug"] for e in items] == ["cats"]
+    e = items[0]
+    assert e["title"] == "Why Cats Purr" and e["qc"] == {"ok": 1, "all": 2}
+    assert e["platforms"]["youtube"]["state"]["label"].startswith("應已公開")
+    future = library.youtube_state({"publishAt": "2099-01-01T00:00:00Z"})
+    assert future["label"].startswith("排程") and library.youtube_state({"privacyStatus": "private"})["label"] == "私人"
+
+
+def test_safe_path(home):
+    assert library.safe_path("2026-12-16/cats/cover.jpg")
+    assert library.safe_path("../secret.txt") is None and library.safe_path("/etc/passwd") is None
+
+
+def test_http_basics(srv):
+    code, body, _ = call(srv + "/")
+    assert code == 200 and server.TOKEN.encode() in body
+    code, body, _ = call(srv + "/api/library")
+    assert json.loads(body)[0]["slug"] == "cats"
+    code, body, h = call(srv + "/media/2026-12-16/cats/final_9x16.mp4", headers={"Range": "bytes=2-5"})
+    assert code == 206 and body == b"2345" and h["Content-Range"] == "bytes 2-5/10"
+    assert call(srv + "/media/..%2Fsecret.txt")[0] == 404
+    assert call(srv + "/api/status", headers={"Host": "evil.example"})[0] == 403
+    code, body, _ = call(srv + "/api/episode?id=2026-12-16/cats")
+    assert "<b>purr</b>" in json.loads(body)["copy"]  # 原文回傳，畫面上由 esc() 處理
+
+
+def test_post_needs_token_and_local_origin(srv):
+    assert call(srv + "/api/make", {"topic": "cats"}, token=False)[0] == 403
+    assert call(srv + "/api/make", {"topic": "cats"}, headers={"Origin": "https://evil.example"})[0] == 403
+    assert jobs.queued() == []
+
+
+def test_make_form(srv):
+    code, body, _ = call(srv + "/api/make", {"topic": "Why cats purr", "motion": "kenburns", "seconds": 30})
+    j = json.loads(body)["job"]
+    assert code == 200 and j["args"] == {"topic": "Why cats purr", "motion": "kenburns", "seconds": 30}
+    assert jobs.queued()[0]["source"] == "panel" and jobs.queued()[0]["publish"] is None
+    assert call(srv + "/api/make", {"topic": "ab"})[0] == 400
+    assert call(srv + "/api/make", {"topic": "cats", "publish": {"mode": "private", "channel": "main"}})[0] == 400
+    soon = (dt.datetime.now() + dt.timedelta(minutes=10)).strftime("%Y-%m-%dT%H:%M")
+    code, body, _ = call(srv + "/api/make", {"topic": "cats", "publish": {"mode": "scheduled", "channel": "test", "at_local": soon}})
+    assert code == 400 and "一小時後" in json.loads(body)["error"]
+    later = (dt.datetime.now() + dt.timedelta(days=1)).replace(hour=18, minute=0).strftime("%Y-%m-%dT%H:%M")
+    code, body, _ = call(srv + "/api/make", {"topic": "dogs", "publish": {"mode": "scheduled", "channel": "test", "at_local": later}})
+    assert code == 200 and jobs.queued()[-1]["publish"]["at_iso"].endswith(":00:00Z")
+
+
+def test_ask_confirm_and_schedule(srv, monkeypatch):
+    from shorts_pilot.providers import brain
+    monkeypatch.setattr(brain, "ask_json", lambda *a, **k: {"action": "schedule_set", "time": "02:00", "reply": "好"})
+    r = json.loads(call(srv + "/api/ask", {"text": "每天兩點做"})[1])
+    assert "02:00" in r["plan"] and schedule.rules() == []
+    r2 = json.loads(call(srv + "/api/confirm", {"key": r["key"]})[1])
+    assert r2["ok"] and schedule.rules()[0]["time"] == "02:00"
+    assert call(srv + "/api/confirm", {"key": r["key"]})[0] == 400  # 只能確認一次
+    call(srv + "/api/schedule", {"action": "topic_add", "topic": "Why cats purr"})
+    assert schedule.topics()[0]["source"] == "panel"
+    assert call(srv + "/api/schedule", {"action": "off", "id": "nightly"})[0] == 200 and not schedule.rules()[0]["enabled"]
+    bad = {"action": "set", "rule": {"time": "02:00", "days": ["mon"], "publish": {"mode": "private", "channel": "main"}}}
+    assert call(srv + "/api/schedule", bad)[0] == 400

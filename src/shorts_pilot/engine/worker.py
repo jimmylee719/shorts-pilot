@@ -181,7 +181,8 @@ class Engine:
         from ..publish import youtube as yt
         lines = []
         try:
-            at = schedule.publish_time(p["at"]) if p.get("at") else None
+            # at_iso：控制台指定的確切時間（UTC）；at：排程規則的 HH:MM（當天或隔天）
+            at = p.get("at_iso") or (schedule.publish_time(p["at"]) if p.get("at") else None)
             res = yt.upload(os.path.dirname(r["path"]), at, p.get("channel", "test"), log=lines.append)
             info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": p.get("channel", "test")}
         except Exception as e:  # 上傳失敗不影響成品，記下來通知你

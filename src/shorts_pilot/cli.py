@@ -47,6 +47,8 @@ def main(argv=None):
     rv.add_argument("--days", type=int, default=7)
     rv.add_argument("--channel", default="test")
     sub.add_parser("bot", help="啟動 Telegram 窗口（在手機上交辦、收成品；只回應登記過的你）")
+    pn = sub.add_parser("panel", help="本機控制台 http://127.0.0.1:8791（做片、素材庫、排程；也會帶起引擎）")
+    pn.add_argument("--open", action="store_true", help="啟動後用瀏覽器打開")
     sub.add_parser("engine", help="單獨執行做片引擎與排程（有開 Telegram 窗口的話不用，窗口裡已經有）")
     sc = sub.add_parser("schedule", help="排程：每天幾點自動做片、要不要上傳（不帶參數＝看目前設定）")
     scsub = sc.add_subparsers(dest="scmd")
@@ -158,6 +160,9 @@ def main(argv=None):
             print("❌", e)
             return 1
         return 0
+    if args.cmd == "panel":
+        from .panel.server import main as panel_main
+        return panel_main(open_browser=args.open)
     if args.cmd == "engine":
         from .engine.worker import main as engine_main
         return engine_main()

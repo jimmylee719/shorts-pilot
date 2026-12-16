@@ -1,0 +1,416 @@
+"""shorts-pilot 控制台：本機網頁（http://127.0.0.1:8791），和 Telegram 共用同一份工作清單與 Claude 大腦。
+
+- 只聽 127.0.0.1，只接受本機網址（擋 DNS rebinding）；每個會改東西的請求都要帶這次啟動產生的通行碼。
+- 只用 Python 標準庫，不用額外套件。
+- 打字交辦和 Telegram 一樣：Claude 只能從固定的動作裡選一個，先給你看要做什麼，按確認才做；改不了程式、刪不了檔。
+- 會上傳的只有：你在「做片」勾了上傳，或排程規則設了上傳，而且品管 16 項全過。
+"""
+import datetime as dt
+import json
+import mimetypes
+import os
+import re
+import secrets as pysecrets
+import subprocess
+import threading
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlparse
+
+from ..engine import jobs, schedule
+from ..engine.worker import Engine
+from ..paths import DATA, SOCIAL_HOME
+from . import library
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
+LOG = os.path.join(DATA, "panel.log")
+TOKEN = pysecrets.token_urlsafe(24)
+_pending = {}            # 打字交辦、等你按確認的動作
+_cache = {}
+
+
+def log(msg):
+    os.makedirs(DATA, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
+
+
+def _cached(key, ttl, fn):
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < ttl:
+        return hit[1]
+    val = fn()
+    _cache[key] = (time.time(), val)
+    return val
+
+
+# ---------- 狀態 ----------
+def memory():
+    try:
+        out = subprocess.run(["memory_pressure", "-Q"], capture_output=True, text=True, timeout=5).stdout
+        m = re.search(r"free percentage:\s*(\d+)%", out)
+        return int(m.group(1)) if m else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def comfy_up():
+    import urllib.request
+    try:
+        urllib.request.urlopen("http://127.0.0.1:8188/system_stats", timeout=1.5)
+        return True
+    except OSError:
+        return False
+
+
+def engine_running():
+    import fcntl
+    from ..engine.worker import LOCK
+    if not os.path.exists(LOCK):
+        return False
+    with open(LOCK) as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f, fcntl.LOCK_UN)
+            return False
+        except BlockingIOError:
+            return True
+
+
+def _tail(path, n=1):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = [x.rstrip() for x in f.readlines() if x.strip()]
+        return lines[-n:]
+    except (OSError, TypeError):
+        return []
+
+
+def job_view(j):
+    v = {k: j.get(k) for k in ("id", "kind", "state", "source", "created", "started", "finished", "result",
+                                "error", "publish", "published", "cancel", "args")}
+    v["label"], v["state_zh"] = jobs.label(j), jobs.STATE_ZH.get(j["state"], j["state"])
+    if j["state"] == "running":
+        v["tail"] = (_tail(j.get("log")) or [""])[0][-200:]
+        v["minutes"] = round((dt.datetime.now() - dt.datetime.fromisoformat(j["started"])).total_seconds() / 60)
+    return v
+
+
+def status():
+    from ..analytics import quota
+    from ..pipeline import gate
+    work = jobs.work()
+    nxt = schedule.next_run()
+    q = _cached("quota", 30, quota.used_today)
+    try:
+        from ..bot.telegram import CHAT_KEY
+        from .. import secrets
+        tg = _cached("tg", 300, lambda: bool(secrets.get(CHAT_KEY)))
+    except Exception:
+        tg = False
+    return {
+        "engine": engine_running(), "comfy": _cached("comfy", 5, comfy_up), "memory_free": _cached("mem", 10, memory),
+        "console_busy": _cached("console", 10, gate.console_busy),
+        "running": next((job_view(j) for j in work if j["state"] == "running"), None),
+        "queued": [job_view(j) for j in work if j["state"] == "queued"],
+        "recent": [job_view(j) for j in reversed(work) if j["state"] in jobs.FINISHED][:30],
+        "quota": {"used": q["units"], "daily": quota.DAILY, "uploads_left": quota.remaining() // quota.upload_cost()},
+        "next_run": nxt.isoformat(timespec="minutes") if nxt else None,
+        "topics": len(schedule.topics()), "telegram": tg,
+    }
+
+
+def schedule_view():
+    return {"rules": [dict(r, text=schedule.describe(r)) for r in schedule.rules()], "topics": schedule.topics(),
+            "next_run": _iso(schedule.next_run()),
+            "channels": _channels()}
+
+
+def _iso(t):
+    return t.isoformat(timespec="minutes") if t else None
+
+
+def _channels():
+    from .. import settings
+    return list(settings.load().get("youtube", {}).get("channels", {}))
+
+
+# ---------- 會改東西的動作 ----------
+def _publish_spec(p):
+    """做片表單的上傳設定 → 工作的 publish 欄位；回傳 (spec, 錯誤)。"""
+    mode = (p or {}).get("mode", "off")
+    if mode == "off":
+        return None, None
+    if mode not in ("private", "scheduled"):
+        return None, "上傳方式只有不上傳、私人、排程公開"
+    ch = p.get("channel") or "test"
+    if ch not in _channels():
+        return None, f"頻道代號「{ch}」還沒綁定"
+    spec = {"channel": ch, "at": None}
+    if mode == "scheduled":
+        try:
+            local = dt.datetime.fromisoformat(p.get("at_local", "")).astimezone()
+        except ValueError:
+            return None, "排程公開要給日期和時間"
+        if local < dt.datetime.now().astimezone() + dt.timedelta(hours=1):
+            return None, "排程公開時間至少要在一小時後（做片也要時間）"
+        spec["at_iso"] = local.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return spec, None
+
+
+def make(body):
+    topic = (body.get("topic") or "").strip()
+    if len(topic) < 3:
+        return {"error": "主題太短"}
+    args = {"topic": topic}
+    if body.get("motion") in ("i2v", "kenburns"):
+        args["motion"] = body["motion"]
+    if body.get("seconds"):
+        sec = int(body["seconds"])
+        if not 20 <= sec <= 60:
+            return {"error": "長度要在 20–60 秒"}
+        args["seconds"] = sec
+    if body.get("lang") in ("en", "zh"):
+        args["lang"] = body["lang"]
+    spec, err = _publish_spec(body.get("publish"))
+    if err:
+        return {"error": err}
+    ahead = len(jobs.queued()) + (1 if jobs.running() else 0)
+    j = jobs.add("make", args, source="panel", notify=["telegram"], publish=spec)
+    log(f"排進 {jobs.label(j)}（上傳：{spec}）")
+    return {"ok": True, "job": job_view(j), "ahead": ahead}
+
+
+def ask(text):
+    """打字交辦：交給 Claude 轉成固定動作，回傳要做什麼和確認用的 key。"""
+    from ..bot.server import intent_prompt
+    from ..providers.brain import BrainError, ask_json, load_schema
+    try:
+        it = ask_json(intent_prompt(text), load_schema("bot_intent.v1.json"), retries=1, timeout=120,
+                      model="sonnet", purpose="panel-intent")
+    except BrainError as e:
+        return {"reply": f"Claude 沒有回應：{e}"}
+    act = it["action"]
+    if act in ("make", "topic") and not it.get("topic"):
+        act = "none"
+    plan = None
+    if act == "make":
+        a = {"topic": it["topic"]}
+        for k in ("motion", "seconds"):
+            if it.get(k):
+                a[k] = it[k]
+        plan = {"kind": "make", "args": a, "text": f"做一支片：{jobs.label({'kind': 'make', 'args': a})}，不上傳"}
+    elif act == "topic":
+        plan = {"kind": "topic", "topic": it["topic"], "text": f"加進主題清單：{it['topic']}"}
+    elif act == "schedule_set":
+        rule, cur, err = schedule.rule_from_intent(it)
+        if err:
+            return {"reply": f"這樣設不行：{err}"}
+        warn = "（會自動上傳，品管 16 項全過才傳）" if rule["publish"]["mode"] != "off" else ""
+        plan = {"kind": "schedule_set", "rule": rule,
+                "text": f"排程存成：{schedule.describe(rule)}{warn}" + (f"\n目前：{schedule.describe(cur)}" if cur else "")}
+    elif act in ("schedule_on", "schedule_off"):
+        plan = {"kind": act, "text": "啟用全部排程" if act == "schedule_on" else "暫停全部排程"}
+    out = {"reply": it["reply"], "action": act}
+    if plan:
+        key = uuid.uuid4().hex[:10]
+        _pending[key] = plan
+        out.update(key=key, plan=plan["text"])
+    return out
+
+
+def confirm(key):
+    plan = _pending.pop(key, None)
+    if not plan:
+        return {"error": "這個確認已經過期了"}
+    k = plan["kind"]
+    if k == "make":
+        j = jobs.add("make", plan["args"], source="panel", notify=["telegram"])
+        return {"ok": True, "msg": f"已排進佇列：{jobs.label(j)}"}
+    if k == "topic":
+        n = schedule.add_topic(plan["topic"], source="panel")
+        return {"ok": True, "msg": f"已加進主題清單（第 {n} 個）"}
+    if k == "schedule_set":
+        schedule.set_rule(plan["rule"])
+        return {"ok": True, "msg": "排程已存：" + schedule.describe(plan["rule"])}
+    for r in schedule.rules():
+        schedule.enable(r["id"], k == "schedule_on")
+    return {"ok": True, "msg": "已啟用排程" if k == "schedule_on" else "已暫停排程"}
+
+
+def schedule_action(body):
+    act = body.get("action")
+    if act == "set":
+        r = body.get("rule") or {}
+        rule = {"id": r.get("id") or "nightly", "enabled": bool(r.get("enabled", True)), "days": r.get("days") or [],
+                "time": r.get("time"), "count": int(r.get("count") or 1), "motion": r.get("motion") or "kenburns",
+                "seconds": int(r.get("seconds") or 40), "publish": r.get("publish") or {"mode": "off"}}
+        rule["publish"].setdefault("channel", "test")
+        if rule["publish"]["mode"] != "off" and rule["publish"]["channel"] not in _channels():
+            return {"error": f"頻道代號「{rule['publish']['channel']}」還沒綁定"}
+        schedule.set_rule(rule)
+        return {"ok": True, "msg": "已存：" + schedule.describe(rule)}
+    if act in ("on", "off"):
+        if not schedule.enable(body.get("id") or "nightly", act == "on"):
+            return {"error": "沒有這條規則"}
+        return {"ok": True}
+    if act == "topic_add":
+        n = schedule.add_topic(body.get("topic"), source="panel")
+        return {"ok": True, "msg": f"已加入，第 {n} 個"}
+    if act == "topic_rm":
+        return {"ok": True, "msg": "已刪掉：" + schedule.remove_topic(int(body.get("index")))}
+    return {"error": "不認得的動作"}
+
+
+# ---------- HTTP ----------
+class Handler(BaseHTTPRequestHandler):
+    server_version = "shorts-pilot-panel"
+
+    def log_message(self, fmt, *args):  # 不把每個請求印出來
+        pass
+
+    def host_ok(self):
+        return (self.headers.get("Host") or "").split(":")[0] in ("127.0.0.1", "localhost")
+
+    def send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body, ensure_ascii=False).encode()
+        elif isinstance(body, str):
+            body = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def do_GET(self):
+        if not self.host_ok():
+            return self.send(403, {"error": "只接受本機"})
+        u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
+        try:
+            if u.path in ("/", "/index.html"):
+                with open(os.path.join(HERE, "index.html"), encoding="utf-8") as f:
+                    html = f.read().replace("__TOKEN__", TOKEN)
+                return self.send(200, html, "text/html; charset=utf-8",
+                                 {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                                             "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                                                             "media-src 'self'; frame-ancestors 'none'"})
+            if u.path == "/api/status":
+                return self.send(200, status())
+            if u.path == "/api/library":
+                return self.send(200, library.scan())
+            if u.path == "/api/episode":
+                p = library.safe_path(q.get("id"))
+                e = library.episode(p, full=True) if p else None
+                return self.send(200, e) if e else self.send(404, {"error": "找不到這支片"})
+            if u.path == "/api/schedule":
+                return self.send(200, schedule_view())
+            if u.path == "/api/log":
+                j = jobs.get(q.get("id", ""))
+                if not j:
+                    return self.send(404, {"error": "沒有這件工作"})
+                return self.send(200, {"lines": _tail(j.get("log"), int(q.get("n", 200)))})
+            if u.path.startswith("/media/"):
+                return self.media(unquote(u.path[len("/media/"):]))
+            return self.send(404, {"error": "沒有這個網址"})
+        except Exception as e:
+            log(f"GET {u.path} 出錯：{type(e).__name__}: {e}")
+            return self.send(500, {"error": str(e)})
+
+    def media(self, rel):
+        p = library.safe_path(rel)
+        if not p or not os.path.isfile(p):
+            return self.send(404, {"error": "找不到檔案"})
+        size = os.path.getsize(p)
+        ctype = mimetypes.guess_type(p)[0] or "application/octet-stream"
+        rng = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")
+        start, end = 0, size - 1
+        if rng and (rng.group(1) or rng.group(2)):
+            if rng.group(1):
+                start = int(rng.group(1))
+                end = int(rng.group(2)) if rng.group(2) else size - 1
+            else:
+                start = max(0, size - int(rng.group(2)))
+            end = min(end, size - 1)
+            if start > end:
+                return self.send(416, b"", extra={"Content-Range": f"bytes */{size}"})
+        length = end - start + 1
+        self.send_response(206 if rng and (rng.group(1) or rng.group(2)) else 200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(length))
+        if rng and (rng.group(1) or rng.group(2)):
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        with open(p, "rb") as f:
+            f.seek(start)
+            left = length
+            while left > 0:
+                chunk = f.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+                left -= len(chunk)
+
+    def do_POST(self):
+        if not self.host_ok():
+            return self.send(403, {"error": "只接受本機"})
+        if self.headers.get("X-Panel-Token") != TOKEN:
+            return self.send(403, {"error": "通行碼不對（重新整理頁面）"})
+        origin = self.headers.get("Origin")
+        if origin and urlparse(origin).hostname not in ("127.0.0.1", "localhost"):
+            return self.send(403, {"error": "只接受本機"})
+        u = urlparse(self.path)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(min(n, 1 << 20)) or b"{}")
+            if u.path == "/api/make":
+                r = make(body)
+            elif u.path == "/api/cancel":
+                j = jobs.cancel(body.get("id", ""))
+                r = {"ok": True} if j else {"error": "這件工作已經結束或不存在"}
+            elif u.path == "/api/ask":
+                r = ask((body.get("text") or "").strip()[:500])
+            elif u.path == "/api/confirm":
+                r = confirm(body.get("key", ""))
+            elif u.path == "/api/schedule":
+                r = schedule_action(body)
+            elif u.path == "/api/reveal":
+                p = library.safe_path(body.get("id"))
+                if not p or not os.path.exists(p):
+                    r = {"error": "找不到"}
+                else:
+                    subprocess.run(["open", "-R", p], timeout=10)
+                    r = {"ok": True}
+            else:
+                return self.send(404, {"error": "沒有這個網址"})
+            return self.send(400 if "error" in r else 200, r)
+        except ValueError as e:
+            return self.send(400, {"error": str(e)})
+        except Exception as e:
+            log(f"POST {u.path} 出錯：{type(e).__name__}: {e}")
+            return self.send(500, {"error": str(e)})
+
+
+def main(open_browser=False):
+    started = Engine(log=lambda m: log("引擎：" + m)).start_thread()
+    log("控制台啟動；" + ("引擎在控制台裡執行" if started else "引擎已經在別的程式裡執行"))
+    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    url = f"http://127.0.0.1:{PORT}/"
+    print(f"shorts-pilot 控制台：{url}（只有這台 Mac 打得開；Ctrl-C 關閉）", flush=True)
+    if open_browser:
+        threading.Timer(0.8, lambda: subprocess.run(["open", url])).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        return 0

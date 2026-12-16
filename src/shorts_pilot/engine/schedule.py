@@ -90,6 +90,32 @@ def set_rule(rule):
     return rule
 
 
+def rule_from_intent(it, rule_id="nightly"):
+    """Telegram／控制台打字轉成的欄位，套到目前的規則上（沒講的沿用）。回傳 (新規則, 目前規則, 錯誤)。"""
+    cur = next((r for r in rules() if r["id"] == rule_id), None)
+    rule = json.loads(json.dumps(cur)) if cur else {
+        "id": rule_id, "days": DAYS, "time": "01:00", "count": 1, "motion": "kenburns", "seconds": 40,
+        "publish": {"mode": "off", "channel": "test"}}
+    rule["enabled"] = True
+    for k_in, k_rule in (("time", "time"), ("weekdays", "days"), ("count", "count"), ("motion", "motion"),
+                         ("seconds", "seconds")):
+        if it.get(k_in) is not None:
+            rule[k_rule] = it[k_in]
+    pub = dict(rule.get("publish") or {"mode": "off"})
+    for k_in, k_pub in (("publish", "mode"), ("at", "at"), ("channel", "channel")):
+        if it.get(k_in):
+            pub[k_pub] = it[k_in]
+    pub.setdefault("channel", "test")
+    rule["publish"] = pub
+    err = check_rule(rule)
+    if not err and pub["mode"] != "off":
+        from .. import settings as _settings
+        chans = _settings.load().get("youtube", {}).get("channels", {})
+        if pub["channel"] not in chans:
+            err = f"頻道代號「{pub['channel']}」還沒綁定（已綁定：{', '.join(chans) or '沒有'}）"
+    return rule, cur, err
+
+
 def enable(rule_id, on):
     with _locked():
         data = _load(RULES, {"rules": []})

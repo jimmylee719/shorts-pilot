@@ -95,6 +95,14 @@ def run():
                     fcntl.flock(f, fcntl.LOCK_UN)
                 except BlockingIOError:
                     running = True
+        import urllib.request
+        try:
+            urllib.request.urlopen("http://127.0.0.1:8791/api/status", timeout=2)
+            panel = True
+        except OSError:
+            panel = False
+        _check("控制台開著 http://127.0.0.1:8791" if panel else
+               "控制台沒開（選用）→ shorts-pilot panel --open，或 scripts/install-panel-service.sh", True)
         nxt = sch.next_run()
         _check("做片引擎執行中（Telegram 窗口或 shorts-pilot engine）" if running else
                "做片引擎沒在跑（選用）→ 開 Telegram 窗口，或執行 shorts-pilot engine", True)

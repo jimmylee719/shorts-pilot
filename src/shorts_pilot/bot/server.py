@@ -93,7 +93,7 @@ def intent_prompt(text):
 - none：其他所有事情，包括要改程式、改品管規則、改設定、上傳既有的影片、刪影片、改影片設定。這些窗口不能做，
   reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題，reply 簡短回答。
 
-reply 用繁體中文、一兩句話，說你理解要做什麼。不要承諾做不到的事。
+reply 用繁體中文、一兩句話，說你理解要做什麼。使用者還要按確認才會做，所以不要說「已經」做了。不要承諾做不到的事。
 
 使用者說：{text}"""
 
@@ -271,31 +271,10 @@ class Server:
 
     def propose_schedule(self, it):
         """把打字的內容套到目前的規則上（沒講的沿用），先給你看完整規則，按「開始」才存。"""
-        cur = next((r for r in schedule.rules() if r["id"] == "nightly"), None)
-        rule = dict(cur or {"id": "nightly", "days": schedule.DAYS, "time": "01:00", "count": 1,
-                            "motion": "kenburns", "seconds": 40, "publish": {"mode": "off", "channel": "test"}})
-        rule["enabled"] = True
-        for k_in, k_rule in (("time", "time"), ("weekdays", "days"), ("count", "count"), ("motion", "motion"),
-                             ("seconds", "seconds")):
-            if it.get(k_in) is not None:
-                rule[k_rule] = it[k_in]
-        pub = dict(rule.get("publish") or {"mode": "off", "channel": "test"})
-        if it.get("publish"):
-            pub["mode"] = it["publish"]
-        if it.get("at"):
-            pub["at"] = it["at"]
-        if it.get("channel"):
-            pub["channel"] = it["channel"]
-        pub.setdefault("channel", "test")
-        rule["publish"] = pub
-        err = schedule.check_rule(rule)
-        if not err and pub["mode"] != "off":
-            from .. import settings as _settings
-            chans = _settings.load().get("youtube", {}).get("channels", {})
-            if pub["channel"] not in chans:
-                err = f"頻道代號「{pub['channel']}」還沒綁定（已綁定：{', '.join(chans) or '沒有'}）"
+        rule, cur, err = schedule.rule_from_intent(it)
         if err:
             return self.say(f"⚠️ 這樣設不行：{err}")
+        pub = rule["publish"]
         job = Job("schedule_set")
         job.rule = rule
         key = uuid.uuid4().hex[:8]
