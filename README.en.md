@@ -22,6 +22,7 @@ Give it a topic → it writes the script, generates images, AI motion, voice-ove
 ## Why
 
 - **Everything is generated on your Mac.** Images, motion, voice and music come from local open models through [AI Studio (local-aI-generated)](https://github.com/jimmylee719/local-aI-generated). No paid cloud generation; 16GB of memory is enough.
+- **Stable, realistic motion.** Motion prompts follow AI Studio's repeatedly tested "perfect cat" recipe (subject frozen mid-action, small part-by-part movement, identity and light locked), every clip is colour-locked back to its start image to remove the opening colour jump, and gentle touching shots are frame-interpolated to 1.5× slow motion.
 - **Fully automatic, but it does not post junk.** Every video passes 16 automatic checks before upload: format, loudness, asset licences, AI disclosure, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload.
 - **It verifies real results.** After upload it reads back YouTube's state, confirms the AI-disclosure flag from the API response and keeps a daily API-quota ledger.
 - **It learns from data.** A weekly review uses YouTube Analytics (views versus the channel median, 3-second hold, half-way and end retention) and names the one thing to fix next; the topic planner reads it.
@@ -51,7 +52,7 @@ topic
  ├─ 1. research   YouTube Data API: what similar Shorts outperform their channel median
  ├─ 2. script     Claude Code fills a JSON schema (hook, beats, visuals, title, description, search queries, sources)
  ├─ 3. rotation   least-recently-used format and visual style from config/niche.yaml
- ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video, Qwen3-TTS, ACE-Step 1.5
+ ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video at 704×1280 (tested prompt recipe + colour lock), Qwen3-TTS, ACE-Step 1.5
  ├─ 5. edit       ffmpeg: 1080×1920, burned English subtitles, mix, -14 LUFS
  ├─ 6. QC         16 checks; any failure blocks upload
  ├─ 7. upload     official API: private or scheduled, thumbnail, zh-Hant caption track, AI disclosure
@@ -76,6 +77,8 @@ Make it your own channel by editing [`config/niche.yaml`](config/niche.yaml): ni
 ## Limits
 
 - YouTube only for now. The Instagram Reels code exists but is paused.
-- AI motion clips are about 3 seconds long and garble on-screen text, so all text is added in post.
+- AI motion clips are about 4 seconds long and garble on-screen text, so all text is added in post.
+- Each AI motion clip takes 10–14 minutes at 704×1280 (a full video 1.5–2 hours). Set `content: {clip_size: "544x960"}` in `config/settings.yaml` for twice the speed and less detail.
+- Painted-on effects (holograms, transparency) fade within seconds; very dark shots can look slightly grey after colour lock.
 - The quality gates catch format and obvious errors; whether a video is good still needs a human eye.
 - About 4 uploads a day fit the default YouTube API quota of 10,000 units.

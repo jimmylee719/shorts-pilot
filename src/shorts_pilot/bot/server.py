@@ -30,7 +30,7 @@ FRESH = dt.timedelta(hours=24)  # 超過一天的舊結果不補傳
 
 HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 
-/make 主題 — 做一支片（AI 圖生影片，約 1 小時）
+/make 主題 — 做一支片（AI 圖生影片，約 1.5–2 小時）
 /fast 主題 — 做一支片（圖片推鏡，比較快）
 /status — 現在在做什麼、排隊中有幾支、下次排程
 /cancel — 停掉正在做的那支

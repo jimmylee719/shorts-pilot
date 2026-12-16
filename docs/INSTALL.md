@@ -154,7 +154,7 @@ open -e ~/AI_Project/shorts-pilot/config/niche.yaml
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns
 ```
 
-約 15 分鐘（`--motion kenburns` 是圖片推鏡，比較快；拿掉就是 AI 動態畫面，約 1 小時）。
+約 15 分鐘（`--motion kenburns` 是圖片推鏡，比較快；拿掉就是 AI 動態畫面，約 1.5–2 小時）。
 
 **應該看到：** 最後印出「品管 16/16 通過」，`~/Desktop/社群經營/今天日期/<主題>/final_9x16.mp4` 就是成品。
 
@@ -290,6 +290,8 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
 | AI 工作室模型下載中斷 | 重跑 `cd ~/ai-studio && python3 -I setup/download_models.py`，會從斷點續傳 |
 | 做片很慢、卡住 | 16GB 一次只能跑一個生成：關掉其他吃記憶體的 App，Ollama 的模型先卸載（`ollama stop <模型>`） |
 | AI 動態畫面某一段失敗 | 不用處理，那一段會自動改用推鏡，整支片照樣完成 |
+| 環境檢查說沒有 `color_lock.py` | AI 工作室太舊：`cd ~/ai-studio && git pull`。沒更新也能做片，只是不會去掉開頭跳色 |
+| AI 動態太慢 | `config/settings.yaml` 加 `content: {clip_size: "544x960"}`，快一倍、細節少一點 |
 | 上傳說「授權失效」或「少了新權限」 | 重跑 4-3 的授權指令 |
 | 上傳說配額不夠 | YouTube 每天 10,000 單位，一支約 2,050，一天最多約 4 支；太平洋時間午夜重置 |
 | Telegram 沒反應 | `tail -n 30 ~/Library/Application\ Support/shorts-pilot/bot-service.log` 看錯誤；重跑 5-3 |
@@ -305,6 +307,12 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
 
 ```bash
 cd ~/AI_Project/shorts-pilot && git pull && zsh scripts/install.sh
+```
+
+AI 工作室也要一起更新（影片鎖色、提示詞配方都在那邊）：
+
+```bash
+cd ~/ai-studio && git pull
 ```
 
 裝了背景服務的話，再跑一次 `scripts/install-bot-service.sh` 和 `scripts/install-panel-service.sh`，新版本就會生效。
