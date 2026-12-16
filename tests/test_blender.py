@@ -57,3 +57,35 @@ def test_entry_points_accept_blender():
     assert jobs.label({"kind": "make", "args": {"topic": "x", "motion": "i2v"}}) == "「x」"
     r = dict(schedule.rule_from_intent({"motion": "blender"})[0] or {}, motion="blender")
     assert "Blender" in schedule.describe(dict(r, enabled=True, days=schedule.DAYS, time="01:00"))
+
+
+def test_latest_picks_highest_version(tmp_path):
+    for n in ("cat_v9.glb", "cat_v10.glb", "cat_v2.glb"):
+        (tmp_path / n).write_bytes(b"x")
+    assert blender._latest(str(tmp_path / "cat_v*.glb")).endswith("cat_v10.glb")
+
+
+def test_plan_prompt_lists_trained_models_first(monkeypatch):
+    fake_models = [
+        {"id": "ref", "looks": "cartoon cat", "realistic": False, "actions": {"sleep": "sleeps"}},
+        {"id": "pro", "looks": "real cat", "realistic": True, "trained": True, "training": "fitted to real video",
+         "version": "cat_v10.glb", "actions": {"Walk": "walks"}},
+    ]
+    monkeypatch.setattr(blender, "models", lambda only_ready=True: fake_models)
+    seen = {}
+
+    def fake(prompt, schema, **kw):
+        seen["p"] = prompt
+        return {"shots": [{"beat": 0, "model": "pro", "action": "Walk", "move": "orbit", "light": "warm", "why": "w"}]}
+    monkeypatch.setattr(blender, "ask_json", fake)
+    blender.plan({"topic": "t", "beats": [{"narration": "a", "visual": "v"}]}, lambda *_: None)
+    p = seen["p"]
+    assert p.index("- pro [TRAINED]") < p.index("- ref:") and "cat_v10.glb" in p and "Prefer models marked TRAINED" in p
+
+
+def test_live_prompt_explains_shot():
+    shot = {"model": "m", "action": "Walk", "move": "orbit", "light": "warm", "why": "story beat"}
+    sj = {"subject": {"model": "/x/cat_v10.glb"}, "degrees": 60, "backdrop": [1, 1, 1], "elev": 10, "fit": 1.0,
+          "w": 1080, "h": 1920}
+    t = blender._live_prompt(shot, 4.0, sj)
+    assert "cat_v10.glb" in t and "Walk" in t and "story beat" in t

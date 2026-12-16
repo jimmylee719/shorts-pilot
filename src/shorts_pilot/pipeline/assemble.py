@@ -188,7 +188,7 @@ def burn_subs(src, srt, dst, work, flog):
          "-c:a", "copy", "-movflags", "+faststart", dst], flog)
 
 
-def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", clips=None):
+def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", clips=None, clip_kind="AI 動態"):
     """beats：script 的 beats；images、voices：每段對應的檔案路徑；clips：每段的 AI 動態片段（沒有就用推鏡）。
     成品與封面放 ep，中間檔放 workdir。"""
     work = os.path.join(workdir, "build")
@@ -214,7 +214,7 @@ def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", cli
         segs.append((seg, vo, seg_sec))
         t += seg_sec
     total = t
-    log(f"畫面完成：{len(segs)} 段（AI 動態 {n_clip} 段、推鏡 {len(segs) - n_clip} 段），共 {total:.1f} 秒")
+    log(f"畫面完成：{len(segs)} 段（{clip_kind} {n_clip} 段、推鏡 {len(segs) - n_clip} 段），共 {total:.1f} 秒")
 
     # 畫面串接
     lst = os.path.join(work, "segs.txt")

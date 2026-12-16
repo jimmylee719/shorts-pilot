@@ -14,7 +14,7 @@ import time
 
 import yaml
 
-from ..paths import FFMPEG_FULL, STUDIO
+from ..paths import DATA, FFMPEG_FULL, STUDIO
 from .. import settings
 from ..providers.brain import ask_json, load_schema
 
@@ -32,17 +32,57 @@ def size():
     return w, h
 
 
+def _latest(pattern):
+    """path 有 * 時：挑版本號最大的檔（v10 > v9，數字照大小比，不是照字母）。"""
+    import glob
+    import re
+    files = glob.glob(os.path.expanduser(pattern))
+    if not files:
+        return os.path.expanduser(pattern)
+    return max(files, key=lambda f: ([int(x) for x in re.findall(r"\d+", os.path.basename(f))], os.path.getmtime(f)))
+
+
+def actions_in(path):
+    """模型檔裡實際有的動作（用 AI 工作室 blender_shot.py --actions 讀）；依檔案修改時間快取在 DATA。"""
+    cache_p = os.path.join(DATA, "blender_actions.json")
+    try:
+        with open(cache_p, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    key = f"{path}|{os.path.getmtime(path):.0f}"
+    if key not in cache:
+        r = subprocess.run([sys.executable, "-I", TOOL, path, "--actions"], capture_output=True, text=True, timeout=300)
+        try:
+            cache[key] = list(json.loads(r.stdout.strip().splitlines()[-1]))
+        except (ValueError, IndexError):
+            return None  # 讀不到就照清單上寫的
+        os.makedirs(DATA, exist_ok=True)
+        with open(cache_p, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False, indent=1)
+    return cache[key]
+
+
 def models(only_ready=True):
-    """模型清單；only_ready＝只回傳檔案存在的（內建主體一律可用）。"""
+    """模型清單；only_ready＝只回傳檔案存在的（內建主體一律可用）。
+    path 有 * 的自動用最新版本；動作從最新版模型檔讀出來（新練好的動作自動出現），清單上的 actions 只當說明。"""
     with open(os.path.join(ROOT, "resources", "blender_models.yaml"), encoding="utf-8") as f:
         items = yaml.safe_load(f)["models"]
     out = []
     for m in items:
-        m = dict(m, actions=m.get("actions") or {})
+        m = dict(m, actions=dict(m.get("actions") or {}))
         if m.get("path"):
-            m["path"] = os.path.expanduser(m["path"])
-            if only_ready and not os.path.exists(m["path"]):
-                continue
+            m["path"] = _latest(m["path"]) if "*" in m["path"] else os.path.expanduser(m["path"])
+            if not os.path.exists(m["path"]):
+                if only_ready:
+                    continue
+            elif only_ready and os.path.exists(TOOL) and os.path.exists(BLENDER):
+                real = actions_in(m["path"])
+                if real is not None:
+                    desc = m["actions"]
+                    m["actions"] = {a: desc.get(a, f"{a} (no description yet; use only if the name clearly fits)")
+                                    for a in real if a not in (m.get("skip_actions") or [])}
+            m["version"] = os.path.basename(m["path"])
         out.append(m)
     return out
 
@@ -68,8 +108,12 @@ def plan(script, log, request=""):
     schema["properties"]["shots"]["minItems"] = schema["properties"]["shots"]["maxItems"] = n
     beats = "\n".join(f"{i}. narration: {b['narration']}\n   image idea: {b.get('visual', '')}"
                       for i, b in enumerate(script["beats"]))
-    mtxt = "\n".join(f"- {m['id']}: {m['looks']} ({'realistic' if m.get('realistic') else 'cartoon'}). actions: "
-                     + ("; ".join(f"{k} = {v}" for k, v in m["actions"].items()) or "none (static prop)")
+    ms = sorted(ms, key=lambda m: not m.get("trained"))  # 訓練中的模型排前面
+    mtxt = "\n".join(f"- {m['id']}{' [TRAINED]' if m.get('trained') else ''}: {m['looks']} "
+                     f"({'realistic' if m.get('realistic') else 'cartoon'}"
+                     + (f", file {m['version']}" if m.get("version") else "") + ")."
+                     + (f" Training so far: {m['training']}." if m.get("training") else "")
+                     + " actions: " + ("; ".join(f"{k} = {v}" for k, v in m["actions"].items()) or "none (static prop)")
                      for m in ms)
     with open(os.path.join(ROOT, "prompts", "blender_shots.md"), encoding="utf-8") as f:
         tpl = f.read()
@@ -111,16 +155,36 @@ def _duration(path):
         return 0.0
 
 
-def render(jobs, work, stage, log, timeout_min=90):
-    """jobs：[(名字, shot, 秒數, 成品路徑)]。一段一段渲染，做完搬到成品路徑、刪掉 PNG 序列。"""
+def model_version(shot):
+    """這段實際會用的模型檔與修改時間（換了新訓練版本，指紋就變、會重新渲染）。"""
+    m = next(x for x in models(only_ready=False) if x["id"] == shot["model"])
+    p = m.get("path")
+    return f"{os.path.basename(p)}@{os.path.getmtime(p):.0f}" if p and os.path.exists(p) else m.get("builtin")
+
+
+def _live_prompt(shot, seconds, spec_):
+    """控制台「即時監看」錄影旁邊顯示的提示詞：這段要做什麼、用了哪些參數、為什麼這樣選。"""
+    sub = spec_["subject"]
+    return (f"模型 {shot['model']}（{os.path.basename(sub.get('model', '')) or sub.get('builtin')}）"
+            + (f"，動作 {shot['action']}" if shot.get("action") else "")
+            + f"，{shot['move']} {spec_['degrees']}°，燈光 {shot['light']}，背景 {spec_['backdrop']}，"
+              f"仰角 {spec_['elev']}°，取景 {spec_['fit']}，{seconds:.1f} 秒 {spec_['w']}x{spec_['h']} {FPS}fps"
+            + (f"。理由：{shot['why']}" if shot.get("why") else ""))
+
+
+def render(jobs, work, stage, log, timeout_min=90, title="shorts-pilot"):
+    """jobs：[(名字, shot, 秒數, 成品路徑)]。一段一段渲染，做完搬到成品路徑、刪掉 PNG 序列。
+    每段都送到 AI 工作室控制台的「即時監看」（控制台會自動錄影並記下提示詞），照 local-media-studio 的 Blender 規則。"""
     d = os.path.join(stage, "blender")
     os.makedirs(d, exist_ok=True)
     os.makedirs(os.path.join(work, "blender"), exist_ok=True)
     for name, shot, seconds, dst in jobs:
         tmp = os.path.join(d, f"{name}.mp4")
         sp = os.path.join(work, "blender", f"{name}.json")
+        sj = spec(shot, seconds, tmp)
+        sj["live"] = {"title": f"{title} {name}"[:60], "prompt": _live_prompt(shot, seconds, sj)}
         with open(sp, "w", encoding="utf-8") as f:
-            json.dump(spec(shot, seconds, tmp), f, ensure_ascii=False, indent=1)
+            json.dump(sj, f, ensure_ascii=False, indent=1)
         t = time.time()
         label = f"{shot['model']}" + (f"／{shot['action']}" if shot.get("action") else "") + f"／{shot['move']}"
         log(f"{name}：Blender 渲染 {seconds:.1f} 秒（{label}）")
@@ -147,7 +211,7 @@ def still(clip, img):
 
 def provenance(shot, clip_rel):
     m = next(x for x in models(only_ready=False) if x["id"] == shot["model"])
-    return {"file": clip_rel, "kind": "video-clip", "model": MODEL_NAME, "asset": m["id"],
+    return {"file": clip_rel, "kind": "video-clip", "model": MODEL_NAME, "asset": m["id"], "asset_file": m.get("version"),
             "license": m["license"], "source": m.get("source"), "attribution": m.get("attribution"),
             "action": shot.get("action"), "move": shot["move"], "light": shot["light"]}
 

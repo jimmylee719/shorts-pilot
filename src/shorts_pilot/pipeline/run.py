@@ -153,6 +153,9 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         with open(bp, encoding="utf-8") as f:
             shots = json.load(f)
         log("Blender 鏡頭：" + "、".join(f"{s['model']}／{s.get('action', '-')}／{s['move']}" for s in shots))
+        for s in shots:
+            if s.get("why"):
+                log(f"  第 {s['beat'] + 1} 段：{s['why']}")
         script["synthetic_realistic"] = blender.realistic(shots)  # 畫面寫實與否看用的模型
 
     # 2–4. 本機生成（拿工作室鎖、卸載 9b、開 ComfyUI）
@@ -218,14 +221,15 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         # Blender 動畫：每段渲染剛好旁白長度的 3D 片段（AI 工作室 blender_shot.py），再取一格當這段的圖
         bw, bh = blender.size()
         secs = [assemble.beat_seconds(vo, i, len(beats)) for i, vo in enumerate(vo_paths)]
-        fp_clip = [fingerprint("blender", s, round(sec, 2), bw, bh, "shot-v1") for s, sec in zip(shots, secs)]
+        fp_clip = [fingerprint("blender", s, blender.model_version(s), round(sec, 2), bw, bh, "shot-v1")
+                   for s, sec in zip(shots, secs)]
         need = [(n, s, sec, cp) for n, s, sec, cp, f in zip(names, shots, secs, clip_paths, fp_clip) if cache.need(cp, f)]
         if need:
             log(f"Blender 動畫：{len(need)} 段要渲染（{bw}x{bh}），每段約 3–10 分鐘")
             with studio.studio_session(log, need_comfy=False):
                 if studio._comfy_up():
                     studio._free_comfy(log)  # 使用者開著的 ComfyUI 先釋放記憶體
-                blender.render(need, work, stage, log)
+                blender.render(need, work, stage, log, title=f"shorts-pilot {_slug(topic)[:30]}")
         for cp, f in zip(clip_paths, fp_clip):
             cache.done(cp, f)
         cache.save()
@@ -238,7 +242,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
 
     # 5. 合成
     final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log, lang=lang,
-                                      clips=clip_paths)
+                                      clips=clip_paths, clip_kind="Blender 3D 動畫" if shots else "AI 動態")
     if lang == "en" and all(b.get("narration_zh") for b in beats):
         # 繁中「可選字幕」：同一套時間軸，上傳時另外加成 YouTube 字幕軌（不燒進畫面）
         zh_timing = [(t0_, vsec, b["narration_zh"]) for (t0_, vsec, _), b in zip(timing, beats)]

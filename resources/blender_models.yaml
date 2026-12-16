@@ -3,7 +3,12 @@
 # - 先找現成的 CC0 模型；下載前列檔名、大小、授權、來源給使用者核准，記到 ~/ai-studio/LICENSES.md。
 # - license 必須在 registry.yaml 的 license_allowlist 裡。CC BY 要填 attribution，上傳時會自動寫進影片說明。
 # - 非商用（CC BY-NC）、沒寫授權、從遊戲拆出來的模型一律不放進來（這個頻道會公開、可能營利）。
-# - actions 用 `python3 -I ~/ai-studio/tools/3d/blender_shot.py --actions 模型.glb` 列出來，填實際名稱（大小寫要一樣）。
+# - path 可以用 * 指向一系列訓練版本（例如 cat_v*.glb），每次做片自動用版本號最大的那一個；
+#   AI 工作室每練出新版本（v11、v12…），不用改這裡就會用上。
+# - 動作不用手填：程式會用 blender_shot.py --actions 讀出最新版模型裡實際有的動作（新練好的動作自動出現）。
+#   actions 只是給 Claude 看的說明（沒寫說明的動作照名稱用）；skip_actions 是不要用的動作。
+# - trained: true＝AI 工作室持續訓練中的模型（動作跟真實影片比過、逐輪改良），鏡頭規劃會優先用；
+#   training 寫目前練到哪裡，Claude 排鏡頭時會看到。
 # - realistic：寫實（可能被誤認為真實影像）填 true，卡通填 false；決定 YouTube 的「畫面寫實」標示。
 models:
   - id: chibi_cat
@@ -14,6 +19,9 @@ models:
     source: https://github.com/Vuena/free-low-poly-animals-cc0
     attribution: null
     fit: 1.0
+    trained: false
+    training: CC0 reference model from Vuena (not trained by the studio); 12 game clips, cartoon style
+    skip_actions: [death]
     actions:
       idle: stands and breathes calmly, small head motion
       idle_alt: stands and looks around
@@ -27,13 +35,17 @@ models:
       attack: swipes a paw forward
       hit: flinches as if startled
   - id: calico_cat
-    path: ~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v10.glb
+    path: ~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v*.glb
     looks: realistic white calico cat with orange and black patches and short fur
     realistic: true
     license: CC-BY-3.0
     source: https://blendswap.com/blend/18519
     attribution: "Cat 3D model by JonasDichelle (https://blendswap.com/blend/18519), CC BY 3.0, modified"
     fit: 0.75
+    trained: true
+    training: >-
+      Trained in AI Studio since 2026-12-16 (references/blender.md): walk and run compared with real cat videos
+      and fitted joint by joint (walk 60% → 75% similarity), fur shells, feet grounded per clip, checked in Godot.
     actions:
       Walk: walks in place with a natural cat gait (looping)
       run: runs in place (looping gallop)

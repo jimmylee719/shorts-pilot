@@ -20,7 +20,8 @@
           "light": {"enum": ["studio", "warm", "night", "sunset"]},
           "backdrop": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
           "elev": {"type": "number", "minimum": -5, "maximum": 45},
-          "fit": {"type": "number", "minimum": 0.5, "maximum": 1.6}
+          "fit": {"type": "number", "minimum": 0.5, "maximum": 1.6},
+          "why": {"type": "string", "maxLength": 300, "description": "short reason for the model, action and camera choice"}
         }
       }
     }
