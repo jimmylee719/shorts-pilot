@@ -62,8 +62,14 @@
           "motion_prompt": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 300,
+            "maxLength": 700,
             "description": "English action description for the image-to-video model: what moves in this shot (one simple action), static camera"
+          },
+          "slow": {
+            "type": "number",
+            "minimum": 1.0,
+            "maximum": 1.5,
+            "description": "optional: slow this clip down (1.5 for gentle petting/touching shots); generated shorter, then frame-interpolated"
           }
         }
       }

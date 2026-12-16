@@ -31,6 +31,7 @@ def run():
         ("中文配音環境 tts-zh-env", "tts-zh-env/bin/python"),
         ("中文配音模型 Qwen3-TTS", "models-tts-zh/Qwen3-TTS-12Hz-1.7B-CustomVoice/model.safetensors"),
         ("圖生影片腳本 gen-wan-i2v.py", "scripts/gen-wan-i2v.py"),
+        ("影片顏色鎖定 color_lock.py（去開頭跳色）", "tools/video/color_lock.py"),
         ("生圖模型 Z-Image-Turbo", "comfyui/models/diffusion_models/z-image-turbo-Q5_K_M.gguf"),
         ("圖生影片模型 FastWan2.2 5B", "comfyui/models/diffusion_models/FastWan2.2-TI2V-5B-Q6_K-comfy.gguf"),
         ("圖生影片文字編碼器 umt5-xxl", "comfyui/models/text_encoders/umt5-xxl-encoder-Q4_K_M.gguf"),

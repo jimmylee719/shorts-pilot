@@ -130,7 +130,7 @@ cd ~/AI_Project/shorts-pilot && zsh scripts/install.sh
 
 它會裝 Homebrew 套件（uv、ffmpeg、ffmpeg-full、OpenCC、whisper-cpp、gh）、Python 環境、字幕字型 Noto Sans TC、成品資料夾 `~/Desktop/社群經營`，最後跑環境檢查。
 
-**應該看到：** 環境檢查最後一行是 `26/26 項通過`。YouTube、Telegram、控制台那幾行標「選用」，還沒設定是正常的。
+**應該看到：** 環境檢查最後一行是 `27/27 項通過`。YouTube、Telegram、控制台那幾行標「選用」，還沒設定是正常的。
 
 ### 3-5. 改成你自己的頻道定位
 
@@ -276,7 +276,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot schedule planner --day su
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
 ```
 
-**應該看到：** 最後一行 `26/26 項通過`，有設定的選用項目（YouTube、Telegram、控制台、做片引擎）也都是 ✅。
+**應該看到：** 最後一行 `27/27 項通過`，有設定的選用項目（YouTube、Telegram、控制台、做片引擎）也都是 ✅。
 
 ---
 

@@ -46,6 +46,7 @@ MOTIONS = {
 KB_CYCLE = ["zoom_in", "pan_right", "zoom_out", "zoom_in_left", "pan_up", "zoom_in_right", "pan_left", "zoom_out"]
 CLIP_FPS = 24           # FastWan 輸出 24fps
 CLIP_MAX_STRETCH = 1.5  # 片段比該段短時，最多放慢 1.5 倍，再不夠就停在最後一格
+LOCK_DROP = 6           # color_lock 會丟掉開頭跳色的 6 格，生成時先多做這幾格
 
 
 def segment(img, seconds, motion, out, log_path):
@@ -58,18 +59,23 @@ def segment(img, seconds, motion, out, log_path):
          "-crf", "18", "-r", str(FPS), out], log_path)
 
 
-def clip_frames(seconds):
-    """該段要幾格 AI 片段：24fps、4 的倍數＋1、33～121 格（最多 5 秒；更長的段落靠放慢補）。"""
-    n = max(33, min(121, math.ceil(seconds * CLIP_FPS)))
+def clip_frames(seconds, slow=1.0):
+    """該段要幾格 AI 片段：24fps、4 的倍數＋1、33～121 格（最多 5 秒；更長的段落靠放慢補）。
+    slow>1 的段落少做一些格數，合成時再補格放慢；另外多做 LOCK_DROP 格給顏色鎖定丟掉。"""
+    n = max(33, min(121, math.ceil(seconds / max(1.0, slow) * CLIP_FPS) + LOCK_DROP))
     return n + (1 - n) % 4
 
 
-def clip_segment(clip, seconds, out, log_path):
-    """AI 動態片段 → 放大到 1080×1920、30fps、剛好該段長度（短了先放慢，再不夠就停在最後一格）。"""
+def clip_segment(clip, seconds, out, log_path, slow=1.0):
+    """AI 動態片段 → 放大到 1080×1920、30fps、剛好該段長度（短了先放慢，再不夠就停在最後一格）。
+    slow：腳本指定這段要放慢幾倍（例如摸貓 1.5）。"""
     src = duration(clip)
-    stretch = min(CLIP_MAX_STRETCH, max(1.0, seconds / src))
+    stretch = min(CLIP_MAX_STRETCH, max(1.0, slow, seconds / src))
     hold = max(0.0, seconds - src * stretch)
-    vf = (f"setpts={stretch:.4f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
+    # 放慢時用動態補格（minterpolate），不是重複格子：2026-12-16 摸貓實測放慢 1.5 倍乾淨、不變形
+    slow = (f"minterpolate=fps={CLIP_FPS * stretch:.3f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,"
+            if stretch > 1.01 else "")
+    vf = (f"{slow}setpts={stretch:.4f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H},"
           f"unsharp=5:5:0.6,fps={FPS},tpad=stop_mode=clone:stop_duration={hold + 0.1:.3f},format=yuv420p")
     _ff(["-i", clip, "-an", "-vf", vf, "-frames:v", str(round(seconds * FPS)), "-c:v", "libx264",
          "-preset", "medium", "-crf", "18", "-r", str(FPS), out], log_path)
@@ -200,7 +206,7 @@ def assemble(ep, workdir, beats, images, voices, music_path, log, lang="zh", cli
         stale = os.path.exists(seg) and os.path.getmtime(src) > os.path.getmtime(seg)  # 素材重做過就重剪
         if stale or not os.path.exists(seg) or abs(duration(seg) - round(seg_sec * FPS) / FPS) > 0.05:
             if use_clip:
-                clip_segment(clip, seg_sec, seg, flog)
+                clip_segment(clip, seg_sec, seg, flog, slow=float(b.get("slow") or 1.0))
             else:
                 segment(img, seg_sec, b.get("motion", KB_CYCLE[i % len(KB_CYCLE)]), seg, flog)
         n_clip += use_clip

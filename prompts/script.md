@@ -9,7 +9,14 @@
 2. 分成 {beats_min}–{beats_max} 段，每段一個畫面。每段旁白 10–35 字，句子短，一句一個重點。
 3. 最後一段給一個收尾：一句回扣開頭的話，或一個讓人想留言的問題。不要求按讚訂閱。
 4. 畫面描述（visual）用英文，給 AI 生圖用：直式 9:16 構圖、主體清楚、不要任何文字或字母、不要真實名人、不要品牌商標、不要既有的卡通角色或作品人物。風格整支片要一致。
-   動作描述（motion_prompt）也用英文，給「圖生影片」模型把那張圖動起來約 5 秒：寫主角一個簡單、合理的動作（例如 "the cat slowly stretches its paw toward the mug, tail swaying"），再加上 "static camera"。不要運鏡、不要換場景、不要多出新角色、不要文字。
+   畫面描述要把主角停在「影片要接著做的動作中途」（跨步中抬起一隻前腳、手已經放在貓背上），寫出會動部位的姿勢（尾巴豎直、耳朵朝前），只寫一個光源和方向。
+   動作描述（motion_prompt）用英文，給「圖生影片」模型把那張圖動起來約 4 秒，40–90 個英文字，照這個實測過的寫法：
+   - 延續同一個動作，依身體部位寫具體的物理細節，不能和畫面描述的姿勢矛盾（畫面寫尾巴豎直，就不能寫 "tail swaying low"）。範例："The tabby cat walks slowly toward the camera with a smooth natural cat gait, paws placed one after another, head level and steady. Its upright tail follows the body naturally, the tip bending loosely and swaying gently like a soft rope."
+   - 會動的部位幅度小、跟著身體自然動。手摸動物：先寫手已經放在牠身上，再寫一段小而具體的撫摸和手與毛的接觸，例如 "The person's hand rests on the sleeping cat's shoulder, fingers relaxed and spread in the fur. It slides slowly a short way down the cat's back in one smooth natural stroke, the soft fur parting under the fingers, the wrist relaxed."
+   - 接一句鎖住長相："Its face, stripes and white paws stay the same."（換成主角的特徵）
+   - 結尾固定寫："Fixed camera, <光源> stays soft and steady, colors remain stable."
+   - 不要：運鏡、換場景、多出新角色、文字、"in slow motion"、"purr"（貓會張嘴）、"sound waves"。寫速度的字模型不理會，要慢用 slow。
+   slow（可省略）：輕柔撫摸、觸碰動物的鏡頭填 1.5（放慢 1.5 倍最自然）；走路和其他鏡頭不要填。
 5. 事實內容：只寫你確定的事。每一個具體的數字、年份、研究結果都要在 sources 附可以查到的網址；不確定的就不要寫。純娛樂或觀點內容 sources 可以是空陣列。
 6. 配樂（music.tags）用英文描述曲風、樂器、情緒，不能提任何歌手、樂團或曲名。
 包裝規則（整理自 yt-package、yt-seo 技能）：

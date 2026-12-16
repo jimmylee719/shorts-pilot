@@ -152,14 +152,46 @@ def music(tags, bpm, seconds, ep_rel, workdir, log):
     _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-music-best.py", jobs, workdir, log, "配樂")
 
 
-def clips(jobs, ep_rel, workdir, log, timeout_min=15):
-    """jobs: [(name, image, motion_text, frames)]。用 FastWan2.2 5B 圖生影片，544×960（直式，32 的倍數）。
+CLIP_SIZE = (704, 1280)  # 2026-12-16 實測：直式 704×1280 細節明顯比 544×960 好（約 2.2 倍時間），使用者要品質
+
+
+def clip_size():
+    """圖生影片尺寸：config/settings.yaml 的 content.clip_size（例如 "544x960" 趕時間用），預設 704×1280。"""
+    from .. import settings
+    v = str(settings.load().get("content", {}).get("clip_size", "") or "")
+    try:
+        w, h = (int(x) for x in v.lower().split("x"))
+        return w, h
+    except ValueError:
+        return CLIP_SIZE
+
+
+def clips(jobs, ep_rel, workdir, log, timeout_min=25):
+    """jobs: [(name, image, motion_text, frames)]。用 FastWan2.2 5B 圖生影片，直式，尺寸見 clip_size()。
     輸出在 AI素材/videos/<ep_rel>/clips/<name>_00001_.mp4。某段失敗或超時不會中斷整批，由呼叫端改用推鏡。"""
     cfg = {"timeout_min": timeout_min,
-           "jobs": [{"name": n, "image": img, "text": t, "folder": f"{ep_rel}/clips", "w": 544, "h": 960,
+           "jobs": [{"name": n, "image": img, "text": t, "folder": f"{ep_rel}/clips", "w": clip_size()[0], "h": clip_size()[1],
                      "frames": fr, "seed": 1 + _idx(n, i)} for i, (n, img, t, fr) in enumerate(jobs)]}
     try:
         _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-wan-i2v.py", cfg, workdir, log, "動態")
     except RuntimeError as e:  # 有段落失敗：已完成的照用，其餘退回推鏡
         log(f"動態片段有部分沒做成（{e}），那幾段改用推鏡")
 
+
+
+def color_lock(clip, ref_image, log):
+    """去掉 FastWan 開頭跳色並把顏色鎖回起始圖（AI 工作室 tools/video/color_lock.py）。原片留成 *_raw.mp4。
+    2026-12-16 走路貓實測：用 --ref 起始圖鎖色，使用者評「顏色很準、每一幀沒失真」。失敗就沿用原片。"""
+    raw = clip[:-4] + "_raw.mp4"
+    tool = os.path.join(STUDIO, "tools/video/color_lock.py")
+    if not os.path.exists(tool):
+        log("顏色鎖定：AI 工作室沒有 tools/video/color_lock.py（請更新 ~/ai-studio），這段沿用原片")
+        return False
+    os.replace(clip, raw)
+    r = subprocess.run([os.path.join(STUDIO, "comfyui/.venv/bin/python"), "-I", tool, raw, clip, "--ref", ref_image],
+                       capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(clip):
+        os.replace(raw, clip)
+        log(f"顏色鎖定失敗，沿用原片：{(r.stderr or r.stdout).strip()[-200:]}")
+        return False
+    return True

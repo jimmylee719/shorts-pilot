@@ -173,20 +173,25 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     # 4b. 動態畫面：每段用圖生影片（FastWan2.2 5B），長度依旁白；做不出來的段落合成時自動改用推鏡
     clip_paths = [os.path.join(assets, "clips", f"{n}.mp4") for n in names]
     if motion == "i2v":
-        clip_jobs = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats))))
+        clip_jobs = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats)),
+                                                                    float(b.get("slow") or 1.0)))
                      for i, (n, b, img, vo) in enumerate(zip(names, beats, img_paths, vo_paths))]
-        fp_clip = [fingerprint("clip", CLIP_MODEL, file_hash(img), t, fr) for _, img, t, fr in clip_jobs]
+        size = "x".join(map(str, studio.clip_size()))
+        fp_clip = [fingerprint("clip", CLIP_MODEL, file_hash(img), t, fr, size, "lock-ref-v1") for _, img, t, fr in clip_jobs]
         need_clip = [j for j, cp, f in zip(clip_jobs, clip_paths, fp_clip) if cache.need(cp, f)]
         if need_clip:
-            log(f"動態畫面：{len(need_clip)} 段要做，每段約 7 分鐘（5 秒片段）")
+            log(f"動態畫面：{len(need_clip)} 段要做（{size}），每段約 10–14 分鐘")
             with studio.studio_session(log, need_comfy=True):
                 studio.clips(need_clip, stage_rel, work, log)
             src = os.path.join(OUTPUT, "videos", stage_rel, "clips")
             os.makedirs(os.path.join(assets, "clips"), exist_ok=True)
-            for n, cp in zip(names, clip_paths):
+            todo = {j[0] for j in need_clip}
+            for n, cp, img in zip(names, clip_paths, img_paths):
                 got = sorted(glob.glob(os.path.join(src, f"{n}_*.mp4")))
-                if got and not os.path.exists(cp):
+                if got and (n in todo or not os.path.exists(cp)):
                     shutil.move(got[-1], cp)
+                    if studio.color_lock(cp, img, log):
+                        log(f"{n}：已去掉開頭跳色、顏色鎖回起始圖")
         for cp, f in zip(clip_paths, fp_clip):
             cache.done(cp, f)
         cache.save()
