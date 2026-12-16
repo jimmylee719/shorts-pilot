@@ -110,8 +110,8 @@ def check_rule(r):
         return f"星期要從 {', '.join(DAYS)} 裡選"
     if not 1 <= int(r.get("count", 1)) <= 4:
         return "一次做 1–4 支（一支推鏡版約 15 分鐘，AI 動態版約 1.5–2 小時）"
-    if r.get("motion") not in (None, "i2v", "kenburns"):
-        return "畫面動態只有 i2v、kenburns"
+    if r.get("motion") not in (None, "i2v", "kenburns", "blender"):
+        return "畫面動態只有 i2v、kenburns、blender"
     p = r.get("publish") or {"mode": "off"}
     if p.get("mode") not in PUBLISH_MODES:
         return f"發佈方式只有 {', '.join(PUBLISH_MODES)}"
@@ -196,10 +196,14 @@ def upcoming(days=14, now=None):
             n = int(r.get("count", 1))
             picked, queue = queue[:n], queue[n:]
             out.append({"at": at.isoformat(timespec="minutes"), "kind": "make", "rule": r["id"],
-                        "text": f"自動做 {n} 支（{'推鏡' if r.get('motion') == 'kenburns' else 'AI 動態'}）",
+                        "text": f"自動做 {n} 支（{_motion_zh(r)}）",
                         "topics": picked, "missing": n - len(picked),
                         "publish": (r.get("publish") or {}).get("mode", "off")})
     return out
+
+
+def _motion_zh(r):
+    return {"kenburns": "推鏡", "blender": "Blender 動畫"}.get(r.get("motion"), "AI 動態")
 
 
 def describe(r):
@@ -208,7 +212,7 @@ def describe(r):
     pub = PUBLISH_MODES[p["mode"]] + (f"（{p['at']} 公開）" if p["mode"] == "scheduled" else "")
     if p["mode"] != "off":
         pub += f"，頻道 {p.get('channel', 'test')}"
-    motion = "推鏡" if r.get("motion") == "kenburns" else "AI 動態"
+    motion = _motion_zh(r)
     return (f"{'✅' if r.get('enabled') else '⏸'} {r['id']}：{days} {r['time']} 做 {r.get('count', 1)} 支"
             f"（{motion}，{r.get('seconds', 40)} 秒）；{pub}")
 

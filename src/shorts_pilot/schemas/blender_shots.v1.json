@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "blender_shots.v1：Blender 動畫模式每段的鏡頭（model 與 action 的可選值由程式從 resources/blender_models.yaml 填入）",
+  "type": "object",
+  "required": ["shots"],
+  "additionalProperties": false,
+  "properties": {
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["beat", "model", "move", "light"],
+        "additionalProperties": false,
+        "properties": {
+          "beat": {"type": "integer", "minimum": 0},
+          "model": {"enum": []},
+          "action": {"type": "string", "description": "one of the chosen model's actions; omit for models without actions"},
+          "move": {"enum": ["turntable", "orbit", "push", "crane"]},
+          "degrees": {"type": "number", "minimum": 15, "maximum": 360},
+          "light": {"enum": ["studio", "warm", "night", "sunset"]},
+          "backdrop": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 3, "maxItems": 3},
+          "elev": {"type": "number", "minimum": -5, "maximum": 45},
+          "fit": {"type": "number", "minimum": 0.5, "maximum": 1.6}
+        }
+      }
+    }
+  }
+}

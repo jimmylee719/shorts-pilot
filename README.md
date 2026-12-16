@@ -86,6 +86,8 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
  │                生圖  Z-Image-Turbo
  │                動態  FastWan2.2 5B 圖生影片 704×1280（貓咪完美版提示詞＋color_lock 鎖色；
  │                      失敗的段落自動改用推鏡平移）
+ │                或 Blender 3D 動畫（--motion blender）：核准過的 3D 貓模型做動作、鏡頭繞著拍，
+ │                      AI 工作室 blender_shot.py 直式渲染；模型清單 resources/blender_models.yaml
  │                配音  Qwen3-TTS（英文 Ryan、中文 Serena）
  │                配樂  ACE-Step 1.5
  ├─ 5. 剪接     ffmpeg：9:16、1080×1920、燒英文字幕、混音、響度 -14 LUFS
@@ -114,7 +116,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 | 分頁 | 做什麼 |
 |---|---|
 | 總覽 | 正在做哪支、做到哪一步（可以停）、排隊中的片、最近的作品；頂列有引擎、ComfyUI、記憶體、AI 工作室、YouTube 配額、下次排程 |
-| 做片 | 主題、推鏡或 AI 動態、長度、語言；可選私人上傳或排程公開 |
+| 做片 | 主題、畫面動態（推鏡／AI 圖生影片／Blender 3D 動畫，每個選項旁有一句說明）、長度、語言；可選私人上傳或排程公開 |
 | 素材庫 | 封面牆；點開像滑 Shorts 一樣上下切換，旁邊有平台、觀看數、品管、文案 |
 | 數據 | 每支片的觀看、倍數、讚、留言、實際公開狀態；每週檢討 |
 | 排程 | 兩週週曆、每天幾點做幾支、主題清單、請 Claude 想主題 |
@@ -130,6 +132,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 | `/status`、`/cancel` | 進度、停掉正在做的 |
 | `/topic 主題`、`/topics`、`/plan` | 加主題、看清單、請 Claude 想 7 個 |
 | `/schedule`、`/schedule on`、`/schedule off` | 看、啟用、暫停排程；也可以打字「每天凌晨 1 點做一支推鏡的」 |
+| 打字「用 Blender 做一支貓為什麼愛睡覺的片」 | 自動選 Blender 3D 動畫模式，按確認才做 |
 | `/stats`、`/review` | 觀看數前 5 名、這週的檢討 |
 | `/quota`、`/doctor` | 今天的 API 配額、環境檢查 |
 
@@ -140,6 +143,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 .venv/bin/shorts-pilot research "cat facts"                     # 調查同主題爆紅 Shorts
 .venv/bin/shorts-pilot make "Why cats knock things off tables"  # 做一支片（不上傳）
 .venv/bin/shorts-pilot make "..." --motion kenburns             # 快速版：圖片推鏡平移
+.venv/bin/shorts-pilot make "..." --motion blender              # Blender 3D 動畫（核准過的 3D 模型）
 .venv/bin/shorts-pilot youtube upload <作品資料夾>               # 品管全過才上傳（預設私人）
 .venv/bin/shorts-pilot review --days 7                          # 每週檢討
 .venv/bin/shorts-pilot quota                                    # 今天用了多少 API 配額

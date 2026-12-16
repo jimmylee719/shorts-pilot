@@ -67,6 +67,8 @@
   .seg label:has(input:checked) { border-color:var(--cyan); background:rgba(62,232,255,.1); }
   .seg label.disabled { opacity:.45; cursor:not-allowed; }
   .seg input { accent-color:var(--cyan); }
+  .motion-help { margin:8px 0 0; padding-left:18px; color:var(--mute); font-size:12.5px; line-height:1.7; }
+  .motion-help b { color:var(--ink); font-weight:600; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .row > * { flex:1; }
   .hint { font-size:12px; color:var(--mute); margin-top:6px; }
@@ -189,7 +191,13 @@
         <div class="seg">
           <label><input type="radio" name="m-motion" value="kenburns" checked> 圖片推鏡（約 15 分鐘）</label>
           <label><input type="radio" name="m-motion" value="i2v"> AI 圖生影片（約 1.5–2 小時）</label>
+          <label><input type="radio" name="m-motion" value="blender"> Blender 3D 動畫（約 1 小時）</label>
         </div>
+        <ul class="motion-help">
+          <li><b>圖片推鏡</b>：AI 畫好每段的圖，鏡頭在靜止的圖上慢慢推近或平移，最快。</li>
+          <li><b>AI 圖生影片</b>：AI 把每張圖變成幾秒會動的影片（貓真的在走、在眨眼），最生動但最慢。</li>
+          <li><b>Blender 3D 動畫</b>：用核准過的 3D 貓模型在攝影棚裡做動作、鏡頭繞著拍，角色每段都長一樣。</li>
+        </ul>
         <div class="row">
           <div><label class="f">長度：<b id="m-sec-v">40</b> 秒</label><input type="range" id="m-sec" min="20" max="60" step="5" value="40" style="width:100%"></div>
           <div><label class="f">語言</label><select id="m-lang"><option value="">照設定（英文）</option><option value="en">英文</option><option value="zh">中文</option></select></div>
@@ -274,7 +282,7 @@
         <div class="seg days" id="s-days"></div>
         <div class="row">
           <div><label class="f">一次做幾支</label><select id="s-count"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-          <div><label class="f">畫面動態</label><select id="s-motion"><option value="kenburns">圖片推鏡（快）</option><option value="i2v">AI 圖生影片（慢）</option></select></div>
+          <div><label class="f">畫面動態</label><select id="s-motion"><option value="kenburns">圖片推鏡（快）</option><option value="i2v">AI 圖生影片（慢）</option><option value="blender">Blender 3D 動畫（中等）</option></select></div>
           <div><label class="f">長度（秒）</label><input type="number" id="s-sec" min="20" max="60" value="40"></div>
         </div>
         <label class="f">做好之後</label>

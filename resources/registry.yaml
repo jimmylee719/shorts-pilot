@@ -3,7 +3,8 @@
 # 每週六 04:00 `shorts-pilot resources refresh` 重查；last_checked 是最後查證日期。
 # 欄位：kind（local-model / cloud-llm / cloud-gen / asset-source / api / software）
 
-license_allowlist: [Apache-2.0, MIT, BSD-3-Clause, CC0-1.0, OFL-1.1, Unlicense, Pexels-License, Pixabay-Content-License, PD]
+# CC-BY-*：可商用但要署名；只用在 Blender 動畫的 3D 模型（blender_models.yaml 的 attribution 會自動寫進影片說明）
+license_allowlist: [Apache-2.0, MIT, BSD-3-Clause, CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1, Unlicense, Pexels-License, Pixabay-Content-License, PD]
 
 local:
   - id: z-image-turbo

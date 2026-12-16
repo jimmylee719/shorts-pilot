@@ -107,7 +107,8 @@ def intent_prompt(text):
 
 可用的動作：
 - make：做一支新片。topic 寫成清楚的影片主題（使用者用中文講也照他的意思寫，系統會自己處理語言）；
-  說「快」「簡單」「圖片就好」用 motion=kenburns，否則不填；有說長度才填 seconds（20–60）。
+  說「快」「簡單」「圖片就好」用 motion=kenburns；說「Blender」「3D」「3D 動畫」用 motion=blender；
+  其他不填；有說長度才填 seconds（20–60）。
 - review：看週檢討（留存、哪種格式好）；有說天數才填 days。
 - stats：問觀看數、哪支片表現最好、有多少人看。
 - status：問現在在做什麼、進度、排隊。
@@ -116,7 +117,7 @@ def intent_prompt(text):
 - schedule：問排程、什麼時候會自動做片、主題清單裡有什麼（只是問，不改）。
 - schedule_set：新增或修改每天自動做片的規則。只填使用者有講到的欄位，沒講的不要填（會沿用目前的設定）：
   time（幾點開始做，24 小時制 HH:MM，「凌晨 1 點」＝01:00）、weekdays（只在星期幾做，例如 ["mon","wed","fri"]；
-  「每天」就七天都列）、count（一次做幾支 1–4）、motion（說「快」「推鏡」用 kenburns，說「AI 動態」「影片」用 i2v）、
+  「每天」就七天都列）、count（一次做幾支 1–4）、motion（說「快」「推鏡」用 kenburns，說「AI 動態」「影片」用 i2v，說「Blender」「3D」用 blender）、
   seconds（片長）、publish（off＝只做片不上傳、private＝品管全過私人上傳、scheduled＝品管全過上傳並排程公開）、
   at（scheduled 的公開時間 HH:MM）、channel（頻道代號，使用者沒講就不要填）。
 - schedule_on：啟用（恢復）自動排程。schedule_off：暫停自動排程。
@@ -139,7 +140,7 @@ class Job:
 
     def label(self):
         if self.kind == "make":
-            return f"「{self.topic}」" + ("（推鏡）" if self.motion == "kenburns" else "")
+            return f"「{self.topic}」" + ({"kenburns": "（推鏡）", "blender": "（Blender 動畫）"}.get(self.motion, ""))
         return self.kind
 
     def make_args(self):

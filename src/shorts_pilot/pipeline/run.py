@@ -10,7 +10,7 @@ import time
 from ..paths import OUTPUT, SOCIAL_HOME, STAGING
 from .. import settings
 from ..providers.brain import ask_json, load_schema
-from . import assemble, qc, studio, variety
+from . import assemble, blender, qc, studio, variety
 from .cache import BeatCache, file_hash, fingerprint
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -99,6 +99,10 @@ def _motion_text(b):
 def make(topic, seconds=40, day=None, lang=None, motion=None):
     lang = lang or default_lang()
     motion = motion or default_motion()
+    if motion == "blender":
+        ok, why = blender.ready()
+        if not ok:
+            raise RuntimeError("不能用 Blender 動畫：" + why)
     L = LANGS[lang]
     ep, assets, work, stage, stage_rel = _episode_dir(topic, day)
     logf = open(os.path.join(work, "run.log"), "a", encoding="utf-8")
@@ -138,6 +142,19 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     unit = "個英文字" if lang == "en" else "字"
     log(f"腳本：{len(beats)} 段，旁白 {sum(_size(b['narration'], lang) for b in beats)} {unit}；標題「{script['youtube']['title']}」")
 
+    # 1b. Blender 動畫模式：請 Claude 排每段的 3D 鏡頭（模型、動作、運動、燈光），存 工作檔/blender_shots.json
+    shots = None
+    if motion == "blender":
+        bp = os.path.join(work, "blender_shots.json")
+        if not os.path.exists(bp):
+            shots = blender.plan(script, log, request=topic)
+            with open(bp, "w", encoding="utf-8") as f:
+                json.dump(shots, f, ensure_ascii=False, indent=2)
+        with open(bp, encoding="utf-8") as f:
+            shots = json.load(f)
+        log("Blender 鏡頭：" + "、".join(f"{s['model']}／{s.get('action', '-')}／{s['move']}" for s in shots))
+        script["synthetic_realistic"] = blender.realistic(shots)  # 畫面寫實與否看用的模型
+
     # 2–4. 本機生成（拿工作室鎖、卸載 9b、開 ComfyUI）
     names = [f"b{i:02d}" for i in range(len(beats))]
     img_paths = [os.path.join(assets, "img", f"{n}_00001_.png") for n in names]
@@ -149,7 +166,8 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
     fp_img = [fingerprint("img", IMAGE_MODEL, style, b["visual"], 1000 + i) for i, b in enumerate(beats)]
     fp_vo = [fingerprint("vo", VOICE_MODEL, L["speaker"], L["instruct"], L["tts_lang"], b["narration"]) for b in beats]
     fp_music = fingerprint("music", MUSIC_MODEL, script["music"]["tags"], script["music"]["bpm"], seconds + 5)
-    need_img = [(n, b["visual"]) for n, b, p, f in zip(names, beats, img_paths, fp_img) if cache.need(p, f)]
+    need_img = [] if shots else [(n, b["visual"]) for n, b, p, f in zip(names, beats, img_paths, fp_img)
+                                 if cache.need(p, f)]  # Blender 模式的圖從 3D 片段取格，不用生圖
     need_vo = [(n, b["narration"]) for n, b, p, f in zip(names, beats, vo_paths, fp_vo) if cache.need(p, f)]
     need_music = cache.need(music_path, fp_music)
     if need_img or need_vo or need_music:
@@ -163,10 +181,11 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
                              language=L["tts_lang"])
     _collect(stage, assets, "img")
     _collect(stage, assets, "music")
-    for p, f in zip(img_paths + vo_paths + [music_path], fp_img + fp_vo + [fp_music]):
+    for p, f in zip((vo_paths + [music_path]) if shots else (img_paths + vo_paths + [music_path]),
+                    (fp_vo + [fp_music]) if shots else (fp_img + fp_vo + [fp_music])):
         cache.done(p, f)
     cache.save()
-    missing = [p for p in img_paths + vo_paths if not os.path.exists(p)]
+    missing = [p for p in (vo_paths if shots else img_paths + vo_paths) if not os.path.exists(p)]
     if missing:
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
 
@@ -195,6 +214,25 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         for cp, f in zip(clip_paths, fp_clip):
             cache.done(cp, f)
         cache.save()
+    elif shots:
+        # Blender 動畫：每段渲染剛好旁白長度的 3D 片段（AI 工作室 blender_shot.py），再取一格當這段的圖
+        bw, bh = blender.size()
+        secs = [assemble.beat_seconds(vo, i, len(beats)) for i, vo in enumerate(vo_paths)]
+        fp_clip = [fingerprint("blender", s, round(sec, 2), bw, bh, "shot-v1") for s, sec in zip(shots, secs)]
+        need = [(n, s, sec, cp) for n, s, sec, cp, f in zip(names, shots, secs, clip_paths, fp_clip) if cache.need(cp, f)]
+        if need:
+            log(f"Blender 動畫：{len(need)} 段要渲染（{bw}x{bh}），每段約 3–10 分鐘")
+            with studio.studio_session(log, need_comfy=False):
+                if studio._comfy_up():
+                    studio._free_comfy(log)  # 使用者開著的 ComfyUI 先釋放記憶體
+                blender.render(need, work, stage, log)
+        for cp, f in zip(clip_paths, fp_clip):
+            cache.done(cp, f)
+        cache.save()
+        for cp, img in zip(clip_paths, img_paths):
+            if not os.path.exists(img) or os.path.getmtime(cp) > os.path.getmtime(img):
+                blender.still(cp, img)
+        beats = [dict(b, slow=1.0) for b in beats]  # 3D 片段本來就是正確長度，不再放慢
     else:
         clip_paths = [None] * len(beats)
 
@@ -209,11 +247,15 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
 
     # 6. 出處紀錄
     prov = []
-    for i, (b, p) in enumerate(zip(beats, img_paths)):
+    if shots:
+        for s, p, cp in zip(shots, img_paths, clip_paths):
+            prov.append(dict(blender.provenance(s, os.path.relpath(p, ep)), kind="image", note="從 3D 片段取的一格"))
+            prov.append(blender.provenance(s, os.path.relpath(cp, ep)))
+    for i, (b, p) in enumerate([] if shots else zip(beats, img_paths)):
         prov.append({"file": os.path.relpath(p, ep), "kind": "image", "model": "z-image-turbo",
                      "license": "Apache-2.0", "prompt": f"{style}, {b['visual']}", "seed": 1000 + i})
     for b, p in zip(beats, clip_paths):
-        if p and os.path.exists(p):
+        if p and os.path.exists(p) and not shots:
             prov.append({"file": os.path.relpath(p, ep), "kind": "video-clip", "model": "FastWan2.2-TI2V-5B (Q6_K)",
                          "license": "Apache-2.0", "prompt": _motion_text(b)})
     for p in vo_paths:
@@ -241,13 +283,15 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         with open(pp, encoding="utf-8") as f:
             pub = json.load(f)
         log("發佈文字：沿用既有的 publish.json")
-    else:
-        with open(pp, "w", encoding="utf-8") as f:
-            json.dump(pub, f, ensure_ascii=False, indent=2)
+    if shots:  # CC BY 模型的署名一定要在說明裡（既有的 publish.json 也補上）
+        pub = blender.with_credits(pub, blender.attributions(shots))
+        pub["youtube"]["aiStyleRealistic"] = script["synthetic_realistic"]
+    with open(pp, "w", encoding="utf-8") as f:
+        json.dump(pub, f, ensure_ascii=False, indent=2)
     _write_copy(ep, script, pub)
 
     # 8. 品管
-    results = qc.run(ep, work, script, prov, lang=lang)
+    results = qc.run(ep, work, script, prov, lang=lang, pub=pub)
     with open(os.path.join(work, "qc.json"), "w", encoding="utf-8") as f:
         json.dump([{"check": c, "ok": ok, "detail": d} for c, ok, d in results], f, ensure_ascii=False, indent=2)
     for c, ok, d in results:

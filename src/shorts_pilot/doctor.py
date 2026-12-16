@@ -69,6 +69,12 @@ def run():
                f"Ollama 載入中：{', '.join(loaded)}（生成時會自動卸載）", True)
     except (OSError, subprocess.TimeoutExpired):
         _check("Ollama（選用）", True)
+    try:  # 選用：Blender 3D 動畫模式（--motion blender），不算進通過項數
+        from .pipeline import blender
+        ok, why = blender.ready()
+        _check(f"Blender 3D 動畫可用（{why}）" if ok else f"Blender 3D 動畫還不能用（選用）→ {why}", True)
+    except Exception as e:
+        _check(f"Blender 3D 動畫狀態讀不到（選用）：{e}", True)
     try:  # 選用：有沒有授權過 YouTube（只看鑰匙圈有沒有這一項，不讀內容）
         r = subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", "youtube-token:test"],
                            capture_output=True, timeout=5)

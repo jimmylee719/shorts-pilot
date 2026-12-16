@@ -53,6 +53,8 @@ topic
  ├─ 2. script     Claude Code fills a JSON schema (hook, beats, visuals, title, description, search queries, sources)
  ├─ 3. rotation   least-recently-used format and visual style from config/niche.yaml
  ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video at 704×1280 (tested prompt recipe + colour lock), Qwen3-TTS, ACE-Step 1.5
+ │                or Blender 3D animation (--motion blender): approved rigged models from resources/blender_models.yaml,
+ │                rendered 9:16 by AI Studio's blender_shot.py; CC BY credits are added to the description automatically
  ├─ 5. edit       ffmpeg: 1080×1920, burned English subtitles, mix, -14 LUFS
  ├─ 6. QC         16 checks; any failure blocks upload
  ├─ 7. upload     official API: private or scheduled, thumbnail, zh-Hant caption track, AI disclosure

@@ -154,7 +154,7 @@ open -e ~/AI_Project/shorts-pilot/config/niche.yaml
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns
 ```
 
-約 15 分鐘（`--motion kenburns` 是圖片推鏡，比較快；拿掉就是 AI 動態畫面，約 1.5–2 小時）。
+約 15 分鐘（`--motion kenburns` 是圖片推鏡，比較快；拿掉就是 AI 動態畫面，約 1.5–2 小時；`--motion blender` 是用 Blender 把 3D 貓模型做成動畫，需要先裝 Blender）。
 
 **應該看到：** 最後印出「品管 16/16 通過」，`~/Desktop/社群經營/今天日期/<主題>/final_9x16.mp4` 就是成品。
 

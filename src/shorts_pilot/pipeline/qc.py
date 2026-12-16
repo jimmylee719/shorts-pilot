@@ -97,7 +97,7 @@ def asr_check(ep, work, script, lang="zh"):
         "（可能是唸錯，也可能是聽寫誤差：請聽一下，確定沒問題再放行）"
 
 
-def run(ep, work, script, provenance, lang="zh"):
+def run(ep, work, script, provenance, lang="zh", pub=None):
     final = os.path.join(ep, "final_9x16.mp4")
     res = []
     p = _probe(final)
@@ -122,7 +122,12 @@ def run(ep, work, script, provenance, lang="zh"):
     res.append((f"字幕每句 ≤{lim} 字{'元' if lang == 'en' else ''}", not long, f"{len(subs)} 句" + (f"，超長：{long[:3]}" if long else "")))
     allow = _allowlist()
     bad = [x for x in provenance if x.get("license") not in allow]
-    res.append(("所有素材授權在白名單內", not bad, f"{len(provenance)} 項" + (f"，不合格：{bad[:3]}" if bad else "")))
+    # CC BY 素材（Blender 3D 模型）：署名要出現在 YouTube 說明裡，沒有就算不合格
+    desc = ((pub or {}).get("youtube") or {}).get("description", "")
+    credits = {x["attribution"] for x in provenance if x.get("attribution")}
+    bad += [{"license": "缺署名", "attribution": c} for c in credits if c not in desc]
+    res.append(("所有素材授權在白名單內", not bad, f"{len(provenance)} 項" + (f"，含 {len(credits)} 個署名" if credits else "")
+                + (f"，不合格：{bad[:3]}" if bad else "")))
     text = " ".join([script["hook"], *[b["narration"] for b in script["beats"]], script["youtube"]["title"],
                      script["youtube"]["description"], script["instagram"]["caption"]])
     hit = [w for w in BANNED if w in text] + [w for w in BANNED_EN if w in text.lower()]
@@ -131,8 +136,11 @@ def run(ep, work, script, provenance, lang="zh"):
     # 上傳一律送 containsSyntheticMedia=True（見 run.py）；這裡顯示的是實際會送出的值
     res.append(("AI 標示（變造或合成內容）", isinstance(script["synthetic_realistic"], bool),
                 f"上傳時標示：是；畫面寫實：{'是' if script['synthetic_realistic'] else '否'}"))
-    n_clip = sum(1 for a in provenance if a.get("kind") == "video-clip")
-    res.append(("畫面動態（AI 圖生影片段數）", True, f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"))
+    n_clip = sum(1 for a in provenance if a.get("kind") == "video-clip" and not a.get("asset"))
+    n_3d = sum(1 for a in provenance if a.get("kind") == "video-clip" and a.get("asset"))
+    res.append(("畫面動態（AI 圖生影片段數）", True,
+                f"{n_3d}/{len(script['beats'])} 段是 Blender 3D 動畫" if n_3d else
+                f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"))
     ok, msg = variety.similarity_check(script, ep)
     res.append(("跟最近作品不雷同（頻道整體處罰風險）", ok, msg))
     warn = variety.lint(script)

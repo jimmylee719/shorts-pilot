@@ -1,0 +1,48 @@
+# Blender 動畫模式（--motion blender）可以用的 3D 主體。Claude 只能從這裡挑，挑完由程式檢查。
+# 新增模型的規則（照 AI 工作室 references/blender.md）：
+# - 先找現成的 CC0 模型；下載前列檔名、大小、授權、來源給使用者核准，記到 ~/ai-studio/LICENSES.md。
+# - license 必須在 registry.yaml 的 license_allowlist 裡。CC BY 要填 attribution，上傳時會自動寫進影片說明。
+# - 非商用（CC BY-NC）、沒寫授權、從遊戲拆出來的模型一律不放進來（這個頻道會公開、可能營利）。
+# - actions 用 `python3 -I ~/ai-studio/tools/3d/blender_shot.py --actions 模型.glb` 列出來，填實際名稱（大小寫要一樣）。
+# - realistic：寫實（可能被誤認為真實影像）填 true，卡通填 false；決定 YouTube 的「畫面寫實」標示。
+models:
+  - id: chibi_cat
+    path: ~/ai-studio/projects/blender-lab/cat/ref_vuena/animal_cat.glb
+    looks: cute chibi cartoon ginger tabby cat with a big round head, big green eyes and white paws
+    realistic: false
+    license: CC0-1.0
+    source: https://github.com/Vuena/free-low-poly-animals-cc0
+    attribution: null
+    fit: 1.0
+    actions:
+      idle: stands and breathes calmly, small head motion
+      idle_alt: stands and looks around
+      walk: walks in place (looping walk cycle)
+      run: runs in place (looping gallop)
+      sit: sits down and stays seated
+      sleep: lies curled up asleep
+      eat: lowers its head and eats
+      jump: crouches and jumps up
+      call: opens its mouth and meows
+      attack: swipes a paw forward
+      hit: flinches as if startled
+  - id: calico_cat
+    path: ~/Desktop/AI素材/3d/blender-lab/realcat/cat18519_game_v10.glb
+    looks: realistic white calico cat with orange and black patches and short fur
+    realistic: true
+    license: CC-BY-3.0
+    source: https://blendswap.com/blend/18519
+    attribution: "Cat 3D model by JonasDichelle (https://blendswap.com/blend/18519), CC BY 3.0, modified"
+    fit: 0.75
+    actions:
+      Walk: walks in place with a natural cat gait (looping)
+      run: runs in place (looping gallop)
+  - id: mug
+    builtin: mug
+    looks: glossy red ceramic coffee mug (simple product prop)
+    realistic: false
+    license: MIT
+    source: https://github.com/jimmylee719/local-aI-generated (blender_shot.py built-in)
+    attribution: null
+    fit: 1.0
+    actions: {}

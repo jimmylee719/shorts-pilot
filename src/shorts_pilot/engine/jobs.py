@@ -131,10 +131,15 @@ def cancel(jid):
         return job
 
 
+MOTIONS = ("kenburns", "i2v", "blender")
+MOTION_ZH = {"kenburns": "推鏡", "i2v": "AI 動態", "blender": "Blender 動畫"}
+
+
 def label(job):
     a = job.get("args") or {}
     if job["kind"] == "make":
-        return f"「{a.get('topic')}」" + ("（推鏡）" if a.get("motion") == "kenburns" else "")
+        m = a.get("motion")
+        return f"「{a.get('topic')}」" + (f"（{MOTION_ZH[m]}）" if m in ("kenburns", "blender") else "")
     return job["kind"]
 
 

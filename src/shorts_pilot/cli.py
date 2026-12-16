@@ -57,7 +57,8 @@ def main(argv=None):
     ss.add_argument("--time", default="01:00", help="幾點開始做，HH:MM，預設 01:00")
     ss.add_argument("--days", default="daily", help="daily 或 mon,wed,fri 這種寫法")
     ss.add_argument("--count", type=int, default=1, help="一次做幾支（1–4）")
-    ss.add_argument("--motion", choices=["i2v", "kenburns"], default="kenburns", help="預設 kenburns（推鏡，一支約 15 分鐘）")
+    ss.add_argument("--motion", choices=["i2v", "kenburns", "blender"], default="kenburns",
+                    help="預設 kenburns（推鏡，一支約 15 分鐘）；blender＝Blender 3D 動畫")
     ss.add_argument("--seconds", type=int, default=40)
     ss.add_argument("--publish", choices=["off", "private", "scheduled"], default="off",
                     help="off＝只做片；private＝品管全過就私人上傳；scheduled＝再加排程公開")
@@ -87,8 +88,9 @@ def main(argv=None):
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
     p.add_argument("--lang", choices=["en", "zh"], help="語言（預設看 settings.yaml 的 content.lang，沒有就是 en）")
-    p.add_argument("--motion", choices=["i2v", "kenburns"],
-                   help="畫面動態：i2v＝AI 圖生影片（預設，慢）；kenburns＝圖片推鏡平移（快）")
+    p.add_argument("--motion", choices=["i2v", "kenburns", "blender"],
+                   help="畫面動態：i2v＝AI 圖生影片（預設，慢）；kenburns＝圖片推鏡平移（快）；"
+                        "blender＝用 AI 工作室的 Blender 把核准的 3D 模型做成動畫（resources/blender_models.yaml）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
 

@@ -265,7 +265,7 @@ def make(body):
     if len(topic) < 3:
         return {"error": "主題太短"}
     args = {"topic": topic}
-    if body.get("motion") in ("i2v", "kenburns"):
+    if body.get("motion") in jobs.MOTIONS:
         args["motion"] = body["motion"]
     if body.get("seconds"):
         sec = int(body["seconds"])
