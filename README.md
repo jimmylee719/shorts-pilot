@@ -74,7 +74,7 @@
 
 ## 需求
 
-- Apple 晶片 Mac、16GB 記憶體以上、硬碟空 60GB
+- Apple 晶片 Mac、16GB 記憶體以上、硬碟空 80GB（AI 工作室約 65GB）
 - [local-aI-generated](https://github.com/jimmylee719/local-aI-generated)（AI 工作室，裝在 `~/ai-studio`）
 - Homebrew、`uv`、`ffmpeg-full`、whisper.cpp、OpenCC
 - Claude Code（寫腳本的「大腦」）
