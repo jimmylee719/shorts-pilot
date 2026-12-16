@@ -1,6 +1,24 @@
-# 給 Claude：shorts-pilot 的開發規則
+# 給 Claude：shorts-pilot
 
-這是 YouTube Shorts＋IG Reels 自動經營系統。先讀 `docs/設計方案.md`（架構的唯一依據）。
+這是在 Apple Silicon Mac 上全自動經營 YouTube Shorts 的系統（IG Reels 暫停中）。使用者通常不是工程師，請用繁體中文、白話回覆。
+
+## 使用者說「下載並啟用」「幫我安裝」時
+
+完整步驟在 `docs/INSTALL.md`，照它做。重點：
+
+1. Homebrew（要輸入密碼）、Claude Code 的 `/login`、Google 授權頁按「允許」、Telegram 機器人權杖，只能請使用者自己做；不要代輸密碼或權杖、不要用 sudo、不要改系統設定。
+2. 已經在這個 repo 裡就不用再 clone。先跑 `zsh scripts/install.sh --check`，把結果用白話告訴使用者。
+3. AI 工作室（`~/ai-studio`）還沒裝：說明要下載約 55GB（軟體 8GB＋模型 47GB），**使用者同意後**才裝。照 https://github.com/jimmylee719/local-aI-generated 的 `docs/INSTALL.md` 第 3 部分做（`git clone` → `zsh setup/install.sh` → `python3 -I setup/download_models.py`），模型下載時間長，用背景執行。
+4. `zsh scripts/install.sh`：Homebrew 套件、Python 環境、字型、資料夾，最後環境檢查要 `26/26 項通過`。有 ❌ 照那一行的修法處理後重跑。
+5. 問使用者頻道要做什麼主題，幫他改 `config/niche.yaml`（預設是英文貓咪知識頻道）。
+6. 做一支不上傳的測試片：`.venv/bin/shorts-pilot make "<主題>" --motion kenburns`（約 15 分鐘，用背景執行），完成後告訴他成品位置。
+7. YouTube、Telegram、背景服務、Dock 按鈕、排程：照 `docs/INSTALL.md` 第 4–7 步，一次給一步指令讓使用者自己貼，你負責驗證結果。Google Cloud 的畫面怎麼點在 `docs/安裝與設定教學.md` B 部分。
+
+---
+
+# 開發規則
+
+先讀 `docs/設計方案.md`（架構的唯一依據）。
 
 ## 使用者的規則（全程遵守）
 

@@ -1,12 +1,74 @@
-# shorts-pilot
+<div align="center">
 
-在自己的 Mac 上自動經營 YouTube Shorts 的開源系統。給一個主題，系統會在本機完成腳本、生圖、AI 動態畫面、配音、配樂、剪接、字幕，通過自動品管後上傳到 YouTube，再用官方數據每週檢討、調整下一支片。
+# 🎞️ shorts-pilot
 
-> **狀態（2026-12-16）：** 做片、品管、上傳、AI 標示、每週檢討、Telegram 窗口（手機交辦、傳回成品）都能用；每天自動做片（排程規則＋主題清單，預設不啟用）、本機控制台（做片、素材庫、排程、打字交辦）都能用；排程週曆、每週自動選題（選題前先自動做週檢討）、Dock 按鈕、控制台的觀看數據與週檢討頁、Telegram `/stats` 都能用。目前只做 YouTube（英文頻道為主），IG 暫停。
->
-> - **安裝與設定（從零開始照做）：** [docs/安裝與設定教學.md](docs/安裝與設定教學.md)
-> - **用到的工具、模型、授權、裝好沒有：** [docs/工具與技能清單.md](docs/工具與技能清單.md)
-> - **架構與決策紀錄：** [docs/設計方案.md](docs/設計方案.md)
+### 在自己的 Mac 上全自動經營 YouTube Shorts
+
+給一個主題 → 本機寫腳本、生圖、AI 動態畫面、配音、配樂、剪接、上字幕 → **16 項自動品管** → 上傳 YouTube → 用官方數據每週檢討
+
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-16GB-black?logo=apple)
+![Local](https://img.shields.io/badge/%E7%94%9F%E6%88%90-100%25%20%E6%9C%AC%E6%A9%9F-2ea44f)
+![YouTube](https://img.shields.io/badge/YouTube-%E5%AE%98%E6%96%B9%20API-red?logo=youtube)
+![Models](https://img.shields.io/badge/%E6%A8%A1%E5%9E%8B-Apache--2.0%20%2F%20MIT-blue)
+![License](https://img.shields.io/badge/%E7%A8%8B%E5%BC%8F%E7%A2%BC-MIT-green)
+![Claude Code](https://img.shields.io/badge/%E5%A4%A7%E8%85%A6-Claude%20Code-d97757)
+
+**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[詳細設定教學](docs/安裝與設定教學.md)** ・ **[工具與授權](docs/工具與技能清單.md)** ・ **[設計方案](docs/設計方案.md)**
+
+</div>
+
+> Local-first YouTube Shorts autopilot for 16GB Apple Silicon Macs: scripting, image and AI-motion generation, voice-over, music, editing, 16 automatic quality gates, official-API uploads, Telegram and a local control panel, and a weekly retention review. Commercially usable open models only.
+
+## 為什麼選這套
+
+- **影片全部在你的 Mac 上做**：生圖、動態畫面、配音、配樂都用本機模型（透過 [AI 工作室](https://github.com/jimmylee719/local-aI-generated)），不用付費的雲端生成服務，16GB 記憶體就能跑。
+- **全自動，但不亂發**：每支片上傳前跑 16 項自動品管（規格、響度、授權、AI 標示、跟舊片太像、配音唸錯字…），任何一項沒過就不上傳，不靠人工審核。
+- **每一步都查實際結果**：上傳後讀回 YouTube 的實際狀態；AI 標示從 YouTube 的回應確認；每天記帳 API 配額，不夠就不送。
+- **會從數據學**：每週用 YouTube Analytics 看哪支片贏過頻道平常水準、觀眾在哪一秒滑走，點名「這週最該改的一件事」，Claude 想新主題時會參考。
+- **手機、電腦都能操作**：Telegram 打一句話就能交辦做片、收成品；Mac 上有本機控制台，像滑 Shorts 一樣看素材庫。
+- **可以商用、可以稽核**：只用 Apache-2.0／MIT 模型；每支片寫 `provenance.json` 記下每個素材的模型、授權、提示詞。
+- **金鑰不落地**：所有授權存 macOS 鑰匙圈，不寫進任何檔案；控制台只開在本機，別人連不進來。
+
+## 能做什麼
+
+| | 功能 | 怎麼用 |
+|---|---|---|
+| 🎬 | 一句主題做成一支 9:16 短片（英文配音＋燒字幕，另附繁中可選字幕軌） | `shorts-pilot make "主題"`、Telegram `/make`、控制台「做片」 |
+| 🧪 | 16 項自動品管，沒全過不上傳 | 每支片自動跑 |
+| 📤 | 上傳 YouTube：私人或排程公開、封面、繁中字幕軌、AI 標示 | `shorts-pilot youtube upload`，或排程自動上傳 |
+| ⏰ | 每天自動做片：排程規則＋主題清單，Claude 每週自動想新主題 | Telegram 打字設定、控制台「排程」 |
+| 📱 | Telegram 窗口：手機交辦、查進度、收成品與文案 | `/make`、`/status`、`/stats`、直接打字 |
+| 🖥️ | 本機控制台：做片、素材庫、觀看數據、兩週排程週曆、工作紀錄 | 點 Dock 上的 Shorts Pilot |
+| 📊 | 觀看數據與每週檢討：倍數、3 秒留存、看一半、看到最後 | 控制台「數據」、Telegram `/stats`、`/review` |
+| 🔍 | 調查同主題爆紅 Shorts，寫進文案守則 | `shorts-pilot research "關鍵字"` |
+
+---
+
+> 🛠 **安裝：看 [完整安裝教學](docs/INSTALL.md)**（哪些步驟要你自己做、哪些交給 AI、全部手動的指令）。
+> 📘 **每個畫面怎麼點**（Google Cloud、同意畫面、Telegram 機器人）：看 [詳細設定教學](docs/安裝與設定教學.md)。
+
+## 快速開始
+
+需要：Apple Silicon Mac（16GB 以上）、約 80GB 硬碟、[Homebrew](https://brew.sh)（要你自己裝，需輸入密碼）、[Claude Code](https://claude.com/claude-code)（Pro 或 Max，要你自己登入）。
+
+### 交給 Claude 安裝
+
+在 Claude Code 裡說：
+
+> 請把 https://github.com/jimmylee719/shorts-pilot 下載到 ~/AI_Project/shorts-pilot 並完整啟用，照 docs/INSTALL.md 做，下載大檔前先問我
+
+### 手動安裝（不用 Claude 也可以）
+
+```bash
+git clone https://github.com/jimmylee719/shorts-pilot.git ~/AI_Project/shorts-pilot
+cd ~/AI_Project/shorts-pilot
+zsh scripts/install.sh --check       # 檢查這台 Mac 缺什麼
+zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先問你）＋ shorts-pilot，最後跑環境檢查
+.venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns   # 第一支測試片（不上傳，約 15 分鐘）
+.venv/bin/shorts-pilot panel --open  # 開控制台 http://127.0.0.1:8791
+```
+
+接 YouTube、Telegram、開機自動啟動、Dock 按鈕、每天自動做片：照 [安裝教學](docs/INSTALL.md) 第 4–7 步。
 
 ---
 
@@ -34,8 +96,6 @@
 
 ## 自動品管（16 項）
 
-上傳前全部要過，不靠人工審核：
-
 | 類別 | 檢查 |
 |---|---|
 | 規格 | 1080×1920、H.264／yuv420p、15–60 秒、有 AAC 聲音、檔案小於 50MB、響度 -14 ±1.5 LUFS、結尾沒被切掉 |
@@ -43,66 +103,92 @@
 | 內容品質 | AI 動態畫面段數、跟最近 30 支作品不雷同（避免被判定為重複內容）、配音逐段聽寫比對抓唸錯字 |
 | 提醒（不擋） | 開頭與標題檢查：第一句長度、有沒有對「你」說、開頭自己先給答案、標題長度、搜尋字有沒有出現在標題和說明、結尾問了幾個問題 |
 
-## 特色
+## 三種操作方式
 
-- **本機生成、免費為主。** 影音全部在 Mac 上用 [local-aI-generated](https://github.com/jimmylee719/local-aI-generated)（AI 工作室）做，只用 Apache-2.0／MIT 授權的模型。16GB 記憶體就能跑。
-- **全自動，但每一步都查實際結果。** 上傳後讀回 YouTube 的處理狀態；AI 標示從寫入回應確認；每天記帳 API 配額，不夠就不送。
-- **留住觀眾的規則寫進程式。** 開頭前 3 秒、換重點要提示、答案不拖到最後、首尾呼應、搜尋字覆蓋等規則，整理自 YouTube 經營技能，寫在 `prompts/` 和品管檢查裡。
-- **不重複做白工。** 每段素材記指紋（`beats.lock.json`），只改一段就只重做那一段；舊檔移到 `_舊版/` 不刪除。
-- **官方 API。** YouTube Data API v3、YouTube Analytics API v2。不用非官方 API、不爬網頁、不下載別人的影片。
-- **版權可稽核。** 每支片寫 `provenance.json`，記下每個素材的模型、授權、提示詞；不在 `resources/registry.yaml` 白名單的素材直接拒用。
-- **金鑰不落地。** OAuth 權杖存 macOS 鑰匙圈，不寫進任何檔案；個人資料（頻道 ID、信箱）不進 repo，提交前有 hook 擋。
+### 🖥️ 本機控制台
 
-## 常用指令
+點 Dock 上的 **Shorts Pilot**（或打開 `http://127.0.0.1:8791`），只有這台 Mac 打得開：
+
+| 分頁 | 做什麼 |
+|---|---|
+| 總覽 | 正在做哪支、做到哪一步（可以停）、排隊中的片、最近的作品；頂列有引擎、ComfyUI、記憶體、AI 工作室、YouTube 配額、下次排程 |
+| 做片 | 主題、推鏡或 AI 動態、長度、語言；可選私人上傳或排程公開 |
+| 素材庫 | 封面牆；點開像滑 Shorts 一樣上下切換，旁邊有平台、觀看數、品管、文案 |
+| 數據 | 每支片的觀看、倍數、讚、留言、實際公開狀態；每週檢討 |
+| 排程 | 兩週週曆、每天幾點做幾支、主題清單、請 Claude 想主題 |
+| 紀錄 | 所有工作與完整紀錄 |
+
+「跟大腦說」的打字框：例如「做一支貓為什麼怕小黃瓜的片，快一點的那種」，Claude 只能從固定動作裡選，按確認才做。
+
+### 📱 Telegram
+
+| 傳 | 做什麼 |
+|---|---|
+| `/make 主題`、`/fast 主題` | 做一支片（AI 動態約 1 小時；推鏡約 15 分鐘） |
+| `/status`、`/cancel` | 進度、停掉正在做的 |
+| `/topic 主題`、`/topics`、`/plan` | 加主題、看清單、請 Claude 想 7 個 |
+| `/schedule`、`/schedule on`、`/schedule off` | 看、啟用、暫停排程；也可以打字「每天凌晨 1 點做一支推鏡的」 |
+| `/stats`、`/review` | 觀看數前 5 名、這週的檢討 |
+| `/quota`、`/doctor` | 今天的 API 配額、環境檢查 |
+
+### ⌨️ 命令列
 
 ```bash
-.venv/bin/shorts-pilot doctor                                   # 環境檢查（26 項）
+.venv/bin/shorts-pilot doctor                                   # 環境檢查
 .venv/bin/shorts-pilot research "cat facts"                     # 調查同主題爆紅 Shorts
 .venv/bin/shorts-pilot make "Why cats knock things off tables"  # 做一支片（不上傳）
-.venv/bin/shorts-pilot make "..." --motion kenburns             # 快速版：圖片推鏡平移，不用 AI 動態
+.venv/bin/shorts-pilot make "..." --motion kenburns             # 快速版：圖片推鏡平移
 .venv/bin/shorts-pilot youtube upload <作品資料夾>               # 品管全過才上傳（預設私人）
 .venv/bin/shorts-pilot review --days 7                          # 每週檢討
 .venv/bin/shorts-pilot quota                                    # 今天用了多少 API 配額
-.venv/bin/shorts-pilot bot                                      # Telegram 窗口＋做片引擎（先 auth telegram；背景服務用 scripts/install-bot-service.sh）
-.venv/bin/shorts-pilot panel --open                             # 本機控制台 http://127.0.0.1:8791（背景服務用 scripts/install-panel-service.sh，Dock 按鈕用 scripts/make-app.sh）
-.venv/bin/shorts-pilot topics plan                              # 請 Claude 想 7 個新主題（避開做過的）
-.venv/bin/shorts-pilot topics add "Why cats knead blankets"     # 加進主題清單
-.venv/bin/shorts-pilot schedule set --time 01:00 --on            # 每天 01:00 自動做一支（預設只做片、不上傳）
+.venv/bin/shorts-pilot topics plan                              # 請 Claude 想 7 個新主題
+.venv/bin/shorts-pilot schedule set --time 01:00 --on           # 每天 01:00 自動做一支（預設不上傳）
+.venv/bin/shorts-pilot panel --open                             # 控制台
+.venv/bin/shorts-pilot bot                                      # Telegram 窗口（前景）
 ```
 
-做好的片放在 `~/Desktop/社群經營/<日期>/<主題>/`：成品 mp4、`文案.md`、`工作檔/`（腳本、品管結果、上傳紀錄）、`素材/`。
-
-## 需求
-
-- Apple 晶片 Mac、16GB 記憶體以上、硬碟空 80GB（AI 工作室約 65GB）
-- [local-aI-generated](https://github.com/jimmylee719/local-aI-generated)（AI 工作室，裝在 `~/ai-studio`）
-- Homebrew、`uv`、`ffmpeg-full`、whisper.cpp、OpenCC
-- Claude Code（寫腳本的「大腦」）
-- Google 帳號（YouTube 頻道＋Google Cloud 專案，免費）
-
-完整步驟見 [安裝與設定教學](docs/安裝與設定教學.md)，約 1.5 小時（大多是等模型下載）。
-
-## 資料夾
-
-| 路徑 | 內容 |
-|---|---|
-| `src/shorts_pilot/pipeline/` | 做片流程：`run.py`（主流程）、`studio.py`（呼叫 AI 工作室）、`assemble.py`（剪接）、`qc.py`（品管）、`variety.py`（輪替、相似度、開頭標題檢查）、`cache.py`（素材指紋） |
-| `src/shorts_pilot/engine/` | 共用的工作清單、做片引擎（一次一支）、排程規則與主題清單 |
-| `src/shorts_pilot/bot/` | Telegram 窗口 |
-| `src/shorts_pilot/panel/` | 本機控制台（`server.py`、`library.py` 素材庫、`index.html` 畫面） |
-| `src/shorts_pilot/publish/` | YouTube 上傳、排程、AI 標示 |
-| `src/shorts_pilot/analytics/` | 每週檢討、觀看數據（`stats.py`，給控制台與 `/stats`）、API 配額記帳 |
-| `src/shorts_pilot/research/` | 爆紅短片調查 |
-| `src/shorts_pilot/schemas/` | 腳本的 JSON Schema |
-| `prompts/` | 腳本提示詞、文案守則（活文件，依數據更新） |
-| `config/niche.yaml` | 頻道定位：主題支柱、格式、畫風、相似度門檻 |
-| `resources/registry.yaml` | 素材授權白名單 |
-| `docs/` | 教學、工具清單、設計方案 |
-
-## 授權
-
-MIT。用到的第三方程式與模型各有授權，見 [resources/registry.yaml](resources/registry.yaml) 和 [工具與技能清單](docs/工具與技能清單.md)。
+做好的片放在 `~/Desktop/社群經營/<日期>/<主題>/`：成品 `final_9x16.mp4`、封面、`文案.md`（標題、說明、tag 一頁看完）、`工作檔/`（腳本、品管、上傳紀錄）、`素材/`。
 
 ---
 
-**English:** shorts-pilot is an open-source, local-first pipeline that researches, scripts, generates (images, AI motion, voice, music), edits, quality-checks and publishes YouTube Shorts from a 16GB Apple Silicon Mac. It uses only commercially usable open models and official APIs, gates every upload behind 16 automatic checks instead of manual review, and reviews its own retention data weekly.
+## 改成你自己的頻道
+
+預設是英文貓咪知識頻道。改 [`config/niche.yaml`](config/niche.yaml) 就好，不用改程式：頻道定位、觀眾、主題分類、敘事格式、畫風、開頭禁用句、相似度門檻。做中文片加 `--lang zh`，或在 `config/settings.yaml` 設 `content: {lang: zh}`。
+
+## 規則與安全
+
+- 程式碼採 [MIT 授權](LICENSE)；模型與第三方軟體各依其授權，見 [工具與技能清單](docs/工具與技能清單.md) 和 [`resources/registry.yaml`](resources/registry.yaml)。
+- 只用官方 API（YouTube Data API v3、YouTube Analytics API v2、Telegram Bot API）；不用非官方 API、不爬網頁、不下載別人的影片。
+- 不在 `resources/registry.yaml` 白名單的素材一律拒用；每支片寫 `provenance.json`。
+- 控制台、Telegram 窗口、AI 工作室、ComfyUI 都只聽 `127.0.0.1`；會改東西的請求要帶控制台每次啟動產生的通行碼，跨網站請求一律拒絕。
+- Claude 大腦被呼叫時關掉所有工具與外掛，只能回 JSON，就算主題裡藏了指令也動不了你的電腦。
+- 16GB 同時只跑一個生成；和 AI 工作室共用生成鎖，輪流用。
+- 先用測試頻道測，確定沒問題才換正式頻道。
+
+## 已知限制
+
+- 目前只做 YouTube；Instagram Reels 的程式在，但暫停中（Meta 要求連結商家帳號）。
+- AI 動態畫面一段約 3 秒，畫面裡的字會變亂碼，所以字幕都是後製燒上去。
+- 數據正常不代表片好看：品管擋得住規格與明顯錯誤，好不好看仍要人判斷。
+- 每天最多約 4 支上傳（YouTube API 配額 10,000 單位）。
+
+## 目錄
+
+| 路徑 | 內容 |
+|---|---|
+| `scripts/install.sh` | 一鍵安裝與檢查 |
+| `scripts/install-bot-service.sh`、`install-panel-service.sh`、`make-app.sh` | Telegram、控制台背景服務；Dock 按鈕 |
+| `src/shorts_pilot/pipeline/` | 做片流程：`run.py`（主流程）、`studio.py`（呼叫 AI 工作室）、`assemble.py`（剪接）、`qc.py`（品管）、`variety.py`（輪替、相似度、開頭標題檢查）、`cache.py`（素材指紋）、`gate.py`（生成鎖） |
+| `src/shorts_pilot/engine/` | 共用的工作清單、做片引擎（一次一支）、排程規則、主題清單、自動選題 |
+| `src/shorts_pilot/bot/` | Telegram 窗口 |
+| `src/shorts_pilot/panel/` | 本機控制台 |
+| `src/shorts_pilot/publish/` | YouTube 上傳、排程、AI 標示 |
+| `src/shorts_pilot/analytics/` | 每週檢討、觀看數據、API 配額記帳 |
+| `src/shorts_pilot/research/` | 爆紅短片調查 |
+| `src/shorts_pilot/schemas/` | 腳本、選題、Telegram 指令的 JSON Schema |
+| `prompts/` | 腳本提示詞、文案守則 |
+| `config/niche.yaml` | 頻道定位 |
+| `resources/registry.yaml` | 素材授權白名單 |
+| `docs/` | 安裝教學、詳細設定教學、工具清單、設計方案、隱私權政策網頁範本 |
+
+安裝後才會出現、不進 git 的：`.venv/`、`config/settings.yaml`（頻道綁定）、`~/Library/Application Support/shorts-pilot/`（工作紀錄、排程、數據）、`~/Desktop/社群經營/`（成品）。

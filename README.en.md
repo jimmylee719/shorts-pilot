@@ -1,0 +1,81 @@
+<div align="center">
+
+# 🎞️ shorts-pilot
+
+### Run a YouTube Shorts channel on autopilot from your own Mac
+
+Give it a topic → it writes the script, generates images, AI motion, voice-over and music, edits and subtitles locally → **16 automatic quality gates** → uploads to YouTube → reviews its own retention data every week
+
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-16GB-black?logo=apple)
+![Local](https://img.shields.io/badge/generation-100%25%20local-2ea44f)
+![YouTube](https://img.shields.io/badge/YouTube-official%20API-red?logo=youtube)
+![Models](https://img.shields.io/badge/models-Apache--2.0%20%2F%20MIT-blue)
+![License](https://img.shields.io/badge/code-MIT-green)
+![Claude Code](https://img.shields.io/badge/brain-Claude%20Code-d97757)
+
+**[中文](README.md)** ・ **[Install guide (Chinese)](docs/INSTALL.md)** ・ **[Detailed setup (Chinese)](docs/安裝與設定教學.md)**
+
+</div>
+
+> The documentation is written in Traditional Chinese. Every step in it is a command you can paste into Terminal, so it can be followed with a translator. The quick start below is enough to get a first video.
+
+## Why
+
+- **Everything is generated on your Mac.** Images, motion, voice and music come from local open models through [AI Studio (local-aI-generated)](https://github.com/jimmylee719/local-aI-generated). No paid cloud generation; 16GB of memory is enough.
+- **Fully automatic, but it does not post junk.** Every video passes 16 automatic checks before upload: format, loudness, asset licences, AI disclosure, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload.
+- **It verifies real results.** After upload it reads back YouTube's state, confirms the AI-disclosure flag from the API response and keeps a daily API-quota ledger.
+- **It learns from data.** A weekly review uses YouTube Analytics (views versus the channel median, 3-second hold, half-way and end retention) and names the one thing to fix next; the topic planner reads it.
+- **Phone and desktop.** Commission videos from Telegram and receive the result there, or use the local control panel and browse your library like a Shorts feed.
+- **Commercially usable and auditable.** Apache-2.0 and MIT models only. Each video gets a `provenance.json` recording the model, licence and prompt for every asset.
+- **No secrets on disk.** All credentials live in the macOS Keychain. The control panel listens on 127.0.0.1 only.
+
+## Quick start
+
+You need an Apple Silicon Mac with 16GB or more, about 80GB of free disk, [Homebrew](https://brew.sh) and [Claude Code](https://claude.com/claude-code) logged in with a Pro or Max plan.
+
+```bash
+git clone https://github.com/jimmylee719/shorts-pilot.git ~/AI_Project/shorts-pilot
+cd ~/AI_Project/shorts-pilot
+zsh scripts/install.sh --check       # what this Mac is missing
+zsh scripts/install.sh --studio      # installs AI Studio (~55GB, asks first) and shorts-pilot, then runs the health check
+.venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns   # first test video, not uploaded (~15 min)
+.venv/bin/shorts-pilot panel --open  # control panel at http://127.0.0.1:8791
+```
+
+Next steps: connect YouTube (Google Cloud project, OAuth client, `shorts-pilot auth youtube`), Telegram (`shorts-pilot auth telegram`), background services (`scripts/install-bot-service.sh`, `scripts/install-panel-service.sh`), a Dock button (`scripts/make-app.sh`) and a daily schedule (`shorts-pilot schedule set`). See [docs/INSTALL.md](docs/INSTALL.md) sections 4–7.
+
+## How a video is made
+
+```
+topic
+ ├─ 1. research   YouTube Data API: what similar Shorts outperform their channel median
+ ├─ 2. script     Claude Code fills a JSON schema (hook, beats, visuals, title, description, search queries, sources)
+ ├─ 3. rotation   least-recently-used format and visual style from config/niche.yaml
+ ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video, Qwen3-TTS, ACE-Step 1.5
+ ├─ 5. edit       ffmpeg: 1080×1920, burned English subtitles, mix, -14 LUFS
+ ├─ 6. QC         16 checks; any failure blocks upload
+ ├─ 7. upload     official API: private or scheduled, thumbnail, zh-Hant caption track, AI disclosure
+ └─ 8. review     YouTube Analytics: multiple, 3-second hold, half-way, end
+```
+
+## Ways to use it
+
+- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): make, library, stats and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm.
+- **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
+- **Command line:** `shorts-pilot make | youtube upload | review | research | topics | schedule | panel | bot | doctor`.
+
+Make it your own channel by editing [`config/niche.yaml`](config/niche.yaml): niche, audience, topic pillars, narrative formats and visual styles. Add `--lang zh` for Chinese videos.
+
+## Rules
+
+- Code is MIT. Models and third-party tools keep their own licences, listed in [docs/工具與技能清單.md](docs/工具與技能清單.md) and [resources/registry.yaml](resources/registry.yaml).
+- Official APIs only: YouTube Data API v3, YouTube Analytics API v2 and the Telegram Bot API. No scraping and no downloading other people's videos.
+- Claude runs with all tools and plugins disabled and may only return JSON, so instructions hidden in a topic cannot act on your computer.
+- Test on a test channel first.
+
+## Limits
+
+- YouTube only for now. The Instagram Reels code exists but is paused.
+- AI motion clips are about 3 seconds long and garble on-screen text, so all text is added in post.
+- The quality gates catch format and obvious errors; whether a video is good still needs a human eye.
+- About 4 uploads a day fit the default YouTube API quota of 10,000 units.
