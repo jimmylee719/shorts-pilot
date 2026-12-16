@@ -25,3 +25,6 @@ out/
 *.png
 *.jpg
 !docs/img/*.png
+
+# Dock 按鈕的圖示（本 repo 自繪）
+!assets/app-icon.png
