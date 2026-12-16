@@ -109,7 +109,7 @@ def check_rule(r):
     if not r.get("days") or any(d not in DAYS for d in r["days"]):
         return f"星期要從 {', '.join(DAYS)} 裡選"
     if not 1 <= int(r.get("count", 1)) <= 4:
-        return "一次做 1–4 支（一支推鏡版約 15 分鐘，AI 動態版約 1 小時）"
+        return "一次做 1–4 支（一支推鏡版約 15 分鐘，AI 動態版約 1.5–2 小時）"
     if r.get("motion") not in (None, "i2v", "kenburns"):
         return "畫面動態只有 i2v、kenburns"
     p = r.get("publish") or {"mode": "off"}
