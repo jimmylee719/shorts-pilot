@@ -58,6 +58,7 @@ def episode(ep, home=SOCIAL_HOME, full=False):
         "qc": {"ok": sum(1 for c in qc if c.get("ok")), "all": len(qc)},
         "platforms": {
             "youtube": ({"state": youtube_state(yt), "url": yt.get("url"), "channel": yt.get("channel_code"),
+                         "video_id": yt.get("id"),
                          "uploaded_at": yt.get("uploaded_at")} if yt else None),
             "instagram": None,
         },

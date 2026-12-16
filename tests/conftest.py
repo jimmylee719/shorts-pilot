@@ -4,6 +4,7 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _isolated_data(tmp_path, monkeypatch):
+    from shorts_pilot.analytics import quota, stats
     from shorts_pilot.engine import jobs, schedule, worker
     d = tmp_path / "data"
     d.mkdir()
@@ -14,4 +15,9 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(schedule, "TOPICS", str(d / "topics.json"))
     monkeypatch.setattr(worker, "DATA", str(d))
     monkeypatch.setattr(worker, "LOCK", str(d / "engine.lock"))
+    monkeypatch.setattr(worker.Engine, "auto_stats", False)  # 不在測試裡連 YouTube
+    monkeypatch.setattr(stats, "PATH", str(d / "stats.json"))
+    monkeypatch.setattr(stats, "DATA", str(d))
+    monkeypatch.setattr(quota, "PATH", str(d / "quota.json"))
+    monkeypatch.setattr(quota, "DATA", str(d))
     return d

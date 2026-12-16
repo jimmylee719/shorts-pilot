@@ -6,7 +6,7 @@
   "required": ["action", "reply"],
   "properties": {
     "action": {"enum": ["make", "topic", "schedule", "schedule_set", "schedule_on", "schedule_off",
-                        "review", "status", "quota", "doctor", "help", "none"]},
+                        "review", "stats", "status", "quota", "doctor", "help", "none"]},
     "topic": {"type": "string", "minLength": 3, "maxLength": 120},
     "seconds": {"type": "integer", "minimum": 20, "maximum": 60},
     "motion": {"enum": ["i2v", "kenburns"]},

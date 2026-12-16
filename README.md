@@ -2,7 +2,7 @@
 
 在自己的 Mac 上自動經營 YouTube Shorts 的開源系統。給一個主題，系統會在本機完成腳本、生圖、AI 動態畫面、配音、配樂、剪接、字幕，通過自動品管後上傳到 YouTube，再用官方數據每週檢討、調整下一支片。
 
-> **狀態（2026-12-16）：** 做片、品管、上傳、AI 標示、每週檢討、Telegram 窗口（手機交辦、傳回成品）都能用；每天自動做片（排程規則＋主題清單，預設不啟用）、本機控制台（做片、素材庫、排程、打字交辦）都能用；排程週曆、每週自動選題、Dock 按鈕都能用；控制台的觀看數據與檢討頁開發中。目前只做 YouTube（英文頻道為主），IG 暫停。
+> **狀態（2026-12-16）：** 做片、品管、上傳、AI 標示、每週檢討、Telegram 窗口（手機交辦、傳回成品）都能用；每天自動做片（排程規則＋主題清單，預設不啟用）、本機控制台（做片、素材庫、排程、打字交辦）都能用；排程週曆、每週自動選題（選題前先自動做週檢討）、Dock 按鈕、控制台的觀看數據與週檢討頁、Telegram `/stats` 都能用。目前只做 YouTube（英文頻道為主），IG 暫停。
 >
 > - **安裝與設定（從零開始照做）：** [docs/安裝與設定教學.md](docs/安裝與設定教學.md)
 > - **用到的工具、模型、授權、裝好沒有：** [docs/工具與技能清單.md](docs/工具與技能清單.md)
@@ -91,7 +91,7 @@
 | `src/shorts_pilot/bot/` | Telegram 窗口 |
 | `src/shorts_pilot/panel/` | 本機控制台（`server.py`、`library.py` 素材庫、`index.html` 畫面） |
 | `src/shorts_pilot/publish/` | YouTube 上傳、排程、AI 標示 |
-| `src/shorts_pilot/analytics/` | 每週檢討、API 配額記帳 |
+| `src/shorts_pilot/analytics/` | 每週檢討、觀看數據（`stats.py`，給控制台與 `/stats`）、API 配額記帳 |
 | `src/shorts_pilot/research/` | 爆紅短片調查 |
 | `src/shorts_pilot/schemas/` | 腳本的 JSON Schema |
 | `prompts/` | 腳本提示詞、文案守則（活文件，依數據更新） |

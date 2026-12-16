@@ -128,6 +128,24 @@
   .legend { display:flex; gap:14px; font-size:12px; color:var(--mute); }
   .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
   @media (max-width:900px) { .cal { grid-template-columns:repeat(2, 1fr); } }
+  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:14px; }
+  .kpi { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:rgba(3,6,14,.55); }
+  .kpi small { color:var(--mute); font-size:12px; display:block; }
+  .kpi b { font:700 24px var(--mono); color:var(--ink); display:block; margin-top:2px; }
+  .kpi span { color:var(--mute); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  table.st { width:100%; border-collapse:collapse; font-size:13.5px; }
+  table.st th { text-align:left; color:var(--mute); font:600 12px var(--mono); padding:6px 8px; border-bottom:1px solid var(--line2); white-space:nowrap; }
+  table.st td { padding:8px; border-bottom:1px dashed var(--line); vertical-align:middle; }
+  table.st td.n { text-align:right; font-family:var(--mono); white-space:nowrap; } table.st th.n { text-align:right; }
+  table.st tr.click { cursor:pointer; } table.st tr.click:hover td { background:rgba(62,232,255,.05); }
+  table.st img { width:34px; height:60px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:10px; }
+  .mult { font:600 12.5px var(--mono); padding:2px 8px; border-radius:99px; border:1px solid var(--line2); }
+  .mult.hi { color:var(--ok); border-color:rgba(61,255,168,.5); } .mult.lo { color:var(--warn); border-color:rgba(255,181,71,.4); }
+  .md h3 { margin:4px 0 10px; font-size:17px; } .md h4 { margin:16px 0 8px; color:var(--cyan); font-size:14px; }
+  .md ul { margin:6px 0; padding-left:20px; } .md p { margin:6px 0; }
+  .md table { border-collapse:collapse; font-size:12.5px; margin:8px 0; display:block; overflow:auto; }
+  .md td, .md th { border:1px solid var(--line); padding:4px 8px; white-space:nowrap; }
+  @media (max-width:900px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -139,6 +157,7 @@
   <button data-t="home" class="on">總覽</button>
   <button data-t="make">做片</button>
   <button data-t="lib">素材庫</button>
+  <button data-t="stats">數據</button>
   <button data-t="sched">排程</button>
   <button data-t="logs">紀錄</button>
 </nav>
@@ -217,6 +236,28 @@
       <span class="mute" id="lib-count"></span>
     </div>
     <div class="lib" id="lib"></div>
+  </section>
+
+  <!-- 數據 -->
+  <section class="tab" id="t-stats">
+    <div class="card"><h2>YouTube 數據<small id="st-when"></small></h2>
+      <div class="kpis" id="st-kpis"></div>
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
+        <button class="btn sm" id="st-refresh" style="flex:0 0 auto">更新數據</button>
+        <span class="hint" style="margin:0">每 6 小時自動更新一次；只讀，不會改影片。每 50 支片用 1 單位配額。</span>
+      </div>
+      <div class="msg" id="st-out"></div>
+      <div style="overflow:auto"><table class="st" id="st-table"></table></div>
+      <div class="hint">倍數＝這支的觀看數 ÷ 同頻道公開影片的觀看中位數。2× 以上代表贏過平常水準，同角度可以多做。</div>
+    </div>
+    <div class="card"><h2>週檢討<small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
+      <div class="row" style="gap:10px;align-items:center">
+        <select id="rv-pick" style="flex:0 0 180px"></select>
+        <button class="btn sm" id="rv-run" style="flex:0 0 auto">產生這週的週檢討</button>
+      </div>
+      <div class="msg" id="rv-out"></div>
+      <div class="md" id="rv-text"></div>
+    </div>
   </section>
 
   <!-- 排程 -->
@@ -308,7 +349,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") loadLib(); if (t === "sched") loadSched(); if (t === "logs") renderJobs();
+  if (t === "lib") loadLib(); if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs();
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -425,7 +466,9 @@ function defaultAt() {
 // ---------- 素材庫 ----------
 function ytBadge(e) {
   const y = e.platforms.youtube;
-  return y ? `<span class="pill yt" title="${esc(y.state.label)}">YouTube · ${esc(y.state.label)}</span>` : `<span class="pill">未上傳</span>`;
+  if (!y) return `<span class="pill">未上傳</span>`;
+  const v = y.stats && y.stats.views != null ? ` · ${num(y.stats.views)} 次` : "";
+  return `<span class="pill yt" title="${esc(y.state.label)}">YouTube · ${esc(y.state.label)}${v}</span>`;
 }
 function tile(e, i, mini) {
   return `<div class="tile" data-i="${i}">${e.cover ? `<img loading="lazy" src="${media(e.cover)}" alt="">` : ""}
@@ -463,7 +506,8 @@ async function go(i) {
     <div class="mute" style="font:12px var(--mono)">${esc(d.date)} · ${esc(d.slug)}${d.pillar ? " · " + esc(d.pillar) : ""}</div>
     <h4>發佈平台</h4>
     <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
-      <div>${y ? `<span class="pill yt">YouTube</span> ${esc(y.state.label)} · 頻道 ${esc(y.channel)}<br><a href="${esc(y.url)}" target="_blank" rel="noopener noreferrer">${esc(y.url)}</a>`
+      <div>${y ? `<span class="pill yt">YouTube</span> ${esc(y.state.label)} · 頻道 ${esc(y.channel)}<br>
+        ${y.stats && y.stats.views != null ? `<span class="mute">觀看 ${num(y.stats.views)} · 讚 ${num(y.stats.likes)} · 留言 ${num(y.stats.comments)}${y.stats.multiple != null ? ` · 平常的 ${y.stats.multiple}×` : ""}</span><br>` : ""}<a href="${esc(y.url)}" target="_blank" rel="noopener noreferrer">${esc(y.url)}</a>`
                 : `<span class="pill">YouTube</span> 還沒上傳`}</div>
       <div><span class="pill ig">Instagram</span> <span class="mute">暫停（FB 廣告限制）</span></div>
     </div>
@@ -486,6 +530,75 @@ $("#viewer .stage").addEventListener("wheel", e => {
   e.preventDefault(); if (Date.now() - wheelLock < 600 || Math.abs(e.deltaY) < 25) return;
   wheelLock = Date.now(); go(VI + (e.deltaY > 0 ? 1 : -1));
 }, {passive:false});
+
+// ---------- 數據 ----------
+function num(n) { return n == null ? "—" : Number(n).toLocaleString("en-US"); }
+function multTag(m) { return m == null ? `<span class="mute">—</span>` : `<span class="mult ${m >= 2 ? "hi" : m < 0.5 ? "lo" : ""}">${m}×</span>`; }
+function mdInline(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (m, a, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${a}</a>`);
+}
+function md(text) {  // 只認週檢討用到的幾種寫法；先跳脫再加標籤
+  const out = []; let list = false, table = false;
+  const close = () => { if (list) out.push("</ul>"); if (table) out.push("</table>"); list = table = false; };
+  for (const line of (text || "").split("\n")) {
+    if (/^\|/.test(line)) {
+      if (/^\|[-| ]+\|$/.test(line)) continue;
+      if (!table) { close(); out.push("<table>"); table = true; }
+      out.push("<tr>" + line.slice(1, -1).split("|").map(c => `<td>${mdInline(c.trim())}</td>`).join("") + "</tr>"); continue;
+    }
+    if (/^- /.test(line)) { if (!list) { close(); out.push("<ul>"); list = true; } out.push(`<li>${mdInline(line.slice(2))}</li>`); continue; }
+    close();
+    if (/^## /.test(line)) out.push(`<h4>${mdInline(line.slice(3))}</h4>`);
+    else if (/^# /.test(line)) out.push(`<h3>${mdInline(line.slice(2))}</h3>`);
+    else if (line.trim()) out.push(`<p>${mdInline(line)}</p>`);
+  }
+  close(); return out.join("");
+}
+let STATS = null;
+async function loadStats(review) {
+  const d = STATS = await get("/api/insights" + (review ? "?review=" + encodeURIComponent(review) : ""));
+  $("#st-when").textContent = d.fetched_at ? `更新於 ${ago(d.fetched_at)}` : "還沒抓過數據";
+  const has = d.rows.filter(r => r.has), pub = has.filter(r => r.multiple != null);
+  const total = has.reduce((a, r) => a + (r.views || 0), 0);
+  const best = pub.slice().sort((a, b) => b.multiple - a.multiple)[0];
+  const med = Object.values(d.medians || {})[0];
+  $("#st-kpis").innerHTML = [
+    ["上傳過", `${d.uploaded}`, `公開 ${pub.length} 支`],
+    ["總觀看", num(total), "素材庫裡上傳過的片"],
+    ["公開片觀看中位數", pub.length && med != null ? num(Math.round(med)) : "—", "倍數的基準"],
+    ["表現最好", best ? best.multiple + "×" : "—", best ? best.title : "還沒有公開的片"],
+  ].map(([a, b, c]) => `<div class="kpi"><small>${esc(a)}</small><b>${esc(b)}</b><span title="${esc(c)}">${esc(c)}</span></div>`).join("");
+  const errs = Object.entries(d.errors || {});
+  if (errs.length) say($("#st-out"), "有頻道抓不到：" + errs.map(([k, v]) => `${k}（${v}）`).join("；") + "，顯示的是上次的數字。", "bad");
+  $("#st-table").innerHTML = d.rows.length ? `<tr><th>影片</th><th>狀態</th><th class="n">觀看</th><th class="n">倍數</th><th class="n">讚</th><th class="n">留言</th><th>做好</th></tr>` +
+    d.rows.map((r, i) => `<tr class="click" data-i="${i}"><td>${r.cover ? `<img src="${media(r.cover)}" alt="">` : ""}${esc(r.title)}</td>
+      <td><span class="pill ${esc(r.state.tone)}">${esc(r.state.label)}</span></td><td class="n">${num(r.views)}</td><td class="n">${multTag(r.multiple)}</td>
+      <td class="n">${num(r.likes)}</td><td class="n">${num(r.comments)}</td><td class="mute" style="font:12px var(--mono);white-space:nowrap">${esc(r.date)}</td></tr>`).join("")
+    : `<tr><td class="empty">還沒有上傳過的影片</td></tr>`;
+  $$("#st-table tr.click").forEach(tr => tr.onclick = async () => {
+    if (!LIB.length) LIB = await get("/api/library");
+    const list = d.rows.map(r => LIB.find(e => e.id === r.id)).filter(Boolean);
+    const i = list.findIndex(e => e.id === d.rows[+tr.dataset.i].id); if (i >= 0) openViewer(list, i);
+  });
+  const rv = d.review;
+  $("#rv-pick").innerHTML = rv.all.length ? rv.all.map(n => `<option ${n === rv.name ? "selected" : ""}>${esc(n)}</option>`).join("") : `<option>還沒有週檢討</option>`;
+  $("#rv-text").innerHTML = rv.text ? md(rv.text) : `<div class="empty">還沒有週檢討。按「產生這週的週檢討」，或等每週選題時自動產生。</div>`;
+  $("#rv-run").disabled = rv.running || !d.channels.length;
+  if (rv.running) say($("#rv-out"), "週檢討產生中…", "");
+  else if (rv.msg) say($("#rv-out"), rv.msg.text, rv.msg.ok ? "ok" : "bad");
+  if (rv.running) setTimeout(() => { if ($("#t-stats").classList.contains("on")) loadStats(); }, 4000);
+}
+$("#st-refresh").onclick = async () => {
+  $("#st-refresh").disabled = true; say($("#st-out"), "更新中…", "");
+  const r = await post("/api/insights", {action:"refresh"});
+  $("#st-refresh").disabled = false; say($("#st-out"), r.msg || r.error, r.error ? "bad" : "ok"); LIB = []; loadStats($("#rv-pick").value);
+};
+$("#rv-pick").onchange = () => loadStats($("#rv-pick").value);
+$("#rv-run").onclick = async () => {
+  const r = await post("/api/insights", {action:"review"});
+  say($("#rv-out"), r.msg || r.error, r.error ? "bad" : ""); if (r.ok) loadStats();
+};
 
 // ---------- 排程 ----------
 $("#s-days").innerHTML = DAYS.map((d, i) => `<label><input type="checkbox" value="${d}" checked> ${DAYS_ZH[i]}</label>`).join("");
@@ -567,9 +680,9 @@ $("#t-add").onclick = addTopic; $("#t-new").onkeydown = e => { if (e.key === "En
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
 tick(); setInterval(tick, 3000); loadLib(); loadSched();
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "make", "lib", "sched", "logs"].includes(t)) show(t); });
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "make", "lib", "stats", "sched", "logs"].includes(t)) show(t); });
 const start = (location.hash || "#home").slice(1);
-show(["home", "make", "lib", "sched", "logs"].includes(start) ? start : "home");
+show(["home", "make", "lib", "stats", "sched", "logs"].includes(start) ? start : "home");
 </script>
 </body>
 </html>

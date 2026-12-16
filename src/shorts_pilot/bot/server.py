@@ -39,6 +39,7 @@ HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 /plan — 請 Claude 想 7 個新主題加進清單
 /schedule — 看排程規則；/schedule on、/schedule off 啟用或暫停
 也可以打字設定排程，例如「每天凌晨 1 點做一支推鏡的」，確認後才會存
+/stats — 上傳過的片各有多少觀看（前 5 名）
 /review — 這週的檢討（最近 7 天）
 /quota — 今天 YouTube 配額用了多少
 /doctor — 環境檢查
@@ -51,6 +52,35 @@ def log(msg):
     os.makedirs(DATA, exist_ok=True)
     with open(LOG, "a", encoding="utf-8") as f:
         f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} {msg}\n")
+
+
+def stats_text(n=5, refresh=True):
+    """觀看數前幾名；數據超過 1 小時就先更新（videos.list，很省配額）。"""
+    from ..analytics import stats
+    from ..panel import library
+    note = ""
+    if refresh and (stats.age() is None or stats.age() > 3600):
+        try:
+            _, note = stats.refresh(log=lambda m: None)
+        except Exception as e:
+            note = f"更新失敗（{type(e).__name__}），顯示上次的數字"
+    d = stats.load()
+    rows = [e for e in stats.merge(library.scan(), d)
+            if (e["platforms"]["youtube"] or {}).get("stats", {}).get("views") is not None]
+    if not rows:
+        return "還沒有數據：素材庫裡還沒有上傳過的影片，或還沒抓過。"
+    rows.sort(key=lambda e: e["platforms"]["youtube"]["stats"]["views"], reverse=True)
+    t = dt.datetime.fromisoformat(d["fetched_at"]).astimezone()
+    lines = [f"📈 觀看數前 {min(n, len(rows))} 名（{t:%m/%d %H:%M} 更新，共 {len(rows)} 支）"]
+    for i, e in enumerate(rows[:n], 1):
+        y = e["platforms"]["youtube"]
+        st = y["stats"]
+        m = f"，平常的 {st['multiple']}×" if st.get("multiple") is not None else ""
+        lines.append(f"{i}. {e['title'][:40]} — {st['views']:,} 次觀看、{st['likes']} 讚（{y['state']['label']}{m}）")
+    if note and "更新了" not in note:
+        lines.append(note)
+    lines.append("完整的在控制台「數據」分頁。")
+    return "\n".join(lines)
 
 
 def parse_command(text):
@@ -78,7 +108,8 @@ def intent_prompt(text):
 可用的動作：
 - make：做一支新片。topic 寫成清楚的影片主題（使用者用中文講也照他的意思寫，系統會自己處理語言）；
   說「快」「簡單」「圖片就好」用 motion=kenburns，否則不填；有說長度才填 seconds（20–60）。
-- review：看週檢討；有說天數才填 days。
+- review：看週檢討（留存、哪種格式好）；有說天數才填 days。
+- stats：問觀看數、哪支片表現最好、有多少人看。
 - status：問現在在做什麼、進度、排隊。
 - quota：問 YouTube 配額。
 - topic：把一個主題加進主題清單，之後讓夜間排程做（不是現在做）；topic 寫成清楚的影片主題。
@@ -204,6 +235,8 @@ class Server:
             return self.plan_topics()
         if cmd in ("topics", "schedule"):
             return self.say(self.schedule_text())
+        if cmd == "stats":
+            return self.say(stats_text())
         if cmd == "review":
             return self.run_side(Job("review", days=int(arg) if arg.isdigit() else 7))
         if cmd in ("quota", "doctor"):
@@ -224,6 +257,8 @@ class Server:
             return self.say(HELP)
         if act == "status":
             return self.say(self.status())
+        if act == "stats":
+            return self.say(stats_text())
         if act == "schedule":
             return self.say(self.schedule_text())
         if act == "none":

@@ -53,6 +53,8 @@ def _now():
 
 
 class Engine:
+    auto_stats = True   # 每 6 小時自動抓一次 YouTube 數據（測試時關掉）
+
     def __init__(self, log=print, tick=2):
         self.log, self.tick = log, tick
         self.proc = None      # 這個引擎開的子程式
@@ -60,6 +62,7 @@ class Engine:
         self.job_id = None
         self.sigint_sent = False
         self._lockf = None
+        self._next_stats = 0
 
     # ---------- 啟動 ----------
     def claim(self):
@@ -127,7 +130,8 @@ class Engine:
 
     def check_schedule(self, now=None):
         if schedule.planner_due(now):
-            threading.Thread(target=self.run_planner, daemon=True).start()
+            threading.Thread(target=self.weekly, daemon=True).start()
+        self.check_stats()
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
                 topic = schedule.pop_topic()
@@ -150,7 +154,38 @@ class Engine:
                 j = jobs.add("make", args, source=f"schedule:{r['id']}", notify=["telegram"], publish=pub)
                 self.log(f"排程 {r['id']}：排進 {jobs.label(j)}")
 
-    def run_planner(self):
+    def check_stats(self):
+        """每 10 分鐘看一次，數據超過 6 小時沒更新就在背景抓（只讀，videos.list 每 50 支 1 單位）。"""
+        if not self.auto_stats or time.time() < self._next_stats:
+            return
+        self._next_stats = time.time() + 600
+        from ..analytics import stats
+        if stats.due():
+            threading.Thread(target=self._refresh_stats, daemon=True).start()
+
+    def _refresh_stats(self):
+        from ..analytics import stats
+        try:
+            stats.refresh(log=lambda m: self.log("數據：" + m))
+        except Exception as e:
+            self.log(f"數據更新失敗：{type(e).__name__}: {e}")
+
+    def weekly(self):
+        """每週一次：先做週檢討（有綁頻道才做），再請 Claude 想主題——想主題時會讀到剛出爐的結論。"""
+        from .. import settings
+        chans = list(settings.load().get("youtube", {}).get("channels", {}))
+        note = None
+        if chans:
+            from ..analytics.review import review
+            try:
+                review(7, chans[0], log=self.log)
+                note = "📊 這週的週檢討已更新（控制台「數據」分頁、Telegram /review 都看得到）。"
+            except Exception as e:
+                note = f"⚠️ 週檢討沒做成（{type(e).__name__}: {e}），這次選題不參考數據。"
+                self.log(note)
+        self.run_planner(note)
+
+    def run_planner(self, note=None):
         """請 Claude 想主題，加進清單，並通知你想了哪些。"""
         from . import planner
         try:
@@ -161,7 +196,7 @@ class Engine:
         except Exception as e:
             text = f"⚠️ 自動選題失敗：{type(e).__name__}: {e}"
             self.log(text)
-        jobs.add("notice", source="planner", notify=["telegram"], text=text)
+        jobs.add("notice", source="planner", notify=["telegram"], text=(note + "\n\n" + text) if note else text)
 
     def start(self, job):
         logpath = os.path.join(jobs.DIR, f"{job['id']}.log")

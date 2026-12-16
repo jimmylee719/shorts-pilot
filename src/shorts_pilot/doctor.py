@@ -108,6 +108,10 @@ def run():
                "做片引擎沒在跑（選用）→ 開 Telegram 窗口，或執行 shorts-pilot engine", True)
         _check(f"自動排程：下次 {nxt:%m/%d %H:%M}，主題清單 {len(sch.topics())} 個" if nxt else
                "自動排程沒有啟用（選用）→ shorts-pilot schedule set --help", True)
+        from .analytics import stats as ystats
+        a = ystats.age()
+        _check(f"觀看數據{'一小時內' if a < 3600 else f' {int(a // 3600)} 小時前'}更新過（引擎每 6 小時自動更新）" if a is not None else
+               "觀看數據還沒抓過（選用）→ 控制台「數據」分頁按「更新數據」，或 Telegram 傳 /stats", True)
     except Exception as e:  # 選用項目出錯不影響其他檢查
         _check(f"排程狀態讀不到：{e}", True)
     bad = results.count(False)

@@ -144,3 +144,36 @@ def test_calendar_endpoint(srv):
     assert code == 200 and d["days"] == 7 and any(e["kind"] == "make" for e in d["events"])
     code, body, _ = call(srv + "/api/schedule")
     assert "planner" in json.loads(body)
+
+
+def test_insights_tab(srv, home, monkeypatch):
+    from shorts_pilot.analytics import stats
+    rec = home / "2026-12-16" / "cats" / "工作檔" / "youtube.json"
+    d = json.loads(rec.read_text(encoding="utf-8"))
+    d["id"] = "vid1"
+    rec.write_text(json.dumps(d), encoding="utf-8")
+    stats._save({"fetched_at": "2026-12-16T10:00:00+00:00", "errors": {}, "medians": {"test": 50},
+                 "videos": {"vid1": {"channel": "test", "views": 120, "likes": 4, "comments": 2, "privacy": "public",
+                                     "multiple": 2.4}}})
+    monkeypatch.setattr(server, "REVIEW_DIR", str(home / "週檢討"))
+    (home / "週檢討" / "2026-12-15.md").write_text("# 週檢討\n## 這週的結論\n**改開頭**", encoding="utf-8")
+    (home / "週檢討" / "notes.md").write_text("不是週檢討", encoding="utf-8")
+    code, body, _ = call(srv + "/api/insights")
+    r = json.loads(body)
+    assert code == 200 and r["uploaded"] == 1
+    row = r["rows"][0]
+    assert row["views"] == 120 and row["multiple"] == 2.4 and row["state"]["label"] == "公開"  # 以 YouTube 回傳為準
+    assert r["review"]["all"] == ["2026-12-15.md"] and "改開頭" in r["review"]["text"]
+    assert json.loads(call(srv + "/api/insights?review=../../secret.txt")[1])["review"]["name"] == "2026-12-15.md"
+    lib = json.loads(call(srv + "/api/library")[1])
+    assert lib[0]["platforms"]["youtube"]["stats"]["views"] == 120
+    # 動作要通行碼；頻道要綁定過；天數有範圍
+    assert call(srv + "/api/insights", {"action": "refresh"}, token=False)[0] == 403
+    assert "綁定" in json.loads(call(srv + "/api/insights", {"action": "review", "channel": "main"})[1])["error"]
+    assert call(srv + "/api/insights", {"action": "review", "days": 999})[0] == 400
+    started = []
+    monkeypatch.setattr(server, "_run_review", lambda ch, days: started.append((ch, days)))
+    r = json.loads(call(srv + "/api/insights", {"action": "review"})[1])
+    assert r["ok"] and started == [("test", 7)]
+    assert call(srv + "/api/insights", {"action": "review"})[0] == 400  # 已經在跑
+    server._review["running"] = False

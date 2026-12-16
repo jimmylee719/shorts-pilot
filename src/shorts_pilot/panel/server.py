@@ -6,6 +6,7 @@
 - 會上傳的只有：你在「做片」勾了上傳，或排程規則設了上傳，而且品管 16 項全過。
 """
 import datetime as dt
+import glob
 import json
 import mimetypes
 import os
@@ -18,6 +19,8 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
+from ..analytics import quota
+from ..analytics import stats as ystats
 from ..engine import jobs, schedule
 from ..engine.worker import Engine
 from ..paths import DATA, SOCIAL_HOME
@@ -31,6 +34,10 @@ _pending = {}            # 打字交辦、等你按確認的動作
 SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
                     "Cross-Origin-Resource-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin"}
 _cache = {}
+_review = {"running": False, "msg": None}
+_review_lock = threading.Lock()
+REVIEW_DIR = os.path.join(SOCIAL_HOME, "週檢討")
+REVIEW_NAME = re.compile(r"^\d{4}-\d{2}-\d{2}\.md$")
 
 
 def log(msg):
@@ -146,7 +153,7 @@ def calendar(days=14):
     now = dt.datetime.now().astimezone()
     end = now + dt.timedelta(days=days)
     evs = schedule.upcoming(days)
-    for e in library.scan():
+    for e in lib():
         y = e["platforms"]["youtube"]
         at = y and y["state"].get("publish_at")
         if at:
@@ -162,6 +169,72 @@ def calendar(days=14):
                         "text": f"YouTube 公開（做好後）：{jobs.label(j)}"})
     evs.sort(key=lambda e: e["at"])
     return {"from": now.date().isoformat(), "days": days, "events": evs}
+
+
+def lib():
+    """素材庫＋最新 YouTube 數據（公開狀態以 YouTube 回傳為準）。"""
+    return ystats.merge(library.scan())
+
+
+def insights(name=None):
+    """數據分頁：每支上傳過的片的觀看數、倍數，加上週檢討。"""
+    d = ystats.load()
+    items = ystats.merge(library.scan(), d)
+    rows, uploaded = [], 0
+    for e in items:
+        y = e["platforms"]["youtube"]
+        if not y:
+            continue
+        uploaded += 1
+        st = y.get("stats") or {}
+        rows.append({"id": e["id"], "title": e["title"], "date": e["date"], "cover": e["cover"], "url": y.get("url"),
+                     "state": y["state"], "channel": y.get("channel"), "has": "views" in st,
+                     **{k: st.get(k) for k in ("views", "likes", "comments", "multiple")}})
+    rows.sort(key=lambda r: (r["views"] is not None, r["views"] or 0), reverse=True)
+    names = sorted((os.path.basename(p) for p in glob.glob(os.path.join(REVIEW_DIR, "*.md"))
+                    if REVIEW_NAME.match(os.path.basename(p))), reverse=True)
+    pick = name if name in names else (names[0] if names else None)
+    text = None
+    if pick:
+        with open(os.path.join(REVIEW_DIR, pick), encoding="utf-8") as f:
+            text = f.read()
+    return {"fetched_at": d.get("fetched_at"), "errors": d.get("errors", {}), "medians": d.get("medians", {}),
+            "rows": rows, "uploaded": uploaded, "channels": _channels(),
+            "quota": {"used": quota.used_today()["units"], "daily": quota.DAILY},
+            "review": {"name": pick, "text": text, "all": names, "running": _review["running"], "msg": _review["msg"]}}
+
+
+def _run_review(channel, days):
+    from ..analytics.review import review
+    try:
+        p = review(days, channel, log=lambda m: log("週檢討：" + m))
+        _review["msg"] = {"ok": True, "text": f"週檢討完成（{os.path.basename(p)}）"}
+    except Exception as e:
+        _review["msg"] = {"ok": False, "text": f"週檢討失敗：{type(e).__name__}: {e}"}
+    finally:
+        _review["running"] = False
+
+
+def insights_action(body):
+    act = body.get("action")
+    if act == "refresh":
+        did, msg = ystats.refresh(log=lambda m: log("數據：" + m))
+        return {"ok": True, "msg": msg, "fetched": did}
+    if act == "review":
+        chans = _channels()
+        ch = body.get("channel") or (chans[0] if chans else None)
+        if ch not in chans:
+            return {"error": "這個頻道代號還沒綁定"}
+        days = body.get("days", 7)
+        if not isinstance(days, int) or not 1 <= days <= 90:
+            return {"error": "天數要在 1 到 90 之間"}
+        with _review_lock:
+            if _review["running"]:
+                return {"error": "週檢討已經在產生了"}
+            _review.update(running=True, msg=None)
+        threading.Thread(target=_run_review, args=(ch, days), daemon=True).start()
+        return {"ok": True, "msg": "週檢討產生中，大約 1 分鐘（只讀數據，不會改影片）"}
+    return {"error": "不認得的動作"}
 
 
 # ---------- 會改東西的動作 ----------
@@ -345,13 +418,16 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/status":
                 return self.send(200, status())
             if u.path == "/api/library":
-                return self.send(200, library.scan())
+                return self.send(200, lib())
             if u.path == "/api/episode":
                 p = library.safe_path(q.get("id"))
                 e = library.episode(p, full=True) if p else None
+                e = ystats.merge([e])[0] if e else None
                 return self.send(200, e) if e else self.send(404, {"error": "找不到這支片"})
             if u.path == "/api/schedule":
                 return self.send(200, schedule_view())
+            if u.path == "/api/insights":
+                return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
             if u.path == "/api/log":
@@ -435,6 +511,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = confirm(body.get("key", ""))
             elif u.path == "/api/schedule":
                 r = schedule_action(body)
+            elif u.path == "/api/insights":
+                r = insights_action(body)
             elif u.path == "/api/reveal":
                 p = library.safe_path(body.get("id"))
                 if not p or not os.path.exists(p):
