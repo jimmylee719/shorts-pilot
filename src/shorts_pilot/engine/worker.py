@@ -16,6 +16,7 @@ import sys
 import threading
 import time
 
+from .. import settings
 from ..paths import DATA
 from . import jobs, schedule
 
@@ -133,6 +134,7 @@ class Engine:
             threading.Thread(target=self.weekly, daemon=True).start()
         self.check_stats()
         self.check_inspire(now)
+        self.check_argus()
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
                 topic = schedule.pop_topic()
@@ -148,12 +150,21 @@ class Engine:
                 p = r.get("publish") or {"mode": "off"}
                 pub = None
                 if p["mode"] != "off":
-                    pub = {"channel": p.get("channel", "test"), "at": p.get("at") if p["mode"] == "scheduled" else None}
+                    pub = {"channel": (p.get("channel") or settings.default_channel()), "at": p.get("at") if p["mode"] == "scheduled" else None}
                 args = {"topic": topic, "seconds": r.get("seconds", 40)}
                 if r.get("motion"):
                     args["motion"] = r["motion"]
                 j = jobs.add("make", args, source=f"schedule:{r['id']}", notify=["telegram"], publish=pub)
                 self.log(f"排程 {r['id']}：排進 {jobs.label(j)}")
+
+    def check_argus(self):
+        """保險：做片暫停了 Argus 卻沒開回來（做片的程式當掉、被取消），每分鐘檢查一次幫它開回來。"""
+        if time.time() < getattr(self, "_next_argus", 0):
+            return
+        self._next_argus = time.time() + 60
+        from ..pipeline import argus
+        if os.path.exists(argus.FLAG):
+            threading.Thread(target=argus.guard, args=(lambda m: self.log("Argus：" + m),), daemon=True).start()
 
     def check_stats(self):
         """每 10 分鐘看一次，數據超過 6 小時沒更新就在背景抓（只讀，videos.list 每 50 支 1 單位）。"""
@@ -175,7 +186,7 @@ class Engine:
         cfg = inspire.settings()
         now = now or dt.datetime.now()
         if chans and cfg["auto"] and now.hour >= cfg["hour"] and inspire.due():
-            if inspire.run_bg(chans[0], log=lambda m: self.log("靈感：" + m)):
+            if inspire.run_bg(settings.default_channel(), log=lambda m: self.log("靈感：" + m)):
                 self.log("靈感：開始每天的爆紅排行更新")
 
     def _refresh_stats(self):
@@ -192,11 +203,15 @@ class Engine:
         note = None
         if chans:
             from ..analytics.review import review
-            try:
-                review(7, chans[0], log=self.log)
-                note = "📊 這週的週檢討已更新（控制台「數據」分頁、Telegram /review 都看得到）。"
-            except Exception as e:
-                note = f"⚠️ 週檢討沒做成（{type(e).__name__}: {e}），這次選題不參考數據。"
+            bad = []
+            for ch in chans:  # 每個綁定的頻道各做一份
+                try:
+                    review(7, ch, log=self.log)
+                except Exception as e:
+                    bad.append(f"{ch}：{type(e).__name__}: {e}")
+            note = ("📊 這週的週檢討已更新（控制台「數據」分頁、Telegram /review 都看得到）。" if not bad else
+                    f"⚠️ 週檢討有頻道沒做成（{'；'.join(bad)}）" + ("，這次選題不參考數據。" if len(bad) == len(chans) else "。"))
+            if bad:
                 self.log(note)
         self.run_planner(note)
 
@@ -252,8 +267,8 @@ class Engine:
         try:
             # at_iso：控制台指定的確切時間（UTC）；at：排程規則的 HH:MM（當天或隔天）
             at = p.get("at_iso") or (schedule.publish_time(p["at"]) if p.get("at") else None)
-            res = yt.upload(os.path.dirname(r["path"]), at, p.get("channel", "test"), log=lines.append)
-            info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": p.get("channel", "test")}
+            res = yt.upload(os.path.dirname(r["path"]), at, (p.get("channel") or settings.default_channel()), log=lines.append)
+            info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": (p.get("channel") or settings.default_channel())}
         except Exception as e:  # 上傳失敗不影響成品，記下來通知你
             info = {"ok": False, "error": f"{type(e).__name__}: {e}"}
         with open(job["log"], "a", encoding="utf-8") as f:

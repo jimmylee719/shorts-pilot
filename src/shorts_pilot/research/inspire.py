@@ -126,11 +126,13 @@ def _trending(yt, region):
     return out
 
 
-def refresh(channel="test", queries=None, log=print):
+def refresh(channel=None, queries=None, log=print):
     """抓排行與熱門，存檔後請 Claude 想靈感。回傳存好的資料。配額不夠就丟 RuntimeError。"""
     from ..analytics import quota
     from ..publish import youtube as ytmod
     from .viral import search
+    from .. import settings as _settings
+    channel = channel or _settings.default_channel()
     cfg = settings()
     qs = (queries or cfg["queries"])[:MAX_QUERIES]
     need = estimate(len(qs)) + quota.upload_cost() * 2
@@ -165,7 +167,7 @@ def refresh(channel="test", queries=None, log=print):
     return d
 
 
-def run_bg(channel="test", queries=None, log=print):
+def run_bg(channel=None, queries=None, log=print):
     """在背景抓一次（控制台按鈕、引擎每天一次都走這裡）；已經在抓就回 False。"""
     if not _lock.acquire(blocking=False):
         return False

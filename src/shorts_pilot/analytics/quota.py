@@ -28,7 +28,10 @@ def _load():
     return {}
 
 
-def spend(call, n=1, channel="test"):
+def spend(call, n=1, channel=None):
+    if not channel:
+        from .. import settings
+        channel = settings.default_channel()
     d = _load()
     day = d.setdefault(_today(), {"units": 0, "calls": {}})
     day["units"] += COST[call] * n

@@ -56,7 +56,9 @@ def _at(curve, x):
     return min(curve, key=lambda p: abs(p[0] - x))[1] if curve else None
 
 
-def review(days=7, channel="test", log=print):
+def review(days=7, channel=None, log=print):
+    from .. import settings
+    channel = channel or settings.default_channel()
     yt, ya = ytmod._client(channel), ytmod.analytics_client(channel)
     today = dt.date.today()
     start, end = (today - dt.timedelta(days=days)).isoformat(), today.isoformat()
@@ -167,7 +169,9 @@ def _write(rows, median, n_public, n_all, days, channel):
                   "- 一半還在明顯掉：中段太慢或重複，縮短段落。"]
     out_dir = os.path.join(SOCIAL_HOME, "週檢討")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, f"{dt.date.today()}.md")
+    from .. import settings
+    tail = "" if channel == settings.default_channel() else f"-{channel}"  # 預設頻道維持原檔名
+    path = os.path.join(out_dir, f"{dt.date.today()}{tail}.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     return path

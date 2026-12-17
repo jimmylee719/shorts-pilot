@@ -9,7 +9,6 @@ build/
 
 # 本機設定與機密：一律不進 git（金鑰放 macOS 鑰匙圈）
 config/settings.yaml
-config/calendar.yaml
 config/private-patterns.txt
 *.token
 *.secret

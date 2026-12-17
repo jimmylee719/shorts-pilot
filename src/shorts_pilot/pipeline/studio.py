@@ -1,4 +1,4 @@
-"""呼叫 AI 工作室（~/ai-studio）的既有腳本。負責：工作室鎖、卸載 Ollama 模型、開關 ComfyUI。"""
+"""呼叫 AI 工作室（~/ai-studio）的既有腳本。負責：工作室鎖、暫停 Argus（設定有開時）、卸載 Ollama 模型、開關 ComfyUI。"""
 import contextlib
 import json
 import os
@@ -70,7 +70,8 @@ def unload_ollama(log):
 
 @contextlib.contextmanager
 def studio_session(log, need_comfy=True):
-    """拿生成鎖（拿不到就排隊等，見 gate.py）→ 卸載 Ollama → 開 ComfyUI；結束時若是我們開的就關掉。"""
+    """拿生成鎖（拿不到就排隊等，見 gate.py）→ 暫停 Argus（設定有開時，見 argus.py）→ 卸載 Ollama → 開 ComfyUI；
+    結束時若是我們開的就關掉，Argus 開回來。"""
     from . import gate
     os.makedirs(DATA, exist_ok=True)
     with gate.hold(log):
@@ -78,8 +79,10 @@ def studio_session(log, need_comfy=True):
 
 
 def _session(log, need_comfy):
-    started = False
+    from . import argus
+    started, paused = False, False
     try:
+        paused = argus.pause(log)
         unload_ollama(log)
         if need_comfy and not _comfy_up():
             logf = open(os.path.join(STUDIO, "logs", "comfyui.log"), "a")
@@ -100,6 +103,8 @@ def _session(log, need_comfy):
             log("ComfyUI 已關閉，記憶體已釋放")
         elif need_comfy and _comfy_up():
             _free_comfy(log)  # 使用者自己開著的 ComfyUI 不關，只請它卸載模型、釋放記憶體
+        if paused:
+            argus.resume(log)
 
 
 def _run(py, script, jobs, workdir, log, label, env_output=None):

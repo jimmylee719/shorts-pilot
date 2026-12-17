@@ -61,7 +61,7 @@ def run():
     results.append(_check("字幕字型 Noto Sans TC", fonts.ready(), "shorts-pilot fonts"))
     results.append(_check("社群經營資料夾 " + SOCIAL_HOME, os.path.isdir(SOCIAL_HOME), f"mkdir -p '{SOCIAL_HOME}'"))
     claude = shutil.which("claude")
-    results.append(_check("Claude Code（大腦）", claude is not None, "沒有的話會改用免費雲端模型"))
+    results.append(_check("Claude Code（大腦）", claude is not None, "安裝 Claude Code 並執行 claude 登入（寫腳本、想主題都靠它）"))
     try:
         ps = subprocess.run(["ollama", "ps"], capture_output=True, text=True, timeout=5).stdout
         loaded = [l.split()[0] for l in ps.splitlines()[1:] if l.strip()]
@@ -75,12 +75,23 @@ def run():
         _check(f"Blender 3D 動畫可用（{why}）" if ok else f"Blender 3D 動畫還不能用（選用）→ {why}", True)
     except Exception as e:
         _check(f"Blender 3D 動畫狀態讀不到（選用）：{e}", True)
-    try:  # 選用：有沒有授權過 YouTube（只看鑰匙圈有沒有這一項，不讀內容）
-        r = subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", "youtube-token:test"],
+    try:  # 選用：預設頻道有沒有授權過 YouTube（只看鑰匙圈有沒有這一項，不讀內容）
+        from . import settings
+        ch, n = settings.default_channel(), len(settings.channels())
+        r = subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", f"youtube-token:{ch}"],
                            capture_output=True, timeout=5)
-        _check("YouTube 測試頻道已授權" if r.returncode == 0 else
-               "YouTube 測試頻道還沒授權（選用）→ shorts-pilot auth youtube --channel test", True)
+        _check(f"YouTube 預設頻道「{ch}」已授權（共綁定 {n} 個頻道）" if r.returncode == 0 else
+               f"YouTube 頻道「{ch}」還沒授權（選用）→ shorts-pilot auth youtube --channel {ch}", True)
     except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:  # 選用：做片時暫停 Argus（OpenClaw）
+        from .pipeline import argus
+        if argus.available():
+            _check("做片時會暫停 Argus，做完開回來" if argus.enabled() else
+                   "做片時不會暫停 Argus（選用，夜間批次前建議打開）→ 控制台「系統」分頁", True)
+            if os.path.exists(argus.FLAG):
+                _check("Argus 目前被做片暫停中（做完或引擎一分鐘內會開回來）", True)
+    except Exception:
         pass
     try:  # 選用：Telegram 窗口（只看鑰匙圈有沒有這兩項，不讀內容）
         have = [subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", k],
@@ -124,7 +135,7 @@ def run():
     try:  # 選用：可用空間（每支片的素材、AI 動態片段、舊版都很佔空間）
         free = shutil.disk_usage(os.path.expanduser("~")).free / 1e9
         _check(f"可用空間 {free:.0f} GB" if free >= 15 else
-               f"可用空間只剩 {free:.0f} GB（少於 15 GB 可能做不完片）→ 清掉 社群經營 裡各支片的 素材/_舊版，或 AI素材 裡不要的檔案", True)
+               f"可用空間只剩 {free:.0f} GB（少於 15 GB 可能做不完片）→ 控制台「系統」分頁按「清理中間檔」，或清掉 AI素材 裡不要的檔案", True)
     except OSError:
         pass
     bad = results.count(False)

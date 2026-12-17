@@ -277,6 +277,7 @@
   ul.lessons b { font-weight:500; display:block; } ul.lessons small { color:var(--fog); font-size:12px; }
   /* ---------- 系統 ---------- */
   .pubrow { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .pubrow select { width:auto; max-width:280px; }
   .pubstate { flex:1; min-width:240px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center; }
   .pubstate .led { width:12px; height:12px; } .pubstate .mute { grid-column:2; font-size:13px; }
   ul.qcall.health li.warn > span, ul.qcall.health li.warn b { color:var(--warn); }
@@ -313,7 +314,7 @@
   <button data-t="stats">數據<small>觀看數和週檢討</small></button>
   <button data-t="sched">排程<small>每天自動做片</small></button>
   <button data-t="logs">紀錄<small>每件工作的經過</small></button>
-  <button data-t="sys">系統<small>發文開關、健康檢查</small></button>
+  <button data-t="sys">系統<small>頻道、空間、發文開關</small></button>
 </nav>
 <main>
   <!-- 控制室 -->
@@ -515,6 +516,18 @@
       <div class="pubrow"><div id="pub-state" class="pubstate"></div><button class="btn" id="pub-toggle"></button></div>
       <div class="msg" id="pub-out"></div>
     </div>
+    <div class="card"><h2>YouTube 頻道<i class="tip" tabindex="0" data-tip="沒特別指定頻道時，上傳、數據更新、靈感抓取都用「預設頻道」。要加新頻道，在終端機執行 shorts-pilot auth youtube --channel 代號（例如 main），瀏覽器選那個頻道按允許。"></i></h2>
+      <div class="pubrow"><div id="ch-state" class="pubstate"></div><select id="ch-default" aria-label="預設頻道"></select></div>
+      <div class="msg" id="ch-out"></div>
+    </div>
+    <div class="card"><h2>做片時暫停 Argus<i class="tip" tabindex="0" data-tip="AI 工作室做圖、做影片時很吃記憶體。打開後，做片前會先暫停 Argus（OpenClaw），做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。萬一做片程式當掉，引擎一分鐘內也會把它開回來。"></i></h2>
+      <div class="pubrow"><div id="ar-state" class="pubstate"></div><button class="btn" id="ar-toggle"></button></div>
+      <div class="msg" id="ar-out"></div>
+    </div>
+    <div class="card"><h2>素材空間<i class="tip" tabindex="0" data-tip="每支片剪接時會留下中間檔（約 100–200 MB），重做也會留下舊版片段。這些重做時都會重新產生，可以清掉。成品、封面、文案、圖、配音、配樂、AI 片段都不會動。清掉的東西會先放進垃圾桶。"></i></h2>
+      <div class="pubrow"><div id="st-state" class="pubstate"></div><button class="btn" id="st-clean">清理中間檔</button></div>
+      <div class="msg" id="st-out"></div>
+    </div>
     <div class="card"><h2>健康檢查<i class="tip" tabindex="0" data-tip="檢查 AI 工作室、模型、ffmpeg、字型、YouTube 授權、Telegram、引擎、可用空間等。只讀，不會改任何東西。"></i><span class="pill" id="health-sum"></span>
       <button class="btn sm" id="health-run" style="margin-left:auto">重新檢查</button></h2>
       <div id="health"></div>
@@ -565,7 +578,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadHealth(); }
+  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -866,7 +879,7 @@ async function loadSched() {
   $("#p-text").textContent = s.planner.text;
   if (!$("#p-day").dataset.loaded) { $("#p-day").value = s.planner.day; $("#p-time").value = s.planner.time; $("#p-count").value = s.planner.count; $("#p-on").checked = !!s.planner.enabled; $("#p-day").dataset.loaded = "1"; }
   CHANNELS = s.channels;
-  for (const sel of ["#s-ch", "#m-ch"]) { const keep = $(sel).value; $(sel).innerHTML = CHANNELS.map(c => `<option>${esc(c)}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`; if (keep) $(sel).value = keep; }
+  for (const sel of ["#s-ch", "#m-ch"]) { const keep = $(sel).value; $(sel).innerHTML = CHANNELS.map(c => `<option>${esc(c)}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`; $(sel).value = keep || (ST && ST.default_channel) || CHANNELS[0] || ""; }
   $("#s-next").textContent = s.next_run ? "下次 " + ago(s.next_run) : "目前不會自動做片";
   $("#s-rules").innerHTML = s.rules.map(r => `<div class="job"><div class="t"><b>${esc(r.text)}</b></div>
      <button class="btn sm" data-rule="${esc(r.id)}" data-on="${r.enabled ? "off" : "on"}" style="flex:0">${r.enabled ? "暫停" : "啟用"}</button></div>`).join("")
@@ -1117,7 +1130,7 @@ async function loadLessons() {
   });
 }
 
-// ---------- 系統：發文開關、健康檢查 ----------
+// ---------- 系統：頻道、空間、發文開關 ----------
 function renderPublic() {
   const on = ST && ST.public_allowed === true;
   $("#pub-state").innerHTML = on
@@ -1152,6 +1165,47 @@ async function loadHealth() {
 }
 $("#health-run").onclick = loadHealth;
 
+// ---------- 系統：預設頻道、暫停 Argus、素材空間 ----------
+const MB = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB";
+let SYS = null;
+async function loadSys() {
+  const d = await get("/api/system"); SYS = d;
+  const chs = d.channels || [];
+  $("#ch-default").innerHTML = chs.map(c => `<option value="${esc(c.code)}">${esc(c.code)}${c.title ? "（" + esc(c.title) + "）" : ""}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`;
+  $("#ch-default").value = d.default_channel; $("#ch-default").disabled = chs.length < 2;
+  $("#ch-state").innerHTML = chs.length
+    ? `<span class="led on"></span><b>預設頻道：${esc(d.default_channel)}</b><span class="mute">已綁定 ${chs.length} 個頻道。${chs.length < 2 ? "要加正式頻道：終端機執行 <code>shorts-pilot auth youtube --channel main</code>。" : "沒指定頻道的上傳、數據、靈感都用它。"}</span>`
+    : `<span class="led off"></span><b>還沒綁定頻道</b><span class="mute">終端機執行 <code>shorts-pilot auth youtube --channel test</code>，先綁測試頻道。</span>`;
+  const a = d.argus;
+  $("#ar-state").innerHTML = !a.available
+    ? `<span class="led off"></span><b>這台沒有 OpenClaw</b><span class="mute">不用設定，做片時會直接卸載 Ollama。</span>`
+    : a.enabled
+      ? `<span class="led on"></span><b>打開</b><span class="mute">${a.paused_now ? "Argus 現在暫停中（做片中），做完會開回來。" : "做片前暫停 Argus，做完開回來。"}</span>`
+      : `<span class="led off"></span><b>關閉</b><span class="mute">做片時 Argus 照常運作，只會卸載 Ollama 模型。夜間批次前建議打開。</span>`;
+  $("#ar-toggle").textContent = a.enabled ? "關閉" : "打開"; $("#ar-toggle").disabled = !a.available;
+  $("#ar-toggle").className = "btn " + (a.enabled ? "" : "go");
+  const st = d.storage;
+  $("#st-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支超過 ${st.days} 天的片有 ${MB(st.cleanable)} 中間檔可以清。` : `沒有超過 ${st.days} 天、可以清的中間檔。`}</span>`;
+  $("#st-clean").disabled = !st.cleanable;
+}
+$("#ch-default").onchange = async () => {
+  const r = await post("/api/settings", {action: "default_channel", channel: $("#ch-default").value});
+  say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys(); tick();
+};
+$("#ar-toggle").onclick = async () => {
+  const on = !SYS.argus.enabled;
+  if (on && !confirm("打開後，每次做片前會暫停 Argus（OpenClaw），做完自動開回來。這段時間傳給 Argus 的訊息會晚點才回。要打開嗎？")) return;
+  const r = await post("/api/settings", {action: "argus", on});
+  say($("#ar-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
+};
+$("#st-clean").onclick = async () => {
+  const st = SYS.storage;
+  if (!confirm(`把 ${st.episodes} 支片（超過 ${st.days} 天）的中間檔和重做舊版移到垃圾桶，約 ${MB(st.cleanable)}。\n成品、封面、文案、圖、配音、配樂、AI 片段都不會動；清空垃圾桶前都救得回來。要清嗎？`)) return;
+  $("#st-clean").disabled = true;
+  const r = await post("/api/settings", {action: "clean", days: st.days});
+  say($("#st-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
+};
+
 // ---------- 首次使用導覽 ----------
 const TOUR = [
   {t: null, title: "歡迎來到 Shorts Pilot", body: "這裡是你的 AI 影片工作室：AI 寫腳本、畫圖、配音、配樂、做動態、剪好、品管，最後上傳 YouTube。花 30 秒看一下每一頁在做什麼。"},
@@ -1161,7 +1215,7 @@ const TOUR = [
   {t: "lib", title: "素材庫", body: "做好的片都在這，點開像滑 Shorts。右邊給星星和意見，AI 會整理成規則，下一支就照著改；哪一段不好可以只重做那一段。"},
   {t: "stats", title: "數據", body: "上傳後的觀看數、留存，每週自動檢討哪種片表現好。"},
   {t: "sched", title: "排程", body: "設好每週幾、幾點自動做片，主題從主題清單輪流拿。"},
-  {t: "sys", title: "系統", body: "公開發文的總開關（目前關閉：影片一律私人）、整台機器的健康檢查，和重看這個導覽。"},
+  {t: "sys", title: "系統", body: "選預設 YouTube 頻道、做片時要不要暫停 Argus、清理舊片的中間檔、公開發文的總開關（目前關閉：影片一律私人）、整台機器的健康檢查，和重看這個導覽。"},
   {t: null, title: "就這樣", body: "每個按鈕旁邊的 ? 都有一句說明，滑過去或點一下就看得到。要再看導覽，到「系統」按「重看導覽」。"},
 ];
 let TI = 0;

@@ -1,6 +1,6 @@
 # 免費資源與授權登記簿
-# router 只會用 commercial: yes 且 enabled: true 的項目；commercial: unclear 一律停用。
-# 每週六 04:00 `shorts-pilot resources refresh` 重查；last_checked 是最後查證日期。
+# 程式實際讀的是 license_allowlist（品管「素材授權」那一項）；其餘是查證紀錄，last_checked 是最後查證日期。
+# 2026-12-18：生成一律走本機 AI 工作室，不用雲端生成或雲端大腦備援（使用者規則），雲端項目除了 Claude 一律停用。
 # 欄位：kind（local-model / cloud-llm / cloud-gen / asset-source / api / software）
 
 # CC-BY-*：可商用但要署名；只用在 Blender 動畫的 3D 模型（blender_models.yaml 的 attribution 會自動寫進影片說明）
@@ -95,7 +95,7 @@ cloud:
     commercial: yes
     terms: https://groq.com/terms-of-use
     last_checked: 2026-12-14
-    enabled: true
+    enabled: false   # 2026-12-18 停用：不用雲端備援，也沒有程式會呼叫
   - id: gemini-free
     kind: cloud-llm
     use: brain-fallback
@@ -104,7 +104,7 @@ cloud:
     notes: 免費層輸入輸出可能被用於訓練、人工審閱 → 只送公開內容
     terms: https://ai.google.dev/gemini-api/terms
     last_checked: 2026-12-14
-    enabled: true
+    enabled: false   # 2026-12-18 停用：不用雲端備援，也沒有程式會呼叫
   - id: cloudflare-workers-ai
     kind: cloud-gen
     use: image-fallback, brain-fallback
@@ -113,7 +113,7 @@ cloud:
     notes: 每個模型要各自查授權後才啟用
     terms: https://developers.cloudflare.com/workers-ai/platform/pricing/
     last_checked: 2026-12-14
-    enabled: true
+    enabled: false   # 2026-12-18 停用：不用雲端備援，也沒有程式會呼叫
   - id: openrouter-free
     kind: cloud-llm
     use: brain-fallback

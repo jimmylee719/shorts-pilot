@@ -134,6 +134,7 @@ def status():
         "quota": {"used": q["units"], "daily": quota.DAILY, "uploads_left": quota.remaining() // quota.upload_cost()},
         "next_run": nxt.isoformat(timespec="minutes") if nxt else None,
         "topics": len(schedule.topics()), "telegram": tg, "public_allowed": settings.public_allowed(),
+        "default_channel": settings.default_channel(),
     }
 
 
@@ -221,9 +222,43 @@ def _run_review(channel, days):
         _review["running"] = False
 
 
+def system_view():
+    """系統分頁：預設頻道、做片時暫停 Argus、素材空間。"""
+    from ..pipeline import argus
+    from . import storage
+    return {"channels": [{"code": c, "title": (settings.load().get("youtube", {}).get("channels", {}).get(c) or {}).get("channel_title")}
+                         for c in _channels()],
+            "default_channel": settings.default_channel(),
+            "argus": {"enabled": argus.enabled(), "available": argus.available(), "paused_now": os.path.exists(argus.FLAG)},
+            "storage": storage.usage()}
+
+
 def settings_action(body):
-    """控制台「系統」分頁的開關。目前只有公開發文總開關；打開要帶 confirm="公開"。"""
-    if body.get("action") != "public":
+    """控制台「系統」分頁的開關：公開發文（打開要帶 confirm="公開"）、預設頻道、做片時暫停 Argus、清理素材空間。"""
+    act = body.get("action")
+    if act == "default_channel":
+        try:
+            code = settings.set_default_channel(body.get("channel"))
+        except (OSError, ValueError, RuntimeError) as e:
+            return {"error": str(e)}
+        return {"ok": True, "msg": f"預設頻道改成「{code}」：之後沒指定頻道的上傳、數據、靈感都用它。"}
+    if act == "argus":
+        try:
+            on = settings.set_pause_openclaw(body.get("on"))
+        except (OSError, RuntimeError) as e:
+            return {"error": str(e)}
+        return {"ok": True, "msg": "已打開：之後做片會先暫停 Argus，做完開回來。" if on else "已關閉：做片時 Argus 照常運作。"}
+    if act == "clean":
+        from . import storage
+        busy = bool(jobs.running())
+        try:
+            r = storage.clean(days=int(body.get("days") or 7), busy=busy)
+        except RuntimeError as e:
+            return {"error": str(e)}
+        mb = r["bytes"] / 1e6
+        return {"ok": not r["errors"], "msg": f"已把 {r['moved']} 個中間檔資料夾移到垃圾桶，約 {mb:,.0f} MB。清空垃圾桶前都救得回來。"
+                + (f"（{len(r['errors'])} 個沒搬成功）" if r["errors"] else "")}
+    if act != "public":
         return {"error": "不認得的設定"}
     on = bool(body.get("on"))
     if on and body.get("confirm") != "公開":
@@ -300,7 +335,7 @@ def _publish_spec(p):
         return None, None
     if mode not in ("private", "scheduled"):
         return None, "上傳方式只有不上傳、私人、排程公開"
-    ch = p.get("channel") or "test"
+    ch = p.get("channel") or settings.default_channel()
     if ch not in _channels():
         return None, f"頻道代號「{ch}」還沒綁定"
     spec = {"channel": ch, "at": None}
@@ -404,7 +439,8 @@ def schedule_action(body):
         rule = {"id": r.get("id") or "nightly", "enabled": bool(r.get("enabled", True)), "days": r.get("days") or [],
                 "time": r.get("time"), "count": int(r.get("count") or 1), "motion": r.get("motion") or "kenburns",
                 "seconds": int(r.get("seconds") or 40), "publish": r.get("publish") or {"mode": "off"}}
-        rule["publish"].setdefault("channel", "test")
+        if not rule["publish"].get("channel"):
+            rule["publish"]["channel"] = settings.default_channel()
         if rule["publish"]["mode"] != "off" and rule["publish"]["channel"] not in _channels():
             return {"error": f"頻道代號「{rule['publish']['channel']}」還沒綁定"}
         schedule.set_rule(rule)
@@ -487,6 +523,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, inspire_view())
             if u.path == "/api/health":
                 return self.send(200, health.run())
+            if u.path == "/api/system":
+                return self.send(200, system_view())
             if u.path == "/api/check":
                 v = check.view(q.get("id", ""))
                 return self.send(200, v) if v else self.send(404, {"error": "找不到這支片"})

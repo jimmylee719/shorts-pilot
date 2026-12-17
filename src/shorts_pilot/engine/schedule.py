@@ -143,7 +143,7 @@ def rule_from_intent(it, rule_id="nightly"):
     cur = next((r for r in rules() if r["id"] == rule_id), None)
     rule = json.loads(json.dumps(cur)) if cur else {
         "id": rule_id, "days": DAYS, "time": "01:00", "count": 1, "motion": "kenburns", "seconds": 40,
-        "publish": {"mode": "off", "channel": "test"}}
+        "publish": {"mode": "off"}}
     rule["enabled"] = True
     for k_in, k_rule in (("time", "time"), ("weekdays", "days"), ("count", "count"), ("motion", "motion"),
                          ("seconds", "seconds")):
@@ -153,7 +153,9 @@ def rule_from_intent(it, rule_id="nightly"):
     for k_in, k_pub in (("publish", "mode"), ("at", "at"), ("channel", "channel")):
         if it.get(k_in):
             pub[k_pub] = it[k_in]
-    pub.setdefault("channel", "test")
+    if not pub.get("channel"):
+        from .. import settings as _s
+        pub["channel"] = _s.default_channel()
     rule["publish"] = pub
     err = check_rule(rule)
     if not err and pub["mode"] != "off":
@@ -214,7 +216,7 @@ def describe(r):
     p = r.get("publish") or {"mode": "off"}
     pub = PUBLISH_MODES[p["mode"]] + (f"（{p['at']} 公開）" if p["mode"] == "scheduled" else "")
     if p["mode"] != "off":
-        pub += f"，頻道 {p.get('channel', 'test')}"
+        pub += f"，頻道 {p.get('channel') or '預設'}"
     motion = _motion_zh(r)
     return (f"{'✅' if r.get('enabled') else '⏸'} {r['id']}：{days} {r['time']} 做 {r.get('count', 1)} 支"
             f"（{motion}，{r.get('seconds', 40)} 秒）；{pub}")

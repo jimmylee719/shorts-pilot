@@ -24,7 +24,6 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.force-ssl",
           "https://www.googleapis.com/auth/yt-analytics.readonly"]
 K_CLIENT = "youtube-client"
-DEFAULT_CHANNEL = "test"
 
 
 def _k_token(channel):
@@ -33,7 +32,8 @@ def _k_token(channel):
     return f"youtube-token:{channel}"
 
 
-def bound(channel=DEFAULT_CHANNEL):
+def bound(channel=None):
+    channel = channel or settings.default_channel()
     return settings.load().get("youtube", {}).get("channels", {}).get(channel)
 
 
@@ -41,7 +41,8 @@ class YouTubeError(RuntimeError):
     pass
 
 
-def auth(channel=DEFAULT_CHANNEL, client_file=None, no_browser=False, log=print):
+def auth(channel=None, client_file=None, no_browser=False, log=print):
+    channel = channel or settings.default_channel()
     k_token = _k_token(channel)
     from google_auth_oauthlib.flow import InstalledAppFlow
     if client_file:
@@ -76,7 +77,8 @@ def auth(channel=DEFAULT_CHANNEL, client_file=None, no_browser=False, log=print)
     return ch
 
 
-def _creds(channel=DEFAULT_CHANNEL):
+def _creds(channel=None):
+    channel = channel or settings.default_channel()
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
@@ -99,18 +101,21 @@ def _creds(channel=DEFAULT_CHANNEL):
     return creds
 
 
-def _client(channel=DEFAULT_CHANNEL):
+def _client(channel=None):
+    channel = channel or settings.default_channel()
     from googleapiclient.discovery import build
     return build("youtube", "v3", credentials=_creds(channel), cache_discovery=False)
 
 
-def analytics_client(channel=DEFAULT_CHANNEL):
+def analytics_client(channel=None):
     """YouTube Analytics API v2（週檢討用；授權時已包含 yt-analytics.readonly）。"""
+    channel = channel or settings.default_channel()
     from googleapiclient.discovery import build
     return build("youtubeAnalytics", "v2", credentials=_creds(channel), cache_discovery=False)
 
 
-def whoami(channel=DEFAULT_CHANNEL):
+def whoami(channel=None):
+    channel = channel or settings.default_channel()
     r = _client(channel).channels().list(part="snippet", mine=True).execute()
     items = r.get("items", [])
     if not items:
@@ -143,10 +148,10 @@ def _body(pub, publish_at=None):
             "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(y["hasPaidProductPlacement"])}}
 
 
-def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
+def upload(ep, publish_at=None, channel=None, log=print):
     """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。
     總開關 publish.allow_public 沒打開時，給了 publish_at 直接拒絕（最後一道關卡，入口也各自擋）。"""
-    from .. import settings
+    channel = channel or settings.default_channel()
     if publish_at and not settings.public_allowed():
         raise YouTubeError(settings.HOLD_MSG)
     from googleapiclient.errors import HttpError
@@ -241,8 +246,9 @@ def add_captions(yt, vid, work, log=print):
     return done
 
 
-def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
+def verify(vid, yt=None, channel=None):
     """查回實際狀態（不相信上傳回應）。"""
+    channel = channel or settings.default_channel()
     yt = yt or _client(channel)
     quota.spend("videos.list", channel=channel)
     r = yt.videos().list(part="snippet,status,processingDetails,contentDetails", id=vid).execute()
@@ -258,9 +264,10 @@ def verify(vid, yt=None, channel=DEFAULT_CHANNEL):
             "duration": it.get("contentDetails", {}).get("duration")}
 
 
-def set_ai_label(vid, value=True, yt=None, channel=DEFAULT_CHANNEL):
+def set_ai_label(vid, value=True, yt=None, channel=None):
     """用 videos.update 設定 AI 標示，回傳 YouTube 回應裡的值（這是唯一能用 API 確認的地方）。
     part=status 會整段覆寫，所以先讀回現有的 status（含排程時間）原樣送回，只改這一欄。"""
+    channel = channel or settings.default_channel()
     yt = yt or _client(channel)
     it = _check_owner(yt, vid, channel)
     cur = it["status"]
@@ -278,8 +285,9 @@ def set_ai_label(vid, value=True, yt=None, channel=DEFAULT_CHANNEL):
     return echo
 
 
-def make_private(vid, yt=None, channel=DEFAULT_CHANNEL):
+def make_private(vid, yt=None, channel=None):
     """把一支影片改成私人並取消排程公開（videos.update part=status，其他狀態原樣送回），讀回確認。"""
+    channel = channel or settings.default_channel()
     yt = yt or _client(channel)
     it = _check_owner(yt, vid, channel)
     cur = it["status"]
@@ -307,8 +315,9 @@ def _check_owner(yt, vid, channel):
     return it
 
 
-def list_videos(channel=DEFAULT_CHANNEL, n=20):
+def list_videos(channel=None, n=20):
     """列出這個頻道最近上傳的影片（含私人），每支 1 單位配額左右。"""
+    channel = channel or settings.default_channel()
     yt = _client(channel)
     ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
     up = ch["contentDetails"]["relatedPlaylists"]["uploads"]
@@ -322,8 +331,9 @@ def list_videos(channel=DEFAULT_CHANNEL, n=20):
             for v in r.get("items", [])]
 
 
-def delete(vid, channel=DEFAULT_CHANNEL, confirm=input, log=print):
+def delete(vid, channel=None, confirm=input, log=print):
     """刪除一支影片（不可復原）。一定先顯示標題、要使用者輸入影片 ID 才刪。"""
+    channel = channel or settings.default_channel()
     yt = _client(channel)
     it = _check_owner(yt, vid, channel)
     log(f"即將「永久刪除」：{it['snippet']['title']}（{vid}，{it['status']['privacyStatus']}）")

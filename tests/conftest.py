@@ -20,6 +20,8 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(stats, "DATA", str(d))
     monkeypatch.setattr(quota, "PATH", str(d / "quota.json"))
     monkeypatch.setattr(quota, "DATA", str(d))
+    from shorts_pilot.pipeline import argus
+    monkeypatch.setattr(argus, "FLAG", str(d / "openclaw_paused"))
     # 既有測試要能走「排程公開」流程；暫停公開的總開關在 test_public_hold.py 另外測
     from shorts_pilot import settings
     monkeypatch.setattr(settings, "public_allowed", lambda: True)

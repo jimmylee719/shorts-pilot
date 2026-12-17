@@ -47,7 +47,9 @@ def _channel_median(yt, channel_id, n=15):
     return statistics.median(views), subs
 
 
-def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel="test", log=print):
+def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel=None, log=print):
+    from .. import settings
+    channel = channel or settings.default_channel()
     yt = ytmod._client(channel)
     after = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
     r = yt.search().list(part="id", q=query, type="video", videoDuration="short", order="viewCount",

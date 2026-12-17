@@ -13,6 +13,7 @@ import threading
 
 from ..paths import DATA
 from . import quota
+from .. import settings
 
 PATH = os.path.join(DATA, "stats.json")
 AUTO_EVERY = 6 * 3600   # 引擎自動更新的間隔
@@ -57,7 +58,7 @@ def uploaded(items=None):
     for e in items:
         y = (e.get("platforms") or {}).get("youtube")
         if y and y.get("video_id"):
-            out.setdefault(y.get("channel") or "test", []).append(y["video_id"])
+            out.setdefault(y.get("channel") or settings.default_channel(), []).append(y["video_id"])
     return out
 
 

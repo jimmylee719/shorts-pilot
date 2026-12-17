@@ -15,10 +15,10 @@ def main(argv=None):
     a.add_argument("platform", choices=["youtube", "instagram", "telegram"])
     a.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
-    a.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
+    a.add_argument("--channel", default=None, help="頻道代號（不填＝預設頻道，見控制台「系統」分頁）")
     a.add_argument("--no-browser", action="store_true", help="不自動開瀏覽器，只印出登入網址（遠端操作時用）")
     y = sub.add_parser("youtube", help="YouTube：查綁定頻道、上傳、查狀態")
-    y.add_argument("--channel", default="test", help="頻道代號（預設 test＝測試頻道）")
+    y.add_argument("--channel", default=None, help="頻道代號（不填＝預設頻道，見控制台「系統」分頁）")
     ysub = y.add_subparsers(dest="ycmd", required=True)
     ysub.add_parser("channels", help="列出已綁定的頻道代號")
     ysub.add_parser("whoami", help="目前授權的是哪個頻道")
@@ -47,7 +47,7 @@ def main(argv=None):
     r.add_argument("--lang", default="en", help="語言，預設 en；中文用 zh-Hant")
     rv = sub.add_parser("review", help="週檢討：倍數（贏過頻道中位數幾倍）、留存曲線、依格式／畫風分組（只讀）")
     rv.add_argument("--days", type=int, default=7)
-    rv.add_argument("--channel", default="test")
+    rv.add_argument("--channel", default=None)
     sub.add_parser("bot", help="啟動 Telegram 窗口（在手機上交辦、收成品；只回應登記過的你）")
     pn = sub.add_parser("panel", help="本機控制台 http://127.0.0.1:8791（做片、素材庫、排程；也會帶起引擎）")
     pn.add_argument("--open", action="store_true", help="啟動後用瀏覽器打開")
@@ -65,7 +65,7 @@ def main(argv=None):
     ss.add_argument("--publish", choices=["off", "private", "scheduled"], default="off",
                     help="off＝只做片；private＝品管全過就私人上傳；scheduled＝再加排程公開")
     ss.add_argument("--at", help="scheduled 的公開時間 HH:MM（本地時間）")
-    ss.add_argument("--channel", default="test", help="上傳到哪個頻道代號，預設 test（測試頻道）")
+    ss.add_argument("--channel", default=None, help="上傳到哪個頻道代號，不填＝預設頻道")
     ss.add_argument("--on", action="store_true", help="設定完直接啟用")
     sp = scsub.add_parser("planner", help="每週自動選題：哪天幾點請 Claude 想幾個主題")
     sp.add_argument("--day", choices=["mon", "tue", "wed", "thu", "fri", "sat", "sun"])
@@ -95,6 +95,9 @@ def main(argv=None):
                         "blender＝用 AI 工作室的 Blender 把核准的 3D 模型做成動畫（resources/blender_models.yaml）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
+    if getattr(args, "channel", "") is None:  # 沒指定頻道＝預設頻道（控制台「系統」分頁可改）
+        from . import settings
+        args.channel = settings.default_channel()
 
     if args.cmd == "doctor":
         from .doctor import run

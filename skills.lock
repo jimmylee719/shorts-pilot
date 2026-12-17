@@ -1,6 +1,6 @@
 # shorts-pilot 用到的 Claude Code 技能（只記上游與 commit，不複製內容）
 # 格式：owner/repo  commit  repo內路徑  安裝名稱  授權
-# 每天 03:00 `shorts-pilot skills sync` 檢查上游新版（見 docs/設計方案.md 第 14-1 節）
+# 清單用途：記下開發時參考的技能來源與版本；目前沒有自動同步，要更新就手動改 commit 再重裝技能
 # 這台 Mac 的正本是 mac-claude-skill repo 的 skills.lock；這份是給開源使用者的同一組清單
 
 Jakeschincariol/youtube-agent-skill a2feb2104981a375ffd4f87ee04f4f5344ac43c6 skills/yt-plan yt-plan MIT
