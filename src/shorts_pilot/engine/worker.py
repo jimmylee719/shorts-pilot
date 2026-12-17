@@ -190,11 +190,15 @@ class Engine:
                 self.log("靈感：開始每天的爆紅排行更新")
 
     def _refresh_stats(self):
-        from ..analytics import stats
+        from ..analytics import comments, stats
         try:
             stats.refresh(log=lambda m: self.log("數據：" + m))
         except Exception as e:
             self.log(f"數據更新失敗：{type(e).__name__}: {e}")
+        try:  # 留言跟觀看數一起更新（有新留言才請 Claude 分類）
+            comments.refresh(log=lambda m: self.log("留言：" + m))
+        except Exception as e:
+            self.log(f"留言更新失敗：{type(e).__name__}: {e}")
 
     def weekly(self):
         """每週一次：先做週檢討（有綁頻道才做），再請 Claude 想主題——想主題時會讀到剛出爐的結論。"""

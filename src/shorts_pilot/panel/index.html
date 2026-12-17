@@ -278,6 +278,7 @@
   /* ---------- 系統 ---------- */
   .pubrow { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
   .pubrow select { width:auto; max-width:280px; }
+  h3.sub { font-size:13px; margin:14px 0 6px; color:var(--fog); font-weight:600; }
   .pubstate { flex:1; min-width:240px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center; }
   .pubstate .led { width:12px; height:12px; } .pubstate .mute { grid-column:2; font-size:13px; }
   ul.qcall.health li.warn > span, ul.qcall.health li.warn b { color:var(--warn); }
@@ -444,6 +445,16 @@
       <div style="overflow:auto"><table class="st" id="st-table"></table></div>
       <div class="hint">倍數＝這支的觀看數 ÷ 同頻道公開影片的觀看中位數。2× 以上代表贏過平常水準，同角度可以多做。</div>
     </div>
+    <div class="card"><h2>觀眾在說什麼<i class="tip" tabindex="0" data-tip="抓上傳過的片的熱門留言，Claude 分成問題、稱讚、建議、抱怨、垃圾。觀眾在問的主題可以一鍵加進主題清單，每週選題也會參考；觀眾反映的做片問題會變成做片規則的次要參考。不會自動回覆留言，也不存留言者的名字。"></i><small id="cm-when"></small></h2>
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
+        <button class="btn sm" id="cm-refresh" style="flex:0 0 auto">更新留言</button>
+        <span class="hint" style="margin:0" id="cm-counts">每 6 小時跟觀看數一起更新；每支片 1 單位配額。</span>
+      </div>
+      <div class="msg" id="cm-out"></div>
+      <div id="cm-ideas"></div>
+      <div id="cm-feedback"></div>
+      <div id="cm-list"></div>
+    </div>
     <div class="card"><h2>週檢討<i class="tip" tabindex="0" data-tip="Claude 看這週的數據，告訴你哪種開頭、格式、畫風表現好，下週選題會參考。"></i><small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
       <div class="row" style="gap:10px;align-items:center">
         <select id="rv-pick" style="flex:0 0 180px"></select>
@@ -525,8 +536,8 @@
       <div class="msg" id="ar-out"></div>
     </div>
     <div class="card"><h2>素材空間<i class="tip" tabindex="0" data-tip="每支片剪接時會留下中間檔（約 100–200 MB），重做也會留下舊版片段。這些重做時都會重新產生，可以清掉。成品、封面、文案、圖、配音、配樂、AI 片段都不會動。清掉的東西會先放進垃圾桶。"></i></h2>
-      <div class="pubrow"><div id="st-state" class="pubstate"></div><button class="btn" id="st-clean">清理中間檔</button></div>
-      <div class="msg" id="st-out"></div>
+      <div class="pubrow"><div id="sp-state" class="pubstate"></div><button class="btn" id="sp-clean">清理中間檔</button></div>
+      <div class="msg" id="sp-out"></div>
     </div>
     <div class="card"><h2>健康檢查<i class="tip" tabindex="0" data-tip="檢查 AI 工作室、模型、ffmpeg、字型、YouTube 授權、Telegram、引擎、可用空間等。只讀，不會改任何東西。"></i><span class="pill" id="health-sum"></span>
       <button class="btn sm" id="health-run" style="margin-left:auto">重新檢查</button></h2>
@@ -817,6 +828,7 @@ async function loadStats(review) {
     const list = d.rows.map(r => LIB.find(e => e.id === r.id)).filter(Boolean);
     const i = list.findIndex(e => e.id === d.rows[+tr.dataset.i].id); if (i >= 0) openViewer(list, i);
   });
+  loadComments();
   const rv = d.review;
   $("#rv-pick").innerHTML = rv.all.length ? rv.all.map(n => `<option ${n === rv.name ? "selected" : ""}>${esc(n)}</option>`).join("") : `<option>還沒有週檢討</option>`;
   $("#rv-text").innerHTML = rv.text ? md(rv.text) : `<div class="empty">還沒有週檢討。按「產生這週的週檢討」，或等每週選題時自動產生。</div>`;
@@ -1165,6 +1177,42 @@ async function loadHealth() {
 }
 $("#health-run").onclick = loadHealth;
 
+// ---------- 數據：觀眾留言 ----------
+async function loadComments() {
+  const d = await get("/api/comments");
+  $("#cm-when").textContent = d.fetched_at ? `更新於 ${ago(d.fetched_at)}` : "還沒抓過留言";
+  const counts = Object.entries(d.counts || {});
+  $("#cm-counts").textContent = d.comments.length
+    ? `${d.videos} 支片、${d.comments.length} 則留言：` + counts.map(([k, v]) => `${k} ${v}`).join("、")
+    : (d.fetched_at ? `${d.videos} 支片都還沒有留言（私人影片沒有觀眾，公開後才會有；私人影片不花配額）。` : "每 6 小時跟觀看數一起更新；每支片 1 單位配額。");
+  $("#cm-refresh").disabled = d.running;
+  if (d.running) say($("#cm-out"), "留言更新中…", "");
+  else if (d.classify_error) say($("#cm-out"), "留言抓到了，但 Claude 分類失敗：" + d.classify_error, "bad");
+  else if (Object.keys(d.errors || {}).length) say($("#cm-out"), "有頻道抓不到：" + Object.entries(d.errors).map(([k, v]) => `${k}（${v}）`).join("；"), "bad");
+  else if (d.msg) say($("#cm-out"), d.msg.text, d.msg.ok ? "ok" : "bad");
+  $("#cm-ideas").innerHTML = d.topic_ideas.length ? `<h3 class="sub">觀眾想看的主題</h3><ul class="qcall">` +
+    d.topic_ideas.map((t, i) => `<li><span>?</span><div><b>${esc(t.topic)}</b><small>${esc(t.why_zh)}（${t.from_ids.length} 則留言）</small></div>
+      <button class="btn sm" data-idea="${i}" style="margin-left:auto">加進主題清單</button></li>`).join("") + `</ul>` : "";
+  $$("#cm-ideas [data-idea]").forEach(b => b.onclick = async () => {
+    const r = await post("/api/comments", {action: "add_topic", topic: d.topic_ideas[+b.dataset.idea].topic});
+    say($("#cm-out"), r.msg || r.error, r.ok ? "ok" : "bad"); if (r.ok) b.disabled = true;
+  });
+  $("#cm-feedback").innerHTML = d.feedback.length ? `<h3 class="sub">觀眾反映的做片問題（整理做片規則時會參考，你的評分優先）</h3><ul class="qcall">` +
+    d.feedback.map(f => `<li class="warn"><span>!</span><div><b>${esc(f.zh)}</b><small>${f.count} 則留言</small></div></li>`).join("") + `</ul>` : "";
+  const shown = d.comments.filter(c => c.type !== "spam").slice(0, 30);
+  $("#cm-list").innerHTML = shown.length ? `<h3 class="sub">熱門留言</h3><ul class="qcall">` + shown.map(c =>
+    `<li><span>${esc(c.type_zh.slice(0, 1))}</span><div><b>${esc(c.zh || c.text)}</b><small>${esc(c.text)}<br>${esc(c.video_title || "")}・${num(c.likes)} 讚</small></div></li>`).join("") + `</ul>` : "";
+}
+$("#cm-refresh").onclick = async () => {
+  const r = await post("/api/comments", {action: "refresh"});
+  say($("#cm-out"), r.msg || r.error, r.ok ? "" : "bad");
+  if (r.ok) {
+    $("#cm-refresh").disabled = true;
+    const poll = () => get("/api/comments").then(d => d.running ? setTimeout(poll, 4000) : loadComments());
+    setTimeout(poll, 4000);
+  }
+};
+
 // ---------- 系統：預設頻道、暫停 Argus、素材空間 ----------
 const MB = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB";
 let SYS = null;
@@ -1185,8 +1233,8 @@ async function loadSys() {
   $("#ar-toggle").textContent = a.enabled ? "關閉" : "打開"; $("#ar-toggle").disabled = !a.available;
   $("#ar-toggle").className = "btn " + (a.enabled ? "" : "go");
   const st = d.storage;
-  $("#st-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支超過 ${st.days} 天的片有 ${MB(st.cleanable)} 中間檔可以清。` : `沒有超過 ${st.days} 天、可以清的中間檔。`}</span>`;
-  $("#st-clean").disabled = !st.cleanable;
+  $("#sp-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支超過 ${st.days} 天的片有 ${MB(st.cleanable)} 中間檔可以清。` : `沒有超過 ${st.days} 天、可以清的中間檔。`}</span>`;
+  $("#sp-clean").disabled = !st.cleanable;
 }
 $("#ch-default").onchange = async () => {
   const r = await post("/api/settings", {action: "default_channel", channel: $("#ch-default").value});
@@ -1198,12 +1246,12 @@ $("#ar-toggle").onclick = async () => {
   const r = await post("/api/settings", {action: "argus", on});
   say($("#ar-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
 };
-$("#st-clean").onclick = async () => {
+$("#sp-clean").onclick = async () => {
   const st = SYS.storage;
   if (!confirm(`把 ${st.episodes} 支片（超過 ${st.days} 天）的中間檔和重做舊版移到垃圾桶，約 ${MB(st.cleanable)}。\n成品、封面、文案、圖、配音、配樂、AI 片段都不會動；清空垃圾桶前都救得回來。要清嗎？`)) return;
-  $("#st-clean").disabled = true;
+  $("#sp-clean").disabled = true;
   const r = await post("/api/settings", {action: "clean", days: st.days});
-  say($("#st-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
+  say($("#sp-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
 };
 
 // ---------- 首次使用導覽 ----------

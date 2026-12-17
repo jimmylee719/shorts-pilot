@@ -1,6 +1,6 @@
 """每週選題：請 Claude 依頻道定位想出新主題，避開做過的和清單裡已經有的，加進主題清單。
 
-- 依據：config/niche.yaml（定位、觀眾、主題支柱）、最近做過的片、主題清單、最新一份週檢討的結論。
+- 依據：config/niche.yaml（定位、觀眾、主題支柱）、最近做過的片、主題清單、最新一份週檢討的結論、觀眾留言裡在問的主題。
 - 不花 YouTube 配額（不做爆紅調查；要調查請自己跑 shorts-pilot research）。
 - 跟做過的或清單裡的主題太像（字面相似度 ≥ 0.75）就不加。
 """
@@ -42,7 +42,7 @@ def _review_summary(max_chars=1500):
     return (m.group(1) if m else "").strip()[:max_chars]
 
 
-def prompt(count, prof, done, queued, review):
+def prompt(count, prof, done, queued, review, viewers=""):
     pillars = "\n".join(f"- {p['id']}: {p['name']}" for p in prof.get("pillars", []))
     return f"""You plan topics for a YouTube Shorts channel.
 
@@ -60,6 +60,9 @@ Already waiting in the topic list (do NOT repeat):
 What last week's review concluded (use it to lean toward what worked; may be empty):
 {review or '(no review yet)'}
 
+What viewers asked for in comments (prefer these when they fit the channel; may be empty):
+{viewers or '(no viewer requests yet)'}
+
 Give {count} new topics. Rules:
 - Each topic is one specific question or claim a curious owner would search, written in English, e.g. "Why cats knead soft blankets".
 - Concrete and answerable in 30–45 seconds with real, checkable science or vet consensus. No medical diagnosis or treatment advice.
@@ -76,7 +79,8 @@ def plan(count=7, log=print, ask=None):
     prof = variety.profile()
     done = _done_topics()
     queued = [t["topic"] for t in schedule.topics()]
-    out = ask(prompt(count, prof, done, queued, _review_summary()), load_schema("topic_plan.v1.json"),
+    from ..analytics import comments
+    out = ask(prompt(count, prof, done, queued, _review_summary(), comments.planner_hint()), load_schema("topic_plan.v1.json"),
               retries=1, timeout=300, model="sonnet", purpose="topic-plan")
     added = []
     for item in out["topics"]:

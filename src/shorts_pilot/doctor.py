@@ -130,6 +130,10 @@ def run():
         a = ystats.age()
         _check(f"觀看數據{'一小時內' if a < 3600 else f' {int(a // 3600)} 小時前'}更新過（引擎每 6 小時自動更新）" if a is not None else
                "觀看數據還沒抓過（選用）→ 控制台「數據」分頁按「更新數據」，或 Telegram 傳 /stats", True)
+        from .analytics import comments as ycm
+        cm = ycm.view()
+        _check(f"觀眾留言 {len(cm['comments'])} 則（{cm['videos']} 支片，引擎每 6 小時跟觀看數一起更新）" if cm["fetched_at"] else
+               "觀眾留言還沒抓過（選用）→ 控制台「數據」分頁按「更新留言」", True)
     except Exception as e:  # 選用項目出錯不影響其他檢查
         _check(f"排程狀態讀不到：{e}", True)
     try:  # 選用：可用空間（每支片的素材、AI 動態片段、舊版都很佔空間）

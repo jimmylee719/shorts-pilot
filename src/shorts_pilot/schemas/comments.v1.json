@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "觀眾留言分類與從留言來的點子",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["items", "topic_ideas", "feedback"],
+  "properties": {
+    "items": {
+      "type": "array", "maxItems": 300,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "type", "zh"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1, "maxLength": 80},
+          "type": {"type": "string", "enum": ["question", "praise", "suggestion", "complaint", "spam", "other"]},
+          "zh": {"type": "string", "minLength": 1, "maxLength": 80}
+        }
+      }
+    },
+    "topic_ideas": {
+      "type": "array", "maxItems": 8,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["topic", "why_zh", "from_ids"],
+        "properties": {
+          "topic": {"type": "string", "minLength": 5, "maxLength": 120},
+          "why_zh": {"type": "string", "minLength": 4, "maxLength": 120},
+          "from_ids": {"type": "array", "minItems": 1, "maxItems": 10, "items": {"type": "string", "maxLength": 80}}
+        }
+      }
+    },
+    "feedback": {
+      "type": "array", "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["en", "zh", "applies", "count"],
+        "properties": {
+          "en": {"type": "string", "minLength": 10, "maxLength": 200},
+          "zh": {"type": "string", "minLength": 4, "maxLength": 100},
+          "applies": {"type": "string", "enum": ["script", "visual", "motion", "blender"]},
+          "count": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

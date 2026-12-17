@@ -222,6 +222,28 @@ def _run_review(channel, days):
         _review["running"] = False
 
 
+def comments_action(body):
+    """數據分頁的「觀眾在說什麼」：更新留言、把觀眾想看的主題加進主題清單（只接受 Claude 整理出來的那幾個）。"""
+    from ..analytics import comments
+    act = body.get("action")
+    if act == "refresh":
+        if not _channels():
+            return {"error": "還沒綁定 YouTube 頻道"}
+        if not comments.refresh_bg(log=lambda m: log("留言：" + m)):
+            return {"error": "已經在更新留言了"}
+        return {"ok": True, "msg": "開始抓留言，有新留言會請 Claude 分類（約 1 分鐘）"}
+    if act == "add_topic":
+        t = str(body.get("topic") or "").strip()
+        if t not in [i["topic"] for i in comments.view()["topic_ideas"]]:
+            return {"error": "這不是觀眾留言整理出來的主題"}
+        try:
+            n = schedule.add_topic(t, source="comments")
+        except ValueError as e:
+            return {"error": str(e)}
+        return {"ok": True, "msg": f"已加進主題清單（第 {n} 個）"}
+    return {"error": "不認得的動作"}
+
+
 def system_view():
     """系統分頁：預設頻道、做片時暫停 Argus、素材空間。"""
     from ..pipeline import argus
@@ -528,6 +550,9 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/check":
                 v = check.view(q.get("id", ""))
                 return self.send(200, v) if v else self.send(404, {"error": "找不到這支片"})
+            if u.path == "/api/comments":
+                from ..analytics import comments
+                return self.send(200, comments.view())
             if u.path == "/api/lessons":
                 from ..pipeline import lessons
                 return self.send(200, {**lessons.load(), "running": lessons.RUN["running"], "msg": lessons.RUN["msg"]})
@@ -633,6 +658,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = check.action(body)
             elif u.path == "/api/settings":
                 r = settings_action(body)
+            elif u.path == "/api/comments":
+                r = comments_action(body)
             elif u.path == "/api/lessons":
                 from ..pipeline import lessons
                 if body.get("action") == "dismiss":
