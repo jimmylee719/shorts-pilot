@@ -37,3 +37,25 @@ def test_preview_newest_image(tmp_path, monkeypatch):
     assert progress.preview(j) is None
     (ep / "素材" / "img" / "b00.png").write_bytes(b"x" * 4096)
     assert progress.preview(j).endswith("b00.png")
+
+
+def test_inspire_lang_filter_and_pool():
+    from shorts_pilot.research import inspire
+    assert inspire._lang_ok("Why Do Cats Wiggle?", "en")
+    assert not inspire._lang_ok("বিড়াল কেন পায়ে গা ঘষে? Cat", "en")
+    assert inspire._lang_ok("貓咪為什麼", "zh-Hant")
+    d = {"ranks": [{"query": "a", "videos": [{"id": "x", "multiple": 2, "views": 5}, {"id": "y", "multiple": 9, "views": 1}]},
+                   {"query": "b", "videos": [{"id": "x", "multiple": 2, "views": 5}]}]}
+    assert [v["id"] for v in inspire._pool(d)] == ["y", "x"]
+
+
+def test_inspire_ideas_drop_similar(monkeypatch):
+    from shorts_pilot.engine import planner
+    from shorts_pilot.research import inspire
+    monkeypatch.setattr(planner, "_done_topics", lambda: ["Why cats knead soft blankets"])
+    d = {"ranks": [{"query": "a", "videos": [{"id": "x", "multiple": 3, "views": 9, "title": "T", "url": "u", "thumb": "t"}]}]}
+    fake = lambda *a, **k: {"ideas": [
+        {"topic": "Why cats knead soft blankets!", "pillar": "behavior", "angle": "aaaa", "why": "很紅很紅", "inspired_by": [1]},
+        {"topic": "Why cats stare at walls at night", "pillar": "behavior", "angle": "bbbb", "why": "很紅很紅", "inspired_by": [1, 7]}]}
+    out = inspire.ideas(d, ask=fake, log=lambda m: None)
+    assert [i["topic"] for i in out] == ["Why cats stare at walls at night"] and len(out[0]["refs"]) == 1

@@ -17,6 +17,7 @@
     background:radial-gradient(900px 520px at 22% -8%, rgba(125,107,255,.16), transparent 65%),
                radial-gradient(700px 480px at 100% 0%, rgba(240,98,142,.09), transparent 60%), var(--ink); }
   a { color:var(--tally); }
+  html, body { overflow-x:clip; }  /* 藏起來的說明泡泡不要撐出橫向捲軸 */
   :focus-visible { outline:2px solid var(--tally); outline-offset:2px; }
   header { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px); background:rgba(22,26,44,.86); border-bottom:1px solid var(--rail);
     padding:10px 24px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; }
@@ -214,6 +215,41 @@
     .status { flex-basis:100%; } nav { padding:10px 14px 0; } nav button { flex:none; }
     .deck { padding:18px 16px 14px; border-radius:20px; } #core { width:150px; height:150px; }
   }
+  /* ---------- 靈感 ---------- */
+  .insp-top { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
+  h2.big { margin:0; font:600 26px/1.2 "Avenir Next", "PingFang TC", sans-serif; }
+  .ideas { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+  .idea { border:1px solid var(--rail); border-radius:16px; padding:16px; background:var(--ink); display:flex; flex-direction:column; gap:8px; }
+  .idea .q { font:600 17px/1.35 "Avenir Next", sans-serif; }
+  .idea .angle { color:var(--fog); font-size:13px; }
+  .idea .why { font-size:13.5px; border-left:3px solid var(--tally); padding-left:10px; }
+  .idea .refs { display:flex; gap:6px; }
+  .idea .refs a { position:relative; width:46px; height:64px; border-radius:8px; overflow:hidden; border:1px solid var(--rail2); flex:none; }
+  .idea .refs img { width:100%; height:100%; object-fit:cover; }
+  .idea .refs b { position:absolute; left:2px; bottom:2px; font:600 10px var(--num); background:rgba(10,12,22,.85); border-radius:4px; padding:0 3px; color:var(--tally); }
+  .idea .acts { display:flex; gap:8px; margin-top:auto; padding-top:4px; }
+  .idea .acts .btn { flex:1; }
+  .btn.go { background:var(--tally); color:#241a06; border-color:var(--tally); font-weight:600; }
+  .btn.go:hover { background:#ffc46d; }
+  ol.rank { list-style:none; margin:12px 0 0; padding:0; counter-reset:r; }
+  ol.rank li { counter-increment:r; display:grid; grid-template-columns:26px 56px minmax(0, 1fr) auto; gap:10px; align-items:center;
+    padding:9px 0; border-bottom:1px solid var(--rail); }
+  ol.rank li::before { content:counter(r); font:600 15px var(--num); color:var(--fog); text-align:right; }
+  ol.rank li:nth-child(-n+3)::before { color:var(--tally); }
+  ol.rank img { width:56px; height:76px; object-fit:cover; border-radius:8px; display:block; }
+  ol.rank .t a { color:var(--paper); text-decoration:none; font-weight:500; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  ol.rank .t a:hover { color:var(--tally); }
+  ol.rank .t small { color:var(--fog); font-size:12px; display:block; margin-top:2px; }
+  ol.rank .m { text-align:right; min-width:86px; }
+  ol.rank .m b { font:600 17px var(--num); color:var(--tally); display:block; font-variant-numeric:tabular-nums; }
+  ol.rank .m i { display:block; height:4px; border-radius:2px; background:linear-gradient(90deg, var(--iris), var(--tally)); margin:4px 0 2px auto; }
+  ol.rank .m small { color:var(--fog); font-size:11.5px; }
+  .trend { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
+  .trend a { position:relative; display:block; aspect-ratio:9/14; border-radius:12px; overflow:hidden; border:1px solid var(--rail); color:var(--paper); text-decoration:none; }
+  .trend a:hover { border-color:var(--tally); }
+  .trend img { width:100%; height:100%; object-fit:cover; }
+  .trend span { position:absolute; inset:auto 0 0 0; padding:20px 8px 7px; font-size:11.5px; line-height:1.35; background:linear-gradient(transparent, rgba(10,12,22,.92)); }
+  .trend span b { display:block; font:600 12px var(--num); color:var(--tally); }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -224,6 +260,7 @@
 </header>
 <nav id="tabs">
   <button data-t="home" class="on">控制室<small>AI 現在在做什麼</small></button>
+  <button data-t="insp">靈感<small>現在什麼片在紅</small></button>
   <button data-t="make">做片<small>交辦一支新影片</small></button>
   <button data-t="lib">素材庫<small>看做好的影片</small></button>
   <button data-t="stats">數據<small>觀看數和週檢討</small></button>
@@ -255,6 +292,27 @@
       <div class="card"><h2>排隊中<i class="tip" tabindex="0" data-tip="16GB 的 Mac 一次只能做一支，其他的在這裡等。按「取消」可以拿掉還沒開始的。"></i></h2>
         <div id="queue"></div><div id="now" hidden></div></div>
       <div class="card"><h2>最近的作品<small><a href="#" data-go="lib">看全部</a></small></h2><div class="lib mini" id="recent-lib"></div></div>
+    </div>
+  </section>
+
+  <!-- 靈感 -->
+  <section class="tab" id="t-insp">
+    <div class="insp-top">
+      <div><h2 class="big">現在什麼在紅</h2><div class="mute" id="i-when">還沒抓過</div></div>
+      <div class="row" style="flex:0 1 auto;gap:8px"><button class="btn" id="i-refresh" style="flex:0">現在更新</button><i class="tip" tabindex="0" data-tip="去 YouTube 抓最新的爆紅排行和熱門片，再請 Claude 想靈感。只讀，不會改任何影片；每天早上 6 點後也會自動抓一次。"></i></div>
+    </div>
+    <div class="msg" id="i-out"></div>
+    <div class="card"><h2>Claude 的靈感<i class="tip" tabindex="0" data-tip="Claude 看完下面的爆紅片，學它們為什麼紅（大家關心的問題、意外的點），想出我們頻道能做的新主題。不會抄標題。"></i><small>學爆紅片的角度，不抄</small></h2>
+      <div class="ideas" id="i-ideas"></div></div>
+    <div class="grid2">
+      <div class="card"><h2>爆紅排行<i class="tip" tabindex="0" data-tip="同主題的 Shorts 依「倍數」排：這支的觀看數是它自己頻道平常的幾倍。倍數高代表是題目本身紅，不是因為頻道大。"></i></h2>
+        <div class="seg" id="i-qs"></div>
+        <div class="chat" style="margin-top:10px"><input type="text" id="i-q" placeholder="自己查一個關鍵字，例如 cat zoomies"><button class="btn" id="i-qgo">查</button></div>
+        <div class="hint" id="i-cost"></div>
+        <ol class="rank" id="i-rank"></ol>
+      </div>
+      <div class="card"><h2>寵物類熱門<i class="tip" tabindex="0" data-tip="YouTube「寵物與動物」分類現在的熱門短片（美國），看大家最近在看什麼。"></i></h2>
+        <div class="trend" id="i-trend"></div></div>
     </div>
   </section>
 
@@ -434,7 +492,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") loadLib(); if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs();
+  if (t === "lib") loadLib(); if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp();
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -865,12 +923,67 @@ function renderDeck(s) {
   frame(); if (still) setInterval(frame, 3000);
 })();
 
+
+// ---------- 靈感 ----------
+let INSP = null, IQ = 0;
+const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
+function since(iso) { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? "今天" : d < 30 ? `${Math.floor(d)} 天前` : d < 365 ? `${Math.floor(d / 30)} 個月前` : `${Math.floor(d / 365)} 年前`; }
+async function loadInsp() {
+  const d = INSP = await get("/api/inspire");
+  $("#i-when").textContent = d.fetched_at ? `更新於 ${ago(d.fetched_at)}（${d.region === "US" ? "美國" : d.region}、最近 ${d.days} 天）` : "還沒抓過，按「現在更新」";
+  $("#i-refresh").disabled = d.running || !d.channels.length;
+  $("#i-refresh").textContent = d.running ? "抓取中…" : "現在更新";
+  $("#i-cost").textContent = `每次更新大約用 ${d.cost} 單位配額（今天還剩 ${num(d.quota_left)}，一支上傳約 2,050）；查一個關鍵字約 150。`;
+  if (d.running) say($("#i-out"), "正在抓爆紅排行，再請 Claude 想靈感，大約 1–2 分鐘…", "mute");
+  else if (d.msg) say($("#i-out"), d.msg.text, d.msg.ok ? "ok" : "bad");
+  if (d.running) setTimeout(() => { if ($("#t-insp").classList.contains("on")) loadInsp(); }, 4000);
+  $("#i-ideas").innerHTML = (d.ideas || []).map((it, k) => `<div class="idea">
+      <div class="q">${esc(it.topic)}</div><div class="angle">${esc(it.angle)}</div><div class="why">${esc(it.why)}</div>
+      <div class="refs">${it.refs.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" title="${esc(r.title)}"><img src="${esc(r.thumb)}" alt="" loading="lazy">${r.multiple ? `<b>${r.multiple}×</b>` : ""}</a>`).join("")}</div>
+      <div class="acts"><button class="btn go" data-idea-make="${k}">做這支</button><button class="btn" data-idea-topic="${k}">加進主題清單</button></div></div>`).join("")
+    || `<div class="empty">${d.ideas_error ? "Claude 這次沒想成：" + esc(d.ideas_error) : "更新一次就會有 Claude 的靈感。"}</div>`;
+  $$("[data-idea-make]").forEach(b => b.onclick = () => {
+    show("make"); $("#m-topic").value = d.ideas[+b.dataset.ideaMake].topic; $("#m-topic").focus();
+    say($("#m-out"), "主題已經填好，選好畫面做法再按「開始做片」。", "ok");
+  });
+  $$("[data-idea-topic]").forEach(b => b.onclick = async () => {
+    const r = await post("/api/inspire", {action: "topic", topic: d.ideas[+b.dataset.ideaTopic].topic});
+    b.textContent = r.ok ? "已加入" : "沒加進去"; b.disabled = !!r.ok; if (!r.ok) say($("#i-out"), r.error, "bad");
+  });
+  const ranks = d.ranks || [];
+  IQ = Math.min(IQ, Math.max(ranks.length - 1, 0));
+  $("#i-qs").innerHTML = ranks.map((r, k) => `<label><input type="radio" name="iq" value="${k}" ${k === IQ ? "checked" : ""}> ${esc(r.query)}</label>`).join("");
+  $$("[name=iq]").forEach(x => x.onchange = () => { IQ = +x.value; renderRank(); });
+  renderRank();
+  $("#i-trend").innerHTML = (d.trending || []).slice(0, 24).map(v => `<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" title="${esc(v.title)}">
+      <img src="${esc(v.thumb)}" alt="" loading="lazy"><span><b>${big(v.views)} 次</b>${esc(v.title.slice(0, 60))}</span></a>`).join("")
+    || `<div class="empty">更新後會出現</div>`;
+}
+function renderRank() {
+  const r = (INSP.ranks || [])[IQ];
+  const vids = r ? r.videos : [], top = Math.max(1, ...vids.map(v => v.multiple || 0));
+  $("#i-rank").innerHTML = vids.map(v => `<li><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(v.thumb)}" alt="" loading="lazy"></a>
+      <div class="t"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(v.title)}</a>
+        <small>${esc(v.channel)} · ${big(v.views)} 次觀看 · ${since(v.published_at)}</small></div>
+      <div class="m"><b>${v.multiple != null ? v.multiple + "×" : "—"}</b><i style="width:${v.multiple ? Math.max(8, Math.log10(v.multiple + 1) / Math.log10(top + 1) * 86) : 0}px"></i><small>平常的倍數</small></div></li>`).join("")
+    || `<div class="empty">還沒有排行，按右上角「現在更新」。</div>`;
+}
+$("#i-refresh").onclick = async () => {
+  const r = await post("/api/inspire", {action: "refresh"});
+  say($("#i-out"), r.msg || r.error, r.ok ? "mute" : "bad"); loadInsp();
+};
+async function searchQ() {
+  const q = $("#i-q").value.trim(); if (!q) return;
+  const r = await post("/api/inspire", {action: "refresh", query: q});
+  say($("#i-out"), r.msg || r.error, r.ok ? "mute" : "bad"); if (r.ok) { $("#i-q").value = ""; IQ = 0; } loadInsp();
+}
+$("#i-qgo").onclick = searchQ; $("#i-q").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) searchQ(); };
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
 tick(); setInterval(tick, 3000); loadLib(); loadSched();
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "make", "lib", "stats", "sched", "logs"].includes(t)) show(t); });
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "insp", "make", "lib", "stats", "sched", "logs"].includes(t)) show(t); });
 const start = (location.hash || "#home").slice(1);
-show(["home", "make", "lib", "stats", "sched", "logs"].includes(start) ? start : "home");
+show(["home", "insp", "make", "lib", "stats", "sched", "logs"].includes(start) ? start : "home");
 </script>
 </body>
 </html>

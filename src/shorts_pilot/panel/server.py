@@ -221,6 +221,39 @@ def _run_review(channel, days):
         _review["running"] = False
 
 
+def inspire_view():
+    from ..research import inspire
+    d, cfg = inspire.load(), inspire.settings()
+    return {**d, "settings": cfg, "running": inspire.RUN["running"], "msg": inspire.RUN["msg"],
+            "cost": inspire.estimate(len(cfg["queries"])), "quota_left": quota.remaining(), "channels": _channels()}
+
+
+def inspire_action(body):
+    from ..research import inspire
+    act = body.get("action")
+    if act == "refresh":
+        chans = _channels()
+        if not chans:
+            return {"error": "還沒綁定 YouTube 頻道，抓不到排行"}
+        q = body.get("query")
+        queries = None
+        if q is not None:
+            q = str(q).strip()
+            if not 2 <= len(q) <= 60:
+                return {"error": "關鍵字要 2–60 個字"}
+            queries = [q]
+        if not inspire.run_bg(chans[0], queries, log=lambda m: log("靈感：" + m)):
+            return {"error": "已經在抓了，等一下"}
+        return {"ok": True, "msg": "開始抓了，大約 1–2 分鐘（會花一點 YouTube 配額，只讀，不會改任何影片）"}
+    if act == "topic":
+        try:
+            n = schedule.add_topic(str(body.get("topic") or "").strip(), source="inspire")
+        except ValueError as e:
+            return {"error": str(e)}
+        return {"ok": True, "msg": f"已加進主題清單（第 {n} 個）"}
+    return {"error": "不認得的動作"}
+
+
 def insights_action(body):
     act = body.get("action")
     if act == "refresh":
@@ -434,6 +467,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, e) if e else self.send(404, {"error": "找不到這支片"})
             if u.path == "/api/schedule":
                 return self.send(200, schedule_view())
+            if u.path == "/api/inspire":
+                return self.send(200, inspire_view())
+            if u.path == "/api/thumb":
+                from ..research import inspire
+                p = inspire.thumb(q.get("id", ""))
+                return self.send_file(p) if p else self.send(404, {"error": "沒有這張縮圖"})
             if u.path == "/api/insights":
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
@@ -526,6 +565,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = confirm(body.get("key", ""))
             elif u.path == "/api/schedule":
                 r = schedule_action(body)
+            elif u.path == "/api/inspire":
+                r = inspire_action(body)
             elif u.path == "/api/insights":
                 r = insights_action(body)
             elif u.path == "/api/reveal":

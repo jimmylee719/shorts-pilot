@@ -56,3 +56,12 @@ similarity:
   text_block: 0.6
   text_warn: 0.4
   title_block: 0.85
+
+# 靈感分頁：每天自動抓同主題爆紅 Shorts 排行（官方 API，每個關鍵字約 150 單位配額，最多 4 個）
+inspire:
+  queries: ["cat facts", "why do cats", "cat behavior explained"]
+  region: US        # 排行和熱門看哪個地區
+  lang: en          # 英文頻道只留英文標題的片
+  days: 90          # 只看最近幾天發的
+  auto: true        # false＝不自動抓，只在按「現在更新」時抓
+  hour: 6           # 每天幾點之後自動抓

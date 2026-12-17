@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "靈感：Claude 看完爆紅排行後提出的主題",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ideas"],
+  "properties": {
+    "ideas": {
+      "type": "array", "minItems": 1, "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["topic", "pillar", "angle", "why", "inspired_by"],
+        "properties": {
+          "topic": {"type": "string", "minLength": 8, "maxLength": 120},
+          "pillar": {"type": "string", "minLength": 2, "maxLength": 40},
+          "angle": {"type": "string", "minLength": 4, "maxLength": 240},
+          "why": {"type": "string", "minLength": 4, "maxLength": 200},
+          "inspired_by": {"type": "array", "maxItems": 3, "items": {"type": "integer", "minimum": 1, "maximum": 60}}
+        }
+      }
+    }
+  }
+}

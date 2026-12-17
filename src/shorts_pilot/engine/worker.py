@@ -132,6 +132,7 @@ class Engine:
         if schedule.planner_due(now):
             threading.Thread(target=self.weekly, daemon=True).start()
         self.check_stats()
+        self.check_inspire(now)
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
                 topic = schedule.pop_topic()
@@ -162,6 +163,20 @@ class Engine:
         from ..analytics import stats
         if stats.due():
             threading.Thread(target=self._refresh_stats, daemon=True).start()
+
+    def check_inspire(self, now=None):
+        """每天一次（預設早上 6 點後）在背景抓爆紅排行和靈感；有綁頻道、niche.yaml 沒關掉 inspire.auto 才做。"""
+        if not self.auto_stats or time.time() < getattr(self, "_next_inspire", 0):
+            return
+        self._next_inspire = time.time() + 900
+        from .. import settings
+        from ..research import inspire
+        chans = list(settings.load().get("youtube", {}).get("channels", {}))
+        cfg = inspire.settings()
+        now = now or dt.datetime.now()
+        if chans and cfg["auto"] and now.hour >= cfg["hour"] and inspire.due():
+            if inspire.run_bg(chans[0], log=lambda m: self.log("靈感：" + m)):
+                self.log("靈感：開始每天的爆紅排行更新")
 
     def _refresh_stats(self):
         from ..analytics import stats
