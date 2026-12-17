@@ -63,7 +63,7 @@ topic
 
 ## Ways to use it
 
-- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): make, library, stats and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm.
+- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): a control room with an animated AI core, a live view of the newest generated frame and a seven-station production line showing which step the current video is on; make, library, stats and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm. Every control has a ? with a one-line explanation.
 - **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
 - **Command line:** `shorts-pilot make | youtube upload | review | research | topics | schedule | panel | bot | doctor`.
 

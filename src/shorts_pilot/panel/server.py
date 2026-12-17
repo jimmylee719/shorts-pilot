@@ -25,7 +25,7 @@ from ..analytics import stats as ystats
 from ..engine import jobs, schedule
 from ..engine.worker import Engine
 from ..paths import DATA, SOCIAL_HOME
-from . import library
+from . import library, progress
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
@@ -105,6 +105,11 @@ def job_view(j):
     if j["state"] == "running":
         v["tail"] = (_tail(j.get("log")) or [""])[0][-200:]
         v["minutes"] = round((dt.datetime.now() - dt.datetime.fromisoformat(j["started"])).total_seconds() / 60)
+        if j.get("kind") == "make":
+            v["progress"] = progress.state(j)
+            pv = progress.preview(j)
+            v["preview"] = {"kind": "video" if pv.endswith(".mp4") else "image",
+                            "v": int(os.path.getmtime(pv))} if pv else None
     return v
 
 
@@ -440,6 +445,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, {"lines": _tail(j.get("log"), int(q.get("n", 200)))})
             if u.path.startswith("/media/"):
                 return self.media(unquote(u.path[len("/media/"):]))
+            if u.path == "/api/preview":  # 執行中那支片最新的畫面（路徑由伺服器自己找，不吃網址給的路徑）
+                j = jobs.get(q.get("id", "")) if re.fullmatch(r"[0-9A-Za-z-]{1,60}", q.get("id", "")) else None
+                p = progress.preview(j) if j and j.get("state") == "running" else None
+                return self.send_file(p) if p else self.send(404, {"error": "還沒有畫面"})
             return self.send(404, {"error": "沒有這個網址"})
         except Exception as e:
             log(f"GET {u.path} 出錯：{type(e).__name__}: {e}")
@@ -449,6 +458,9 @@ class Handler(BaseHTTPRequestHandler):
         p = library.safe_path(rel)
         if not p or not os.path.isfile(p):
             return self.send(404, {"error": "找不到檔案"})
+        return self.send_file(p)
+
+    def send_file(self, p):
         size = os.path.getsize(p)
         ctype = mimetypes.guess_type(p)[0] or "application/octet-stream"
         rng = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range") or "")

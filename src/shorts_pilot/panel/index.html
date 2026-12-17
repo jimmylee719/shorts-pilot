@@ -6,188 +6,265 @@
 <title>SHORTS PILOT · 控制台</title>
 <style>
   :root {
-    --bg:#05070d; --panel:rgba(14,22,40,.72); --line:rgba(80,200,255,.18); --line2:rgba(80,200,255,.35);
-    --ink:#e6f1ff; --mute:#8193b2; --cyan:#3ee8ff; --violet:#9b7bff; --pink:#ff4fd8; --ok:#3dffa8; --warn:#ffb547; --bad:#ff5d73;
-    --red:#ff3d57; --mono:"SF Mono", ui-monospace, Menlo, monospace; --h:36px; --r:10px;
+    --ink:#161a2c; --deck:#1f2440; --rail:#2c3254; --rail2:#3a4170; --paper:#eeebf7; --fog:#9c9fbf;
+    --tally:#ffb547; --rose:#f0628e; --iris:#7d6bff; --ok:#5ed6a4; --bad:#ff6f7d; --warn:#ffb547;
+    --num:"Avenir Next", "Helvetica Neue", sans-serif; --mono:"SF Mono", ui-monospace, Menlo, monospace;
+    --h:38px; --r:10px; --R:18px;
   }
   * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--bg); color:var(--ink); font:14.5px/1.55 -apple-system, "PingFang TC", sans-serif; }
-  body::before { content:""; position:fixed; inset:0; z-index:-2;
-    background: radial-gradient(1200px 600px at 10% -10%, rgba(62,232,255,.12), transparent 60%),
-                radial-gradient(900px 600px at 110% 10%, rgba(255,61,87,.12), transparent 60%),
-                radial-gradient(800px 500px at 50% 120%, rgba(155,123,255,.10), transparent 60%), var(--bg); }
-  a { color:var(--cyan); }
-  header { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px); background:rgba(5,7,13,.78); border-bottom:1px solid var(--line);
-    padding:10px 22px; display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .logo { width:34px; height:34px; border-radius:9px; display:grid; place-items:center; font:700 14px var(--mono); color:#fff;
-    background:conic-gradient(from 200deg, var(--red), var(--pink), var(--violet), var(--red)); box-shadow:0 0 18px rgba(255,61,87,.45); }
-  .brand b { font:700 15px var(--mono); letter-spacing:.18em; }
-  .brand small { display:block; color:var(--mute); font-size:11.5px; letter-spacing:.06em; }
-  .status { display:flex; flex-wrap:wrap; gap:8px; flex:1; }
-  .chip { height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border-radius:99px; border:1px solid var(--line);
-    background:rgba(10,16,30,.7); font:12.5px var(--mono); color:var(--mute); white-space:nowrap; }
-  .chip b { color:var(--ink); font-weight:600; }
-  .led { width:8px; height:8px; border-radius:50%; background:var(--mute); }
-  .led.on { background:var(--ok); box-shadow:0 0 10px var(--ok); } .led.off { background:var(--bad); box-shadow:0 0 8px var(--bad); }
-  .led.busy { background:var(--cyan); box-shadow:0 0 10px var(--cyan); animation:pulse 1.2s infinite; }
-  .led.warn { background:var(--warn); box-shadow:0 0 8px var(--warn); }
-  @keyframes pulse { 50% { opacity:.35; } }
-  nav { display:flex; gap:6px; padding:12px 22px 0; flex-wrap:wrap; }
-  nav button { height:38px; padding:0 18px; border-radius:10px 10px 0 0; border:1px solid var(--line); border-bottom:0; background:rgba(10,16,30,.6);
-    color:var(--mute); font:600 14px -apple-system, "PingFang TC", sans-serif; cursor:pointer; letter-spacing:.04em; }
-  nav button.on { color:var(--ink); background:var(--panel); border-color:var(--line2); box-shadow:0 -2px 0 var(--cyan) inset; }
-  main { padding:0 22px 40px; }
-  section.tab { display:none; border-top:1px solid var(--line2); padding-top:18px; }
-  section.tab.on { display:block; }
-  .grid2 { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:18px; }
-  @media (max-width:1000px) { .grid2 { grid-template-columns:1fr; } }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:18px; }
-  .card h2 { margin:0 0 12px; font:700 13px var(--mono); letter-spacing:.14em; color:var(--cyan); text-transform:uppercase; }
-  .card h2 small { color:var(--mute); font:12px -apple-system, "PingFang TC", sans-serif; letter-spacing:0; text-transform:none; margin-left:8px; }
-  .mute { color:var(--mute); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warnc { color:var(--warn); }
-  .btn { height:var(--h); display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px;
-    border-radius:var(--r); border:1px solid var(--line2); background:rgba(62,232,255,.06); color:var(--ink);
-    font:500 13px -apple-system, "PingFang TC", sans-serif; cursor:pointer; transition:.15s; white-space:nowrap; text-decoration:none; }
-  .btn:hover { border-color:var(--cyan); box-shadow:0 0 14px rgba(62,232,255,.25); background:rgba(62,232,255,.12); }
-  .btn:disabled { opacity:.45; cursor:default; box-shadow:none; }
-  .btn.danger { border-color:rgba(255,93,115,.45); color:#ffc2cb; background:rgba(255,93,115,.07); }
-  .btn.primary { height:46px; font-size:15px; font-weight:700; letter-spacing:.06em; border:0; color:#fff; width:100%;
-    background:linear-gradient(90deg, var(--red), var(--violet)); box-shadow:0 0 22px rgba(255,61,87,.3); }
-  .btn.sm { height:28px; font-size:12px; padding:0 10px; }
-  label.f { display:block; margin:12px 0 6px; color:var(--mute); font-size:12.5px; letter-spacing:.04em; }
+  html, body { margin:0; background:var(--ink); color:var(--paper); font:15px/1.6 "Avenir Next", "PingFang TC", -apple-system, sans-serif; }
+  body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:radial-gradient(900px 520px at 22% -8%, rgba(125,107,255,.16), transparent 65%),
+               radial-gradient(700px 480px at 100% 0%, rgba(240,98,142,.09), transparent 60%), var(--ink); }
+  a { color:var(--tally); }
+  :focus-visible { outline:2px solid var(--tally); outline-offset:2px; }
+  header { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px); background:rgba(22,26,44,.86); border-bottom:1px solid var(--rail);
+    padding:10px 24px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff6 0, transparent 30%),
+    conic-gradient(from 210deg, var(--tally), var(--rose), var(--iris), var(--tally)); animation:spin 14s linear infinite; }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  .brand b { font:600 16px var(--num); letter-spacing:.02em; }
+  .brand small { display:block; color:var(--fog); font-size:12px; }
+  .status { display:flex; flex-wrap:wrap; gap:6px; flex:1; justify-content:flex-end; }
+  .chip { height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border-radius:99px; border:1px solid var(--rail);
+    background:var(--deck); font-size:12.5px; color:var(--fog); white-space:nowrap; cursor:help; }
+  .chip b { color:var(--paper); font-weight:500; }
+  .led { width:8px; height:8px; border-radius:50%; background:var(--fog); flex:none; }
+  .led.on { background:var(--ok); } .led.off { background:var(--bad); } .led.warn { background:var(--warn); }
+  .led.busy { background:var(--tally); animation:pulse 1.2s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  nav { display:flex; gap:4px; padding:14px 24px 0; flex-wrap:wrap; }
+  nav button { padding:8px 16px 10px; border:0; border-radius:12px 12px 0 0; background:transparent; color:var(--fog); cursor:pointer; text-align:left;
+    font:500 15px "Avenir Next", "PingFang TC", sans-serif; border-bottom:2px solid transparent; }
+  nav button small { display:block; font-size:11.5px; font-weight:400; opacity:.8; }
+  nav button:hover { color:var(--paper); background:rgba(255,255,255,.03); }
+  nav button.on { color:var(--paper); background:var(--deck); border-bottom-color:var(--tally); }
+  main { padding:0 24px 48px; }
+  section.tab { display:none; border-top:1px solid var(--rail); padding-top:20px; }
+  section.tab.on { display:block; animation:enter .25s ease-out; }
+  @keyframes enter { from { opacity:0; transform:translateY(4px); } }
+  .grid2 { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; }
+  .grid3 { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap:20px; }
+  @media (max-width:1100px) { .grid3 { grid-template-columns:1fr 1fr; } }
+  @media (max-width:1000px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+  .card { background:var(--deck); border:1px solid var(--rail); border-radius:var(--R); padding:18px 20px; margin-bottom:20px; }
+  .card h2 { margin:0 0 14px; font:600 16px "Avenir Next", "PingFang TC", sans-serif; color:var(--paper); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .card h2 small { color:var(--fog); font-size:12.5px; font-weight:400; }
+  .mute { color:var(--fog); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warnc { color:var(--warn); }
+  /* 說明小圓點：滑過或點一下就看得到一句說明 */
+  .tip { position:relative; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; border:1px solid var(--rail2);
+    color:var(--fog); font:600 11px var(--num); font-style:normal; cursor:help; flex:none; vertical-align:middle; }
+  .tip::before { content:"?"; }
+  .tip:hover, .tip:focus { color:var(--ink); background:var(--tally); border-color:var(--tally); outline:none; }
+  .tip::after { content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translate(-50%, 4px); width:max-content; max-width:260px;
+    padding:8px 11px; border-radius:10px; background:#0f1222; border:1px solid var(--rail2); color:var(--paper); font:400 12.5px/1.55 "PingFang TC", sans-serif;
+    white-space:normal; text-align:left; opacity:0; pointer-events:none; transition:.15s; z-index:30; box-shadow:0 8px 24px rgba(0,0,0,.45); }
+  .tip:hover::after, .tip:focus::after { opacity:1; transform:translate(-50%, 0); }
+  .btn { height:var(--h); display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 15px;
+    border-radius:var(--r); border:1px solid var(--rail2); background:var(--rail); color:var(--paper);
+    font:500 13.5px "Avenir Next", "PingFang TC", sans-serif; cursor:pointer; transition:background .15s, border-color .15s; white-space:nowrap; text-decoration:none; }
+  .btn:hover { background:var(--rail2); border-color:var(--fog); }
+  .btn:active { transform:translateY(1px); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn.danger { border-color:rgba(255,111,125,.45); color:#ffc4ca; background:rgba(255,111,125,.08); }
+  .btn.primary { height:50px; font-size:16px; font-weight:600; border:0; color:#241a06; width:100%; background:var(--tally); }
+  .btn.primary:hover { background:#ffc46d; }
+  .btn.sm { height:30px; font-size:12.5px; padding:0 11px; }
+  label.f { display:flex; align-items:center; gap:6px; margin:14px 0 6px; color:var(--fog); font-size:13px; }
   input[type=text], input[type=number], input[type=time], input[type=datetime-local], select, textarea {
-    width:100%; height:var(--h); padding:0 12px; border-radius:var(--r); border:1px solid var(--line2); background:rgba(3,6,14,.8);
-    color:var(--ink); font:14px -apple-system, "PingFang TC", sans-serif; color-scheme:dark; }
+    width:100%; height:var(--h); padding:0 12px; border-radius:var(--r); border:1px solid var(--rail2); background:var(--ink);
+    color:var(--paper); font:14.5px "PingFang TC", sans-serif; color-scheme:dark; }
   textarea { height:auto; min-height:70px; padding:10px 12px; resize:vertical; }
-  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(62,232,255,.15); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--tally); }
+  input[type=range] { accent-color:var(--tally); }
   .seg { display:flex; flex-wrap:wrap; gap:6px; }
-  .seg label { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 12px; border-radius:var(--r); border:1px solid var(--line);
-    background:rgba(3,6,14,.6); cursor:pointer; font-size:13px; }
-  .seg label:has(input:checked) { border-color:var(--cyan); background:rgba(62,232,255,.1); }
+  .seg label { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:var(--r); border:1px solid var(--rail);
+    background:var(--ink); cursor:pointer; font-size:13.5px; transition:border-color .15s; }
+  .seg label:has(input:checked) { border-color:var(--tally); background:rgba(255,181,71,.08); }
   .seg label.disabled { opacity:.45; cursor:not-allowed; }
-  .seg input { accent-color:var(--cyan); }
-  .motion-help { margin:8px 0 0; padding-left:18px; color:var(--mute); font-size:12.5px; line-height:1.7; }
-  .motion-help b { color:var(--ink); font-weight:600; }
+  .seg input { accent-color:var(--tally); }
+  .motion-help { margin:8px 0 0; padding-left:18px; color:var(--fog); font-size:13px; line-height:1.75; }
+  .motion-help b { color:var(--paper); font-weight:500; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .row > * { flex:1; }
-  .hint { font-size:12px; color:var(--mute); margin-top:6px; }
-  .msg { margin-top:10px; min-height:20px; font-size:13px; white-space:pre-wrap; }
-  .job { display:flex; gap:12px; align-items:center; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .row > .tip, .filters > .tip { flex:none; }
+  .hint { font-size:12.5px; color:var(--fog); margin-top:6px; }
+  .msg { margin-top:10px; min-height:20px; font-size:13.5px; white-space:pre-wrap; }
+  .job { display:flex; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--rail); }
   .job:last-child { border-bottom:0; }
   .job .t { flex:1; min-width:0; }
-  .job .t b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .job .t small { color:var(--mute); font:12px var(--mono); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pill { font:11.5px var(--mono); padding:2px 8px; border-radius:99px; border:1px solid var(--line2); color:var(--mute); white-space:nowrap; }
-  .pill.done, .pill.ok { color:var(--ok); border-color:rgba(61,255,168,.4); } .pill.failed, .pill.bad { color:var(--bad); border-color:rgba(255,93,115,.4); }
-  .pill.running, .pill.busy { color:var(--cyan); border-color:var(--cyan); } .pill.cancelled { color:var(--warn); border-color:rgba(255,181,71,.4); }
-  .pill.yt { color:#fff; background:rgba(255,61,87,.85); border-color:transparent; } .pill.ig { color:var(--mute); }
-  .now { border:1px solid var(--cyan); border-radius:14px; padding:14px; background:rgba(62,232,255,.05); }
-  .now .tail { font:12.5px var(--mono); color:#bfe9ff; margin-top:8px; word-break:break-all; }
+  .job .t b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+  .job .t small { color:var(--fog); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pill { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--rail2); color:var(--fog); white-space:nowrap; }
+  .pill.done, .pill.ok { color:var(--ok); border-color:rgba(94,214,164,.45); } .pill.failed, .pill.bad { color:var(--bad); border-color:rgba(255,111,125,.45); }
+  .pill.running, .pill.busy { color:var(--tally); border-color:var(--tally); } .pill.cancelled { color:var(--fog); }
+  .pill.yt { color:#fff; background:#e5384f; border-color:transparent; } .pill.ig { color:var(--fog); }
+  .now { border:1px solid var(--rail2); border-radius:14px; padding:14px; background:var(--ink); }
+  .now .tail { font:12.5px var(--mono); color:var(--fog); margin-top:8px; word-break:break-all; }
   .chat { display:flex; gap:8px; }
   .chat input { flex:1; }
-  .plan { margin-top:10px; padding:12px; border:1px solid var(--violet); border-radius:12px; background:rgba(155,123,255,.08); white-space:pre-wrap; }
+  .plan { margin-top:10px; padding:12px; border:1px solid var(--iris); border-radius:12px; background:rgba(125,107,255,.08); white-space:pre-wrap; }
   .lib { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; }
-  .lib.mini { grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); }
-  .tile { position:relative; aspect-ratio:9/16; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#0a0f1c; cursor:pointer; transition:.15s; }
-  .tile:hover { border-color:var(--cyan); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  .lib.mini { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:10px; }
+  .tile { position:relative; aspect-ratio:9/16; border-radius:14px; overflow:hidden; border:1px solid var(--rail); background:var(--ink); cursor:pointer; transition:transform .15s, border-color .15s; }
+  .tile:hover { border-color:var(--tally); transform:translateY(-2px); }
   .tile img { width:100%; height:100%; object-fit:cover; display:block; }
-  .tile .ov { position:absolute; inset:auto 0 0 0; padding:30px 10px 10px; background:linear-gradient(transparent, rgba(0,0,0,.88)); }
-  .tile .ov b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.35; }
-  .tile .ov small { color:#cbd5e6; font:11px var(--mono); }
+  .tile .ov { position:absolute; inset:auto 0 0 0; padding:30px 10px 10px; background:linear-gradient(transparent, rgba(10,12,22,.92)); }
+  .tile .ov b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.35; font-weight:500; }
+  .tile .ov small { color:#cfd0e6; font-size:11px; }
+  .lib.mini .tile .ov b { -webkit-line-clamp:2; font-size:11px; }
   .tile .badges { position:absolute; top:8px; left:8px; right:8px; display:flex; gap:4px; flex-wrap:wrap; }
-  .filters { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
-  /* Shorts 播放 */
-  #viewer { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.94); display:none; }
-  #viewer.on { display:flex; }
+  .filters { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
+  #viewer { position:fixed; inset:0; z-index:40; background:rgba(8,9,18,.96); display:none; }
+  #viewer.on { display:flex; animation:enter .2s ease-out; }
   #viewer .stage { flex:1; display:flex; align-items:center; justify-content:center; position:relative; }
-  #viewer video { height:94vh; max-width:94vw; aspect-ratio:9/16; border-radius:16px; background:#000; box-shadow:0 0 40px rgba(255,61,87,.2); }
+  #viewer video { height:94vh; max-width:94vw; aspect-ratio:9/16; border-radius:16px; background:#000; }
   #viewer .nav { position:absolute; right:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:12px; }
-  #viewer .nav button { width:48px; height:48px; border-radius:50%; border:1px solid var(--line2); background:rgba(20,30,50,.8); color:#fff; font-size:20px; cursor:pointer; }
-  #viewer .side { width:400px; max-width:40vw; overflow:auto; background:#0a0f1c; border-left:1px solid var(--line); padding:20px; }
+  #viewer .nav button { width:48px; height:48px; border-radius:50%; border:1px solid var(--rail2); background:var(--deck); color:#fff; font-size:20px; cursor:pointer; }
+  #viewer .side { width:400px; max-width:40vw; overflow:auto; background:var(--deck); border-left:1px solid var(--rail); padding:20px; }
   #viewer .close { position:absolute; top:16px; left:16px; }
-  #viewer pre { white-space:pre-wrap; font:12.5px/1.6 -apple-system, "PingFang TC", sans-serif; color:#cfe3ff; background:rgba(3,6,14,.7);
-    border:1px solid var(--line); border-radius:10px; padding:12px; }
-  #viewer .counter { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font:12px var(--mono); color:var(--mute); }
-  .qc li { margin:2px 0; font-size:12.5px; }
+  #viewer pre { white-space:pre-wrap; font:13px/1.6 "PingFang TC", sans-serif; color:var(--paper); background:var(--ink);
+    border:1px solid var(--rail); border-radius:10px; padding:12px; }
+  #viewer .counter { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:12px; color:var(--fog); }
+  .qc li { margin:2px 0; font-size:13px; }
   .days { display:flex; gap:4px; flex-wrap:wrap; }
-  .days label { width:40px; justify-content:center; padding:0; }
-  .topics li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed var(--line); }
+  .days label { width:42px; justify-content:center; padding:0; }
+  .topics li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--rail); }
   .topics ol { padding-left:22px; margin:0; }
-  #logbox { position:fixed; inset:0; z-index:45; background:rgba(2,4,10,.85); display:none; align-items:center; justify-content:center; padding:30px; }
+  #logbox { position:fixed; inset:0; z-index:45; background:rgba(8,9,18,.85); display:none; align-items:center; justify-content:center; padding:30px; }
   #logbox.on { display:flex; }
-  #logbox .box { width:min(1000px, 100%); max-height:85vh; overflow:auto; background:#0b1224; border:1px solid var(--cyan); border-radius:16px; padding:18px; }
-  #logbox pre { font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; color:#cfe3ff; }
-  .empty { color:var(--mute); padding:20px 0; text-align:center; }
+  #logbox .box { width:min(1000px, 100%); max-height:85vh; overflow:auto; background:var(--deck); border:1px solid var(--rail2); border-radius:var(--R); padding:18px; }
+  #logbox pre { font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; color:var(--paper); }
+  .empty { color:var(--fog); padding:20px 0; text-align:center; }
   .cal { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
-  .cal .d { min-height:110px; border:1px solid var(--line); border-radius:12px; padding:8px; background:rgba(3,6,14,.55); font-size:12px; }
-  .cal .d.today { border-color:var(--cyan); box-shadow:0 0 12px rgba(62,232,255,.18) inset; }
-  .cal .d .h { font:600 12px var(--mono); color:var(--mute); margin-bottom:6px; display:flex; justify-content:space-between; }
-  .cal .ev { border-radius:8px; padding:4px 6px; margin-bottom:4px; line-height:1.35; border-left:3px solid var(--mute); background:rgba(255,255,255,.04); }
-  .cal .ev.make { border-color:var(--cyan); } .cal .ev.publish { border-color:var(--red); } .cal .ev.plan { border-color:var(--violet); }
-  .cal .ev small { display:block; color:var(--mute); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .cal .d { min-height:110px; border:1px solid var(--rail); border-radius:12px; padding:8px; background:var(--ink); font-size:12px; }
+  .cal .d.today { border-color:var(--tally); }
+  .cal .d .h { font:600 12px var(--num); color:var(--fog); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .cal .ev { border-radius:8px; padding:4px 6px; margin-bottom:4px; line-height:1.35; border-left:3px solid var(--fog); background:rgba(255,255,255,.04); }
+  .cal .ev.make { border-color:var(--tally); } .cal .ev.publish { border-color:var(--rose); } .cal .ev.plan { border-color:var(--iris); }
+  .cal .ev small { display:block; color:var(--fog); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cal .ev .miss { color:var(--warn); }
-  .legend { display:flex; gap:14px; font-size:12px; color:var(--mute); }
+  .legend { display:flex; gap:14px; font-size:12.5px; color:var(--fog); flex-wrap:wrap; }
   .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
   @media (max-width:900px) { .cal { grid-template-columns:repeat(2, 1fr); } }
   .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:14px; }
-  .kpi { border:1px solid var(--line); border-radius:14px; padding:12px 14px; background:rgba(3,6,14,.55); }
-  .kpi small { color:var(--mute); font-size:12px; display:block; }
-  .kpi b { font:700 24px var(--mono); color:var(--ink); display:block; margin-top:2px; }
-  .kpi span { color:var(--mute); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .kpi { border:1px solid var(--rail); border-radius:14px; padding:12px 14px; background:var(--ink); }
+  .kpi small { color:var(--fog); font-size:12.5px; display:block; }
+  .kpi b { font:600 26px var(--num); color:var(--paper); display:block; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi span { color:var(--fog); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   table.st { width:100%; border-collapse:collapse; font-size:13.5px; }
-  table.st th { text-align:left; color:var(--mute); font:600 12px var(--mono); padding:6px 8px; border-bottom:1px solid var(--line2); white-space:nowrap; }
-  table.st td { padding:8px; border-bottom:1px dashed var(--line); vertical-align:middle; }
-  table.st td.n { text-align:right; font-family:var(--mono); white-space:nowrap; } table.st th.n { text-align:right; }
-  table.st tr.click { cursor:pointer; } table.st tr.click:hover td { background:rgba(62,232,255,.05); }
+  table.st th { text-align:left; color:var(--fog); font-weight:500; font-size:12.5px; padding:6px 8px; border-bottom:1px solid var(--rail2); white-space:nowrap; }
+  table.st td { padding:8px; border-bottom:1px solid var(--rail); vertical-align:middle; }
+  table.st td.n { text-align:right; font-family:var(--num); font-variant-numeric:tabular-nums; white-space:nowrap; } table.st th.n { text-align:right; }
+  table.st tr.click { cursor:pointer; } table.st tr.click:hover td { background:rgba(255,255,255,.03); }
   table.st img { width:34px; height:60px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:10px; }
-  .mult { font:600 12.5px var(--mono); padding:2px 8px; border-radius:99px; border:1px solid var(--line2); }
-  .mult.hi { color:var(--ok); border-color:rgba(61,255,168,.5); } .mult.lo { color:var(--warn); border-color:rgba(255,181,71,.4); }
-  .md h3 { margin:4px 0 10px; font-size:17px; } .md h4 { margin:16px 0 8px; color:var(--cyan); font-size:14px; }
+  .mult { font:600 12.5px var(--num); padding:2px 8px; border-radius:99px; border:1px solid var(--rail2); }
+  .mult.hi { color:var(--ok); border-color:rgba(94,214,164,.5); } .mult.lo { color:var(--warn); border-color:rgba(255,181,71,.4); }
+  .md h3 { margin:4px 0 10px; font-size:17px; } .md h4 { margin:16px 0 8px; color:var(--tally); font-size:14.5px; }
   .md ul { margin:6px 0; padding-left:20px; } .md p { margin:6px 0; }
   .md table { border-collapse:collapse; font-size:12.5px; margin:8px 0; display:block; overflow:auto; }
-  .md td, .md th { border:1px solid var(--line); padding:4px 8px; white-space:nowrap; }
+  .md td, .md th { border:1px solid var(--rail); padding:4px 8px; white-space:nowrap; }
   @media (max-width:900px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+
+  /* ---------- 控制室：AI 核心 + 即時畫面 + 生產線 ---------- */
+  .deck { display:grid; grid-template-columns:minmax(0, 1fr) 220px; gap:24px; align-items:stretch; margin-bottom:20px;
+    background:linear-gradient(160deg, #22274a 0%, var(--deck) 55%); border:1px solid var(--rail); border-radius:24px; padding:22px 24px 18px; }
+  @media (max-width:800px) { .deck { grid-template-columns:1fr; } .live { max-width:220px; } }
+  .core-wrap { display:flex; gap:22px; align-items:center; min-width:0; }
+  #core { width:200px; height:200px; flex:none; }
+  @media (max-width:640px) { .core-wrap { flex-direction:column; align-items:flex-start; } }
+  .say { min-width:0; }
+  .say .state { font-size:13px; color:var(--fog); display:flex; align-items:center; gap:8px; }
+  .say h1 { margin:4px 0 6px; font:600 clamp(22px, 2.6vw, 32px)/1.25 "Avenir Next", "PingFang TC", sans-serif; letter-spacing:-.01em; }
+  .say .doing { font-size:16px; color:var(--paper); min-height:26px; }
+  .say .doing .caret { display:inline-block; width:8px; height:1.05em; vertical-align:-2px; margin-left:2px; background:var(--tally); animation:pulse 1s steps(1) infinite; }
+  .say .meta { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .live { position:relative; aspect-ratio:9/16; border-radius:16px; overflow:hidden; background:var(--ink); border:1px solid var(--rail2); }
+  .live img, .live video { width:100%; height:100%; object-fit:cover; display:block; animation:enter .4s ease-out; }
+  .live .cap { position:absolute; left:0; right:0; bottom:0; padding:24px 10px 8px; font-size:11.5px; color:#dcdcf0;
+    background:linear-gradient(transparent, rgba(10,12,22,.9)); }
+  .live .blank { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:16px; color:var(--fog); font-size:12.5px; }
+  .line { grid-column:1 / -1; position:relative; display:grid; grid-template-columns:repeat(7, 1fr); margin-top:6px; padding-top:4px; }
+  .line .track { position:absolute; left:calc(100% / 14); right:calc(100% / 14); top:17px; height:2px; background:var(--rail2); border-radius:2px; }
+  .line .fill { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:2px; transition:width .8s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(90deg, var(--iris), var(--rose), var(--tally)); }
+  .line .fill::after { content:""; position:absolute; right:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--tally);
+    box-shadow:0 0 12px var(--tally); opacity:0; }
+  .deck.working .line .fill::after { opacity:1; animation:pulse 1.2s infinite; }
+  .stn { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:0 4px; cursor:help; }
+  .stn .dot { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; z-index:1; background:var(--ink); border:2px solid var(--rail2);
+    color:var(--fog); font:600 12px var(--num); transition:.3s; }
+  .stn b { font-size:13px; font-weight:500; color:var(--fog); }
+  .stn.done .dot { background:var(--rail2); border-color:var(--rail2); color:var(--paper); }
+  .stn.done b { color:var(--paper); }
+  .stn.cur .dot { border-color:var(--tally); color:var(--tally); box-shadow:0 0 0 5px rgba(255,181,71,.14); }
+  .stn.cur b { color:var(--tally); }
+  .deck.working .stn.cur .dot { animation:ring 1.6s ease-out infinite; }
+  @keyframes ring { 0% { box-shadow:0 0 0 0 rgba(255,181,71,.45); } 100% { box-shadow:0 0 0 12px rgba(255,181,71,0); } }
+  .stn small { font-size:11.5px; color:var(--tally); min-height:16px; }
+  .stn::after { content:attr(data-tip); position:absolute; top:calc(100% + 4px); left:50%; transform:translateX(-50%); width:max-content; max-width:180px;
+    padding:7px 10px; border-radius:10px; background:#0f1222; border:1px solid var(--rail2); font-size:12px; line-height:1.5; color:var(--paper);
+    opacity:0; pointer-events:none; transition:.15s; z-index:20; }
+  .stn:hover::after { opacity:1; }
+  @media (max-width:640px) { .stn b { font-size:11.5px; } .line .track { top:15px; } .stn .dot { width:24px; height:24px; } }
+  @media (max-width:700px) {
+    header { padding:10px 14px; } main { padding:0 14px 40px; }
+    .status, nav { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; scrollbar-width:none; }
+    .status { flex-basis:100%; } nav { padding:10px 14px 0; } nav button { flex:none; }
+    .deck { padding:18px 16px 14px; border-radius:20px; } #core { width:150px; height:150px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><div class="logo">SP</div><div><b>SHORTS PILOT</b><small>YouTube Shorts 自動經營 · 本機控制台</small></div></div>
+  <div class="brand"><div class="logo" aria-hidden="true"></div><div><b>Shorts Pilot</b><small>在 Mac mini 上自動做 YouTube Shorts</small></div></div>
   <div class="status" id="chips"></div>
 </header>
 <nav id="tabs">
-  <button data-t="home" class="on">總覽</button>
-  <button data-t="make">做片</button>
-  <button data-t="lib">素材庫</button>
-  <button data-t="stats">數據</button>
-  <button data-t="sched">排程</button>
-  <button data-t="logs">紀錄</button>
+  <button data-t="home" class="on">控制室<small>AI 現在在做什麼</small></button>
+  <button data-t="make">做片<small>交辦一支新影片</small></button>
+  <button data-t="lib">素材庫<small>看做好的影片</small></button>
+  <button data-t="stats">數據<small>觀看數和週檢討</small></button>
+  <button data-t="sched">排程<small>每天自動做片</small></button>
+  <button data-t="logs">紀錄<small>每件工作的經過</small></button>
 </nav>
 <main>
-  <!-- 總覽 -->
+  <!-- 控制室 -->
   <section class="tab on" id="t-home">
-    <div class="grid2">
-      <div>
-        <div class="card"><h2>正在做<small>一次做一支（16GB）</small></h2><div id="now"></div></div>
-        <div class="card"><h2>排隊中</h2><div id="queue"></div></div>
-      </div>
-      <div>
-        <div class="card"><h2>跟大腦說<small>Claude 只會從固定動作裡選，按確認才做</small></h2>
-          <div class="chat"><input type="text" id="ask-home" placeholder="例如：做一支貓為什麼怕小黃瓜的片，快一點的那種"><button class="btn" data-ask="ask-home">送出</button></div>
-          <div class="msg" id="ask-home-out"></div>
+    <div class="deck" id="deck">
+      <div class="core-wrap">
+        <canvas id="core" width="400" height="400" aria-hidden="true"></canvas>
+        <div class="say">
+          <div class="state"><span class="led" id="core-led"></span><span id="core-state">連線中…</span></div>
+          <h1 id="core-title">準備好了，交辦一支片吧</h1>
+          <div class="doing"><span id="core-doing"></span><span class="caret" id="core-caret" hidden></span></div>
+          <div class="meta" id="core-meta"></div>
         </div>
-        <div class="card"><h2>最近的作品<small><a href="#" data-go="lib">全部 →</a></small></h2><div class="lib mini" id="recent-lib"></div></div>
       </div>
+      <div class="live" id="live" title="AI 最新生出來的畫面，每幾秒自動更新"><div class="blank">AI 開始畫的時候，<br>最新的畫面會出現在這裡</div></div>
+      <div class="line" id="line"><div class="track"><div class="fill" id="line-fill"></div></div></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><h2>跟 AI 說<i class="tip" tabindex="0" data-tip="用一句話交辦，例如「做一支貓為什麼怕小黃瓜的片」。Claude 會先列出它要做什麼，你按確認才會真的做。"></i></h2>
+        <div class="chat"><input type="text" id="ask-home" placeholder="例如：做一支貓為什麼怕小黃瓜的片"><button class="btn" data-ask="ask-home">送出</button></div>
+        <div class="msg" id="ask-home-out"></div>
+        <div class="hint">也可以排程、加主題、暫停排程。按確認之前什麼都不會發生。</div>
+      </div>
+      <div class="card"><h2>排隊中<i class="tip" tabindex="0" data-tip="16GB 的 Mac 一次只能做一支，其他的在這裡等。按「取消」可以拿掉還沒開始的。"></i></h2>
+        <div id="queue"></div><div id="now" hidden></div></div>
+      <div class="card"><h2>最近的作品<small><a href="#" data-go="lib">看全部</a></small></h2><div class="lib mini" id="recent-lib"></div></div>
     </div>
   </section>
 
   <!-- 做片 -->
   <section class="tab" id="t-make">
     <div class="grid2">
-      <div class="card"><h2>做一支片</h2>
-        <label class="f">主題</label>
+      <div class="card"><h2>做一支片<i class="tip" tabindex="0" data-tip="填主題、選畫面做法，按「開始做片」就排進佇列。做好會出現在素材庫，也會傳到 Telegram。"></i></h2>
+        <label class="f">主題<i class="tip" tabindex="0" data-tip="這支片要講什麼。英文、中文都可以，旁白會照語言設定寫。"></i></label>
         <input type="text" id="m-topic" placeholder="例如：Why cats sleep 16 hours a day（中文也可以，系統會處理語言）">
-        <label class="f">畫面動態</label>
+        <label class="f">畫面動態<i class="tip" tabindex="0" data-tip="決定畫面怎麼動。越生動越花時間，三種都會自動品管。"></i></label>
         <div class="seg">
           <label><input type="radio" name="m-motion" value="kenburns" checked> 圖片推鏡（約 15 分鐘）</label>
           <label><input type="radio" name="m-motion" value="i2v"> AI 圖生影片（約 1.5–2 小時）</label>
@@ -199,10 +276,10 @@
           <li><b>Blender 3D 動畫</b>：用核准過的 3D 貓模型在攝影棚裡做動作、鏡頭繞著拍，角色每段都長一樣。</li>
         </ul>
         <div class="row">
-          <div><label class="f">長度：<b id="m-sec-v">40</b> 秒</label><input type="range" id="m-sec" min="20" max="60" step="5" value="40" style="width:100%"></div>
-          <div><label class="f">語言</label><select id="m-lang"><option value="">照設定（英文）</option><option value="en">英文</option><option value="zh">中文</option></select></div>
+          <div><label class="f">長度：<b id="m-sec-v">40</b> 秒<i class="tip" tabindex="0" data-tip="影片大約多長。30 秒左右的 Shorts 最容易被看完。"></i></label><input type="range" id="m-sec" min="20" max="60" step="5" value="40" style="width:100%"></div>
+          <div><label class="f">語言<i class="tip" tabindex="0" data-tip="旁白和字幕的語言。頻道是英文為主，另外附繁中字幕軌。"></i></label><select id="m-lang"><option value="">照設定（英文）</option><option value="en">英文</option><option value="zh">中文</option></select></div>
         </div>
-        <label class="f">發佈到哪裡</label>
+        <label class="f">發佈到哪裡<i class="tip" tabindex="0" data-tip="不勾就只做片、不上傳。勾了 YouTube，品管 16 項全過才會傳，而且一律先私人。"></i></label>
         <div class="seg">
           <label><input type="checkbox" id="m-yt"> YouTube Shorts</label>
           <label class="disabled" title="Facebook 廣告限制解除後再接"><input type="checkbox" disabled> Instagram Reels（暫停）</label>
@@ -223,12 +300,12 @@
         <div class="msg" id="m-out"></div>
       </div>
       <div>
-        <div class="card"><h2>或直接打字交辦</h2>
+        <div class="card"><h2>或直接打字交辦<i class="tip" tabindex="0" data-tip="跟控制室的「跟 AI 說」一樣，用一句話交辦。"></i></h2>
           <div class="chat"><input type="text" id="ask-make" placeholder="例如：每天凌晨一點做一支推鏡的，先不要上傳"><button class="btn" data-ask="ask-make">送出</button></div>
           <div class="msg" id="ask-make-out"></div>
           <div class="hint">可以做片、加主題、設定或暫停排程。改程式、改品管、刪影片要回到電腦上的 Claude Code。</div>
         </div>
-        <div class="card"><h2>現在的狀態</h2><div id="make-state"></div></div>
+        <div class="card"><h2>現在的狀態<i class="tip" tabindex="0" data-tip="正在做的那支片。可以看紀錄，或按停止。"></i></h2><div id="make-state"></div></div>
       </div>
     </div>
   </section>
@@ -241,27 +318,27 @@
         <label><input type="radio" name="lf" value="yt"> 已上傳 YouTube</label>
         <label><input type="radio" name="lf" value="none"> 還沒上傳</label>
       </div>
-      <span class="mute" id="lib-count"></span>
+      <span class="mute" id="lib-count"></span><i class="tip" tabindex="0" data-tip="點一支片會像 Shorts 一樣全螢幕播放，用 ↑↓ 或滾輪換片，右邊看品管和文案。"></i>
     </div>
     <div class="lib" id="lib"></div>
   </section>
 
   <!-- 數據 -->
   <section class="tab" id="t-stats">
-    <div class="card"><h2>YouTube 數據<small id="st-when"></small></h2>
+    <div class="card"><h2>YouTube 數據<i class="tip" tabindex="0" data-tip="每支上傳過的片的觀看、讚、留言。只讀，不會改影片。"></i><small id="st-when"></small></h2>
       <div class="kpis" id="st-kpis"></div>
       <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
-        <button class="btn sm" id="st-refresh" style="flex:0 0 auto">更新數據</button>
+        <button class="btn sm" id="st-refresh" style="flex:0 0 auto">更新數據</button><i class="tip" tabindex="0" data-tip="馬上去 YouTube 抓最新數字，不用等 6 小時的自動更新。"></i>
         <span class="hint" style="margin:0">每 6 小時自動更新一次；只讀，不會改影片。每 50 支片用 1 單位配額。</span>
       </div>
       <div class="msg" id="st-out"></div>
       <div style="overflow:auto"><table class="st" id="st-table"></table></div>
       <div class="hint">倍數＝這支的觀看數 ÷ 同頻道公開影片的觀看中位數。2× 以上代表贏過平常水準，同角度可以多做。</div>
     </div>
-    <div class="card"><h2>週檢討<small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
+    <div class="card"><h2>週檢討<i class="tip" tabindex="0" data-tip="Claude 看這週的數據，告訴你哪種開頭、格式、畫風表現好，下週選題會參考。"></i><small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
       <div class="row" style="gap:10px;align-items:center">
         <select id="rv-pick" style="flex:0 0 180px"></select>
-        <button class="btn sm" id="rv-run" style="flex:0 0 auto">產生這週的週檢討</button>
+        <button class="btn sm" id="rv-run" style="flex:0 0 auto">產生這週的週檢討</button><i class="tip" tabindex="0" data-tip="約 1 分鐘。只讀數據，不會改任何影片。"></i>
       </div>
       <div class="msg" id="rv-out"></div>
       <div class="md" id="rv-text"></div>
@@ -270,22 +347,22 @@
 
   <!-- 排程 -->
   <section class="tab" id="t-sched">
-    <div class="card"><h2>接下來兩週<small>會自動發生的事</small></h2>
+    <div class="card"><h2>接下來兩週<i class="tip" tabindex="0" data-tip="排程會自動做的事都列在這：哪天幾點做片、預計做哪個主題。"></i><small>會自動發生的事</small></h2>
       <div class="legend"><span><i style="background:var(--cyan)"></i>自動做片（預計主題）</span><span><i style="background:var(--red)"></i>YouTube 公開</span><span><i style="background:var(--violet)"></i>Claude 想主題</span></div>
       <div class="cal" id="cal" style="margin-top:10px"></div>
     </div>
     <div class="grid2">
-      <div class="card"><h2>每天自動做片<small id="s-next"></small></h2>
+      <div class="card"><h2>每天自動做片<i class="tip" tabindex="0" data-tip="設定好時間，引擎會自己從主題清單拿題目做片。Mac 那時關著的話，開機後 3 小時內補做。"></i><small id="s-next"></small></h2>
         <div id="s-rules"></div>
-        <label class="f">幾點開始做</label><input type="time" id="s-time" value="01:00">
+        <label class="f">幾點開始做<i class="tip" tabindex="0" data-tip="建議半夜，不會跟你用電腦搶記憶體。"></i></label><input type="time" id="s-time" value="01:00">
         <label class="f">星期</label>
         <div class="seg days" id="s-days"></div>
         <div class="row">
           <div><label class="f">一次做幾支</label><select id="s-count"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-          <div><label class="f">畫面動態</label><select id="s-motion"><option value="kenburns">圖片推鏡（快）</option><option value="i2v">AI 圖生影片（慢）</option><option value="blender">Blender 3D 動畫（中等）</option></select></div>
+          <div><label class="f">畫面動態<i class="tip" tabindex="0" data-tip="推鏡一支約 15 分鐘，AI 圖生影片約 1.5–2 小時，Blender 約 1 小時。"></i></label><select id="s-motion"><option value="kenburns">圖片推鏡（快）</option><option value="i2v">AI 圖生影片（慢）</option><option value="blender">Blender 3D 動畫（中等）</option></select></div>
           <div><label class="f">長度（秒）</label><input type="number" id="s-sec" min="20" max="60" value="40"></div>
         </div>
-        <label class="f">做好之後</label>
+        <label class="f">做好之後<i class="tip" tabindex="0" data-tip="要不要自動上傳。目前暫停公開，最多只會私人上傳。"></i></label>
         <div class="seg">
           <label><input type="radio" name="s-pub" value="off" checked> 只做片、不上傳</label>
           <label><input type="radio" name="s-pub" value="private"> 品管全過就私人上傳</label>
@@ -300,12 +377,12 @@
         <div class="msg" id="s-out"></div>
         <div class="hint">Mac 那時沒開的話，開機後 3 小時內會補做。建議先用測試頻道跑幾天再改正式頻道。</div>
       </div>
-      <div class="card topics"><h2>主題清單<small>排程從最上面拿</small></h2>
+      <div class="card topics"><h2>主題清單<i class="tip" tabindex="0" data-tip="排程做片時從最上面拿一個。可以自己加，也可以請 Claude 想。"></i><small>排程從最上面拿</small></h2>
         <div class="chat"><input type="text" id="t-new" placeholder="加一個主題"><button class="btn" id="t-add">加入</button></div>
         <div class="msg" id="t-out"></div>
-        <div class="row" style="margin:6px 0 10px"><button class="btn" id="t-plan" style="flex:0">🧠 請 Claude 想 7 個主題</button><span class="hint" style="flex:1">約 10 秒；跟做過的太像會自動跳過</span></div>
+        <div class="row" style="margin:6px 0 10px"><button class="btn" id="t-plan" style="flex:0">請 Claude 想 7 個主題</button><span class="hint" style="flex:1">約 10 秒；跟做過的太像會自動跳過</span></div>
         <ol id="t-list"></ol>
-        <h2 style="margin-top:22px">每週自動選題</h2>
+        <h2 style="margin-top:22px">每週自動選題<i class="tip" tabindex="0" data-tip="每週固定時間，Claude 看完週檢討後自動想下週的主題，補進清單。"></i></h2>
         <div id="p-text" class="mute" style="font-size:13px"></div>
         <div class="row">
           <div><label class="f">星期</label><select id="p-day"></select></div>
@@ -321,7 +398,7 @@
 
   <!-- 紀錄 -->
   <section class="tab" id="t-logs">
-    <div class="card"><h2>工作紀錄<small>Telegram、控制台、排程交辦的都在這</small></h2><div id="jobs"></div></div>
+    <div class="card"><h2>工作紀錄<i class="tip" tabindex="0" data-tip="每一件交辦的事和結果。按「紀錄」看詳細經過，出錯時原因寫在這。"></i><small>Telegram、控制台、排程交辦的都在這</small></h2><div id="jobs"></div></div>
   </section>
 </main>
 
@@ -407,7 +484,7 @@ function renderJobs() {
 async function tick() {
   try {
     ST = await get("/api/status");
-    renderChips(ST); renderNow(ST);
+    renderChips(ST); renderNow(ST); renderDeck(ST);
     $$(".pub-public").forEach(l => {  // 暫停公開時：排程公開選項不能選
       const off = ST.public_allowed === false, i = l.querySelector("input");
       i.disabled = off; l.classList.toggle("disabled", off);
@@ -415,7 +492,7 @@ async function tick() {
       if (off && i.checked) { l.parentNode.querySelector("input").checked = true; syncPub(); syncSPub(); }
     });
     if ($("#t-logs").classList.contains("on")) renderJobs();
-  } catch (e) { $("#chips").innerHTML = chip("off", "控制台", "連不上（程式關了？）"); }
+  } catch (e) { $("#chips").innerHTML = chip("off", "控制台", "連不上（程式關了？）"); CORE.mode = "off"; }
 }
 document.addEventListener("click", async e => {
   const c = e.target.closest("[data-cancel]");
@@ -690,6 +767,103 @@ async function addTopic() {
   say($("#t-out"), r.msg || r.error, r.ok ? "ok" : "bad"); if (r.ok) $("#t-new").value = ""; loadSched(); tick();
 }
 $("#t-add").onclick = addTopic; $("#t-new").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) addTopic(); };
+
+// ---------- 控制室：AI 核心、生產線、即時畫面 ----------
+const STEP_NAMES = ["構思", "畫面", "聲音", "動起來", "剪輯", "品管", "完成"];
+const STEP_HELP = ["Claude 想角度、寫旁白和每段畫面", "AI 工作室畫每一段的圖（Blender 模式是規劃 3D 鏡頭）", "配樂和英文配音",
+  "把畫面做成會動的影片", "接起畫面、配音、配樂，加上字幕", "16 項自動檢查：畫質、響度、授權、唸錯字…", "成品放進素材庫"];
+$("#line").insertAdjacentHTML("beforeend", STEP_NAMES.map((n, i) =>
+  `<div class="stn" data-tip="${esc(STEP_HELP[i])}"><span class="dot">${i + 1}</span><b>${n}</b><small></small></div>`).join(""));
+const CORE = {mode: "idle", target: 0};   // mode: idle / work / off
+let typed = "", typeTo = "", lastPrev = "";
+function typeLoop() {
+  if (typed !== typeTo) {
+    typed = typeTo.startsWith(typed) ? typeTo.slice(0, typed.length + 1) : "";
+    $("#core-doing").textContent = typed;
+  }
+  setTimeout(typeLoop, 38);
+}
+typeLoop();
+function renderDeck(s) {
+  const j = s.running, p = j && j.progress, deck = $("#deck");
+  CORE.mode = !s.engine ? "off" : j ? "work" : "idle";
+  deck.classList.toggle("working", CORE.mode === "work");
+  $("#core-led").className = "led " + (CORE.mode === "off" ? "off" : j ? "busy" : "on");
+  $("#core-caret").hidden = !j;
+  if (CORE.mode === "off") {
+    $("#core-state").textContent = "做片引擎沒有在跑";
+    $("#core-title").textContent = "AI 睡著了";
+    typeTo = "打開 Telegram 窗口或控制台服務，引擎就會醒來。";
+  } else if (!j) {
+    $("#core-state").textContent = "待命中";
+    $("#core-title").textContent = s.queued.length ? `還有 ${s.queued.length} 支在排隊` : "準備好了，交辦一支片吧";
+    typeTo = s.next_run ? `下一次自動做片：${ago(s.next_run)}` : "在下面打一句話，或到「做片」選好再按開始。";
+  } else {
+    $("#core-state").textContent = `正在做 · 已經 ${j.minutes} 分鐘` + (j.cancel ? " · 停止中…" : "");
+    $("#core-title").textContent = (j.args && j.args.topic) || j.label;
+    typeTo = p ? p.detail : (j.tail || "");
+  }
+  const step = p ? p.step : (j ? 0 : -1);
+  CORE.target = Math.max(step, 0);
+  $("#line-fill").style.width = step <= 0 ? "0" : (Math.min(step, 6) / 6 * 100) + "%";
+  $$("#line .stn").forEach((el, i) => {
+    el.classList.toggle("done", step > i || (step === 6 && i === 6));
+    el.classList.toggle("cur", !!j && step === i);
+    el.querySelector("small").textContent = j && step === i && i === 3 && p && p.seg ? `${p.seg[0]}/${p.seg[1]} 段` : "";
+  });
+  const MOT = {i2v: "AI 圖生影片", kenburns: "圖片推鏡", blender: "Blender 3D"};
+  $("#core-meta").innerHTML = j ? `<span class="pill running">${esc(srcZh(j.source))}交辦</span>` +
+      (j.args && j.args.motion ? `<span class="pill">${esc(MOT[j.args.motion] || j.args.motion)}</span>` : "") +
+      `<button class="btn sm" data-log="${esc(j.id)}">看紀錄</button><button class="btn sm danger" data-cancel="${esc(j.id)}" ${j.cancel ? "disabled" : ""}>停止這支</button>`
+    : (s.queued.length ? "" : `<a class="btn sm" href="#make" data-go="make">到做片頁</a>`);
+  const pv = j && j.preview, key = pv ? `${j.id}:${pv.v}` : (j ? j.id : "");
+  if (key !== lastPrev) {
+    lastPrev = key;
+    const url = pv ? `/api/preview?id=${encodeURIComponent(j.id)}&v=${pv.v}` : "";
+    $("#live").innerHTML = !pv ? `<div class="blank">${j ? "等 AI 畫出第一張圖…" : "AI 開始畫的時候，<br>最新的畫面會出現在這裡"}</div>`
+      : (pv.kind === "video" ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}" alt="AI 最新畫好的畫面">`)
+        + `<div class="cap">最新畫面，每幾秒更新</div>`;
+  }
+}
+// AI 核心：一顆會呼吸的光球，粒子繞著轉；做片時轉得快，顏色跟著生產線往前走
+(function core() {
+  const c = $("#core"), g = c.getContext("2d"), W = c.width, H = c.height, cx = W / 2, cy = H / 2;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const P = Array.from({length: 90}, () => ({a: Math.random() * 6.283, r: 70 + Math.random() * 105, s: .2 + Math.random() * .8,
+                                              z: Math.random(), w: (Math.random() - .5) * .6}));
+  const PAL = [[125, 107, 255], [160, 100, 230], [240, 98, 142], [255, 140, 110], [255, 181, 71], [140, 220, 180], [94, 214, 164]];
+  let t = 0, speed = .3, hue = 0;
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  function frame() {
+    const want = CORE.mode === "work" ? 1.6 : CORE.mode === "off" ? .05 : .35;
+    speed += (want - speed) * .03; hue += (CORE.target - hue) * .02;
+    t += .016 * speed;
+    const i0 = Math.min(Math.floor(hue), 6), col = mix(PAL[i0], PAL[Math.min(i0 + 1, 6)], hue - i0).join(",");
+    const dim = CORE.mode === "off" ? .35 : 1;
+    g.clearRect(0, 0, W, H);
+    const R = 62 * (1 + Math.sin(t * 2.2) * (CORE.mode === "work" ? .07 : .04));
+    let grd = g.createRadialGradient(cx, cy, R * .2, cx, cy, R * 2.6);
+    grd.addColorStop(0, `rgba(${col},${.35 * dim})`); grd.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R * 2.6, 0, 6.283); g.fill();
+    grd = g.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
+    grd.addColorStop(0, `rgba(255,255,255,${.9 * dim})`); grd.addColorStop(.35, `rgba(${col},${.95 * dim})`); grd.addColorStop(1, `rgba(40,30,90,${.9 * dim})`);
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill();
+    g.globalCompositeOperation = "lighter";
+    for (const p of P) {
+      p.a += .01 * p.s * speed;
+      const rr = p.r + Math.sin(t * 3 + p.z * 9) * 6, tilt = .42 + p.w * .3;
+      const x = cx + Math.cos(p.a) * rr, y = cy + Math.sin(p.a) * rr * tilt;
+      if (Math.sin(p.a) < 0 && Math.hypot(x - cx, y - cy) < R) continue;  // 繞到球後面就藏起來
+      g.fillStyle = `rgba(${col},${(.25 + p.z * .6) * dim})`;
+      g.beginPath(); g.arc(x, y, .8 + p.z * 2.2, 0, 6.283); g.fill();
+    }
+    g.strokeStyle = `rgba(${col},${.22 * dim})`; g.lineWidth = 1.2;
+    for (let k = 0; k < 2; k++) { g.beginPath(); g.ellipse(cx, cy, 120 + k * 50, (120 + k * 50) * .42, t * (k ? -.2 : .3), 0, 6.283); g.stroke(); }
+    g.globalCompositeOperation = "source-over";
+    if (!still) requestAnimationFrame(frame);
+  }
+  frame(); if (still) setInterval(frame, 3000);
+})();
 
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
