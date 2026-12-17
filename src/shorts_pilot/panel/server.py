@@ -25,7 +25,7 @@ from ..analytics import stats as ystats
 from ..engine import jobs, schedule
 from ..engine.worker import Engine
 from ..paths import DATA, SOCIAL_HOME
-from . import check, library, progress
+from . import check, health, library, progress
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
@@ -219,6 +219,22 @@ def _run_review(channel, days):
         _review["msg"] = {"ok": False, "text": f"週檢討失敗：{type(e).__name__}: {e}"}
     finally:
         _review["running"] = False
+
+
+def settings_action(body):
+    """控制台「系統」分頁的開關。目前只有公開發文總開關；打開要帶 confirm="公開"。"""
+    if body.get("action") != "public":
+        return {"error": "不認得的設定"}
+    on = bool(body.get("on"))
+    if on and body.get("confirm") != "公開":
+        return {"error": "要打開公開發文，請在確認框輸入「公開」"}
+    try:
+        settings.set_public(on)
+    except (OSError, RuntimeError) as e:
+        return {"error": str(e)}
+    return {"ok": True, "public_allowed": on,
+            "msg": "已打開：之後排程規則和做片可以選「排程公開」；已經上傳的私人影片不會自動變公開。" if on
+            else "已關閉：之後任何影片都只會是私人，排程公開會被拒絕。"}
 
 
 def inspire_view():
@@ -469,6 +485,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, schedule_view())
             if u.path == "/api/inspire":
                 return self.send(200, inspire_view())
+            if u.path == "/api/health":
+                return self.send(200, health.run())
             if u.path == "/api/check":
                 v = check.view(q.get("id", ""))
                 return self.send(200, v) if v else self.send(404, {"error": "找不到這支片"})
@@ -575,6 +593,8 @@ class Handler(BaseHTTPRequestHandler):
                 r = inspire_action(body)
             elif u.path == "/api/check":
                 r = check.action(body)
+            elif u.path == "/api/settings":
+                r = settings_action(body)
             elif u.path == "/api/lessons":
                 from ..pipeline import lessons
                 if body.get("action") == "dismiss":

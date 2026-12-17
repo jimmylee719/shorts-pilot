@@ -275,6 +275,28 @@
   ul.lessons li { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:10px; align-items:start; padding:10px 0; border-bottom:1px solid var(--rail); }
   ul.lessons li:last-child { border-bottom:0; }
   ul.lessons b { font-weight:500; display:block; } ul.lessons small { color:var(--fog); font-size:12px; }
+  /* ---------- 系統 ---------- */
+  .pubrow { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .pubstate { flex:1; min-width:240px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center; }
+  .pubstate .led { width:12px; height:12px; } .pubstate .mute { grid-column:2; font-size:13px; }
+  ul.qcall.health li.warn > span, ul.qcall.health li.warn b { color:var(--warn); }
+  ul.qcall.health code { font-size:12px; color:var(--paper); background:var(--ink); padding:1px 5px; border-radius:5px; user-select:all; }
+  details.more { margin-top:10px; } details.more summary { cursor:pointer; color:var(--fog); font-size:13px; }
+  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--bad); border-color:var(--bad); }
+  /* ---------- 導覽 ---------- */
+  #tour { position:fixed; inset:0; z-index:90; display:none; align-items:flex-end; justify-content:center; padding:24px;
+    background:rgba(10,12,24,.55); }
+  #tour.on { display:flex; }
+  .tour-card { width:min(460px, 100%); background:var(--deck); border:1px solid var(--tally); border-radius:18px; padding:18px 20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5); animation:tourin .25s ease-out; }
+  @keyframes tourin { from { transform:translateY(14px); opacity:0; } to { transform:none; opacity:1; } }
+  .tour-top { display:flex; justify-content:space-between; align-items:center; color:var(--fog); font-size:12.5px; }
+  .tour-card h3 { margin:10px 0 6px; font:600 20px "Avenir Next", "PingFang TC", sans-serif; color:var(--tally); }
+  .tour-card p { margin:0 0 16px; line-height:1.6; font-size:14.5px; }
+  .tour-bot { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .tour-dots { display:flex; gap:5px; } .tour-dots i { width:6px; height:6px; border-radius:50%; background:var(--rail2); }
+  .tour-dots i.on { background:var(--tally); width:16px; border-radius:3px; }
+  #tabs button.tour-hi { position:relative; z-index:91; outline:2px solid var(--tally); outline-offset:2px; background:var(--deck); }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -291,6 +313,7 @@
   <button data-t="stats">數據<small>觀看數和週檢討</small></button>
   <button data-t="sched">排程<small>每天自動做片</small></button>
   <button data-t="logs">紀錄<small>每件工作的經過</small></button>
+  <button data-t="sys">系統<small>發文開關、健康檢查</small></button>
 </nav>
 <main>
   <!-- 控制室 -->
@@ -485,7 +508,30 @@
   <section class="tab" id="t-logs">
     <div class="card"><h2>工作紀錄<i class="tip" tabindex="0" data-tip="每一件交辦的事和結果。按「紀錄」看詳細經過，出錯時原因寫在這。"></i><small>Telegram、控制台、排程交辦的都在這</small></h2><div id="jobs"></div></div>
   </section>
+
+  <!-- 系統 -->
+  <section class="tab" id="t-sys">
+    <div class="card"><h2>公開發文<i class="tip" tabindex="0" data-tip="總開關。關閉時所有影片一律私人上傳（只有你看得到），做片和排程都選不了「排程公開」。打開後才會照排程公開給所有人。"></i></h2>
+      <div class="pubrow"><div id="pub-state" class="pubstate"></div><button class="btn" id="pub-toggle"></button></div>
+      <div class="msg" id="pub-out"></div>
+    </div>
+    <div class="card"><h2>健康檢查<i class="tip" tabindex="0" data-tip="檢查 AI 工作室、模型、ffmpeg、字型、YouTube 授權、Telegram、引擎、可用空間等。只讀，不會改任何東西。"></i><span class="pill" id="health-sum"></span>
+      <button class="btn sm" id="health-run" style="margin-left:auto">重新檢查</button></h2>
+      <div id="health"></div>
+    </div>
+    <div class="card"><h2>導覽<i class="tip" tabindex="0" data-tip="一頁一頁介紹每個分頁在做什麼，大約 30 秒。"></i></h2>
+      <button class="btn" id="tour-replay">重看導覽</button>
+    </div>
+  </section>
 </main>
+
+<div id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-h">
+  <div class="tour-card">
+    <div class="tour-top"><span class="tour-n"></span><button class="btn sm" id="tour-skip">跳過</button></div>
+    <h3 id="tour-h"></h3><p></p>
+    <div class="tour-bot"><div class="tour-dots"></div><div class="row" style="gap:8px;flex:none"><button class="btn sm" id="tour-prev">上一步</button><button class="btn go sm" id="tour-next">下一步</button></div></div>
+  </div>
+</div>
 
 <div id="viewer">
   <div class="stage">
@@ -519,7 +565,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp();
+  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadHealth(); }
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -573,10 +619,11 @@ async function tick() {
     $$(".pub-public").forEach(l => {  // 暫停公開時：排程公開選項不能選
       const off = ST.public_allowed === false, i = l.querySelector("input");
       i.disabled = off; l.classList.toggle("disabled", off);
-      l.title = off ? "目前暫停公開發文，影片一律私人（config/settings.yaml 的 publish.allow_public）" : "";
+      l.title = off ? "目前暫停公開發文，影片一律私人（到「系統」分頁可以打開）" : "";
       if (off && i.checked) { l.parentNode.querySelector("input").checked = true; syncPub(); syncSPub(); }
     });
     if ($("#t-logs").classList.contains("on")) renderJobs();
+    if ($("#t-sys").classList.contains("on")) renderPublic();
   } catch (e) { $("#chips").innerHTML = chip("off", "控制台", "連不上（程式關了？）"); CORE.mode = "off"; }
 }
 document.addEventListener("click", async e => {
@@ -1070,12 +1117,89 @@ async function loadLessons() {
   });
 }
 
+// ---------- 系統：發文開關、健康檢查 ----------
+function renderPublic() {
+  const on = ST && ST.public_allowed === true;
+  $("#pub-state").innerHTML = on
+    ? `<span class="led on"></span><b>公開發文：打開</b><span class="mute">排程規則和做片可以選「排程公開」，品管全過就照時間公開。</span>`
+    : `<span class="led off"></span><b>公開發文：關閉</b><span class="mute">所有影片一律私人上傳，只有你自己看得到。排程公開會被拒絕。</span>`;
+  $("#pub-toggle").textContent = on ? "關閉公開發文" : "打開公開發文";
+  $("#pub-toggle").className = "btn " + (on ? "" : "go");
+}
+$("#pub-toggle").onclick = async () => {
+  const on = !(ST && ST.public_allowed === true);
+  let confirmWord;
+  if (on) {
+    confirmWord = prompt("打開後，排程規則選了「排程公開」的片會在品管全過後自動公開給所有人看。\n已經上傳的私人影片不會自動變公開。\n\n確定要打開，請輸入「公開」：");
+    if (confirmWord === null) return;
+  } else if (!confirm("關閉後，之後的影片一律私人上傳，已排程公開的規則會被拒絕。要關閉嗎？")) return;
+  const r = await post("/api/settings", {action: "public", on, confirm: confirmWord});
+  say($("#pub-out"), r.msg || r.error, r.ok ? "ok" : "bad");
+  if (r.ok) { ST.public_allowed = r.public_allowed; renderPublic(); syncPub(); syncSPub(); tick(); }
+};
+async function loadHealth() {
+  $("#health").innerHTML = `<div class="mute">檢查中…</div>`;
+  const d = await get("/api/health");
+  if (d.error && !d.items.length) { $("#health").innerHTML = `<div class="msg bad">${esc(d.error)}</div>`; return; }
+  const core = d.items.filter(i => !i.optional && !i.warn), extra = d.items.filter(i => i.optional || i.warn);
+  const row = i => `<li class="${i.ok ? (i.warn ? "warn" : "") : "bad"}"><span>${i.ok ? (i.warn ? "!" : "✓") : "✕"}</span><div><b>${esc(i.label)}</b>${i.fix ? `<small>修法：<code>${esc(i.fix)}</code></small>` : ""}</div></li>`;
+  $("#health-sum").textContent = d.bad ? `${d.bad} 項有問題` : `${d.summary || "全部通過"}`;
+  $("#health-sum").className = "pill " + (d.bad ? "bad" : "ok");
+  $("#health").innerHTML =
+    (d.bad ? `<div class="hint warnc" style="margin-bottom:10px">有 ❌ 的項目會讓做片失敗。修法那一行可以複製到「終端機」貼上執行，或在 Claude Code 跟我說「照健康檢查修好」。</div>` : "") +
+    `<ul class="qcall health">${extra.map(row).join("")}</ul>
+     <details class="more"><summary>${d.bad ? `其他 ${core.length} 項（有沒過的會標 ✕）` : `其他 ${core.length} 項都正常`}</summary><ul class="qcall health">${core.map(row).join("")}</ul></details>`;
+}
+$("#health-run").onclick = loadHealth;
+
+// ---------- 首次使用導覽 ----------
+const TOUR = [
+  {t: null, title: "歡迎來到 Shorts Pilot", body: "這裡是你的 AI 影片工作室：AI 寫腳本、畫圖、配音、配樂、做動態、剪好、品管，最後上傳 YouTube。花 30 秒看一下每一頁在做什麼。"},
+  {t: "home", title: "控制室", body: "AI 現在在做什麼都在這：中間的光球是 AI 的狀態，旁邊是它剛畫好的畫面，下面 7 站生產線亮到哪一步就是做到哪。也可以在這裡直接交辦一支片。"},
+  {t: "insp", title: "靈感", body: "每天早上自動抓同主題最紅的 Shorts（看「倍數」：比它自己頻道平常紅幾倍），Claude 看完提 6 個主題，按「做這支」就開始。"},
+  {t: "make", title: "做片", body: "寫一個主題、選畫面做法（AI 圖生影片、圖片推鏡、Blender 3D），按開始就好。做好要不要上傳也在這選。"},
+  {t: "lib", title: "素材庫", body: "做好的片都在這，點開像滑 Shorts。右邊給星星和意見，AI 會整理成規則，下一支就照著改；哪一段不好可以只重做那一段。"},
+  {t: "stats", title: "數據", body: "上傳後的觀看數、留存，每週自動檢討哪種片表現好。"},
+  {t: "sched", title: "排程", body: "設好每週幾、幾點自動做片，主題從主題清單輪流拿。"},
+  {t: "sys", title: "系統", body: "公開發文的總開關（目前關閉：影片一律私人）、整台機器的健康檢查，和重看這個導覽。"},
+  {t: null, title: "就這樣", body: "每個按鈕旁邊的 ? 都有一句說明，滑過去或點一下就看得到。要再看導覽，到「系統」按「重看導覽」。"},
+];
+let TI = 0;
+function tourShow() {
+  const s = TOUR[TI], box = $("#tour");
+  $$(".tour-hi").forEach(e => e.classList.remove("tour-hi"));
+  if (s.t) { show(s.t); const b = $(`#tabs button[data-t="${s.t}"]`); b.classList.add("tour-hi"); b.scrollIntoView({block: "nearest", inline: "center", behavior: "smooth"}); }
+  box.querySelector(".tour-n").textContent = `${TI + 1} / ${TOUR.length}`;
+  box.querySelector("h3").textContent = s.title;
+  box.querySelector("p").textContent = s.body;
+  box.querySelector(".tour-dots").innerHTML = TOUR.map((_, i) => `<i class="${i === TI ? "on" : ""}"></i>`).join("");
+  $("#tour-prev").disabled = TI === 0;
+  $("#tour-next").textContent = TI === TOUR.length - 1 ? "開始使用" : "下一步";
+  box.classList.add("on"); $("#tour-next").focus();
+}
+function tourEnd() {
+  $("#tour").classList.remove("on"); $$(".tour-hi").forEach(e => e.classList.remove("tour-hi"));
+  try { localStorage.setItem("sp-tour-done", "1"); } catch (e) {}
+  show("home");
+}
+function tourStart() { TI = 0; tourShow(); }
+$("#tour-next").onclick = () => { if (TI === TOUR.length - 1) return tourEnd(); TI++; tourShow(); };
+$("#tour-prev").onclick = () => { if (TI > 0) { TI--; tourShow(); } };
+$("#tour-skip").onclick = tourEnd;
+$("#tour-replay").onclick = tourStart;
+document.addEventListener("keydown", e => {
+  if (!$("#tour").classList.contains("on")) return;
+  if (e.key === "Escape") tourEnd(); else if (e.key === "ArrowRight") $("#tour-next").click(); else if (e.key === "ArrowLeft") $("#tour-prev").click();
+});
+
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
 tick(); setInterval(tick, 3000); loadLib(); loadSched();
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "insp", "make", "lib", "stats", "sched", "logs"].includes(t)) show(t); });
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(t)) show(t); });
+try {  // 第一次打開（網址沒指定分頁）才自動導覽
+  if (!localStorage.getItem("sp-tour-done") && !location.hash) setTimeout(tourStart, 800); } catch (e) {}
 const start = (location.hash || "#home").slice(1);
-show(["home", "insp", "make", "lib", "stats", "sched", "logs"].includes(start) ? start : "home");
+show(["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(start) ? start : "home");
 </script>
 </body>
 </html>

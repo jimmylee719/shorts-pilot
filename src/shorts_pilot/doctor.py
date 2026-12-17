@@ -121,6 +121,12 @@ def run():
                "觀看數據還沒抓過（選用）→ 控制台「數據」分頁按「更新數據」，或 Telegram 傳 /stats", True)
     except Exception as e:  # 選用項目出錯不影響其他檢查
         _check(f"排程狀態讀不到：{e}", True)
+    try:  # 選用：可用空間（每支片的素材、AI 動態片段、舊版都很佔空間）
+        free = shutil.disk_usage(os.path.expanduser("~")).free / 1e9
+        _check(f"可用空間 {free:.0f} GB" if free >= 15 else
+               f"可用空間只剩 {free:.0f} GB（少於 15 GB 可能做不完片）→ 清掉 社群經營 裡各支片的 素材/_舊版，或 AI素材 裡不要的檔案", True)
+    except OSError:
+        pass
     bad = results.count(False)
     print(f"\n{len(results) - bad}/{len(results)} 項通過")
     return 0 if bad == 0 else 1
