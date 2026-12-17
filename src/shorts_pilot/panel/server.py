@@ -19,6 +19,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
+from .. import settings
 from ..analytics import quota
 from ..analytics import stats as ystats
 from ..engine import jobs, schedule
@@ -127,7 +128,7 @@ def status():
         "recent": [job_view(j) for j in reversed(work) if j["state"] in jobs.FINISHED][:30],
         "quota": {"used": q["units"], "daily": quota.DAILY, "uploads_left": quota.remaining() // quota.upload_cost()},
         "next_run": nxt.isoformat(timespec="minutes") if nxt else None,
-        "topics": len(schedule.topics()), "telegram": tg,
+        "topics": len(schedule.topics()), "telegram": tg, "public_allowed": settings.public_allowed(),
     }
 
 
@@ -249,6 +250,8 @@ def _publish_spec(p):
     if ch not in _channels():
         return None, f"頻道代號「{ch}」還沒綁定"
     spec = {"channel": ch, "at": None}
+    if mode == "scheduled" and not settings.public_allowed():
+        return None, settings.HOLD_MSG
     if mode == "scheduled":
         try:
             local = dt.datetime.fromisoformat(p.get("at_local", "")).astimezone()

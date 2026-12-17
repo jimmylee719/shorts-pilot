@@ -211,7 +211,7 @@
           <label class="f">YouTube 上傳方式（品管 16 項全過才會傳）</label>
           <div class="seg">
             <label><input type="radio" name="m-pub" value="private" checked> 私人上傳</label>
-            <label><input type="radio" name="m-pub" value="scheduled"> 排程公開</label>
+            <label class="pub-public"><input type="radio" name="m-pub" value="scheduled"> 排程公開</label>
           </div>
           <div class="row">
             <div id="m-at-wrap" style="display:none"><label class="f">公開時間（本地時間）</label><input type="datetime-local" id="m-at"></div>
@@ -289,7 +289,7 @@
         <div class="seg">
           <label><input type="radio" name="s-pub" value="off" checked> 只做片、不上傳</label>
           <label><input type="radio" name="s-pub" value="private"> 品管全過就私人上傳</label>
-          <label><input type="radio" name="s-pub" value="scheduled"> 品管全過就排程公開</label>
+          <label class="pub-public"><input type="radio" name="s-pub" value="scheduled"> 品管全過就排程公開</label>
         </div>
         <div class="row" id="s-pub-opts" style="display:none">
           <div id="s-at-wrap"><label class="f">公開時間</label><input type="time" id="s-at" value="18:00"></div>
@@ -408,6 +408,12 @@ async function tick() {
   try {
     ST = await get("/api/status");
     renderChips(ST); renderNow(ST);
+    $$(".pub-public").forEach(l => {  // 暫停公開時：排程公開選項不能選
+      const off = ST.public_allowed === false, i = l.querySelector("input");
+      i.disabled = off; l.classList.toggle("disabled", off);
+      l.title = off ? "目前暫停公開發文，影片一律私人（config/settings.yaml 的 publish.allow_public）" : "";
+      if (off && i.checked) { l.parentNode.querySelector("input").checked = true; syncPub(); syncSPub(); }
+    });
     if ($("#t-logs").classList.contains("on")) renderJobs();
   } catch (e) { $("#chips").innerHTML = chip("off", "控制台", "連不上（程式關了？）"); }
 }

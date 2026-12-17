@@ -116,6 +116,9 @@ def check_rule(r):
     if p.get("mode") not in PUBLISH_MODES:
         return f"發佈方式只有 {', '.join(PUBLISH_MODES)}"
     if p.get("mode") == "scheduled":
+        from .. import settings
+        if not settings.public_allowed():
+            return settings.HOLD_MSG
         try:
             dt.datetime.strptime(p.get("at", ""), "%H:%M")
         except ValueError:

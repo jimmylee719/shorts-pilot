@@ -144,7 +144,11 @@ def _body(pub, publish_at=None):
 
 
 def upload(ep, publish_at=None, channel=DEFAULT_CHANNEL, log=print):
-    """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。"""
+    """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。
+    總開關 publish.allow_public 沒打開時，給了 publish_at 直接拒絕（最後一道關卡，入口也各自擋）。"""
+    from .. import settings
+    if publish_at and not settings.public_allowed():
+        raise YouTubeError(settings.HOLD_MSG)
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     work = os.path.join(ep, "工作檔")
@@ -272,6 +276,24 @@ def set_ai_label(vid, value=True, yt=None, channel=DEFAULT_CHANNEL):
         if r["status"].get(k) != cur.get(k):
             raise YouTubeError(f"更新後 {k} 變了：{cur.get(k)} → {r['status'].get(k)}")
     return echo
+
+
+def make_private(vid, yt=None, channel=DEFAULT_CHANNEL):
+    """把一支影片改成私人並取消排程公開（videos.update part=status，其他狀態原樣送回），讀回確認。"""
+    yt = yt or _client(channel)
+    it = _check_owner(yt, vid, channel)
+    cur = it["status"]
+    if cur.get("privacyStatus") == "private" and not cur.get("publishAt"):
+        return "private"
+    keep = ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")
+    status = {k: cur[k] for k in keep if k in cur}
+    status["privacyStatus"] = "private"
+    quota.spend("videos.update", channel=channel)
+    r = yt.videos().update(part="status", body={"id": vid, "status": status}).execute()
+    got = r.get("status", {})
+    if got.get("privacyStatus") != "private" or got.get("publishAt"):
+        raise YouTubeError(f"改私人後回應是 {got.get('privacyStatus')}／排程 {got.get('publishAt')}")
+    return got["privacyStatus"]
 
 
 def _check_owner(yt, vid, channel):

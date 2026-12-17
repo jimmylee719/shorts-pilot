@@ -36,6 +36,8 @@ def main(argv=None):
     ysub.add_parser("list", help="列出這個頻道最近上傳的影片（含私人）")
     al = ysub.add_parser("ai-label", help="設定並確認 AI 標示（變造或合成內容＝是）；videos.list 讀不到，只能從寫入回應確認")
     al.add_argument("video_id", nargs="+")
+    pv = ysub.add_parser("private", help="把影片改成私人並取消排程公開（讀回確認）")
+    pv.add_argument("video_id", nargs="+")
     d = ysub.add_parser("delete", help="永久刪除一支影片（會顯示標題，要輸入影片 ID 確認）")
     d.add_argument("video_id")
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
@@ -141,6 +143,9 @@ def main(argv=None):
             elif args.ycmd == "ai-label":
                 for vid in args.video_id:
                     print(f"{vid}  AI 標示：{'是' if yt.set_ai_label(vid, True, channel=args.channel) else '否'}（YouTube 回應確認）")
+            elif args.ycmd == "private":
+                for vid in args.video_id:
+                    print(f"{vid}  {yt.make_private(vid, channel=args.channel)}（YouTube 回應確認）")
             elif args.ycmd == "delete":
                 return 0 if yt.delete(args.video_id, args.channel) else 1
             elif args.ycmd == "upload":
