@@ -166,12 +166,12 @@ def clip_size():
         return CLIP_SIZE
 
 
-def clips(jobs, ep_rel, workdir, log, timeout_min=25):
+def clips(jobs, ep_rel, workdir, log, timeout_min=25, seeds=None):
     """jobs: [(name, image, motion_text, frames)]。用 FastWan2.2 5B 圖生影片，直式，尺寸見 clip_size()。
     輸出在 AI素材/videos/<ep_rel>/clips/<name>_00001_.mp4。某段失敗或超時不會中斷整批，由呼叫端改用推鏡。"""
     cfg = {"timeout_min": timeout_min,
            "jobs": [{"name": n, "image": img, "text": t, "folder": f"{ep_rel}/clips", "w": clip_size()[0], "h": clip_size()[1],
-                     "frames": fr, "seed": 1 + _idx(n, i)} for i, (n, img, t, fr) in enumerate(jobs)]}
+                     "frames": fr, "seed": (seeds or {}).get(n, 1 + _idx(n, i))} for i, (n, img, t, fr) in enumerate(jobs)]}
     try:
         _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-wan-i2v.py", cfg, workdir, log, "動態")
     except RuntimeError as e:  # 有段落失敗：已完成的照用，其餘退回推鏡

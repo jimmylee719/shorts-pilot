@@ -25,7 +25,7 @@ from ..analytics import stats as ystats
 from ..engine import jobs, schedule
 from ..engine.worker import Engine
 from ..paths import DATA, SOCIAL_HOME
-from . import library, progress
+from . import check, library, progress
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
@@ -469,6 +469,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, schedule_view())
             if u.path == "/api/inspire":
                 return self.send(200, inspire_view())
+            if u.path == "/api/check":
+                v = check.view(q.get("id", ""))
+                return self.send(200, v) if v else self.send(404, {"error": "找不到這支片"})
+            if u.path == "/api/lessons":
+                from ..pipeline import lessons
+                return self.send(200, {**lessons.load(), "running": lessons.RUN["running"], "msg": lessons.RUN["msg"]})
             if u.path == "/api/thumb":
                 from ..research import inspire
                 p = inspire.thumb(q.get("id", ""))
@@ -567,6 +573,16 @@ class Handler(BaseHTTPRequestHandler):
                 r = schedule_action(body)
             elif u.path == "/api/inspire":
                 r = inspire_action(body)
+            elif u.path == "/api/check":
+                r = check.action(body)
+            elif u.path == "/api/lessons":
+                from ..pipeline import lessons
+                if body.get("action") == "dismiss":
+                    r = {"ok": True, "msg": "刪掉了，之後不會再加回來"} if lessons.dismiss(str(body.get("id"))) else {"error": "沒有這條規則"}
+                elif body.get("action") == "distill":
+                    r = {"ok": True, "msg": "重新整理中，約 1 分鐘"} if lessons.distill_bg() else {"error": "已經在整理了"}
+                else:
+                    r = {"error": "不認得的動作"}
             elif u.path == "/api/insights":
                 r = insights_action(body)
             elif u.path == "/api/reveal":

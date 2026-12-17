@@ -10,7 +10,7 @@ import time
 from ..paths import OUTPUT, SOCIAL_HOME, STAGING
 from .. import settings
 from ..providers.brain import ask_json, load_schema
-from . import assemble, blender, qc, studio, variety
+from . import assemble, blender, lessons, qc, studio, variety
 from .cache import BeatCache, file_hash, fingerprint
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
@@ -96,6 +96,22 @@ def _motion_text(b):
     return b.get("motion_prompt") or f"{b['visual']}. {MOTION_HINT}"
 
 
+def overrides(work):
+    """控制台「看片檢查」寫的單段調整：工作檔/overrides.json
+    {"redo": [要換種子重做的段], "still": [改用推鏡的段], "seed": {段: 種子}}。"""
+    try:
+        with open(os.path.join(work, "overrides.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    return {"redo": list(d.get("redo") or []), "still": list(d.get("still") or []), "seed": dict(d.get("seed") or {})}
+
+
+def _save_overrides(work, ov):
+    with open(os.path.join(work, "overrides.json"), "w", encoding="utf-8") as f:
+        json.dump(ov, f, ensure_ascii=False, indent=2)
+
+
 def make(topic, seconds=40, day=None, lang=None, motion=None):
     lang = lang or default_lang()
     motion = motion or default_motion()
@@ -129,7 +145,10 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
                             beats_min=n - 1, beats_max=n + 1, schema=json.dumps(schema, ensure_ascii=False))
         rot = variety.pick_rotation(exclude=ep)  # 格式與畫風輪替（config/niche.yaml）
         log(f"輪替：格式 {rot['format']}、畫風 {rot['style']}")
-        script = ask_json(prompt + variety.rotation_prompt(rot), schema, log=log, purpose="script")
+        learned = lessons.block(["script", "visual", "motion"])
+        if learned:
+            log(f"照評分學到的規則寫腳本（{learned.count(chr(10) + '- ')} 條）")
+        script = ask_json(prompt + variety.rotation_prompt(rot) + learned, schema, log=log, purpose="script")
         script["lang"] = lang
         script["rotation"] = rot
         with open(sp, "w", encoding="utf-8") as f:
@@ -194,6 +213,19 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
 
     # 4b. 動態畫面：每段用圖生影片（FastWan2.2 5B），長度依旁白；做不出來的段落合成時自動改用推鏡
     clip_paths = [os.path.join(assets, "clips", f"{n}.mp4") for n in names]
+    ov = overrides(work)
+    for n in ov["redo"]:  # 控制台按了「重做這一段」：舊片搬到 _舊版，換一個種子重做
+        cp = os.path.join(assets, "clips", f"{n}.mp4")
+        if os.path.exists(cp):
+            dst = os.path.join(assets, "_舊版", cache.stamp, "clips", f"{n}.mp4")
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.move(cp, dst)
+            log(f"{n}：照控制台的要求重做（種子 {ov['seed'].get(n)}，舊片在 素材/_舊版/{cache.stamp}/）")
+    if ov["redo"] and os.path.exists(os.path.join(work, "drift.json")):  # 重做的段要重新量漂移
+        with open(os.path.join(work, "drift.json"), encoding="utf-8") as f:
+            dj = json.load(f)
+        with open(os.path.join(work, "drift.json"), "w", encoding="utf-8") as f:
+            json.dump({k: v for k, v in dj.items() if k not in ov["redo"]}, f, ensure_ascii=False, indent=2)
     if motion == "i2v":
         clip_jobs = [(n, img, _motion_text(b), assemble.clip_frames(assemble.beat_seconds(vo, i, len(beats)),
                                                                     float(b.get("slow") or 1.0)))
@@ -204,7 +236,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         if need_clip:
             log(f"動態畫面：{len(need_clip)} 段要做（{size}），每段約 10–14 分鐘")
             with studio.studio_session(log, need_comfy=True):
-                studio.clips(need_clip, stage_rel, work, log)
+                studio.clips(need_clip, stage_rel, work, log, seeds=ov["seed"])
             src = os.path.join(OUTPUT, "videos", stage_rel, "clips")
             os.makedirs(os.path.join(assets, "clips"), exist_ok=True)
             todo = {j[0] for j in need_clip}
@@ -264,6 +296,12 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         beats = [dict(b, slow=1.0) for b in beats]  # 3D 片段本來就是正確長度，不再放慢
     else:
         clip_paths = [None] * len(beats)
+    for n in ov["still"]:  # 控制台按了「這段改用推鏡」
+        if n in names and clip_paths[names.index(n)]:
+            clip_paths[names.index(n)] = None
+            log(f"{n}：照控制台的要求改用推鏡")
+    if ov["redo"]:
+        _save_overrides(work, dict(ov, redo=[]))
 
     # 5. 合成
     final, timing = assemble.assemble(ep, work, beats, img_paths, vo_paths, music_path, log, lang=lang,

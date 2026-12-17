@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "從使用者評分整理出的做片規則",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rules"],
+  "properties": {
+    "rules": {
+      "type": "array", "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["rule", "zh", "applies", "evidence"],
+        "properties": {
+          "rule": {"type": "string", "minLength": 10, "maxLength": 300},
+          "zh": {"type": "string", "minLength": 4, "maxLength": 120},
+          "applies": {"type": "string", "enum": ["script", "visual", "motion", "blender"]},
+          "evidence": {"type": "string", "minLength": 4, "maxLength": 200}
+        }
+      }
+    }
+  }
+}

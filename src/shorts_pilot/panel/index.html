@@ -250,6 +250,31 @@
   .trend img { width:100%; height:100%; object-fit:cover; }
   .trend span { position:absolute; inset:auto 0 0 0; padding:20px 8px 7px; font-size:11.5px; line-height:1.35; background:linear-gradient(transparent, rgba(10,12,22,.92)); }
   .trend span b { display:block; font:600 12px var(--num); color:var(--tally); }
+  /* ---------- 看片檢查 ---------- */
+  #viewer .side { overflow-x:hidden; }
+  #viewer .side h4 { display:flex; align-items:center; gap:6px; margin:20px 0 8px; font-size:14.5px; }
+  .stars { display:flex; gap:4px; }
+  .stars button { width:40px; height:40px; border:0; background:none; font-size:28px; line-height:1; color:var(--rail2); cursor:pointer; transition:transform .12s, color .12s; }
+  .stars button:hover { transform:scale(1.15); }
+  .stars button.on { color:var(--tally); }
+  .seg.tags { margin:8px 0; } .seg.tags label { min-height:30px; font-size:12.5px; padding:0 10px; }
+  #viewer textarea { min-height:60px; }
+  .beats { display:flex; flex-direction:column; gap:10px; }
+  .beat { display:grid; grid-template-columns:62px minmax(0, 1fr); gap:10px; padding:10px; border:1px solid var(--rail); border-radius:12px; background:var(--ink); }
+  .beat img, .beat .noimg { width:62px; height:110px; object-fit:cover; border-radius:8px; background:var(--rail); }
+  .beat .bh { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .beat .nar { font-size:12.5px; margin:4px 0; color:var(--paper); }
+  .beat .sm { font-size:11.5px; }
+  .beat .bnote { height:30px; font-size:12.5px; margin-top:6px; }
+  .beat .bacts { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  ul.qcall { list-style:none; padding:0; margin:0; font-size:12.5px; }
+  ul.qcall li { display:grid; grid-template-columns:18px minmax(0, 1fr); gap:6px; padding:5px 0; border-bottom:1px solid var(--rail); }
+  ul.qcall li > span { color:var(--ok); font-weight:700; } ul.qcall li.bad > span, ul.qcall li.bad b { color:var(--bad); }
+  ul.qcall b { font-weight:500; } ul.qcall small { display:block; color:var(--fog); word-break:break-word; }
+  ul.lessons { list-style:none; padding:0; margin:0; }
+  ul.lessons li { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:10px; align-items:start; padding:10px 0; border-bottom:1px solid var(--rail); }
+  ul.lessons li:last-child { border-bottom:0; }
+  ul.lessons b { font-weight:500; display:block; } ul.lessons small { color:var(--fog); font-size:12px; }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -370,6 +395,8 @@
 
   <!-- 素材庫 -->
   <section class="tab" id="t-lib">
+    <div class="card"><h2>AI 從你的評分學到的事<i class="tip" tabindex="0" data-tip="你在影片右邊給的星星和意見，AI 會整理成這些規則，寫進下一支片的腳本、畫面、動作和 3D 鏡頭的提示詞。不同意的就刪掉。"></i><small id="lessons-when"></small></h2>
+      <div id="lessons"></div></div>
     <div class="filters">
       <div class="seg" id="lib-filter">
         <label><input type="radio" name="lf" value="all" checked> 全部</label>
@@ -492,7 +519,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") loadLib(); if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp();
+  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp();
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -660,11 +687,11 @@ async function go(i) {
                 : `<span class="pill">YouTube</span> 還沒上傳`}</div>
       <div><span class="pill ig">Instagram</span> <span class="mute">暫停（FB 廣告限制）</span></div>
     </div>
-    <h4>品管 ${d.qc.ok}/${d.qc.all}</h4>
-    ${bad.length ? `<ul class="qc">${bad.map(c => `<li class="bad">❌ ${esc(c.check)}：${esc(c.detail)}</li>`).join("")}</ul>` : `<div class="ok">✅ 全部通過</div>`}
+    <div id="v-check"><div class="mute">載入檢查資料…</div></div>
     <h4>文案</h4><pre>${esc(d.copy || "（沒有文案檔）")}</pre>
     <button class="btn sm" id="v-reveal">在 Finder 打開資料夾</button>`;
   $("#v-reveal").onclick = () => post("/api/reveal", {id: d.id});
+  loadCheck(d.id);
 }
 function closeViewer() { $("#viewer").classList.remove("on"); $("#v-video").pause(); }
 $("#v-close").onclick = closeViewer; $("#v-up").onclick = () => go(VI - 1); $("#v-down").onclick = () => go(VI + 1);
@@ -978,6 +1005,71 @@ async function searchQ() {
   say($("#i-out"), r.msg || r.error, r.ok ? "mute" : "bad"); if (r.ok) { $("#i-q").value = ""; IQ = 0; } loadInsp();
 }
 $("#i-qgo").onclick = searchQ; $("#i-q").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) searchQ(); };
+// ---------- 看片檢查：評分、每一段、品管 ----------
+let CK = null;
+async function loadCheck(id) {
+  const box = $("#v-check"); if (!box) return;
+  const d = CK = await get("/api/check?id=" + encodeURIComponent(id));
+  if (!d || d.error || $("#v-check") !== box) return;
+  const fb = d.feedback || {stars: 0, tags: [], comment: "", beats: {}};
+  const MOT = {i2v: "AI 圖生影片", kenburns: "圖片推鏡", blender: "Blender 3D 動畫"};
+  const bad = d.qc.filter(c => !c.ok).length;
+  box.innerHTML = `
+    <h4>你覺得這支怎麼樣<i class="tip" tabindex="0" data-tip="給星星、點幾個標籤、寫一句話。AI 會把所有評分整理成做片規則，下一支片就照著改。"></i></h4>
+    <div class="stars" id="ck-stars">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= fb.stars ? "on" : ""}" aria-label="${n} 顆星">★</button>`).join("")}</div>
+    <div class="seg tags" id="ck-tags">${d.tags.map(t => `<label><input type="checkbox" value="${esc(t)}" ${fb.tags.includes(t) ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
+    <textarea id="ck-comment" placeholder="一句話就好，例如：貓太小、夜晚不像夜晚">${esc(fb.comment || "")}</textarea>
+    <button class="btn go" id="ck-save" style="width:100%;margin-top:8px">送出評分</button>
+    <div class="msg" id="ck-out">${fb.at ? `上次評分：${ago(fb.at)}` : ""}</div>
+    <h4>每一段<span class="mute" style="font-weight:400;font-size:12px">（${esc(MOT[d.motion] || d.motion)}）</span><i class="tip" tabindex="0" data-tip="每段的畫面和做法。AI 動態的段落可以換一個種子重做；覺得動得怪的也可以改成推鏡。只會重做那一段，其他沿用。"></i></h4>
+    ${d.busy ? `<div class="hint warnc">這支片正在佇列裡，做完才能再改。</div>` : ""}
+    <div class="beats">${d.beats.map((b, i) => `<div class="beat">
+      ${b.img ? `<img src="${media(b.img)}" alt="第 ${i + 1} 段" loading="lazy">` : `<div class="noimg"></div>`}
+      <div class="bt">
+        <div class="bh"><b>第 ${i + 1} 段</b><span class="pill ${b.kind === "推鏡" ? "" : "ok"}">${esc(b.kind)}</span>
+          ${b.similarity != null ? `<span class="pill ${b.drift_ok === false ? "bad" : ""}" title="最後一格還像起始圖幾 %，低於 85% 會自動改推鏡">像原圖 ${Math.round(b.similarity)}%</span>` : ""}</div>
+        <div class="nar">${esc(b.zh || b.narration || "")}</div>
+        ${b.shot ? `<div class="mute sm">${esc(b.shot)}${b.why ? "：" + esc(b.why) : ""}</div>` : ""}
+        <input type="text" class="bnote" data-beat="${b.name}" placeholder="這段的意見（選填）" value="${esc((fb.beats || {})[b.name] || "")}">
+        <div class="bacts">
+          ${b.can_redo && !b.still ? `<button class="btn sm" data-ck="redo" data-beat="${b.name}" ${d.busy ? "disabled" : ""}>重做這段</button>` : ""}
+          ${b.can_still && !b.still ? `<button class="btn sm" data-ck="still" data-beat="${b.name}" ${d.busy ? "disabled" : ""}>改成推鏡</button>` : ""}
+          ${b.still ? `<button class="btn sm" data-ck="unstill" data-beat="${b.name}" ${d.busy ? "disabled" : ""}>改回動態</button>` : ""}
+        </div>
+      </div></div>`).join("")}</div>
+    <h4>品管 ${d.qc.length - bad}/${d.qc.length}<i class="tip" tabindex="0" data-tip="上傳前的 16 項自動檢查。有一項沒過就不會上傳。"></i></h4>
+    <ul class="qcall">${d.qc.map(c => `<li class="${c.ok ? "" : "bad"}"><span>${c.ok ? "✓" : "✕"}</span><div><b>${esc(c.check)}</b><small>${esc(c.detail || "")}</small></div></li>`).join("")}</ul>`;
+  let stars = fb.stars;
+  $$("#ck-stars button").forEach(b => b.onclick = () => { stars = +b.dataset.star; $$("#ck-stars button").forEach(x => x.classList.toggle("on", +x.dataset.star <= stars)); });
+  $("#ck-save").onclick = async () => {
+    if (!stars) return say($("#ck-out"), "先點星星（1–5 顆）", "bad");
+    const beats = {}; $$(".bnote").forEach(i => { if (i.value.trim()) beats[i.dataset.beat] = i.value.trim(); });
+    const r = await post("/api/check", {id: d.id, action: "feedback", stars, tags: $$("#ck-tags input:checked").map(c => c.value), comment: $("#ck-comment").value, beats});
+    say($("#ck-out"), r.msg || r.error, r.ok ? "ok" : "bad");
+  };
+  $$("[data-ck]").forEach(b => b.onclick = async () => {
+    const word = {redo: "換一個種子重做這一段（約 15–20 分鐘）", still: "把這一段改成推鏡（約 5 分鐘）", unstill: "把這一段改回動態（約 5 分鐘）"}[b.dataset.ck];
+    if (!confirm(`要${word}嗎？做好會蓋掉現在的成品，舊的段落留在 素材/_舊版。`)) return;
+    const r = await post("/api/check", {id: d.id, action: b.dataset.ck, beat: b.dataset.beat});
+    say($("#ck-out"), r.msg || r.error, r.ok ? "ok" : "bad"); if (r.ok) { tick(); loadCheck(d.id); }
+  });
+}
+// 素材庫上方：AI 從評分學到的事
+async function loadLessons() {
+  const d = await get("/api/lessons");
+  const KIND = {script: "旁白", visual: "畫面", motion: "動作", blender: "3D 鏡頭"};
+  $("#lessons").innerHTML = (d.rules || []).length
+    ? `<ul class="lessons">${d.rules.map(r => `<li><span class="pill">${KIND[r.applies] || r.applies}</span><div><b>${esc(r.zh)}</b><small>${esc(r.evidence)}</small></div>
+        <button class="btn sm" data-lesson="${esc(r.id)}" title="刪掉這條，之後不會再加回來">刪掉</button></li>`).join("")}</ul>`
+    : `<div class="empty">還沒有。在影片右邊給星星和意見，AI 會整理成規則，下一支片就照著改。</div>`;
+  $("#lessons-when").textContent = d.running ? "整理中…" : d.updated ? `從 ${d.from} 支片的評分整理，${ago(d.updated)}` : "";
+  if (d.running) setTimeout(() => { if ($("#t-lib").classList.contains("on")) loadLessons(); }, 5000);
+  $$("[data-lesson]").forEach(b => b.onclick = async () => {
+    if (!confirm("刪掉這條規則？之後整理也不會再加回來。")) return;
+    await post("/api/lessons", {action: "dismiss", id: b.dataset.lesson}); loadLessons();
+  });
+}
+
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
 tick(); setInterval(tick, 3000); loadLib(); loadSched();

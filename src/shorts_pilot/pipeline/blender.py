@@ -119,7 +119,8 @@ def plan(script, log, request=""):
         tpl = f.read()
     prompt = tpl.format(topic=script["topic"], beats=beats, models=mtxt, request=request or "none", last=n - 1,
                         schema=json.dumps(schema, ensure_ascii=False))
-    out = ask_json(prompt, schema, log=log, purpose="blender-shots")["shots"]
+    from . import lessons
+    out = ask_json(prompt + lessons.block(["blender"]), schema, log=log, purpose="blender-shots")["shots"]
     shots = sorted(out, key=lambda s: s["beat"])
     if [s["beat"] for s in shots] != list(range(n)):
         raise RuntimeError(f"鏡頭規劃的段落編號不對：{[s['beat'] for s in shots]}")

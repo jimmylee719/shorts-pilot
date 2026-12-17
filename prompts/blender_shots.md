@@ -23,6 +23,7 @@ Rules:
 Lessons from reviewed videos (newest last; follow them, they override the rules above when they conflict):
 - 2026-12-17, first Blender test (chibi_cat, "why cats sleep 16 hours"): all three "sleep" beats showed the cat's back or side, and a push-in on the lying cat ended far too close (only fur filled the frame). For lying or curled poses do not use push; use orbit or turntable with degrees 120–180 so the face comes into view, and fit 1.0 or more. (Fix not verified yet.)
 - 2026-12-17, user feedback: the channel should keep using the studio's latest trained iterations; that test picked the untrained cartoon cat because the trained one had only walk/run. Rule 0 now prefers trained models.
+- 2026-12-17, zoomies video (calico_cat v10, 5 beats, QC 16/16): the running cat filled only a small part of the frame, the "midnight" beats looked like bright daylight, and every beat used the same plain backdrop. For running or walking shots use fit 0.8 or less so the cat is at least half the frame height; when the narration says night, pick the darkest backdrop available and say so in why; vary the backdrop between beats when more than one fits. (Fix not verified yet.)
 
 Output exactly one JSON object and nothing else, no markdown code fences. It must match this JSON Schema:
 
