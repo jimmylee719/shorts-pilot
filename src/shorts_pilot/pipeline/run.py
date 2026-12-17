@@ -10,11 +10,11 @@ import time
 from ..paths import OUTPUT, SOCIAL_HOME, STAGING
 from .. import settings
 from ..providers.brain import ask_json, load_schema
-from . import assemble, blender, lessons, qc, studio, variety
+from . import assemble, blender, lessons, qc, studio, studio_rules, variety
 from .cache import BeatCache, file_hash, fingerprint
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-STYLE = "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject, no text, no letters, no watermark"
+STYLE = "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject"
 
 
 def _slug(topic):
@@ -148,7 +148,9 @@ def make(topic, seconds=40, day=None, lang=None, motion=None):
         learned = lessons.block(["script", "visual", "motion"])
         if learned:
             log(f"照評分學到的規則寫腳本（{learned.count(chr(10) + '- ')} 條）")
-        script = ask_json(prompt + variety.rotation_prompt(rot) + learned, schema, log=log, purpose="script")
+        rules = studio_rules.block()
+        log(f"照 AI 工作室提示詞規則寫畫面與動作（{studio_rules.path()}）" if rules else "⚠ 找不到 AI 工作室的提示詞規則檔，畫面與動作照舊寫")
+        script = ask_json(prompt + variety.rotation_prompt(rot) + rules + learned, schema, log=log, purpose="script")
         script["lang"] = lang
         script["rotation"] = rot
         with open(sp, "w", encoding="utf-8") as f:

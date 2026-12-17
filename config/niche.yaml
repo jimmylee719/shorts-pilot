@@ -32,20 +32,20 @@ styles:
   - id: cinematic
     enabled: true
     realistic: false
-    prompt: "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject, no text, no letters, no watermark"
+    prompt: "vertical 9:16 composition, cinematic soft lighting, rich color, clean subject"
   - id: storybook
     # 水彩這類畫在紙上的風格，FastWan 會重畫成卡通（AI 工作室 video.md 2026-12-17 實測）：打開前先試，漂移把關會把重畫的段落改成推鏡
     enabled: false
     realistic: false
-    prompt: "vertical 9:16 composition, children's storybook illustration, soft watercolor and gouache, simple shapes, warm palette, no text, no letters, no watermark"
+    prompt: "vertical 9:16 composition, children's storybook illustration, soft watercolor and gouache, simple shapes, warm palette"
   - id: cartoon-3d
     enabled: false
     realistic: false
-    prompt: "vertical 9:16 composition, stylized 3D cartoon, rounded shapes, soft studio lighting, saturated pastel colors, no text, no letters, no watermark"
+    prompt: "vertical 9:16 composition, stylized 3D cartoon, rounded shapes, soft studio lighting, saturated pastel colors"
   - id: flat-2d
     enabled: false
     realistic: false
-    prompt: "vertical 9:16 composition, flat 2D vector illustration, bold clean outlines, limited color palette, no text, no letters, no watermark"
+    prompt: "vertical 9:16 composition, flat 2D vector illustration, bold clean outlines, limited color palette"
 
 # 開頭第一句不要用這些（觀眾一聽就滑走）；品管只提醒、不擋
 hook_banned_openers: ["did you know", "in this video", "hey guys", "today we", "welcome back", "let's talk about",
