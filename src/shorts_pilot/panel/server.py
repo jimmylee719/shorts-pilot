@@ -25,7 +25,7 @@ from ..analytics import stats as ystats
 from ..engine import jobs, schedule
 from ..engine.worker import Engine
 from ..paths import DATA, SOCIAL_HOME
-from . import check, health, library, progress
+from . import activity, check, health, library, progress
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("SHORTS_PILOT_PANEL_PORT", "8791"))
@@ -538,6 +538,8 @@ class Handler(BaseHTTPRequestHandler):
                 p = library.safe_path(q.get("id"))
                 e = library.episode(p, full=True) if p else None
                 e = ystats.merge([e])[0] if e else None
+                if e:
+                    e["uploading"] = _uploads.get(e["id"])
                 return self.send(200, e) if e else self.send(404, {"error": "找不到這支片"})
             if u.path == "/api/schedule":
                 return self.send(200, schedule_view())
@@ -564,6 +566,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
+            if u.path == "/api/jobs":
+                return self.send(200, {"jobs": jobs_list(q.get("state"), (q.get("q") or "")[:80])})
+            if u.path == "/api/activity":
+                return self.send(200, {"items": activity.read(min(int(q.get("n", 300)), 2000), (q.get("q") or "")[:80])})
+            if u.path == "/api/syslog":
+                return self.send(200, syslog(min(int(q.get("n", 200)), 2000)))
             if u.path == "/api/log":
                 j = jobs.get(q.get("id", "")) if re.fullmatch(r"[0-9A-Za-z-]{1,60}", q.get("id", "")) else None
                 if not j:
@@ -670,6 +678,14 @@ class Handler(BaseHTTPRequestHandler):
                     r = {"error": "不認得的動作"}
             elif u.path == "/api/insights":
                 r = insights_action(body)
+            elif u.path == "/api/jobs":
+                r = jobs_action(body)
+            elif u.path == "/api/activity":
+                r = activity_action(body)
+            elif u.path == "/api/syslog":
+                r = syslog_clear()
+            elif u.path == "/api/episode":
+                r = episode_action(body)
             elif u.path == "/api/reveal":
                 p = library.safe_path(body.get("id"))
                 if not p or not os.path.exists(p):
@@ -679,12 +695,161 @@ class Handler(BaseHTTPRequestHandler):
                     r = {"ok": True}
             else:
                 return self.send(404, {"error": "沒有這個網址"})
+            try:
+                record(u.path, body, r)
+            except Exception as e:
+                log(f"操作紀錄寫不進去：{e}")
             return self.send(400 if "error" in r else 200, r)
         except ValueError as e:
             return self.send(400, {"error": str(e)})
         except Exception as e:
             log(f"POST {u.path} 出錯：{type(e).__name__}: {e}")
             return self.send(500, {"error": str(e)})
+
+
+# ---------- 紀錄分頁：工作紀錄、操作紀錄、系統紀錄 ----------
+PATH_ZH = {"/api/make": "做片", "/api/cancel": "停止／取消工作", "/api/confirm": "確認打字交辦",
+           "/api/schedule": "排程", "/api/inspire": "靈感", "/api/check": "影片檢查", "/api/settings": "系統設定",
+           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據"}
+ACT_ZH = {"feedback": "評分", "redo": "重做一段", "still": "改成推鏡", "unstill": "改回動態", "set": "改規則",
+          "on": "啟用", "off": "暫停", "topic_add": "加主題", "topic_rm": "刪主題", "plan": "請 Claude 想主題",
+          "planner": "改每週選題", "refresh": "重新抓", "add_topic": "加進主題清單", "topic": "加進主題清單",
+          "review": "做週檢討", "dismiss": "刪掉規則", "distill": "重新整理規則", "default_channel": "改預設頻道",
+          "argus": "做片時暫停 Argus", "clean": "清理中間檔", "public": "公開發文開關"}
+DETAIL_KEYS = ("topic", "motion", "seconds", "id", "beat", "stars", "comment", "channel", "on", "text", "index", "days")
+
+
+def record(path, body, r):
+    """會改東西的請求都記一筆操作紀錄（只記主題、編號這類欄位，不記整包內容）。"""
+    if path not in PATH_ZH:
+        return
+    act = body.get("action")
+    what = PATH_ZH[path] + (f"：{ACT_ZH.get(act, act)}" if act else "")
+    parts = [f"{k}={str(body[k])[:60]}" for k in DETAIL_KEYS if body.get(k) not in (None, "", [], {})]
+    if path == "/api/cancel" and body.get("id"):
+        j = jobs.get(body["id"])
+        parts = [jobs.label(j)] if j else parts
+    res = r.get("error") or r.get("msg") or ""
+    activity.add(what, " · ".join(parts + ([str(res)[:200]] if res else [])), ok="error" not in r)
+
+
+def jobs_list(state=None, q=None):
+    out = []
+    for j in reversed(jobs.all_jobs()):
+        if state == "active" and j["state"] not in ("queued", "running"):
+            continue
+        if state and state not in ("active", "all") and j["state"] != state:
+            continue
+        v = job_view(j)
+        if j.get("kind") == "notice":
+            v["label"] = "通知：" + (j.get("text") or "")
+        v["clearable"] = jobs._clearable(j)
+        if q and q.lower() not in (v["label"] + " " + (j.get("error") or "") + " " + j["id"]).lower():
+            continue
+        out.append(v)
+    return out
+
+
+def jobs_action(body):
+    act = body.get("action")
+    if act == "remove":
+        j = jobs.remove(body.get("id", ""))
+        if not j:
+            return {"error": "只能刪已結束、通知也送出的工作（排隊中、做片中的先取消）"}
+        activity.add("刪除一筆工作紀錄", jobs.label(j) + f" · {j['id']}")
+        return {"ok": True, "msg": "刪掉這筆紀錄了（成品不會動）"}
+    if act == "clear":
+        n = jobs.clear_finished()
+        activity.add("清除已結束的工作紀錄", f"{n} 筆")
+        return {"ok": True, "msg": f"清掉 {n} 筆已結束的紀錄；排隊中、做片中的留著，成品不會動。"}
+    return {"error": "不認得的動作"}
+
+
+def activity_action(body):
+    if body.get("action") != "clear":
+        return {"error": "不認得的動作"}
+    n = activity.clear()
+    activity.add("清除操作紀錄", f"清掉 {n} 筆")
+    return {"ok": True, "msg": f"清掉 {n} 筆操作紀錄"}
+
+
+def syslog(n=200):
+    return {"lines": _tail(LOG, n)}
+
+
+def syslog_clear():
+    try:
+        size = os.path.getsize(LOG)
+        os.remove(LOG)
+    except FileNotFoundError:
+        size = 0
+    activity.add("清除系統紀錄", f"{size / 1024:,.0f} KB")
+    log("系統紀錄已清除")
+    return {"ok": True, "msg": "系統紀錄清掉了"}
+
+
+# ---------- 素材庫：手動上傳（私人）、移到垃圾桶 ----------
+_uploads = {}   # 作品 id → {"state": running/done/failed, "msg", "url", "at"}
+_uploads_lock = threading.Lock()
+
+
+def _busy_with(ep):
+    from ..pipeline.run import _slug
+    slug = os.path.basename(ep)
+    return any(_slug(j.get("args", {}).get("topic") or "") == slug
+               for j in jobs.work() if j["state"] in ("queued", "running"))
+
+
+def episode_action(body):
+    from ..publish import youtube as yt
+    rel = body.get("id") or ""
+    ep = library.safe_path(rel)
+    e = library.episode(ep) if ep and os.path.isdir(ep) else None
+    if not e:
+        return {"error": "找不到這支片"}
+    act = body.get("action")
+    if act == "upload":
+        if e["platforms"]["youtube"]:
+            return {"error": "這支已經上傳過了"}
+        if e["qc"]["ok"] != e["qc"]["all"]:
+            return {"error": f"品管 {e['qc']['ok']}/{e['qc']['all']}，沒全過的不上傳"}
+        if quota.remaining() < quota.upload_cost():
+            return {"error": "今天的 YouTube 配額不夠了，明天（太平洋時間午夜後）再傳"}
+        with _uploads_lock:
+            if (_uploads.get(rel) or {}).get("state") == "running":
+                return {"error": "正在上傳了"}
+            _uploads[rel] = {"state": "running", "msg": "上傳中…", "at": dt.datetime.now().isoformat(timespec="seconds")}
+        ch = settings.default_channel()
+
+        def run():
+            lines = []
+            try:
+                res = yt.upload(ep, None, ch, log=lines.append)
+                _uploads[rel] = {"state": "done", "msg": "已上傳（私人）", "url": res.get("url")}
+                activity.add("上傳 YouTube（私人）", f"{e['title']} · 頻道 {ch} · {res.get('url')}")
+            except Exception as err:
+                _uploads[rel] = {"state": "failed", "msg": f"{type(err).__name__}: {err}"}
+                activity.add("上傳 YouTube（私人）", f"{e['title']} · {err}", ok=False)
+            log("手動上傳 " + rel + "：" + _uploads[rel]["msg"] + ("｜" + " / ".join(lines[-5:]) if lines else ""))
+
+        threading.Thread(target=run, daemon=True).start()
+        activity.add("開始上傳 YouTube（私人）", f"{e['title']} · 頻道 {ch}")
+        return {"ok": True, "msg": "開始上傳（一律私人，只有你看得到），約 1–3 分鐘；好了這裡會顯示網址。"}
+    if act == "trash":
+        if _busy_with(ep):
+            return {"error": "這支片還在佇列裡，做完或取消後再刪"}
+        if (_uploads.get(rel) or {}).get("state") == "running":
+            return {"error": "正在上傳，傳完再刪"}
+        from . import storage
+        os.makedirs(storage.TRASH, exist_ok=True)
+        name = f"shorts-pilot {e['date']} {e['slug']} {dt.datetime.now():%Y%m%d-%H%M%S}"
+        dst = os.path.join(storage.TRASH, name)
+        import shutil
+        shutil.move(ep, dst)
+        yt_note = "；YouTube 上的影片沒有刪，要刪請到 YouTube Studio" if e["platforms"]["youtube"] else ""
+        activity.add("把作品移到垃圾桶", f"{e['title']} · {rel}{yt_note}")
+        return {"ok": True, "msg": f"移到垃圾桶了（清空垃圾桶前都救得回來）{yt_note}。"}
+    return {"error": "不認得的動作"}
 
 
 def main(open_browser=False):

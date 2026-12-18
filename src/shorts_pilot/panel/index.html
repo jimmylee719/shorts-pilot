@@ -73,7 +73,7 @@
   .btn.primary:hover { background:#ffc46d; }
   .btn.sm { height:30px; font-size:12.5px; padding:0 11px; }
   label.f { display:flex; align-items:center; gap:6px; margin:14px 0 6px; color:var(--fog); font-size:13px; }
-  input[type=text], input[type=number], input[type=time], input[type=datetime-local], select, textarea {
+  input[type=text], input[type=search], input[type=number], input[type=time], input[type=datetime-local], select, textarea {
     width:100%; height:var(--h); padding:0 12px; border-radius:var(--r); border:1px solid var(--rail2); background:var(--ink);
     color:var(--paper); font:14.5px "PingFang TC", sans-serif; color-scheme:dark; }
   textarea { height:auto; min-height:70px; padding:10px 12px; resize:vertical; }
@@ -300,6 +300,16 @@
   .tour-dots i.on { background:var(--tally); width:16px; border-radius:3px; }
   #tabs button.tour-hi { position:relative; z-index:91; outline:2px solid var(--tally); outline-offset:2px; background:var(--deck); }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+.logbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.logbar input[type=search]{flex:1;min-width:180px}
+.acts{display:flex;flex-direction:column}
+.act{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 2px;border-bottom:1px solid var(--rail);font-size:13px}
+.act time{font:12px var(--mono);opacity:.7}
+.act b.bad{color:var(--bad)}
+.act small{display:block;opacity:.7;word-break:break-all}
+pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:pre-wrap;margin:0;color-scheme:dark;color:var(--fog)}
+.job .x{flex:0;padding:4px 8px}
+.v-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 </style>
 </head>
 <body>
@@ -411,7 +421,7 @@
         <div class="card"><h2>或直接打字交辦<i class="tip" tabindex="0" data-tip="跟控制室的「跟 AI 說」一樣，用一句話交辦。"></i></h2>
           <div class="chat"><input type="text" id="ask-make" placeholder="例如：每天凌晨一點做一支推鏡的，先不要上傳"><button class="btn" data-ask="ask-make">送出</button></div>
           <div class="msg" id="ask-make-out"></div>
-          <div class="hint">可以做片、加主題、設定或暫停排程。改程式、改品管、刪影片要回到電腦上的 Claude Code。</div>
+          <div class="hint">可以做片、加主題、設定或暫停排程。刪影片、手動上傳在「素材庫」點開影片按；只有改程式、改品管規則才要回到電腦上的 Claude Code。</div>
         </div>
         <div class="card"><h2>現在的狀態<i class="tip" tabindex="0" data-tip="正在做的那支片。可以看紀錄，或按停止。"></i></h2><div id="make-state"></div></div>
       </div>
@@ -518,7 +528,29 @@
 
   <!-- 紀錄 -->
   <section class="tab" id="t-logs">
-    <div class="card"><h2>工作紀錄<i class="tip" tabindex="0" data-tip="每一件交辦的事和結果。按「紀錄」看詳細經過，出錯時原因寫在這。"></i><small>Telegram、控制台、排程交辦的都在這</small></h2><div id="jobs"></div></div>
+    <div class="card"><h2>工作紀錄<i class="tip" tabindex="0" data-tip="每一件交辦的事和結果。按「紀錄」看詳細經過，出錯時原因寫在這。清除只刪紀錄，成品不會動；排隊中、做片中、Telegram 還沒收到的會留著。"></i><small>Telegram、控制台、排程交辦的都在這</small>
+      <button class="btn sm" id="jobs-clear" style="margin-left:auto">清除已結束的紀錄</button></h2>
+      <div class="logbar">
+        <div class="seg" id="jobs-filter">
+          <label><input type="radio" name="jf" value="all" checked> 全部</label>
+          <label><input type="radio" name="jf" value="active"> 進行中</label>
+          <label><input type="radio" name="jf" value="done"> 完成</label>
+          <label><input type="radio" name="jf" value="failed"> 失敗</label>
+          <label><input type="radio" name="jf" value="cancelled"> 已停止</label>
+        </div>
+        <input type="search" id="jobs-q" placeholder="搜尋主題、錯誤訊息" aria-label="搜尋工作紀錄">
+      </div>
+      <div class="msg" id="jobs-out"></div>
+      <div id="jobs"></div></div>
+    <div class="card"><h2>操作紀錄<i class="tip" tabindex="0" data-tip="在控制台按過的每個會改東西的按鈕：做片、取消、評分、改排程、改設定、上傳、刪除、清紀錄。看得到什麼時候做了什麼、結果如何。"></i><small id="act-n"></small>
+      <button class="btn sm" id="act-clear" style="margin-left:auto">清除</button></h2>
+      <div class="logbar"><input type="search" id="act-q" placeholder="搜尋動作或內容" aria-label="搜尋操作紀錄"></div>
+      <div class="msg" id="act-out"></div>
+      <div id="acts"></div></div>
+    <div class="card"><h2>系統紀錄<i class="tip" tabindex="0" data-tip="控制台和做片引擎自己的訊息（排程有沒有觸發、引擎啟動、出錯原因）。給你排查問題用，看不懂可以不用管。"></i><small>最後 200 行</small>
+      <button class="btn sm" id="sys-refresh" style="margin-left:auto">重新整理</button><button class="btn sm" id="sys-clear">清除</button></h2>
+      <div class="msg" id="sys-out"></div>
+      <pre class="syslog" id="syslog"></pre></div>
   </section>
 
   <!-- 系統 -->
@@ -589,7 +621,7 @@ function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "�
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") renderJobs(); if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
+  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") { renderJobs(); loadActs(); loadSyslog(); } if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -631,11 +663,53 @@ function renderNow(s) {
   $("#queue").innerHTML = s.queued.length ? s.queued.map(q => jobRow(q, `<button class="btn sm danger" data-cancel="${esc(q.id)}" style="flex:0">取消</button>`)).join("")
     : `<div class="empty">沒有排隊的片</div>`;
 }
-function renderJobs() {
-  if (!ST) return;
-  const all = [...(ST.running ? [ST.running] : []), ...ST.queued, ...ST.recent];
-  $("#jobs").innerHTML = all.length ? all.map(j => jobRow(j, `<button class="btn sm" data-log="${esc(j.id)}" style="flex:0">紀錄</button>`)).join("") : `<div class="empty">還沒有工作</div>`;
+let JOBS_T = 0;
+async function renderJobs(force) {
+  if (!force && Date.now() - JOBS_T < 4000) return;  // tick 每 2 秒叫一次，這裡最多 4 秒抓一次
+  JOBS_T = Date.now();
+  const st = ($("#jobs-filter input:checked") || {}).value || "all", q = $("#jobs-q").value.trim();
+  const d = await get(`/api/jobs?state=${encodeURIComponent(st)}&q=${encodeURIComponent(q)}`);
+  const list = d.jobs || [];
+  $("#jobs").innerHTML = list.length ? list.map(j => jobRow(j,
+      (j.kind === "notice" ? "" : `<button class="btn sm" data-log="${esc(j.id)}" style="flex:0">紀錄</button>`) +
+      (j.state === "queued" || j.state === "running" ? `<button class="btn sm danger" data-cancel="${esc(j.id)}" style="flex:0">${j.state === "queued" ? "取消" : "停止"}</button>` : "") +
+      (j.clearable ? `<button class="btn sm x" data-jrm="${esc(j.id)}" title="刪掉這筆紀錄（成品不會動）" aria-label="刪掉這筆紀錄">🗑</button>` : "")
+    )).join("") : `<div class="empty">${q || st !== "all" ? "沒有符合的工作" : "還沒有工作"}</div>`;
 }
+$$("#jobs-filter input").forEach(i => i.onchange = () => renderJobs(true));
+$("#jobs-q").oninput = () => { clearTimeout(window._jq); window._jq = setTimeout(() => renderJobs(true), 250); };
+$("#jobs-clear").onclick = async () => {
+  if (!confirm("清掉所有已結束的工作紀錄嗎？\n排隊中、做片中、Telegram 還沒收到的會留著；做好的影片不會動。")) return;
+  const r = await post("/api/jobs", {action: "clear"}); say($("#jobs-out"), r.msg || r.error, r.ok ? "ok" : "bad"); renderJobs(true); loadActs();
+};
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-jrm]"); if (!b) return;
+  const r = await post("/api/jobs", {action: "remove", id: b.dataset.jrm}); say($("#jobs-out"), r.msg || r.error, r.ok ? "ok" : "bad"); renderJobs(true); loadActs();
+});
+const SRCZH = {panel: "控制台", telegram: "Telegram", engine: "引擎", cli: "指令列"};
+async function loadActs() {
+  const q = $("#act-q").value.trim();
+  const d = await get("/api/activity?n=300&q=" + encodeURIComponent(q));
+  const it = d.items || [];
+  $("#act-n").textContent = it.length ? `最近 ${it.length} 筆` : "";
+  $("#acts").innerHTML = it.length ? `<div class="acts">${it.map(a => `<div class="act"><time>${esc(ago(a.at))}</time>
+      <div><b class="${a.ok ? "" : "bad"}">${a.ok ? "" : "✕ "}${esc(a.what)}</b><small>${esc(SRCZH[a.source] || a.source || "")}${a.detail ? " · " + esc(a.detail) : ""}</small></div></div>`).join("")}</div>`
+    : `<div class="empty">${q ? "沒有符合的紀錄" : "還沒有操作紀錄。之後在控制台做的每個動作都會記在這裡。"}</div>`;
+}
+$("#act-q").oninput = () => { clearTimeout(window._aq); window._aq = setTimeout(loadActs, 250); };
+$("#act-clear").onclick = async () => {
+  if (!confirm("清掉全部操作紀錄嗎？（只刪紀錄，不會改任何設定或影片）")) return;
+  const r = await post("/api/activity", {action: "clear"}); say($("#act-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadActs();
+};
+async function loadSyslog() {
+  const d = await get("/api/syslog?n=200"); const pre = $("#syslog");
+  pre.textContent = (d.lines || []).join("\n") || "（沒有紀錄）"; pre.scrollTop = pre.scrollHeight;
+}
+$("#sys-refresh").onclick = loadSyslog;
+$("#sys-clear").onclick = async () => {
+  if (!confirm("清掉系統紀錄嗎？之後的新訊息照常記。")) return;
+  const r = await post("/api/syslog", {}); say($("#sys-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSyslog(); loadActs();
+};
 async function tick() {
   try {
     ST = await get("/api/status");
@@ -738,6 +812,21 @@ function renderLib() {
 $$("[name=lf]").forEach(r => r.onchange = renderLib);
 
 // ---------- 像 Shorts 一樣看 ----------
+function upBtn(d) {
+  const u = d.uploading;
+  if (u && u.state === "running") return ` <span class="pill running">上傳中…</span>`;
+  if (u && u.state === "failed") return ` <span class="pill failed" title="${esc(u.msg)}">上次上傳失敗</span> <button class="btn sm" id="v-up-yt">再試一次（私人）</button><div class="mute sm">${esc(u.msg)}</div>`;
+  const qcok = d.qc && d.qc.ok === d.qc.all;
+  return qcok ? ` <button class="btn sm" id="v-up-yt">上傳到 YouTube（私人）</button>`
+              : ` <span class="mute sm">（品管 ${d.qc ? d.qc.ok + "/" + d.qc.all : "?"}，沒全過不能上傳）</span>`;
+}
+function watchUpload(id, i) {
+  clearInterval(window._upw);
+  window._upw = setInterval(async () => {
+    const d = await get("/api/episode?id=" + encodeURIComponent(id));
+    if (!d.uploading || d.uploading.state !== "running") { clearInterval(window._upw); if (VI === i) go(i); loadLib(); }
+  }, 4000);
+}
 async function openViewer(list, i) { VIEW = list; $("#viewer").classList.add("on"); await go(i); }
 async function go(i) {
   if (i < 0 || i >= VIEW.length) return;
@@ -755,13 +844,31 @@ async function go(i) {
     <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
       <div>${y ? `<span class="pill yt">YouTube</span> ${esc(y.state.label)} · 頻道 ${esc(y.channel)}<br>
         ${y.stats && y.stats.views != null ? `<span class="mute">觀看 ${num(y.stats.views)} · 讚 ${num(y.stats.likes)} · 留言 ${num(y.stats.comments)}${y.stats.multiple != null ? ` · 平常的 ${y.stats.multiple}×` : ""}</span><br>` : ""}<a href="${esc(y.url)}" target="_blank" rel="noopener noreferrer">${esc(y.url)}</a>`
-                : `<span class="pill">YouTube</span> 還沒上傳`}</div>
+                : `<span class="pill">YouTube</span> 還沒上傳${upBtn(d)}`}</div>
       <div><span class="pill ig">Instagram</span> <span class="mute">暫停（FB 廣告限制）</span></div>
     </div>
     <div id="v-check"><div class="mute">載入檢查資料…</div></div>
     <h4>文案</h4><pre>${esc(d.copy || "（沒有文案檔）")}</pre>
-    <button class="btn sm" id="v-reveal">在 Finder 打開資料夾</button>`;
+    <div class="v-acts"><button class="btn sm" id="v-reveal">在 Finder 打開資料夾</button>
+      <button class="btn sm danger" id="v-trash">移到垃圾桶</button></div>
+    <div class="msg" id="v-out"></div>`;
   $("#v-reveal").onclick = () => post("/api/reveal", {id: d.id});
+  $("#v-trash").onclick = async () => {
+    const yt = d.platforms.youtube ? "\n（YouTube 上的影片不會被刪，要刪請到 YouTube Studio）" : "";
+    if (!confirm(`把「${d.title}」整個資料夾移到垃圾桶嗎？清空垃圾桶前都救得回來。${yt}`)) return;
+    const r = await post("/api/episode", {action: "trash", id: d.id});
+    say($("#v-out"), r.msg || r.error, r.ok ? "ok" : "bad");
+    if (r.ok) { await loadLib(); VIEW = VIEW.filter(x => x.id !== d.id); if (!VIEW.length) closeViewer(); else go(Math.min(VI, VIEW.length - 1)); }
+  };
+  const ub = $("#v-up-yt");
+  if (ub) ub.onclick = async () => {
+    if (!confirm(`把「${d.title}」上傳到 YouTube 嗎？\n一律私人（只有你看得到），品管全過才會傳。`)) return;
+    ub.disabled = true;
+    const r = await post("/api/episode", {action: "upload", id: d.id});
+    say($("#v-out"), r.msg || r.error, r.ok ? "ok" : "bad");
+    if (r.ok) watchUpload(d.id, i); else ub.disabled = false;
+  };
+  if (d.uploading && d.uploading.state === "running") watchUpload(d.id, i);
   loadCheck(d.id);
 }
 function closeViewer() { $("#viewer").classList.remove("on"); $("#v-video").pause(); }

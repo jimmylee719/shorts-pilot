@@ -39,7 +39,7 @@
 | 📤 | 上傳 YouTube：私人或排程公開、封面、繁中字幕軌、AI 標示 | `shorts-pilot youtube upload`，或排程自動上傳 |
 | ⏰ | 每天自動做片：排程規則＋主題清單，Claude 每週自動想新主題 | Telegram 打字設定、控制台「排程」 |
 | 📱 | Telegram 窗口：手機交辦、查進度、收成品與文案 | `/make`、`/status`、`/stats`、直接打字 |
-| 🖥️ | 本機控制台：做片、素材庫、觀看數據、兩週排程週曆、工作紀錄 | 點 Dock 上的 Shorts Pilot |
+| 🖥️ | 本機控制台：做片、素材庫（手動私人上傳、移到垃圾桶）、觀看數據、兩週排程週曆、工作／操作／系統紀錄（可篩選、搜尋、清除） | 點 Dock 上的 Shorts Pilot |
 | 📊 | 觀看數據與每週檢討：倍數、3 秒留存、看一半、看到最後 | 控制台「數據」、Telegram `/stats`、`/review` |
 | 🔍 | 調查同主題爆紅 Shorts，寫進文案守則 | `shorts-pilot research "關鍵字"` |
 

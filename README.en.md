@@ -26,7 +26,7 @@ Give it a topic → it writes the script, generates images, AI motion, voice-ove
 - **Fully automatic, but it does not post junk.** Every video passes 16 automatic checks before upload: format, loudness, asset licences, AI disclosure, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload.
 - **It verifies real results.** After upload it reads back YouTube's state, confirms the AI-disclosure flag from the API response and keeps a daily API-quota ledger.
 - **It learns from data.** A weekly review uses YouTube Analytics (views versus the channel median, 3-second hold, half-way and end retention) and names the one thing to fix next; the topic planner reads it.
-- **Phone and desktop.** Commission videos from Telegram and receive the result there, or use the local control panel and browse your library like a Shorts feed.
+- **Phone and desktop.** Commission videos from Telegram and receive the result there, or use the local control panel: browse your library like a Shorts feed, upload a finished video (always private) or move it to the Trash, and filter, search or clear the job, activity and system logs.
 - **Commercially usable and auditable.** Apache-2.0 and MIT models only. Each video gets a `provenance.json` recording the model, licence and prompt for every asset.
 - **No secrets on disk.** All credentials live in the macOS Keychain. The control panel listens on 127.0.0.1 only.
 

@@ -131,6 +131,42 @@ def cancel(jid):
         return job
 
 
+def _drop(job):
+    """刪掉一件已結束工作的紀錄（JSON 和它的 .log）。成品不在這裡，不會動到。"""
+    os.remove(_path(job["id"]))
+    lp = job.get("log")
+    if lp and os.path.realpath(lp).startswith(os.path.realpath(DIR) + os.sep):
+        with contextlib.suppress(OSError):
+            os.remove(lp)
+
+
+def _clearable(job):
+    """已結束，而且該送的通知（例如 Telegram）都送出了，才能刪；不然手機會收不到成品。"""
+    sent = job.get("delivered") or {}
+    return job["state"] in FINISHED and all(sent.get(t) for t in job.get("notify") or [])
+
+
+def remove(jid):
+    """刪一筆紀錄。只刪已結束、通知已送出的（排隊中、做片中的要先取消）。回傳被刪的工作或 None。"""
+    with _locked():
+        job = get(jid)
+        if not job or not _clearable(job):
+            return None
+        _drop(job)
+        return job
+
+
+def clear_finished():
+    """清掉所有已結束的紀錄（完成、失敗、已停止、通知）；排隊中、做片中、通知還沒送出的留著。回傳刪了幾筆。"""
+    n = 0
+    with _locked():
+        for job in all_jobs():
+            if _clearable(job):
+                _drop(job)
+                n += 1
+    return n
+
+
 MOTIONS = ("kenburns", "i2v", "blender")
 MOTION_ZH = {"kenburns": "推鏡", "i2v": "AI 動態", "blender": "Blender 動畫"}
 

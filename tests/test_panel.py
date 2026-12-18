@@ -177,3 +177,63 @@ def test_insights_tab(srv, home, monkeypatch):
     assert r["ok"] and started == [("test", 7)]
     assert call(srv + "/api/insights", {"action": "review"})[0] == 400  # 已經在跑
     server._review["running"] = False
+
+
+def test_logs_tab_filter_clear_and_activity(srv):
+    from shorts_pilot.panel import activity
+    a = jobs.add("make", {"topic": "Why cats purr"}, source="panel")
+    b = jobs.add("make", {"topic": "Why dogs dig"}, source="telegram", notify=["telegram"])
+    jobs.update(a["id"], state="failed", finished="2026-12-18T10:00:00", error="ComfyUI 沒開")
+    jobs.update(b["id"], state="done", finished="2026-12-18T10:00:00")  # Telegram 還沒送 → 不能清
+    q = jobs.add("make", {"topic": "Queued one"})
+    get = lambda u: json.loads(call(srv + u)[1])
+    assert [j["id"] for j in get("/api/jobs?state=failed")["jobs"]] == [a["id"]]
+    assert [j["id"] for j in get("/api/jobs?state=active")["jobs"]] == [q["id"]]
+    assert [j["id"] for j in get("/api/jobs?q=comfyui")["jobs"]] == [a["id"]]
+    assert call(srv + "/api/jobs", {"action": "remove", "id": q["id"]})[0] == 400   # 排隊中的不能刪
+    assert call(srv + "/api/jobs", {"action": "remove", "id": b["id"]})[0] == 400   # 通知還沒送
+    code, body, _ = call(srv + "/api/jobs", {"action": "clear"})
+    assert code == 200 and "1 筆" in json.loads(body)["msg"]
+    assert {j["id"] for j in jobs.all_jobs()} == {b["id"], q["id"]}
+    # 會改東西的請求自動記操作紀錄；取消記工作名稱
+    call(srv + "/api/cancel", {"id": q["id"]})
+    items = get("/api/activity")["items"]
+    assert items[0]["what"] == "停止／取消工作" and "Queued one" in items[0]["detail"]
+    assert any(i["what"] == "清除已結束的工作紀錄" for i in items)
+    assert get("/api/activity?q=queued")["items"][0]["what"] == "停止／取消工作"
+    code, body, _ = call(srv + "/api/activity", {"action": "clear"})
+    assert code == 200 and [i["what"] for i in activity.read()] == ["清除操作紀錄"]
+    server.log("hello")
+    assert get("/api/syslog")["lines"][-1].endswith("hello")
+    assert call(srv + "/api/syslog", {})[0] == 200 and get("/api/syslog")["lines"][-1].endswith("系統紀錄已清除")
+
+
+def test_episode_upload_and_trash(srv, home, tmp_path, monkeypatch):
+    from shorts_pilot.panel import storage
+    from shorts_pilot.publish import youtube as yt
+    ep = home / "2026-12-17" / "dogs"
+    (ep / "工作檔").mkdir(parents=True)
+    (ep / "final_9x16.mp4").write_bytes(b"0")
+    (ep / "工作檔" / "qc.json").write_text(json.dumps([{"check": "a", "ok": True}]), encoding="utf-8")
+    sent = []
+    monkeypatch.setattr(yt, "upload", lambda e, at, ch, log=print: sent.append((e, at)) or {"url": "https://youtu.be/x"})
+    # 已上傳過的、品管沒過的都不給傳
+    code, body, _ = call(srv + "/api/episode", {"action": "upload", "id": "2026-12-16/cats"})
+    assert code == 400 and "上傳過" in json.loads(body)["error"]
+    code, body, _ = call(srv + "/api/episode", {"action": "upload", "id": "2026-12-17/dogs"})
+    assert code == 200
+    for _ in range(50):
+        if server._uploads.get("2026-12-17/dogs", {}).get("state") == "done":
+            break
+        import time
+        time.sleep(0.05)
+    assert sent == [(str(ep), None)]   # 一律私人：不帶公開時間
+    # 移到垃圾桶：佇列裡的不能刪；其他移到 Trash，不是直接刪
+    monkeypatch.setattr(storage, "TRASH", str(tmp_path / "Trash"))
+    jobs.add("make", {"topic": "dogs"})
+    assert call(srv + "/api/episode", {"action": "trash", "id": "2026-12-17/dogs"})[0] == 400
+    for j in jobs.all_jobs():
+        jobs.cancel(j["id"])
+    assert call(srv + "/api/episode", {"action": "trash", "id": "2026-12-17/dogs"})[0] == 200
+    assert not ep.exists() and len(list((tmp_path / "Trash").iterdir())) == 1
+    assert call(srv + "/api/episode", {"action": "trash", "id": "../secret.txt"})[0] == 400
