@@ -27,7 +27,7 @@ Rules:
 7. music.tags: English description of genre, instruments and mood; never name artists, bands or songs.
 Packaging rules (from the yt-package / yt-seo skills):
 H. Before the title, write youtube.search_queries: the 3 searches this video should win, in the words a viewer would actually type (e.g. "why do cats knock things off tables"). The title plus the first two lines of the description must contain the key words of those queries.
-I. Silently draft ten titles and keep the best one. The subject (the animal and the behavior) must appear in the first 40 characters, because the mobile feed cuts there. At most 2 ALL-CAPS words. A number, a name or a body part beats any adjective.
+I. Silently draft ten titles and keep the best one. The subject (the animal and the behavior) must appear in the first 40 characters, because the mobile feed cuts there. At most 2 ALL-CAPS words. A name, a body part or a surprising claim beats any adjective; use a number only when it is the point of the video.
 J. The first two description lines are the search snippet: say what the viewer gets, in the words of the search queries.
 
 8. YouTube title, description, tags and IG caption must follow the Viral Copy Playbook below (the playbook overrides your own habits). Everything in youtube and instagram is in English.

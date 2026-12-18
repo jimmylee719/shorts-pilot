@@ -75,6 +75,16 @@ def run():
         _check(f"Blender 3D 動畫可用（{why}）" if ok else f"Blender 3D 動畫還不能用（選用）→ {why}", True)
     except Exception as e:
         _check(f"Blender 3D 動畫狀態讀不到（選用）：{e}", True)
+    # 不算進通過項數，但缺了會顯示 ❌：少了它們片子照樣做得出來，只是品質變差
+    from .pipeline import studio_rules
+    rp = studio_rules.path()
+    _check(f"AI 工作室提示詞規則 {os.path.basename(rp)}（寫畫面、動作提示詞時照用）" if rp else
+           "AI 工作室提示詞規則 shorts-prompt-rules.md 找不到：畫面與動作提示詞會少掉工作室訓練出來的規則",
+           bool(rp), "在 AI 工作室 repo 資料夾執行 cp -R skill/local-media-studio ~/.claude/skills/（AI 工作室 docs/INSTALL.md 3-5）")
+    drift_tool = os.path.join(STUDIO, "tools/video/i2v_drift.py")
+    _check("AI 動態漂移檢查 i2v_drift.py（重畫太多的段落改推鏡）" if os.path.exists(drift_tool) else
+           "AI 動態漂移檢查 i2v_drift.py 找不到：AI 動態段落不會檢查有沒有重畫走樣",
+           os.path.exists(drift_tool), "更新 AI 工作室（git pull 後重跑 setup/install.sh）")
     try:  # 選用：預設頻道有沒有授權過 YouTube（只看鑰匙圈有沒有這一項，不讀內容）
         from . import settings
         ch, n = settings.default_channel(), len(settings.channels())

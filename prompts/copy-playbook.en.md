@@ -1,64 +1,70 @@
 # Viral Copy Playbook — English channel (living document)
 
-The brain must follow this when writing titles, descriptions, tags and IG captions for the English channel.
+The brain must follow this when writing titles, descriptions and tags for the English channel.
 (Chinese notes for the owner are in parentheses. 中文頻道用 `copy-playbook.md`。)
 
-- **Updating:** every `shorts-pilot research` run (region US) and every Sunday review rewrites this file. Each rule carries its evidence and date. When new data overturns a rule, change it and add a line to the changelog.
-- **Two kinds of evidence:** other people's viral videos only show what *co-occurs* with high views, not what *causes* it. Our own analytics (from P4) are the final judge; when they conflict, our data wins.
-- **Weekly check:** YouTube Creator Insider, the Shorts help pages, and IG @creators announcements.
-- **Monetization guardrail (YouTube, 2026-07):** "inauthentic content" — near-identical template videos — cannot be monetized. Every video needs real, sourced facts and its own angle; vary hooks, structures and visuals between videos. Never present an AI persona as a doctor, vet, financial or legal expert.
+- **Updating:** after a `shorts-pilot research` run or a weekly review, Claude rewrites this file from the new data (this is not automatic yet; ask Claude to do it). Each rule carries its evidence and date. When new data overturns a rule, change it and add a line to the changelog.
+- **Every rule is tagged:**
+  - **[data]** backed by research or our own analytics, with evidence and date.
+  - **[unverified]** a common practice, a skill's advice or a single observation. Follow it, but it is not settled; keep or drop it once our own channel has data.
+  - **[policy]** a platform rule or an owner decision; not a matter of data.
+- **Two kinds of evidence:** other people's viral videos only show what *co-occurs* with high views, not what *causes* it. Our own analytics are the final judge; when they conflict, our data wins.
+- **Weekly check:** YouTube Creator Insider and the Shorts help pages.
+- **Monetization guardrail (YouTube, 2026-07) [policy]:** "inauthentic content" — near-identical template videos — cannot be monetized. Every video needs real, sourced facts and its own angle; vary hooks, structures and visuals between videos. Never present an AI persona as a doctor, vet, financial or legal expert.
 
 ## Title
 
-1. **Curiosity statement about the viewer's own pet/life, not a question by default.**
+1. **Curiosity statement about the viewer's own pet/life, not a question by default. [data]**
    - Patterns that over-performed: "What Your Cat's Tail Is Really Saying", "Your cat doesn't see you as a human", "Cats Knead Because of This", "Why Snakes Can't Beat Cats", "Before Getting a Maine Coon, Watch This".
-   - Evidence: 2026-12-15 research, 73 US Shorts ("cat facts", "why do cats", "animal facts"); only 9/73 titles were questions. "Why …" works as a statement without the question mark.
-2. **Use "you / your"** to put the viewer in the title.
-3. **One concrete hook word:** a number, a named breed/body part, or a surprising claim ("10x faster", "tail", "13-hour flight"). No vague adjectives.
-4. **Length:** 35–50 characters of title text (longer gets cut off on phones; the QC lint warns above 50); optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
-   - Evidence: median title 46 characters; 31/73 had hashtags in the title, usually 1–3.
-5. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe".
+   - Evidence: 2026-12-15 research, 73 US Shorts — 9 titles were questions (2 of the top-quartile 17). Confirmed 2026-12-17: 60 US Shorts ("cat facts", "why do cats", "cat behavior explained", "cat zoomies"), 6 questions (1 of the top-quartile 13). "Why …" works as a statement without the question mark.
+2. **Use "you / your" to put the viewer in the title. [unverified]**
+   - Only about a quarter of titles use it, and 4 of the top quartile in both samples (2026-12-15: 4/17, 2026-12-17: 4/13). Use it when it fits; it is not required.
+3. **One concrete hook word:** a named breed/body part or a surprising claim ("tail", "13-hour flight"). No vague adjectives. **[unverified]**
+   - Numbers in particular are not supported: 1 of 17 and 2 of 13 top-quartile titles had a digit. Don't force a number in.
+4. **Length: 35–50 characters of title text [data]**; optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
+   - Evidence: median title text 36 characters (2026-12-15) and 39 (2026-12-17); top quartile 37–38. Longer gets cut off on phones; the QC lint warns above 50.
+5. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe". **[policy]**
 
 ## Description
 
-1. **Line 1:** restate the title as a searchable sentence (what people type into search), e.g. "Why do cats push things off tables? Here are 3 reasons backed by science."
-2. **Lines 2–4:** one key point per line.
-3. **Sources:** "Sources:" followed by URLs whenever the video cites research or numbers.
-4. **AI line (always):** "Visuals and voice in this video are AI-generated."
-5. **Last line:** 3–5 hashtags: topic + format + audience, e.g. `#catfacts #catbehavior #catlovers`. The first 3 show above the title.
+1. **Line 1:** restate the title as a searchable sentence (what people type into search), e.g. "Why do cats push things off tables? Here are 3 reasons backed by science." **[unverified]**
+2. **Lines 2–4:** one key point per line. **[unverified]**
+3. **Sources:** "Sources:" followed by URLs whenever the video cites research or numbers. **[policy]**
+4. **AI line (always):** "Visuals and voice in this video are AI-generated." **[policy]**
+5. **Last line:** 3–5 hashtags: topic + format + audience, e.g. `#catfacts #catbehavior #catlovers`. The first 3 show above the title. **[unverified]**
 
 ## Tags
 
-- Weak signal (YouTube's own guidance); 8–15 tags, for disambiguation and spelling variants.
-- Mix: exact topic ("cat knocking things off table"), broad ("cat behavior", "cat facts"), variants ("cats", "kitty"), audience ("cat owners").
-- No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids.
+- Weak signal (YouTube's own guidance); 8–15 tags, for disambiguation and spelling variants. **[policy]**
+- Mix: exact topic ("cat knocking things off table"), broad ("cat behavior", "cat facts"), variants ("cats", "kitty"), audience ("cat owners"). **[unverified]**
+- No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids. **[policy]**
 
-## IG caption
+## IG caption (IG is paused)
 
-- First line is the hook (may differ from the YouTube title, same idea).
-- 3–6 short lines, end with an easy-to-answer question to drive comments ("Does your cat do this?").
-- Max 5 hashtags: topic, format, audience.
+- IG is paused since 2026-12 (the Meta account is restricted, so the official API can't be used). The pipeline still writes an IG caption into `文案.md`, but nothing is posted.
+- Style: hook first line; 3–6 short lines ending with an easy question; max 5 hashtags. **[unverified]**
 
 ## Script voice
 
-- Plain, warm, conversational American English. Short sentences, one idea each. Contractions are fine.
-- Hook in the first 2 seconds: a surprising fact, a "you've been misreading this" angle, or a concrete number. No "Hey guys", no "In this video".
-- End with a callback to the opening or a question that invites comments. No "like and subscribe".
+- Plain, warm, conversational American English. Short sentences, one idea each. Contractions are fine. **[unverified]**
+- Hook in the first 2 seconds: a surprising fact, a "you've been misreading this" angle, or a concrete fact. No "Hey guys", no "In this video". **[unverified]** (the banned openers are enforced by the QC lint)
+- End with a callback to the opening or a question that invites comments. No "like and subscribe". **[unverified]**
 
 ## Posting time (for live operation; ignored while testing)
 
-- Sample publish times were spread across the day with no clear peak; Fri and Mon were most common.
-- **Initial plan:** publish around 18:00–20:00 US Eastern (Taipei 07:00–09:00 next day). Replace with our own "When your viewers are on YouTube" data after 30+ videos.
+- Sample publish times were spread across the day with no clear peak. **[unverified]**
+- Initial plan: around 18:00–20:00 US Eastern (Taipei 07:00–09:00 next day). Replace with our own "When your viewers are on YouTube" data after 30+ public videos.
 
-## AI label
+## AI label [policy]
 
 - Every pipeline video: `containsSyntheticMedia: true`. Don't write "real footage" or anything implying it was filmed.
 
-## Length
+## Length [data]
 
-- Median of the sample: 37 s (most 20–60 s). Default 40–45 s.
+- Median of both samples: 37 s (most 20–60 s). Default 40–45 s.
 
 ## Changelog
 
+- 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).
 - 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).
 - 2026-12-15: First version. Research: 3 queries, 73 US Shorts (last 365 days, region US, language en). Non-English titles in the results (Indonesian, Hindi, Uzbek) were ignored for title rules.
