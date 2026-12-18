@@ -32,8 +32,11 @@ def _rel(p):
 def _made_with(ep):
     """這支片當初怎麼做的：motion、目標秒數、語言（從 run.log 第一行和工作檔判斷）。"""
     work = os.path.join(ep, "工作檔")
-    motion = "blender" if os.path.exists(os.path.join(work, "blender_shots.json")) else \
-        "i2v" if os.path.isdir(os.path.join(ep, "素材", "clips")) and os.listdir(os.path.join(ep, "素材", "clips")) else "kenburns"
+    if (_json(os.path.join(work, "script.json"), {}) or {}).get("scene"):
+        motion = "scene"
+    else:
+        motion = "blender" if os.path.exists(os.path.join(work, "blender_shots.json")) else \
+            "i2v" if os.path.isdir(os.path.join(ep, "素材", "clips")) and os.listdir(os.path.join(ep, "素材", "clips")) else "kenburns"
     seconds, lang, topic = None, None, None
     try:
         with open(os.path.join(work, "run.log"), encoding="utf-8") as f:
@@ -64,7 +67,7 @@ def view(eid):
         beats.append({
             "name": n, "narration": b.get("narration"), "zh": b.get("narration_zh"),
             "img": _rel(os.path.join(ep, "素材", "img", f"{n}_00001_.png")), "clip": _rel(clip),
-            "kind": "推鏡" if n in ov["still"] or not os.path.exists(clip) or d.get("ok") is False
+            "kind": "Blender 場景" if motion == "scene" else "推鏡" if n in ov["still"] or not os.path.exists(clip) or d.get("ok") is False
                     else ("Blender 3D" if shot else "AI 動態"),
             "similarity": d.get("sim"), "drift_ok": d.get("ok"),
             "why": (shot or {}).get("why"), "shot": f"{shot['model']}／{shot['action']}／{shot['move']}" if shot else None,

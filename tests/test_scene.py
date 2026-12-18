@@ -1,0 +1,68 @@
+"""Blender 程式場景片型：範本合併、旁白時段檢查、控制台送單、工作指令。"""
+import json
+
+import pytest
+
+from shorts_pilot.engine import jobs
+from shorts_pilot.pipeline import scene
+
+
+@pytest.fixture
+def studio_scenes(tmp_path, monkeypatch):
+    d = tmp_path / "scenes"
+    d.mkdir()
+    (d / "scenes.json").write_text(json.dumps({
+        "_說明": "x",
+        "turntable_exploded": {"title": "黑膠", "kind": "exploded", "summary": "s", "script": "w.py", "fps": 30, "frames": 1607,
+                               "params": {}, "est_min": 15},
+        "cat_street_build": {"title": "貓街", "kind": "build", "summary": "s", "script": "c.py", "fps": 24, "frames": 1260,
+                             "params": {}, "est_min": 40}}), encoding="utf-8")
+    monkeypatch.setattr(scene, "TOOL", str(d / "render_scene.py"))
+    return d
+
+
+def test_templates_merge_and_windows(studio_scenes):
+    t = scene.templates()
+    assert set(t) == {"turntable_exploded", "cat_street_build"}
+    assert t["cat_street_build"]["seconds"] == 54.5          # 52.5 秒渲染＋2 秒鉤子
+    tt = t["turntable_exploded"]
+    w = scene.windows(tt)
+    assert len(w) == 7 and w[0] == round(7.29 - 0.3 - 0.15, 2) and w[-1] > 6
+    # 預設旁白都過得了檢查
+    assert scene.check_lines(tt, None) == [n["text"] for n in tt["narration"]]
+
+
+def test_check_lines_rejects_bad_input(studio_scenes):
+    tt = scene.get("turntable_exploded")
+    ok = [n["text"] for n in tt["narration"]]
+    with pytest.raises(ValueError, match="7 句"):
+        scene.check_lines(tt, ok[:6])
+    with pytest.raises(ValueError, match="空的"):
+        scene.check_lines(tt, [""] + ok[1:])
+    with pytest.raises(ValueError, match="太長"):
+        scene.check_lines(tt, [ok[0], "word " * 40] + ok[2:])
+    assert scene.check_lines(tt, ["  Every   record.  "] + ok[1:])[0] == "Every record."
+    with pytest.raises(ValueError, match="沒有這個場景"):
+        scene.get("nope")
+
+
+def test_job_argv_for_scene():
+    j = jobs.add("make", {"topic": "Every Record", "motion": "scene", "scene": "turntable_exploded", "lines": ["a", "b"]})
+    a = jobs.argv(j)
+    assert a[:7] == ["make", "--motion", "scene", "--scene", "turntable_exploded", "--lines-json", '["a", "b"]']
+    assert a[-2:] == ["--", "Every Record"] and "（Blender 場景）" in jobs.label(j)
+
+
+def test_panel_make_scene(studio_scenes, monkeypatch, tmp_path):
+    from shorts_pilot.panel import server
+    monkeypatch.setattr(server, "LOG", str(tmp_path / "panel.log"))
+    r = server.make({"motion": "scene", "scene": "turntable_exploded", "topic": "ignored", "seconds": 99})
+    assert r["ok"] and r["job"]["args"] == {"topic": scene.get("turntable_exploded")["topic"], "motion": "scene",
+                                            "scene": "turntable_exploded"}   # 預設旁白不另外存
+    lines = [n["text"] for n in scene.get("turntable_exploded")["narration"]]
+    lines[1] = "Here is how it works."
+    r = server.make({"motion": "scene", "scene": "turntable_exploded", "lines": lines})
+    assert r["job"]["args"]["lines"][1] == "Here is how it works."
+    assert "error" in server.make({"motion": "scene", "scene": "nope"})
+    v = server.scenes_view()["scenes"]
+    assert {x["id"] for x in v} == {"turntable_exploded", "cat_street_build"} and v[0]["narration"] is not None

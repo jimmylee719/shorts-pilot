@@ -112,9 +112,28 @@ def _save_overrides(work, ov):
         json.dump(ov, f, ensure_ascii=False, indent=2)
 
 
-def make(topic, seconds=40, day=None, lang=None, motion=None):
+def _make_scene(scene_id, lines, day):
+    """Blender 程式場景片型（pipeline/scene.py）：主題、長度、文案都由範本決定。"""
+    from . import scene
+    t = scene.get(scene_id)
+    ep, _, work, _, _ = _episode_dir(t["topic"], day)
+    logf = open(os.path.join(work, "run.log"), "a", encoding="utf-8")
+
+    def log(msg):
+        line = f"{dt.datetime.now():%H:%M:%S} {msg}"
+        print(line, flush=True)
+        logf.write(line + "\n")
+        logf.flush()
+
+    log(f"開始：{t['topic']}（目標 {round(t['seconds'])} 秒，語言 en）→ {ep}")
+    return scene.make(scene_id, lines, day, log=log)
+
+
+def make(topic, seconds=40, day=None, lang=None, motion=None, scene_id=None, lines=None):
     lang = lang or default_lang()
     motion = motion or default_motion()
+    if motion == "scene":
+        return _make_scene(scene_id, lines, day)
     if motion == "blender":
         ok, why = blender.ready()
         if not ok:

@@ -1,6 +1,7 @@
 """控制台：用暫存資料夾開一個真的本機伺服器，測素材庫、路徑安全、通行碼、做片表單。"""
 import datetime as dt
 import json
+import os
 import threading
 import urllib.error
 import urllib.request
@@ -237,3 +238,20 @@ def test_episode_upload_and_trash(srv, home, tmp_path, monkeypatch):
     assert call(srv + "/api/episode", {"action": "trash", "id": "2026-12-17/dogs"})[0] == 200
     assert not ep.exists() and len(list((tmp_path / "Trash").iterdir())) == 1
     assert call(srv + "/api/episode", {"action": "trash", "id": "../secret.txt"})[0] == 400
+
+
+def test_help_covers_every_button():
+    """說明模式：每個固定按鈕都要有說明；說明表裡的 id 都要真的存在（按鈕改名時說明不會悄悄消失）。"""
+    import re
+    html = open(os.path.join(os.path.dirname(server.__file__), "index.html"), encoding="utf-8").read()
+    js = html[html.index("const HELP = {"):]
+    js = js[:js.index("};")]
+    keys = re.findall(r"'([^']+)':", js)
+    ids = set(re.findall(r'id="([^"$]+)"', html))
+    for k in keys:
+        for m in re.findall(r"#([\w-]+)", k):
+            assert m in ids, f"說明表的 {k} 找不到對應的元素"
+    body = html[html.index("<body"):html.index("<script")]
+    missing = [i for i in re.findall(r'<button[^>]*id="([\w-]+)"', body)
+               if f"#{i}'" not in js and not i.startswith(("tour-", "help-")) and i not in ("lb-close", "v-close", "v-up", "v-down")]
+    assert not missing, f"這些按鈕沒有說明：{missing}"

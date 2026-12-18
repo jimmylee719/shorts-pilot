@@ -1,0 +1,355 @@
+"""「Blender 程式場景」片型（--motion scene）：用 AI 工作室 tools/3d/scenes/ 的程式建模場景做一整支 Shorts。
+
+畫面：render_scene.py 渲好整段動畫（同一份腳本和參數只渲一次，存在 AI素材/3d/scenes/<場景>/<指紋>/render.mp4）。
+後製（這裡）：開頭鉤子、標籤、旁白（AI 工作室配音）、配樂（AI 工作室 ACE-Step）、音效（earshot）、燒字幕、文案、品管。
+內容設定在 resources/scenes.yaml；旁白可以在控制台改字，每句要在自己的時段內說完。
+"""
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+import yaml
+
+from ..paths import OUTPUT, STUDIO
+from . import assemble, qc, studio
+from .cache import BeatCache, fingerprint
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+TOOL = os.path.join(STUDIO, "tools", "3d", "scenes", "render_scene.py")
+W, H = 1080, 1920
+MAX_TEMPO = 1.15      # 旁白太長時最多加快到 1.15 倍（聽不太出來），再長就重配一次，還是太長才請使用者縮短
+WPS = 3.3             # 英文旁白約每秒幾個字（2026-12-18 黑膠那支實測：最快一句 29 字放進 8.1 秒）；只當提示，真正看配音秒數
+
+
+def templates():
+    """scenes.yaml（文案、後製）＋ AI 工作室 scenes.json（渲染資訊），兩邊都有的才算能用的片型。"""
+    with open(os.path.join(ROOT, "resources", "scenes.yaml"), encoding="utf-8") as f:
+        mine = yaml.safe_load(f) or {}
+    try:
+        with open(os.path.join(os.path.dirname(TOOL), "scenes.json"), encoding="utf-8") as f:
+            theirs = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
+    except (OSError, ValueError):
+        theirs = {}
+    out = {}
+    for k, v in mine.items():
+        if k in theirs:
+            r = theirs[k]
+            secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0)
+            out[k] = dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
+                          est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
+    return out
+
+
+def get(sid):
+    t = templates().get(sid)
+    if not t:
+        raise ValueError(f"沒有這個場景：{sid}（可用：{', '.join(templates()) or '無，檢查 AI 工作室 tools/3d/scenes/'}）")
+    return t
+
+
+def windows(t):
+    """每句旁白可用的秒數：到下一句開始前留 0.15 秒；最後一句到片尾前留 0.4 秒。"""
+    n = t["narration"]
+    ends = [x["at"] for x in n[1:]] + [t["seconds"] - 0.25]
+    return [round(e - x["at"] - 0.15, 2) for x, e in zip(n, ends)]
+
+
+def max_words(window):
+    return int(window * WPS)
+
+
+def check_lines(t, lines):
+    """控制台送來的旁白：句數要一樣、不能空、不能明顯太長（超過估計的 1.25 倍）。回傳整理後的句子。
+    放不放得下最後看實際配音秒數（_fit_voice）。"""
+    if lines is None:
+        return [x["text"] for x in t["narration"]]
+    if len(lines) != len(t["narration"]):
+        raise ValueError(f"這個片型有 {len(t['narration'])} 句旁白，收到 {len(lines)} 句")
+    out = []
+    for i, (s, w) in enumerate(zip(lines, windows(t)), 1):
+        s = " ".join(str(s or "").split())
+        if not s:
+            raise ValueError(f"第 {i} 句旁白是空的")
+        words = len(s.split())
+        if words > max_words(w) * 1.25:
+            raise ValueError(f"第 {i} 句太長：{words} 個字，這段只有 {w:.1f} 秒（約 {max_words(w)} 個字）")
+        out.append(s)
+    return out
+
+
+def _render(sid, log):
+    """請 AI 工作室渲染（或拿已經渲好的）。回傳 render.mp4 路徑。"""
+    info = json.loads(subprocess.run([sys.executable, "-I", TOOL, "list"], capture_output=True, text=True, check=True).stdout)[sid]
+    out = os.path.join(OUTPUT, "3d", "scenes", sid, info["fingerprint"])
+    mp4 = os.path.join(out, "render.mp4")
+    if os.path.exists(os.path.join(out, "done.json")) and os.path.exists(mp4):
+        log(f"畫面：沿用已渲好的 {sid}（{os.path.relpath(out, OUTPUT)}），不用重渲")
+        return mp4, info
+    log(f"畫面：Blender 渲染 {info['title']}（{info['frames']} 格，約 {info.get('est_min', '?')} 分鐘；中途停掉下次會接著渲）")
+    t = time.time()
+    with studio.studio_session(log, need_comfy=False):
+        if studio._comfy_up():
+            studio._free_comfy(log)  # 16GB：Blender 和 ComfyUI 不同時跑
+        r = subprocess.run([sys.executable, "-I", TOOL, "render", sid, out], capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(mp4):
+        raise RuntimeError(f"Blender 渲染失敗：{(r.stderr or r.stdout).strip()[-400:]}（紀錄在 {out}/blender.log）")
+    log(f"畫面：渲染完成，{(time.time() - t) / 60:.0f} 分鐘")
+    return mp4, info
+
+
+def _font(size):
+    from PIL import ImageFont
+    from .. import fonts
+    return ImageFont.truetype(fonts.BOLD, size)
+
+
+def _label_png(lab, style, path):
+    """一個標籤畫成整張透明 PNG（1080×1920），合成時用 overlay 疊上去。"""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    if style == "layer":     # 逐層搭建：左下角「Layer N／名稱」
+        big, small = _font(69), _font(45)
+        x, y = 54, H - 255
+        bw = max(d.textlength(lab["big"], font=big), d.textlength(lab.get("small", ""), font=small))
+        d.rounded_rectangle((x - 21, y - 15, x + max(495, bw + 42), y + 156), 27, fill=(10, 12, 20, 140))
+        d.text((x, y), lab.get("small", ""), font=small, fill=(255, 200, 120, 255))
+        d.text((x, y + 54), lab["big"], font=big, fill=(255, 255, 255, 255))
+    elif style == "hook":    # 開頭鉤子：上方置中大字＋陰影
+        f = _font(81)
+        tw = d.textlength(lab["big"], font=f)
+        x, y = (W - tw) / 2, H * 0.14
+        d.text((x + 3, y + 3), lab["big"], font=f, fill=(0, 0, 0, 255))
+        d.text((x, y), lab["big"], font=f, fill=(255, 255, 255, 255))
+    else:                    # 零件名稱：左上角圓角框
+        f = _font(50)
+        tw = d.textlength(lab["big"], font=f)
+        x, y = 54, 150
+        d.rounded_rectangle((x - 22, y - 14, x + tw + 22, y + 72), 20, fill=(15, 17, 22, 178))
+        d.text((x, y), lab["big"], font=f, fill=(255, 255, 255, 255))
+    im.save(path)
+
+
+def _sfx(sound, d, log, seconds=None):
+    """earshot 程式音效（同一句描述只做一次）。"""
+    name = "".join(c if c.isalnum() else "_" for c in sound)[:40] + (f"_{seconds}s" if seconds else "") + ".wav"
+    p = os.path.join(d, name)
+    if not os.path.exists(p):
+        cmd = ["earshot", "make", sound, "-o", p] + (["--dur", str(seconds)] if seconds else [])
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+        if r.returncode != 0 or not os.path.exists(p):
+            raise RuntimeError(f"音效「{sound}」做不出來：{(r.stderr or r.stdout)[-200:]}")
+        log(f"音效：{sound}")
+    return p
+
+
+def _ff(args, flog):
+    with open(flog, "a", encoding="utf-8") as f:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], stdout=f, stderr=subprocess.STDOUT)
+    if r.returncode != 0:
+        raise RuntimeError(f"ffmpeg 失敗，看 {flog}")
+
+
+def _fit_voice(vo, window, work, log, i):
+    """配音比時段長就稍微加快（最多 MAX_TEMPO），回傳實際用的檔案和秒數。"""
+    sec = assemble.duration(vo)
+    if sec <= window:
+        return vo, sec
+    k = sec / window
+    if k > MAX_TEMPO:
+        raise RuntimeError(f"第 {i + 1} 句配音 {sec:.1f} 秒，時段只有 {window:.1f} 秒（要加快 {k:.2f} 倍太多）：請縮短這句")
+    out = os.path.join(work, f"vo{i:02d}_fit.wav")
+    _ff(["-i", vo, "-filter:a", f"atempo={k:.4f}", out], os.path.join(work, "ffmpeg.log"))
+    log(f"第 {i + 1} 句配音 {sec:.1f} 秒 > {window:.1f} 秒，加快 {k:.2f} 倍")
+    return out, assemble.duration(out)
+
+
+def compose(t, render_mp4, voices, music, ep, work, log):
+    """畫面＋鉤子＋標籤＋音軌 → final_9x16.mp4（＞48MB 會自動提高壓縮）。voices：[(at, 檔案, 秒數, 字)]。"""
+    b = os.path.join(work, "build")
+    os.makedirs(b, exist_ok=True)
+    flog = os.path.join(b, "ffmpeg.log")
+    hook = float((t.get("hook") or {}).get("seconds") or 0)
+    rsec = assemble.duration(render_mp4)
+    total = round(rsec + hook, 3)
+    # 1. 畫面：放大到 1080×1920；有鉤子就先放最後 hook 秒
+    inp = ["-i", render_mp4]
+    if hook:
+        flt = [f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1,split=2[va][vb]",
+               f"[va]trim=start={rsec - hook}:end={rsec},setpts=PTS-STARTPTS[h]",
+               "[vb]setpts=PTS-STARTPTS[m]", "[h][m]concat=n=2:v=1:a=0[v0]"]
+    else:
+        flt = [f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1[v0]"]
+    labs = list(t.get("labels") or [])
+    items = [(lab, t.get("label_style", "part")) for lab in labs]
+    if hook and (t["hook"].get("text")):
+        items.insert(0, ({"at": 0, "until": hook, "big": t["hook"]["text"]}, "hook"))
+    cur = "v0"
+    for i, (lab, style) in enumerate(items, 1):
+        png = os.path.join(b, f"label{i:02d}.png")
+        _label_png(lab, style, png)
+        a, z = float(lab["at"]), float(lab["until"])
+        fi = 0.0 if style == "hook" else 0.3
+        inp += ["-loop", "1", "-t", str(total), "-i", png]
+        fade = f"fade=t=in:st={a}:d={fi}:alpha=1," if fi else ""
+        flt.append(f"[{i}:v]format=rgba,{fade}fade=t=out:st={max(a, z - 0.3)}:d=0.3:alpha=1[l{i}]")
+        flt.append(f"[{cur}][l{i}]overlay=0:0:enable='between(t,{a},{z})'[v{i}]")
+        cur = f"v{i}"
+    # 2. 音軌：配樂＋旁白＋音效＋環境音
+    ainp, af, k = ["-i", music], [f"[0:a]atrim=0:{total},afade=t=in:d=0.3,afade=t=out:st={total - 2.5}:d=2.5,"
+                                  f"volume={t['music'].get('volume', 0.3)}[m]"], 0
+    ev = [(at, p, 1.0) for at, p, _, _ in voices]
+    sd = os.path.join(OUTPUT, "sfx", "shorts-pilot-scenes")
+    os.makedirs(sd, exist_ok=True)
+    for s in t.get("sfx") or []:
+        p = _sfx(s["sound"], sd, log)
+        ev += [(float(at), p, float(s.get("volume", 0.6))) for at in s["at"]]
+    for j, (at, p, v) in enumerate(ev, 1):
+        ms = int(at * 1000)
+        ainp += ["-i", p]
+        af.append(f"[{j}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={v},adelay={ms}|{ms}[e{j}]")
+    k = len(ev) + 1
+    mix = "[m]" + "".join(f"[e{j}]" for j in range(1, k))
+    amb = t.get("ambience")
+    if amb:
+        frm = float(amb["from"])
+        p = _sfx(amb["sound"], sd, log, seconds=30)
+        ln = total - frm
+        ainp += ["-stream_loop", "-1", "-i", p]
+        af.append(f"[{k}:a]aformat=sample_rates=48000:channel_layouts=stereo,atrim=0:{ln},afade=t=in:d=2,"
+                  f"afade=t=out:st={max(0, ln - 2.5)}:d=2.5,volume={amb.get('volume', 0.5)},adelay={int(frm * 1000)}|{int(frm * 1000)}[amb]")
+        mix += "[amb]"
+        k += 1
+    af.append(f"{mix}amix=inputs={k}:normalize=0,alimiter=limit=0.9,atrim=0:{total}[a]")
+    wav = os.path.join(b, "mix.wav")
+    _ff([*ainp, "-filter_complex", ";".join(af), "-map", "[a]", "-ar", "48000", wav], flog)
+    raw = os.path.join(b, "raw.mp4")
+    _ff([*inp, "-i", wav, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-map", f"{len(items) + 1}:a",
+         "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
+         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", str(total), raw], flog)
+    # 3. 字幕：有旁白就照時段切句燒上去；沒有就只記開頭那句字（給品管和字幕軌）
+    srt = os.path.join(work, "subs.srt")
+    if voices:
+        assemble.build_srt([(at, sec, text) for at, _, sec, text in voices], srt, lang="en")
+    else:
+        txt = (t.get("hook") or {}).get("text") or t["topic"]
+        assemble.build_srt([(0.0, min(hook or 2.0, total), txt)], srt, lang="en")
+    final = os.path.join(ep, "final_9x16.mp4")
+    for crf in (20, 23, 26):
+        src = raw
+        if voices:
+            assemble.burn_subs(raw, srt, os.path.join(b, "subbed.mp4"), b, flog)
+            src = os.path.join(b, "subbed.mp4")
+        _ff(["-i", src, "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p",
+             "-c:a", "copy", "-movflags", "+faststart", final], flog)
+        mb = os.path.getsize(final) / 1e6
+        if mb < 48:
+            break
+        log(f"成品 {mb:.0f} MB 超過 48 MB，提高壓縮再做一次")
+    _ff(["-ss", str(t.get("cover_at", 1.0)), "-i", final, "-frames:v", "1", "-q:v", "3", os.path.join(ep, "cover.jpg")], flog)
+    return final, total
+
+
+def make(sid, lines=None, day=None, log=print):
+    """做一支場景片。回傳品管沒過的項目數（0＝全過）。"""
+    from .run import LANGS, _collect, _episode_dir, _write_copy
+    t = get(sid)
+    lines = check_lines(t, lines)
+    ep, assets, work, stage, stage_rel = _episode_dir(t["topic"], day)
+    L = LANGS["en"]
+    t0 = time.time()
+    log(f"片型：Blender 程式場景「{t['menu']}」，{t['seconds']:.1f} 秒，旁白 {len(lines)} 句")
+
+    # 1. 腳本（固定內容＋這次的旁白）
+    script = {"topic": t["topic"], "lang": "en", "scene": sid, "hook": (t.get("hook") or {}).get("text") or (lines[0] if lines else t["topic"]),
+              "beats": [{"narration": s} for s in lines], "youtube": dict(t["youtube"]), "instagram": dict(t["instagram"]),
+              "sources": t.get("sources") or [], "music": {"tags": t["music"]["tags"], "bpm": t["music"]["bpm"]},
+              "synthetic_realistic": bool(t.get("synthetic_realistic"))}
+    with open(os.path.join(work, "script.json"), "w", encoding="utf-8") as f:
+        json.dump(script, f, ensure_ascii=False, indent=2)
+
+    # 2. 畫面
+    render_mp4, info = _render(sid, log)
+
+    # 3. 配音＋配樂（AI 工作室）
+    names = [f"b{i:02d}" for i in range(len(lines))]
+    vo_paths = [os.path.join(assets, "voice", "vo", f"{n}.wav") for n in names]
+    music_path = os.path.join(assets, "music", "bgm.mp3")
+    cache = BeatCache(ep, work, log)
+    fp_vo = [fingerprint("vo", "qwen3-tts", L["speaker"], L["instruct"], L["tts_lang"], s) for s in lines]
+    fp_music = fingerprint("music", "ace-step", t["music"]["tags"], t["music"]["bpm"], round(t["seconds"]) + 3)
+    need_vo = [(n, s) for n, s, p, f in zip(names, lines, vo_paths, fp_vo) if cache.need(p, f)]
+    need_music = cache.need(music_path, fp_music)
+    if need_vo or need_music:
+        with studio.studio_session(log, need_comfy=need_music):
+            if need_music:
+                studio.music(t["music"]["tags"], t["music"]["bpm"], round(t["seconds"]) + 3, stage_rel, work, log)
+            if need_vo:
+                studio.voice(need_vo, assets, work, log, speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
+    _collect(stage, assets, "music")
+    for p, f in zip(vo_paths + [music_path], fp_vo + [fp_music]):
+        cache.done(p, f)
+    cache.save()
+    missing = [p for p in vo_paths + [music_path] if not os.path.exists(p)]
+    if missing:
+        raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
+    win = windows(t)
+    os.makedirs(os.path.join(work, "build"), exist_ok=True)
+    # Qwen3-TTS 每次唸的長度會差 ±15%：太長的句子先重配一次（舊檔留在 工作檔/build/），還是太長才停
+    long_ = [i for i, p in enumerate(vo_paths) if assemble.duration(p) > win[i] * MAX_TEMPO]
+    if long_:
+        log("第 " + "、".join(str(i + 1) for i in long_) + " 句配音太長，重配一次")
+        for i in long_:
+            shutil.move(vo_paths[i], os.path.join(work, "build", f"{names[i]}_long.wav"))
+        with studio.studio_session(log, need_comfy=False):
+            studio.voice([(names[i], lines[i]) for i in long_], assets, work, log,
+                         speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
+    voices = []
+    for i, (n, p) in enumerate(zip(t["narration"], vo_paths)):
+        used, sec = _fit_voice(p, win[i], os.path.join(work, "build"), log, i)
+        voices.append((float(n["at"]), used, sec, lines[i]))
+
+    # 4. 合成
+    final, total = compose(t, render_mp4, voices, music_path, ep, work, log)
+    log(f"合成完成：{final}（{total:.1f} 秒，{os.path.getsize(final) / 1e6:.1f} MB）")
+
+    # 5. 出處
+    prov = [{"file": os.path.relpath(render_mp4, OUTPUT), "kind": "video-clip", "asset": f"scene:{sid}",
+             "model": f"Blender（AI 工作室 tools/3d/scenes/{sid}，程式建模）", "license": "MIT",
+             "fingerprint": info["fingerprint"]}]
+    prov += [dict(a) for a in t.get("assets") or []]
+    prov += [{"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice", "license": "Apache-2.0",
+              "speaker": L["speaker"]} for p in vo_paths]
+    prov.append({"file": os.path.relpath(music_path, ep), "kind": "music", "model": "ace-step-1.5", "license": "MIT",
+                 "tags": t["music"]["tags"]})
+    if t.get("sfx") or t.get("ambience"):
+        prov.append({"file": "sfx/shorts-pilot-scenes", "kind": "sfx", "model": "earshot（程式音效）", "license": "MIT"})
+    prov.append({"file": "工作檔/subs.ass", "kind": "subtitle-font", "model": "Noto Sans TC Bold", "license": "OFL-1.1",
+                 "source": "https://github.com/google/fonts/tree/main/ofl/notosanstc"})
+    with open(os.path.join(work, "provenance.json"), "w", encoding="utf-8") as f:
+        json.dump({"topic": t["topic"], "scene": sid, "created": dt.datetime.now().isoformat(timespec="seconds"),
+                   "assets": prov, "brain": "none（固定文案）"}, f, ensure_ascii=False, indent=2)
+
+    # 6. 發佈資料（AI 標示一律「是」，見 run.py 的政策）
+    pub = {"youtube": {**t["youtube"], "categoryId": "27", "privacyStatus": "private", "containsSyntheticMedia": True,
+                       "aiStyleRealistic": script["synthetic_realistic"], "selfDeclaredMadeForKids": False,
+                       "hasPaidProductPlacement": False, "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+           "instagram": t["instagram"], "sources": t.get("sources") or []}
+    with open(os.path.join(work, "publish.json"), "w", encoding="utf-8") as f:
+        json.dump(pub, f, ensure_ascii=False, indent=2)
+    _write_copy(ep, script, pub)
+
+    # 7. 品管
+    results = qc.run(ep, work, script, prov, lang="en", pub=pub)
+    with open(os.path.join(work, "qc.json"), "w", encoding="utf-8") as f:
+        json.dump([{"check": c, "ok": ok, "detail": d} for c, ok, d in results], f, ensure_ascii=False, indent=2)
+    for c, ok, d in results:
+        log(("✅ " if ok else "❌ ") + f"{c}：{d}")
+    bad = sum(1 for _, ok, _ in results if not ok)
+    log(f"完成，{time.time() - t0:.0f} 秒。成品：{final}（品管 {len(results) - bad}/{len(results)} 通過）")
+    shutil.rmtree(stage, ignore_errors=True)
+    return 0 if bad == 0 else 1

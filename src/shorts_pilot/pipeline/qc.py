@@ -13,11 +13,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)
 BANNED = ["保證", "穩賺", "必漲", "根治", "神藥", "100%有效", "一定會", "簡體", "转发"]
 BANNED_EN = ["guaranteed", "miracle", "cure", "100% effective", "you won't believe", "shocking", "doctors hate"]
 NUM = {"zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
-       "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "twenty": "20", "hundred": "100"}
+       "eight": "8", "nine": "9", "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14",
+       "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19", "twenty": "20",
+       "thirty": "30", "forty": "40", "fifty": "50", "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+       "hundred": "100"}
 # 同音字：聽寫分不出來，不算唸錯（例如 knead／need）。遇到新的同音字誤判就加在這裡。
 HOMOPHONES = {"knead": "need", "kneads": "needs", "kneaded": "needed", "kneading": "needing", "prey": "pray",
               "paws": "pause", "tail": "tale", "tails": "tales", "whiskers": "whiskers", "purr": "per",
-              "mewing": "mewing", "meow": "meow", "their": "there", "theyre": "there", "your": "youre"}
+              "mewing": "mewing", "meow": "meow", "their": "there", "theyre": "there", "your": "youre",
+              "read": "red"}
 
 
 def _probe(path):
@@ -57,7 +61,14 @@ def _norm(t):
 def _norm_en(t):
     """英文比對用：小寫、去標點、數字字統一成阿拉伯數字、縮寫拆開不影響（it's → its 兩邊一樣處理）。"""
     words = re.sub(r"[^a-z0-9' ]", " ", t.lower().replace("’", "'")).replace("'", "").split()
-    return [HOMOPHONES.get(w, w) for w in (NUM.get(w, w) for w in words)]
+    out = []
+    for w in (NUM.get(w, w) for w in words):
+        # thirty-three → 30 3 → 33（聽寫通常直接寫成 33）
+        if out and w.isdigit() and len(w) == 1 and out[-1].isdigit() and len(out[-1]) == 2 and out[-1].endswith("0"):
+            out[-1] = str(int(out[-1]) + int(w))
+            continue
+        out.append(HOMOPHONES.get(w, w))
+    return out
 
 
 def _diffs(a, b):
@@ -139,6 +150,7 @@ def run(ep, work, script, provenance, lang="zh", pub=None):
     n_clip = sum(1 for a in provenance if a.get("kind") == "video-clip" and not a.get("asset"))
     n_3d = sum(1 for a in provenance if a.get("kind") == "video-clip" and a.get("asset"))
     res.append(("畫面動態（AI 圖生影片段數）", True,
+                f"整支是 Blender 程式場景（{script['scene']}）" if script.get("scene") else
                 f"{n_3d}/{len(script['beats'])} 段是 Blender 3D 動畫" if n_3d else
                 f"{n_clip}/{len(script['beats'])} 段是 AI 動態，其餘推鏡"
                 + (lambda s: f"；最後一格像起始圖 {min(s):.0f}–{max(s):.0f}%" if s else "")(

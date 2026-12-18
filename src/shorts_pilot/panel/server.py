@@ -374,13 +374,37 @@ def _publish_spec(p):
     return spec, None
 
 
+def scenes_view():
+    from ..pipeline import scene
+    out = []
+    for k, t in scene.templates().items():
+        out.append({"id": k, "menu": t["menu"], "title": t["title"], "summary": t["summary"], "topic": t["topic"],
+                    "seconds": t["seconds"], "est_min": t.get("est_min"), "kind": t["kind"],
+                    "narration": [{"at": n["at"], "text": n["text"], "window": w, "max_words": scene.max_words(w)}
+                                  for n, w in zip(t["narration"], scene.windows(t))],
+                    "youtube_title": t["youtube"]["title"]})
+    return {"scenes": out}
+
+
 def make(body):
-    topic = (body.get("topic") or "").strip()
-    if len(topic) < 3:
-        return {"error": "主題太短"}
-    args = {"topic": topic}
-    if body.get("motion") in jobs.MOTIONS:
-        args["motion"] = body["motion"]
+    if body.get("motion") == "scene":   # Blender 程式場景：主題、長度、語言都由範本決定，只收旁白
+        from ..pipeline import scene
+        try:
+            t = scene.get(str(body.get("scene") or ""))
+            lines = scene.check_lines(t, body.get("lines"))
+        except ValueError as e:
+            return {"error": str(e)}
+        args = {"topic": t["topic"], "motion": "scene", "scene": t["id"]}
+        if lines != [n["text"] for n in t["narration"]]:
+            args["lines"] = lines
+        body = {"publish": body.get("publish")}
+    else:
+        topic = (body.get("topic") or "").strip()
+        if len(topic) < 3:
+            return {"error": "主題太短"}
+        args = {"topic": topic}
+        if body.get("motion") in ("kenburns", "i2v", "blender"):
+            args["motion"] = body["motion"]
     if body.get("seconds"):
         sec = int(body["seconds"])
         if not 20 <= sec <= 60:
@@ -566,6 +590,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
+            if u.path == "/api/scenes":
+                return self.send(200, scenes_view())
             if u.path == "/api/jobs":
                 return self.send(200, {"jobs": jobs_list(q.get("state"), (q.get("q") or "")[:80])})
             if u.path == "/api/activity":

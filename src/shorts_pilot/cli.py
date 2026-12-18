@@ -85,14 +85,18 @@ def main(argv=None):
     tpl.add_argument("--count", type=int, default=7)
     tr = tpsub.add_parser("rm", help="刪掉第幾個")
     tr.add_argument("index", type=int)
+    sub.add_parser("scenes", help="列出 Blender 程式場景片型（做片 --motion scene --scene 代號）")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
     p.add_argument("--lang", choices=["en", "zh"], help="語言（預設看 settings.yaml 的 content.lang，沒有就是 en）")
-    p.add_argument("--motion", choices=["i2v", "kenburns", "blender"],
+    p.add_argument("--motion", choices=["i2v", "kenburns", "blender", "scene"],
                    help="畫面動態：i2v＝AI 圖生影片（預設，慢）；kenburns＝圖片推鏡平移（快）；"
-                        "blender＝用 AI 工作室的 Blender 把核准的 3D 模型做成動畫（resources/blender_models.yaml）")
+                        "blender＝用 AI 工作室的 Blender 把核准的 3D 模型做成動畫（resources/blender_models.yaml）；"
+                        "scene＝Blender 程式場景片型（--scene，見 shorts-pilot scenes）")
+    p.add_argument("--scene", help="--motion scene 用哪個場景（resources/scenes.yaml 的代號）")
+    p.add_argument("--lines-json", help="--motion scene 的旁白（JSON 字串陣列，句數要和範本一樣；不給＝範本預設）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
     if getattr(args, "channel", "") is None:  # 沒指定頻道＝預設頻道（控制台「系統」分頁可改）
@@ -235,9 +239,19 @@ def main(argv=None):
         for k, n in sorted(u["calls"].items()):
             print(f"  {k} × {n}")
         return 0
+    if args.cmd == "scenes":
+        from .pipeline import scene
+        for k, t in scene.templates().items():
+            print(f"{k}\t{t['menu']}\t{t['seconds']:.0f} 秒\t旁白 {len(t['narration'])} 句\t渲染約 {t.get('est_min')} 分鐘")
+        return 0
     if args.cmd == "make":
         from .pipeline.run import make
-        return make(args.topic, seconds=args.seconds, day=args.day, lang=args.lang, motion=args.motion)
+        if args.motion == "scene" and not args.scene:
+            ap.error("--motion scene 要加 --scene 代號（shorts-pilot scenes 看有哪些）")
+        import json as _js
+        lines = _js.loads(args.lines_json) if args.lines_json else None
+        return make(args.topic, seconds=args.seconds, day=args.day, lang=args.lang, motion=args.motion,
+                    scene_id=args.scene, lines=lines)
     return 2
 
 

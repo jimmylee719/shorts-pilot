@@ -167,15 +167,15 @@ def clear_finished():
     return n
 
 
-MOTIONS = ("kenburns", "i2v", "blender")
-MOTION_ZH = {"kenburns": "推鏡", "i2v": "AI 動態", "blender": "Blender 動畫"}
+MOTIONS = ("kenburns", "i2v", "blender", "scene")
+MOTION_ZH = {"kenburns": "推鏡", "i2v": "AI 動態", "blender": "Blender 動畫", "scene": "Blender 場景"}
 
 
 def label(job):
     a = job.get("args") or {}
     if job["kind"] == "make":
         m = a.get("motion")
-        return (f"「{a.get('topic')}」" + (f"（{MOTION_ZH[m]}）" if m in ("kenburns", "blender") else "")
+        return (f"「{a.get('topic')}」" + (f"（{MOTION_ZH[m]}）" if m in ("kenburns", "blender", "scene") else "")
                 + (f"・{a['note']}" if a.get("note") else ""))
     return job["kind"]
 
@@ -186,7 +186,9 @@ def argv(job):
     if job["kind"] != "make":
         raise ValueError(f"引擎只做片，不跑 {job['kind']}")
     out = ["make"]
-    for k in ("motion", "seconds", "lang", "day"):
+    for k in ("motion", "seconds", "lang", "day", "scene"):
         if a.get(k):
             out += [f"--{k}", str(a[k])]
+    if a.get("lines"):
+        out += ["--lines-json", json.dumps(a["lines"], ensure_ascii=False)]
     return out + ["--", a["topic"]]  # 「--」之後一律當主題，主題寫成 --xxx 也不會被當成參數

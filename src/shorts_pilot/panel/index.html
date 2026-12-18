@@ -310,12 +310,23 @@
 pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:pre-wrap;margin:0;color-scheme:dark;color:var(--fog)}
 .job .x{flex:0;padding:4px 8px}
 .v-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.scene-line{margin:10px 0}
+.scene-line .lh{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-bottom:4px}
+.scene-line textarea{min-height:58px}
+.scene-line .over{color:var(--bad);opacity:1}
+.tip.hx{display:none;margin-left:4px;vertical-align:middle}
+body.helpon .tip.hx{display:inline-grid}
+body.helpon #help-toggle{background:var(--tally);color:var(--ink);border-color:var(--tally)}
+#help-toggle{flex:none;align-self:center}
+#helpbar{display:none;margin:0 0 14px;padding:10px 14px;border:1px solid var(--tally);border-radius:12px;font-size:13px;line-height:1.6}
+body.helpon #helpbar{display:block}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><div class="logo" aria-hidden="true"></div><div><b>Shorts Pilot</b><small>在 Mac mini 上自動做 YouTube Shorts</small></div></div>
   <div class="status" id="chips"></div>
+  <button class="btn sm" id="help-toggle" aria-pressed="false">❓ 說明</button>
 </header>
 <nav id="tabs">
   <button data-t="home" class="on">控制室<small>AI 現在在做什麼</small></button>
@@ -328,6 +339,7 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
   <button data-t="sys">系統<small>頻道、空間、發文開關</small></button>
 </nav>
 <main>
+<div id="helpbar">說明模式：每個按鈕旁邊多了 <b>?</b>，滑過去（或點一下）就看得到它會做什麼、會影響什麼。滑鼠停在按鈕上也會出現同樣的說明。再按一次右上角「❓ 說明」關掉。</div>
   <!-- 控制室 -->
   <section class="tab on" id="t-home">
     <div class="deck" id="deck">
@@ -380,20 +392,28 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
   <section class="tab" id="t-make">
     <div class="grid2">
       <div class="card"><h2>做一支片<i class="tip" tabindex="0" data-tip="填主題、選畫面做法，按「開始做片」就排進佇列。做好會出現在素材庫，也會傳到 Telegram。"></i></h2>
-        <label class="f">主題<i class="tip" tabindex="0" data-tip="這支片要講什麼。英文、中文都可以，旁白會照語言設定寫。"></i></label>
-        <input type="text" id="m-topic" placeholder="例如：Why cats sleep 16 hours a day（中文也可以，系統會處理語言）">
+        <div id="m-free"><label class="f">主題<i class="tip" tabindex="0" data-tip="這支片要講什麼。英文、中文都可以，旁白會照語言設定寫。"></i></label>
+        <input type="text" id="m-topic" placeholder="例如：Why cats sleep 16 hours a day（中文也可以，系統會處理語言）"></div>
         <label class="f">畫面動態<i class="tip" tabindex="0" data-tip="決定畫面怎麼動。越生動越花時間，三種都會自動品管。"></i></label>
         <div class="seg">
           <label><input type="radio" name="m-motion" value="kenburns" checked> 圖片推鏡（約 15 分鐘）</label>
           <label><input type="radio" name="m-motion" value="i2v"> AI 圖生影片（約 1.5–2 小時）</label>
           <label><input type="radio" name="m-motion" value="blender"> Blender 3D 動畫（約 1 小時）</label>
+          <label><input type="radio" name="m-motion" value="scene"> Blender 程式場景（範本）</label>
         </div>
         <ul class="motion-help">
           <li><b>圖片推鏡</b>：AI 畫好每段的圖，鏡頭在靜止的圖上慢慢推近或平移，最快。</li>
           <li><b>AI 圖生影片</b>：AI 把每張圖變成幾秒會動的影片（貓真的在走、在眨眼），最生動但最慢。</li>
           <li><b>Blender 3D 動畫</b>：用核准過的 3D 貓模型在攝影棚裡做動作、鏡頭繞著拍，角色每段都長一樣。</li>
+          <li><b>Blender 程式場景</b>：整個場景都是程式建模的完整短片範本（逐層搭建、3D 爆炸圖）。畫面固定，旁白可以改字；同一個範本只渲染一次，之後再做很快。</li>
         </ul>
-        <div class="row">
+        <div id="m-scene" style="display:none">
+          <label class="f">範本<i class="tip" tabindex="0" data-tip="每個範本是一支使用者認可過的片。主題、長度、文案跟著範本；旁白可以改，但每句要在自己的時段內說完。"></i></label>
+          <select id="m-scene-id" aria-label="場景範本"></select>
+          <div class="hint" id="m-scene-info"></div>
+          <div id="m-scene-lines"></div>
+        </div>
+        <div class="row" id="m-free2">
           <div><label class="f">長度：<b id="m-sec-v">40</b> 秒<i class="tip" tabindex="0" data-tip="影片大約多長。30 秒左右的 Shorts 最容易被看完。"></i></label><input type="range" id="m-sec" min="20" max="60" step="5" value="40" style="width:100%"></div>
           <div><label class="f">語言<i class="tip" tabindex="0" data-tip="旁白和字幕的語言。頻道是英文為主，另外附繁中字幕軌。"></i></label><select id="m-lang"><option value="">照設定（英文）</option><option value="en">英文</option><option value="zh">中文</option></select></div>
         </div>
@@ -403,14 +423,14 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
           <label class="disabled" title="Facebook 廣告限制解除後再接"><input type="checkbox" disabled> Instagram Reels（暫停）</label>
         </div>
         <div id="m-yt-opts" style="display:none">
-          <label class="f">YouTube 上傳方式（品管 16 項全過才會傳）</label>
+          <label class="f">YouTube 上傳方式（品管 16 項全過才會傳）<i class="tip" tabindex="0" data-tip="私人：只有你看得到，可以先到 YouTube Studio 看過再改公開。排程公開：到你填的時間自動變公開（目前暫停公開時選不了）。"></i></label>
           <div class="seg">
             <label><input type="radio" name="m-pub" value="private" checked> 私人上傳</label>
             <label class="pub-public"><input type="radio" name="m-pub" value="scheduled"> 排程公開</label>
           </div>
           <div class="row">
-            <div id="m-at-wrap" style="display:none"><label class="f">公開時間（本地時間）</label><input type="datetime-local" id="m-at"></div>
-            <div><label class="f">頻道</label><select id="m-ch"></select></div>
+            <div id="m-at-wrap" style="display:none"><label class="f">公開時間（本地時間）<i class="tip" tabindex="0" data-tip="這支片在 YouTube 自動變公開的時間，要在一小時以後。上傳時先是私人，到點才公開。"></i></label><input type="datetime-local" id="m-at"></div>
+            <div><label class="f">頻道<i class="tip" tabindex="0" data-tip="要上傳到哪個 YouTube 頻道。改預設頻道到「系統」分頁。"></i></label><select id="m-ch"></select></div>
           </div>
         </div>
         <div class="hint" id="m-pub-hint">不勾 YouTube：只做片、不上傳，做好在素材庫和 Telegram 看。</div>
@@ -485,12 +505,12 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
       <div class="card"><h2>每天自動做片<i class="tip" tabindex="0" data-tip="設定好時間，引擎會自己從主題清單拿題目做片。Mac 那時關著的話，開機後 3 小時內補做。"></i><small id="s-next"></small></h2>
         <div id="s-rules"></div>
         <label class="f">幾點開始做<i class="tip" tabindex="0" data-tip="建議半夜，不會跟你用電腦搶記憶體。"></i></label><input type="time" id="s-time" value="01:00">
-        <label class="f">星期</label>
+        <label class="f">星期<i class="tip" tabindex="0" data-tip="勾選的星期才會執行；都不勾等於不執行。"></i></label>
         <div class="seg days" id="s-days"></div>
         <div class="row">
-          <div><label class="f">一次做幾支</label><select id="s-count"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <div><label class="f">一次做幾支<i class="tip" tabindex="0" data-tip="每次排程觸發時連做幾支（一支一支排隊）。推鏡一支約 15 分鐘，AI 動態約 2 小時，多支會做很久。"></i></label><select id="s-count"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
           <div><label class="f">畫面動態<i class="tip" tabindex="0" data-tip="推鏡一支約 15 分鐘，AI 圖生影片約 1.5–2 小時，Blender 約 1 小時。"></i></label><select id="s-motion"><option value="kenburns">圖片推鏡（快）</option><option value="i2v">AI 圖生影片（慢）</option><option value="blender">Blender 3D 動畫（中等）</option></select></div>
-          <div><label class="f">長度（秒）</label><input type="number" id="s-sec" min="20" max="60" value="40"></div>
+          <div><label class="f">長度（秒）<i class="tip" tabindex="0" data-tip="每支片大約幾秒（20–60）。30–45 秒的 Shorts 最容易被看完。"></i></label><input type="number" id="s-sec" min="20" max="60" value="40"></div>
         </div>
         <label class="f">做好之後<i class="tip" tabindex="0" data-tip="要不要自動上傳。目前暫停公開，最多只會私人上傳。"></i></label>
         <div class="seg">
@@ -499,8 +519,8 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
           <label class="pub-public"><input type="radio" name="s-pub" value="scheduled"> 品管全過就排程公開</label>
         </div>
         <div class="row" id="s-pub-opts" style="display:none">
-          <div id="s-at-wrap"><label class="f">公開時間</label><input type="time" id="s-at" value="18:00"></div>
-          <div><label class="f">頻道</label><select id="s-ch"></select></div>
+          <div id="s-at-wrap"><label class="f">公開時間<i class="tip" tabindex="0" data-tip="選「排程公開」時，做好的片在這個時間自動公開（做好的隔天這個時間）。"></i></label><input type="time" id="s-at" value="18:00"></div>
+          <div><label class="f">頻道<i class="tip" tabindex="0" data-tip="要上傳到哪個 YouTube 頻道。改預設頻道到「系統」分頁。"></i></label><select id="s-ch"></select></div>
         </div>
         <div class="seg" style="margin-top:12px"><label><input type="checkbox" id="s-on" checked> 啟用</label></div>
         <div style="margin-top:14px"><button class="btn primary" id="s-save">儲存排程</button></div>
@@ -515,9 +535,9 @@ pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:
         <h2 style="margin-top:22px">每週自動選題<i class="tip" tabindex="0" data-tip="每週固定時間，Claude 看完週檢討後自動想下週的主題，補進清單。"></i></h2>
         <div id="p-text" class="mute" style="font-size:13px"></div>
         <div class="row">
-          <div><label class="f">星期</label><select id="p-day"></select></div>
-          <div><label class="f">時間</label><input type="time" id="p-time" value="10:00"></div>
-          <div><label class="f">想幾個</label><input type="number" id="p-count" min="1" max="14" value="7"></div>
+          <div><label class="f">星期<i class="tip" tabindex="0" data-tip="勾選的星期才會執行；都不勾等於不執行。"></i></label><select id="p-day"></select></div>
+          <div><label class="f">時間<i class="tip" tabindex="0" data-tip="這個時間請 Claude 想下週的主題，想好的會加到主題清單最下面。"></i></label><input type="time" id="p-time" value="10:00"></div>
+          <div><label class="f">想幾個<i class="tip" tabindex="0" data-tip="每次想幾個新主題（1–14）。想太多會用掉比較多 Claude 額度。"></i></label><input type="number" id="p-count" min="1" max="14" value="7"></div>
         </div>
         <div class="row" style="margin-top:10px"><div class="seg" style="flex:0"><label><input type="checkbox" id="p-on"> 啟用</label></div>
           <button class="btn" id="p-save" style="flex:0">儲存選題設定</button></div>
@@ -763,10 +783,45 @@ function syncPub() {
   $("#m-pub-hint").textContent = yt ? "會先私人上傳；品管沒全過、配額不夠、頻道不符就不傳，Telegram 會告訴你原因。" : "不勾 YouTube：只做片、不上傳，做好在素材庫和 Telegram 看。";
 }
 $("#m-yt").onchange = syncPub; $$("[name=m-pub]").forEach(r => r.onchange = syncPub);
+let SCENES = [];
+function motionNow() { return ($("input[name=m-motion]:checked") || {}).value; }
+function syncMotion() {
+  const sc = motionNow() === "scene";
+  $("#m-scene").style.display = sc ? "" : "none";
+  $("#m-free").style.display = sc ? "none" : ""; $("#m-free2").style.display = sc ? "none" : "";
+  if (sc && !SCENES.length) loadScenes();
+}
+$$("input[name=m-motion]").forEach(r => r.addEventListener("change", syncMotion));
+async function loadScenes() {
+  const d = await get("/api/scenes"); SCENES = d.scenes || [];
+  $("#m-scene-id").innerHTML = SCENES.length ? SCENES.map(x => `<option value="${esc(x.id)}">${esc(x.menu)}</option>`).join("")
+    : `<option value="">（AI 工作室裡沒有範本）</option>`;
+  renderScene();
+}
+function wordsOf(t) { return t.trim() ? t.trim().split(/\s+/).length : 0; }
+function renderScene() {
+  const x = SCENES.find(s => s.id === $("#m-scene-id").value); if (!x) return;
+  $("#m-scene-info").innerHTML = `${esc(x.summary)}<br>成片 ${Math.round(x.seconds)} 秒；YouTube 標題「${esc(x.youtube_title)}」。第一次做要先渲染畫面（約 ${x.est_min} 分鐘），之後同一個範本直接沿用。`;
+  $("#m-scene-lines").innerHTML = x.narration.length ? `<label class="f">旁白（英文，每句要在時段內說完）</label>` + x.narration.map((n, i) => `
+    <div class="scene-line"><div class="lh"><span>第 ${i + 1} 句 · ${n.at.toFixed(1)} 秒開始</span><span data-cnt="${i}"></span></div>
+    <textarea data-sl="${i}" data-max="${n.max_words}" aria-label="第 ${i + 1} 句旁白">${esc(n.text)}</textarea></div>`).join("")
+    + `<button type="button" class="btn sm" id="m-scene-reset">還原範本旁白</button>`
+    : `<div class="hint">這個範本沒有旁白，只有配樂和音效。</div>`;
+  const cnt = () => $$("[data-sl]").forEach(t => { const w = wordsOf(t.value), m = +t.dataset.max, c = $(`[data-cnt="${t.dataset.sl}"]`);
+    c.textContent = `${w} / 約 ${m} 字`; c.classList.toggle("over", w > m); });
+  $$("[data-sl]").forEach(t => t.oninput = cnt); cnt();
+  const rb = $("#m-scene-reset"); if (rb) rb.onclick = renderScene;
+}
+$("#m-scene-id").onchange = renderScene;
 $("#m-go").onclick = async () => {
   const out = $("#m-out");
   const body = {topic: $("#m-topic").value, motion: document.querySelector("[name=m-motion]:checked").value,
                 seconds: +$("#m-sec").value, lang: $("#m-lang").value, publish: {mode:"off"}};
+  if (body.motion === "scene") {
+    Object.assign(body, {scene: $("#m-scene-id").value, lines: $$("[data-sl]").map(t => t.value), topic: "", seconds: 0, lang: ""});
+    const over = $$("[data-sl]").filter(t => wordsOf(t.value) > +t.dataset.max);
+    if (over.length && !confirm(`第 ${over.map(t => +t.dataset.sl + 1).join("、")} 句可能太長：配好音後超過時段會稍微加快，快超過 1.12 倍就會停下來請你縮短。還是要送出？`)) return;
+  }
   if ($("#m-yt").checked) {
     const mode = document.querySelector("[name=m-pub]:checked").value;
     body.publish = {mode, channel: $("#m-ch").value, at_local: $("#m-at").value};
@@ -1409,6 +1464,80 @@ try {  // 第一次打開（網址沒指定分頁）才自動導覽
   if (!localStorage.getItem("sp-tour-done") && !location.hash) setTimeout(tourStart, 800); } catch (e) {}
 const start = (location.hash || "#home").slice(1);
 show(["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(start) ? start : "home");
+
+// ---------- 說明：每個按鈕做什麼、會影響什麼 ----------
+const HELP = {
+  '#tabs [data-t="home"]': "控制室：正在做哪支片、生產線走到哪、排隊中的片。只看，不會改東西。",
+  '#tabs [data-t="insp"]': "靈感：同主題爆紅排行、熱門片、Claude 想的新主題。",
+  '#tabs [data-t="make"]': "做片：填表做一支新片，或打字交辦。",
+  '#tabs [data-t="lib"]': "素材庫：所有做好的片，可以看、評分、重做某一段、上傳或刪除。",
+  '#tabs [data-t="stats"]': "數據：上傳過的片的觀看、讚、留言，和每週檢討。",
+  '#tabs [data-t="sched"]': "排程：每天自動做片的時間、主題清單、每週自動選題。",
+  '#tabs [data-t="logs"]': "紀錄：每件工作的經過、你在控制台做過的每個動作、系統訊息；可以搜尋和清除。",
+  '#tabs [data-t="sys"]': "系統：公開發文總開關、預設頻道、Argus、空間清理、健康檢查。",
+  '[data-ask]': "把上面那句話交給 Claude 看懂。它只會先列出要做什麼，你再按「確認」才會真的做。",
+  '[data-confirm]': "照上面列的內容真的去做（例如排進佇列、改排程）。",
+  '[data-drop]': "不做，什麼都不會改。",
+  '#i-refresh': "去 YouTube 抓最新的爆紅排行和熱門片，再請 Claude 想靈感。約用 450 單位配額，不會改任何影片。",
+  '#i-qgo': "用你輸入的關鍵字查一次同主題爆紅 Shorts（約 110 單位配額）。只查，不會加進設定。",
+  '[data-idea-make]': "切到「做片」並把這個主題填好。還不會開始，要再按「開始做片」。",
+  '[data-idea-topic]': "把這個主題加到排程主題清單最下面，之後排程會照順序拿來做。",
+  '#m-go': "排進做片佇列，一次做一支。勾了 YouTube 的話，品管全過才會上傳（一律先私人）；沒勾就只做片。做好會傳到 Telegram。",
+  '#m-scene-reset': "把旁白改回範本原本的句子（你改過的字會不見）。",
+  '[data-cancel]': "排隊中的直接拿掉；正在做的會停下來，已經做好的步驟保留，下次同主題可以接著做。",
+  '[data-log]': "打開這件工作的完整紀錄（每一步做了什麼、出錯原因）。只看。",
+  '[data-jrm]': "刪掉這一筆工作紀錄。只刪紀錄，做好的影片不會動。",
+  '#jobs-clear': "刪掉所有已結束（完成、失敗、已停止）的工作紀錄。排隊中、做片中、Telegram 還沒收到的會留著；影片不會動。",
+  '#act-clear': "刪掉全部操作紀錄。只刪紀錄，不會改任何設定或影片；清除這個動作本身會留一筆。",
+  '#sys-refresh': "重新讀一次系統紀錄的最後 200 行。",
+  '#sys-clear': "刪掉系統紀錄檔，之後的新訊息照常記。不會影響任何功能。",
+  '#st-refresh': "向 YouTube 重抓每支片的觀看、讚、留言（約 1–3 單位配額）。只讀，不會改影片。平常每 6 小時自動更新。",
+  '#cm-refresh': "抓上傳過的片的熱門留言，請 Claude 分類。只讀，不會回覆或刪留言。",
+  '#rv-run': "請 Claude 看這週數據寫一份週檢討（約 1–2 分鐘），存成檔案，下週選題會參考。",
+  '[data-idea]': "把觀眾在問的這個主題加到排程主題清單最下面。",
+  '#s-save': "存下每天自動做片的設定。勾「啟用」的話，到時間引擎會自己從主題清單拿題目做片；選了上傳就會照設定上傳。",
+  '[data-rule]': "暫停或恢復這條排程規則。暫停時到點不會做片，設定都還在。",
+  '#t-add': "把這個主題加到清單最下面。排程從最上面一個開始拿。",
+  '[data-trm]': "把這個主題從清單刪掉（已經做好的片不受影響）。",
+  '#t-plan': "現在就請 Claude 想 7 個新主題，加到清單最下面；跟做過的太像的會自動跳過。會用到一點 Claude 額度。",
+  '#p-save': "存下每週自動選題的設定：每週這個時間請 Claude 想主題補進清單。",
+  '#pub-toggle': "公開發文總開關。關著時所有影片一律私人；打開後排程才能選「排程公開」。已經上傳的私人片不會自動變公開。",
+  '#ch-default': "沒指定頻道時，上傳、數據、靈感都用這個頻道。",
+  '#ar-toggle': "打開：做片前先暫停 Argus（OpenClaw）讓出記憶體，做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。",
+  '#sp-clean': "把超過 7 天的片的剪接中間檔和重做留下的舊版移到垃圾桶。成品、封面、文案、素材都不動；清空垃圾桶前救得回來。",
+  '#health-run': "重新檢查 AI 工作室、模型、授權、Telegram、空間等。只檢查，不會改任何東西。",
+  '#tour-replay': "再看一次每個分頁的導覽（約 30 秒）。",
+  '#v-reveal': "在 Finder 打開這支片的資料夾（成品、文案、素材都在裡面）。",
+  '#v-trash': "把這支片整個資料夾移到垃圾桶（清空前救得回來）。已上傳到 YouTube 的不會被刪。",
+  '#v-up-yt': "把這支片上傳到 YouTube，一律私人（只有你看得到），品管全過才會傳。約用 2,050 單位配額（每天 10,000）。",
+  '#ck-save': "存下你的星星、標籤和意見。AI 會整理成做片規則，下一支片的腳本和畫面就照著改。",
+  '[data-ck="redo"]': "換一個隨機種子重做這一段 AI 動態（約 15–20 分鐘），做好會重新合成整支片；舊的段落留在 素材/_舊版。",
+  '[data-ck="still"]': "這一段改用靜態圖慢慢推近（約 5 分鐘重新合成），適合動得很怪的段落。",
+  '[data-ck="unstill"]': "這一段改回原本的動態畫面（約 5 分鐘重新合成）。",
+  '[data-lesson]': "刪掉這條做片規則，之後的片不會再照它做，也不會自動加回來。",
+};
+function applyHelp(root) {
+  for (const [sel, text] of Object.entries(HELP)) {
+    (root.matches && root.matches(sel) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(sel) : [])]).forEach(el => {
+      if (el.dataset.hx) return;
+      el.dataset.hx = "1";
+      el.title = text;
+      const t = document.createElement("i");
+      t.className = "tip hx"; t.tabIndex = 0; t.dataset.tip = text; t.setAttribute("aria-label", "說明：" + text);
+      if (el.matches("#tabs button")) return;          // 分頁鈕只用滑鼠停留說明，不插 ?（會擠歪分頁列）
+      el.insertAdjacentElement("afterend", t);
+    });
+  }
+}
+applyHelp(document.body);
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.classList.contains("hx")) applyHelp(n); })))
+  .observe(document.body, {childList: true, subtree: true});
+function setHelp(on) {
+  document.body.classList.toggle("helpon", on); $("#help-toggle").setAttribute("aria-pressed", on);
+  localStorage.setItem("sp-help", on ? "1" : "0");
+}
+$("#help-toggle").onclick = () => setHelp(!document.body.classList.contains("helpon"));
+setHelp(localStorage.getItem("sp-help") === "1");
 </script>
 </body>
 </html>
