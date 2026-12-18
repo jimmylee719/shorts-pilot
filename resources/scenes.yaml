@@ -118,3 +118,1636 @@ turntable_exploded:
     - {claim: "How a record makes sound (groove walls, stereo channels)", url: "https://www.whathifi.com/features/how-does-vinyl-record-make-sound"}
     - {claim: "Belt drive isolates motor vibration", url: "https://en.wikipedia.org/wiki/Belt-drive_turntable"}
     - {claim: "Moving-magnet cartridge output is a few millivolts", url: "https://www.electronicdesign.com/technologies/components/article/21801158/whats-the-difference-between-moving-magnet-coil-and-iron-cartridges-for-turntables"}
+
+# 2026-12-18 夜間批次試作（待驗收）
+iso_gamer_room:
+  menu: 逐層搭建：等角電競小房間（試作）
+  topic: I Built a Cozy Gamer Room in Blender with 100% Code
+  hook:
+    seconds: 2.0
+    text: Cozy room, zero downloads
+    zh: 舒服的小房間，零下載素材
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 7.79
+    small: Layer 1
+    big: Shell
+    note: Base slab, 2 walls with a window cut-out, 71 floor planks in 16 rows
+  - at: 7.79
+    until: 14.46
+    small: Layer 2
+    big: Furniture
+    note: Desk, gaming chair with a 5-star base, bed with a 3,150-vertex blanket
+  - at: 14.46
+    until: 20.71
+    small: Layer 3
+    big: Electronics
+    note: Dual monitors, PC with 3 fans, 60 individual keycaps, self-drawing cables
+  - at: 20.71
+    until: 26.54
+    small: Layer 4
+    big: Decor
+    note: 5 plants with 47 leaves, 7 books, 3 figures, a skyline with 455 windows
+  - at: 26.54
+    until: 32.38
+    small: Layer 5
+    big: Materials
+    note: 76 procedural materials sweep from clay to color, front to back
+  - at: 32.38
+    until: 39.46
+    small: Layer 6
+    big: Night
+    note: Daylight fades, 5 RGB strips sweep on, 2 screens boot, 3 fans spin up
+  - at: 39.46
+    until: 46.12
+    small: Layer 7
+    big: Life
+    note: A calico made of 19 primitives walks in, jumps on the bed, curls up
+  - at: 46.12
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: One orthographic orbit around the finished room
+  narration: []
+  music:
+    tags: lofi hip hop, chillhop, cozy night, mellow rhodes keys, soft synth pad, dusty swung drums, warm bass,
+      gentle vinyl crackle, building up, instrumental
+    bpm: 82
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 7.64
+    - 14.31
+    - 20.56
+    - 26.39
+    - 32.23
+    - 39.31
+    - 45.97
+  - sound: wooden block click
+    volume: 0.45
+    at:
+    - 2.58
+    - 3.0
+    - 3.42
+    - 3.83
+    - 4.25
+  - sound: soft thud furniture drop
+    volume: 0.5
+    at:
+    - 8.04
+    - 9.25
+    - 10.5
+    - 11.75
+    - 13.0
+  - sound: keyboard keys clatter
+    volume: 0.5
+    at:
+    - 16.12
+  - sound: soft pop bubble ui
+    volume: 0.5
+    at:
+    - 21.12
+    - 21.96
+    - 22.79
+    - 23.62
+    - 24.46
+  - sound: electric neon hum buzz
+    volume: 0.4
+    at:
+    - 33.0
+    - 34.88
+  - sound: light switch click
+    volume: 0.55
+    at:
+    - 34.25
+  - sound: computer startup beep
+    volume: 0.45
+    at:
+    - 35.29
+  - sound: cat meow soft
+    volume: 0.5
+    at:
+    - 39.67
+  cover_at: 53.62
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Built a Cozy Gamer Room in Blender with 100% Code 🐱💜
+    description: 'Every object in this room was built by a Python script in Blender, one layer at a time.
+
+      Walls and floor first, then furniture, electronics and decor.
+
+      Then it gets dark, the LED strips sweep on, the monitors boot, and a cat moves in.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #cozy'
+    tags:
+    - blender
+    - blender 3d
+    - isometric room
+    - cozy room
+    - gamer room
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - cat
+    - satisfying 3d
+  instagram:
+    caption: 'A cozy gamer room, built with code, layer by layer. 💜
+
+      Which layer was your favorite?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#isometric'
+    - '#cozy'
+    - '#procedural'
+  sources: []
+
+# 2026-12-18 夜間批次試作（待驗收）
+watermill_cottage:
+  menu: 逐層搭建：中世紀水車小屋（試作）
+  topic: I Coded a Working Medieval Watermill in Blender
+  hook:
+    seconds: 2.0
+    text: Every stone placed by code
+    zh: 每一顆石頭都是程式放的
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 8.21
+    small: Layer 1
+    big: Terrain
+    note: A 24,794-vertex grid rises, then a stream bed is carved into it
+  - at: 8.21
+    until: 14.04
+    small: Layer 2
+    big: Blockout
+    note: '5 clay volumes: walls, gables, roof, chimney and the wheel'
+  - at: 14.04
+    until: 21.54
+    small: Layer 3
+    big: Modeling
+    note: 609 stones placed one by one, plus a 44-part wheel with 20 paddles
+  - at: 21.54
+    until: 27.38
+    small: Layer 4
+    big: Roof
+    note: 2,270 thatch bundles laid in 28 rows, from the eaves to the ridge
+  - at: 27.38
+    until: 32.38
+    small: Layer 5
+    big: Materials
+    note: Clay wipes into procedural stone, oak, straw and plaster
+  - at: 32.38
+    until: 38.62
+    small: Layer 6
+    big: Nature
+    note: 5,379 grass clumps, 204 flowers, 27 mossy rocks, 2 trees
+  - at: 38.62
+    until: 46.12
+    small: Layer 7
+    big: Life
+    note: Water floods in, the wheel spins up to one turn every 6.5 s
+  - at: 46.12
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: One continuous orbit around the working mill
+  narration: []
+  music:
+    tags: cozy acoustic folk, celtic harp, gentle flute, warm fingerpicked guitar, soft strings, cottagecore, peaceful
+      countryside, building up, instrumental
+    bpm: 85
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 8.06
+    - 13.89
+    - 21.39
+    - 27.23
+    - 32.23
+    - 38.47
+    - 45.97
+  - sound: low rumble earth
+    volume: 0.5
+    at:
+    - 2.17
+  - sound: soft thud
+    volume: 0.5
+    at:
+    - 8.54
+    - 9.29
+    - 10.04
+    - 10.79
+    - 11.54
+  - sound: stone clack
+    volume: 0.45
+    at:
+    - 14.21
+    - 14.79
+    - 15.38
+    - 15.96
+    - 16.54
+  - sound: wooden knock
+    volume: 0.45
+    at:
+    - 17.38
+    - 17.88
+    - 18.38
+  - sound: leaves rustle
+    volume: 0.35
+    at:
+    - 21.96
+    - 23.62
+    - 25.29
+  - sound: water rushing stream
+    volume: 0.5
+    at:
+    - 38.79
+  - sound: wooden creak
+    volume: 0.5
+    at:
+    - 40.5
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Coded a Working Medieval Watermill in Blender 🌾
+    description: 'This whole watermill was built by a Python script in Blender, one layer at a time.
+
+      The ground rises, a stream is carved, 609 stones and 2,270 thatch bundles go down one by one.
+
+      Then the water comes in and the wheel starts turning.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #cottagecore'
+    tags:
+    - blender
+    - blender 3d
+    - watermill
+    - medieval cottage
+    - cottagecore
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - satisfying 3d
+  instagram:
+    caption: 'A medieval watermill, built with code. Every stone, every straw. 🌾
+
+      Which layer was your favorite?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#cottagecore'
+    - '#medieval'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: gentle stream water flowing birds
+    from: 38.79
+    volume: 0.45
+
+# 2026-12-18 夜間批次試作（待驗收）
+mech_spider:
+  menu: 組裝動畫：會走路的機械蜘蛛（試作）
+  topic: I Built a Walking Robot Spider With Pure Code in Blender
+  hook:
+    seconds: 2.0
+    text: I coded a robot spider
+    zh: 我用程式做了一隻機器蜘蛛
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 8.21
+    small: Layer 1
+    big: Core
+    note: 'Chassis, hangar and turntable: 30 parts from beveled boxes'
+  - at: 8.21
+    until: 14.46
+    small: Layer 2
+    big: Legs
+    note: 8 legs x 3 segments, 24 joints snapping on left to right
+  - at: 14.46
+    until: 20.71
+    small: Layer 3
+    big: Mechanics
+    note: 16 hydraulic pistons, 8 hose lines, 5 gears, 200+ hex bolts
+  - at: 20.71
+    until: 26.96
+    small: Layer 4
+    big: Armor
+    note: Brass head shell, twin sensor eyes, 4 abdomen plates, 24 trims
+  - at: 26.96
+    until: 34.46
+    small: Layer 5
+    big: Materials
+    note: 25 procedural materials ripple out from the core
+  - at: 34.46
+    until: 38.21
+    small: Layer 6
+    big: Power On
+    note: Power cut, the eyes ignite, 15 lights clack back on
+  - at: 38.21
+    until: 46.12
+    small: Layer 7
+    big: Walk
+    note: 'Tetrapod gait: 2-bone IK solved every frame, 0 mm foot slide'
+  - at: 46.12
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: It halts, rears up 24 degrees and its eyes flare
+  narration: []
+  music:
+    tags: dark cinematic, industrial, hybrid trailer, mechanical percussion, pulsing synth bass, metallic hits,
+      tension build-up, epic, instrumental
+    bpm: 120
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 8.06
+    - 14.31
+    - 20.56
+    - 26.81
+    - 34.31
+    - 38.06
+    - 45.97
+  - sound: metal clank
+    volume: 0.5
+    at:
+    - 3.0
+    - 8.46
+    - 9.08
+    - 9.71
+    - 10.33
+    - 10.96
+    - 11.58
+    - 12.21
+    - 12.83
+  - sound: pneumatic hiss
+    volume: 0.4
+    at:
+    - 16.12
+    - 18.42
+    - 37.12
+  - sound: power down electric
+    volume: 0.6
+    at:
+    - 34.54
+  - sound: electric hum startup
+    volume: 0.55
+    at:
+    - 35.25
+  - sound: fluorescent light click
+    volume: 0.45
+    at:
+    - 35.38
+    - 36.38
+    - 36.62
+    - 36.83
+  - sound: servo motor whir
+    volume: 0.45
+    at:
+    - 35.96
+    - 51.62
+  - sound: heavy metal footstep
+    volume: 0.45
+    at:
+    - 38.67
+    - 39.67
+    - 40.67
+    - 41.67
+    - 42.67
+    - 43.67
+    - 44.67
+    - 45.67
+  - sound: deep cinematic boom hit
+    volume: 0.7
+    at:
+    - 52.29
+  cover_at: 53.46
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Built a Walking Robot Spider With Pure Code in Blender 🕷️
+    description: 'Every part of this robot spider was built by a Python script in Blender, one layer at a time.
+
+      8 legs, 24 joints, 16 pistons, 200+ bolts.
+
+      Then the power cuts, the eyes light up, and it walks: every leg is solved with inverse kinematics on every
+      frame, so the feet never slide.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #robot'
+    tags:
+    - blender
+    - blender 3d
+    - robot spider
+    - mech
+    - procedural animation
+    - inverse kinematics
+    - 3d animation
+    - layer by layer
+    - blender build
+    - sci-fi
+  instagram:
+    caption: 'A robot spider, built with code. Then it walks. 🕷️
+
+      Would you want one?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#robot'
+    - '#mech'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: industrial hangar room tone hum
+    from: 34.46
+    volume: 0.4
+
+# 2026-12-18 夜間批次試作（待驗收）
+ramen_rain:
+  menu: 逐層搭建：雨夜拉麵店（試作）
+  topic: I Built a Rainy Tokyo Ramen Shop with Only Code
+  hook:
+    seconds: 2.0
+    text: Rain, ramen, 100% code
+    zh: 雨、拉麵，全部都是程式
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 7.79
+    small: Layer 1
+    big: Blockout
+    note: '7 gray volumes rise: street, shop, 2 neighbours, a pole, a vending block'
+  - at: 7.79
+    until: 15.71
+    small: Layer 2
+    big: Modeling
+    note: 21 roof-tile columns, 3 lanterns, 24 bottles, 18 counter planks, 12 wires
+  - at: 15.71
+    until: 21.12
+    small: Layer 3
+    big: Materials
+    note: Procedural wood grain, wet asphalt and stucco paint over the clay
+  - at: 21.12
+    until: 27.79
+    small: Layer 4
+    big: Props
+    note: '31 props drop in: steel pots, bowls, a bench, crates, cones, a bicycle'
+  - at: 27.79
+    until: 35.29
+    small: Layer 5
+    big: Lights
+    note: Night falls and 12 lights switch on one by one, lanterns first
+  - at: 35.29
+    until: 45.29
+    small: Layer 6
+    big: Rain
+    note: 7,500 rain streaks, 1,100 ripples and 220 steam puffs, all procedural
+  - at: 45.29
+    until: 54.5
+    small: Layer 7
+    big: Final
+    note: A slow dolly toward the glowing curtain while the rain keeps falling
+  narration: []
+  music:
+    tags: lofi hip hop, rainy night, japanese city pop, jazzy piano, soft rhodes, mellow bass, brushed drums, chill,
+      instrumental
+    bpm: 80
+    volume: 0.55
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 7.64
+    - 15.56
+    - 20.97
+    - 27.64
+    - 35.14
+    - 45.14
+  - sound: soft thud
+    volume: 0.45
+    at:
+    - 2.17
+    - 2.79
+    - 3.42
+    - 4.04
+  - sound: soft pop bubble ui
+    volume: 0.45
+    at:
+    - 9.25
+    - 9.54
+    - 9.83
+    - 10.12
+    - 12.58
+    - 12.88
+    - 13.17
+  - sound: wooden knock
+    volume: 0.4
+    at:
+    - 12.17
+    - 12.33
+    - 12.46
+  - sound: soft thud object drop
+    volume: 0.4
+    at:
+    - 21.54
+    - 22.79
+    - 24.04
+    - 25.29
+    - 26.54
+  - sound: light switch click
+    volume: 0.5
+    at:
+    - 29.08
+    - 29.5
+    - 29.92
+    - 30.42
+    - 30.96
+    - 31.46
+    - 32.0
+  - sound: electric neon hum buzz
+    volume: 0.4
+    at:
+    - 32.62
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Built a Rainy Tokyo Ramen Shop with Only Code 🍜
+    description: 'This little ramen shop was built by a Python script in Blender, one layer at a time.
+
+      Gray boxes first, then roof tiles, lanterns, a vending machine, materials and props.
+
+      Then night falls, the lights switch on one by one, and it starts to rain.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #ramen'
+    tags:
+    - blender
+    - blender 3d
+    - ramen shop
+    - tokyo night
+    - rainy night
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - japanese street
+    - satisfying 3d
+  instagram:
+    caption: 'A rainy Tokyo ramen shop, built with code. 🍜🌧️
+
+      Would you go in?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#ramen'
+    - '#tokyo'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: heavy rain on street at night
+    from: 35.29
+    volume: 0.55
+
+# 2026-12-18 夜間批次試作（待驗收）
+prop_plane:
+  menu: 建模動畫：螺旋槳飛機起飛（試作）
+  topic: I Coded a Plane in Blender, Then It Took Off
+  hook:
+    seconds: 2.0
+    text: I coded a plane. It flew.
+    zh: 我用程式做了一架飛機，它飛起來了
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 8.21
+    small: Layer 1
+    big: Fuselage
+    note: 14 rings pop, then the skin lofts through 59 cross-sections
+  - at: 8.21
+    until: 14.04
+    small: Layer 2
+    big: Wings
+    note: A spar and 24 airfoil ribs, skin swept from root to tip
+  - at: 14.04
+    until: 19.88
+    small: Layer 3
+    big: Engine
+    note: 9-cylinder radial engine, 63 cooling fins, 3 twisted blades
+  - at: 19.88
+    until: 25.71
+    small: Layer 4
+    big: Details
+    note: Landing gear, 828 rivets, a sliding canopy, a pilot, an antenna
+  - at: 25.71
+    until: 30.71
+    small: Layer 5
+    big: Paint
+    note: Polished silver and red pinstripes, swept from nose to tail
+  - at: 30.71
+    until: 36.54
+    small: Layer 6
+    big: Airfield
+    note: A 760 m runway, 41k grass tufts and 2.5k trees grow from the wheels
+  - at: 36.54
+    until: 45.71
+    small: Layer 7
+    big: Takeoff
+    note: Engine start, takeoff roll, tail up, liftoff at 26 m/s
+  - at: 45.71
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: Gear up, a banking climb into the sunrise
+  narration: []
+  music:
+    tags: uplifting cinematic, aviation, orchestral electronic build, soaring strings, driving percussion, sunrise,
+      hopeful, epic reveal, instrumental
+    bpm: 110
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 8.06
+    - 13.89
+    - 19.73
+    - 25.56
+    - 30.56
+    - 36.39
+    - 45.56
+  - sound: soft pop bubble ui
+    volume: 0.4
+    at:
+    - 2.33
+    - 2.96
+    - 3.58
+    - 8.79
+    - 9.29
+    - 9.79
+    - 10.29
+  - sound: metal clunk
+    volume: 0.45
+    at:
+    - 14.46
+    - 14.96
+    - 15.46
+    - 15.96
+    - 16.96
+  - sound: metal ding
+    volume: 0.4
+    at:
+    - 18.79
+  - sound: soft thud
+    volume: 0.45
+    at:
+    - 20.46
+    - 22.54
+  - sound: click latch
+    volume: 0.45
+    at:
+    - 24.04
+  - sound: deep boom swell
+    volume: 0.5
+    at:
+    - 30.88
+  - sound: old propeller airplane engine start and roar
+    volume: 0.65
+    at:
+    - 36.96
+  - sound: hydraulic clunk
+    volume: 0.45
+    at:
+    - 46.54
+  cover_at: 53.46
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Coded a Plane in Blender... Then It Took Off ✈️
+    description: 'This plane was built by a Python script in Blender, one layer at a time.
+
+      59 fuselage sections, 24 wing ribs, a 9-cylinder radial engine and 828 rivets.
+
+      Then the airfield grows around it, the engine starts, and it takes off into the sunrise.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #aviation'
+    tags:
+    - blender
+    - blender 3d
+    - airplane
+    - propeller plane
+    - aviation
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - takeoff
+    - satisfying 3d
+  instagram:
+    caption: 'A plane built with code, layer by layer. Then it flies. ✈️
+
+      Which layer was your favorite?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#aviation'
+    - '#airplane'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: propeller airplane engine flyby
+    from: 38.83
+    volume: 0.45
+
+# 2026-12-18 夜間批次試作（待驗收）
+dusk_treehouse:
+  menu: 逐層搭建：黃昏樹屋（試作）
+  topic: I Built a Cozy Treehouse in Blender Using Only Code
+  hook:
+    seconds: 2.0
+    text: I grew a treehouse in code
+    zh: 我用程式種出一間樹屋
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 9.88
+    small: Layer 1
+    big: Tree
+    note: A trunk from 39 noisy rings, 8 roots and 80 branches in 3 generations
+  - at: 9.88
+    until: 16.12
+    small: Layer 2
+    big: Platform
+    note: 6 braces, 3 beams, 11 joists, 26 deck planks laid one by one
+  - at: 16.12
+    until: 22.79
+    small: Layer 3
+    big: Cabin
+    note: 58 wall planks, 3 arched windows, a door, 18 rows of shingles
+  - at: 22.79
+    until: 29.04
+    small: Layer 4
+    big: Details
+    note: A 12-rung ladder, a 30-plank rope bridge, a swing, 140 bulbs
+  - at: 29.04
+    until: 35.08
+    small: Layer 5
+    big: Foliage
+    note: 3,755 leaf clusters with 33,795 leaves, plus 5,164 grass tufts
+  - at: 35.08
+    until: 39.67
+    small: Layer 6
+    big: Materials
+    note: Procedural bark, wood grain and grass, wiped from roots to crown
+  - at: 39.67
+    until: 45.71
+    small: Layer 7
+    big: Dusk
+    note: The sun sets, windows, lanterns and 140 bulbs light up, fireflies drift
+  - at: 45.71
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: A crane-up orbit around 322k faces, all generated by code
+  narration: []
+  music:
+    tags: lofi, cozy acoustic guitar, warm piano, chillhop, soft brushed drums, dreamy pads, gentle evening, building
+      up, instrumental
+    bpm: 80
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 9.73
+    - 15.97
+    - 22.64
+    - 28.89
+    - 34.93
+    - 39.52
+    - 45.56
+  - sound: wooden creak
+    volume: 0.4
+    at:
+    - 2.38
+    - 4.46
+  - sound: branches crackle
+    volume: 0.35
+    at:
+    - 5.71
+    - 7.79
+  - sound: wooden plank thud
+    volume: 0.4
+    at:
+    - 13.04
+    - 13.58
+    - 14.12
+    - 14.67
+    - 15.21
+  - sound: roof shingle tap
+    volume: 0.35
+    at:
+    - 19.67
+    - 20.5
+    - 21.33
+  - sound: wooden knock
+    volume: 0.4
+    at:
+    - 24.67
+    - 25.5
+    - 26.33
+  - sound: leaves rustle
+    volume: 0.45
+    at:
+    - 29.46
+    - 31.96
+  - sound: soft chime bell
+    volume: 0.45
+    at:
+    - 41.5
+    - 41.79
+    - 42.08
+    - 42.62
+    - 43.0
+    - 43.42
+    - 43.96
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Built a Cozy Treehouse in Blender Using Only Code 🌳
+    description: 'This treehouse was grown by a Python script in Blender, one layer at a time.
+
+      The oak grows its roots and 80 branches, then the deck, the cabin, a rope bridge and a swing go up.
+
+      33,795 leaves fill the tree, the sun sets, and the lights come on one by one.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #cozy'
+    tags:
+    - blender
+    - blender 3d
+    - treehouse
+    - cozy
+    - procedural tree
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - fireflies
+    - satisfying 3d
+  instagram:
+    caption: 'A treehouse grown with code, branch by branch. 🌳✨
+
+      Would you sleep up there?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#treehouse'
+    - '#cozy'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: evening forest crickets
+    from: 42.17
+    volume: 0.45
+
+# 2026-12-18 夜間批次試作（待驗收）
+mecha_walker:
+  menu: 組裝動畫：會走路的巨型機甲（試作）
+  topic: I Built a Giant Mech With Only Code in Blender
+  hook:
+    seconds: 2.0
+    text: I coded a mech that WALKS
+    zh: 我用程式做了一台會走路的機甲
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 8.21
+    small: Layer 1
+    big: Frame
+    note: A 57-strut inner skeleton clicks together inside a steel gantry
+  - at: 8.21
+    until: 14.04
+    small: Layer 2
+    big: Limbs
+    note: 14 limb volumes and 2 hands with 22 jointed finger segments
+  - at: 14.04
+    until: 19.46
+    small: Layer 3
+    big: Hydraulics
+    note: 14 live pistons that stretch with the joints, plus 16 cable runs
+  - at: 19.46
+    until: 26.54
+    small: Layer 4
+    big: Armor
+    note: 31 white and orange plates slide in and lock, with bolts
+  - at: 26.54
+    until: 31.54
+    small: Layer 5
+    big: Materials
+    note: Clay turns into glossy paint, rippling out from the chest core
+  - at: 31.54
+    until: 37.38
+    small: Layer 6
+    big: Power On
+    note: The visor flickers on, steam vents, the clamps swing away
+  - at: 37.38
+    until: 46.12
+    small: Layer 7
+    big: Walk
+    note: 11 IK footsteps with zero foot slide, ruins rise from the fog
+  - at: 46.12
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: It stops, turns its head to the lens, and the visor flares
+  narration: []
+  music:
+    tags: epic cinematic, dark synthwave, industrial, mecha anime build-up, hybrid orchestral trailer, heavy drums,
+      pulsing synth bass, instrumental
+    bpm: 120
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 8.06
+    - 13.89
+    - 19.31
+    - 26.39
+    - 31.39
+    - 37.23
+    - 45.97
+  - sound: metal click
+    volume: 0.45
+    at:
+    - 2.83
+    - 3.62
+    - 4.46
+    - 11.62
+  - sound: metal clank
+    volume: 0.5
+    at:
+    - 9.71
+    - 10.33
+    - 10.96
+  - sound: pneumatic hiss
+    volume: 0.4
+    at:
+    - 14.38
+    - 16.12
+    - 18.12
+  - sound: heavy metal slam
+    volume: 0.45
+    at:
+    - 19.62
+    - 21.54
+    - 23.62
+    - 25.71
+    - 27.79
+  - sound: electric buzz flicker
+    volume: 0.45
+    at:
+    - 32.04
+  - sound: power up whine
+    volume: 0.55
+    at:
+    - 32.62
+  - sound: steam blast
+    volume: 0.5
+    at:
+    - 32.96
+    - 34.04
+  - sound: deep rumble
+    volume: 0.5
+    at:
+    - 37.12
+  - sound: giant robot heavy footstep
+    volume: 0.6
+    at:
+    - 38.04
+    - 39.75
+    - 41.42
+    - 43.08
+    - 44.71
+    - 46.38
+  - sound: servo motor whir
+    volume: 0.45
+    at:
+    - 47.46
+  - sound: deep cinematic boom hit
+    volume: 0.7
+    at:
+    - 51.54
+  cover_at: 53.46
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Built a Giant Mech With Only Code in Blender 🤖
+    description: 'This mech was built by a Python script in Blender, one layer at a time.
+
+      A 57-strut skeleton, 22 finger joints, 14 hydraulic pistons and 31 armor plates.
+
+      Then it powers on, steps out of the gantry and walks: every step is solved with inverse kinematics, so the
+      feet never slide.
+
+
+      Original design. No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #mecha'
+    tags:
+    - blender
+    - blender 3d
+    - mecha
+    - giant robot
+    - robot walk
+    - procedural animation
+    - inverse kinematics
+    - 3d animation
+    - layer by layer
+    - blender build
+    - sci-fi
+  instagram:
+    caption: 'A giant mech, built with code. Then it walks. 🤖
+
+      What should it be called?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#mecha'
+    - '#robot'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: wind through ruined city
+    from: 37.38
+    volume: 0.4
+
+# 2026-12-18 夜間批次試作（待驗收）
+marble_machine:
+  menu: 動畫：永不停止的彈珠機關（試作）
+  topic: I Coded a Marble Machine That Never Stops
+  hook:
+    seconds: 2.0
+    text: It lifts its own marbles
+    zh: 它會自己把彈珠送回去
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 6.54
+    small: Layer 1
+    big: Base
+    note: A stadium base, a 2.8 m tower, a roof cone and the wheel upright
+  - at: 6.54
+    until: 12.58
+    small: Layer 2
+    big: Tracks
+    note: '20.3 m of track swept from one profile: a helix, a loop, a funnel'
+  - at: 12.58
+    until: 18.0
+    small: Layer 3
+    big: Mechanism
+    note: A lift wheel with 8 cups, a 28:12 gear pair, a crank and a gate
+  - at: 18.0
+    until: 23.0
+    small: Layer 4
+    big: Details
+    note: 13 spiral arms, 39 bolts, color trims, and 28 dominoes drop in
+  - at: 23.0
+    until: 28.0
+    small: Layer 5
+    big: Materials
+    note: Clay wiped bottom-up into wood grain, glossy plastic, glass, neon
+  - at: 28.0
+    until: 40.5
+    small: Layer 6
+    big: Run
+    note: 8 marbles roll by gravity and drag, the wheel lifts one every 16 frames
+  - at: 40.5
+    until: 46.12
+    small: Layer 7
+    big: Finale
+    note: The gold marble hits 28 dominoes and the wave falls in 3 seconds
+  - at: 46.12
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: Neon flashes and the marbles keep looping the 20 m circuit
+  narration: []
+  music:
+    tags: playful, satisfying, kinetic, marimba, plucky lo-fi, chill electronic, toy box, music box, upbeat, instrumental
+    bpm: 100
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 6.39
+    - 12.43
+    - 17.85
+    - 22.85
+    - 27.85
+    - 40.35
+    - 45.97
+  - sound: soft pop bubble ui
+    volume: 0.45
+    at:
+    - 2.17
+    - 3.0
+    - 3.83
+    - 4.67
+  - sound: wooden click
+    volume: 0.4
+    at:
+    - 6.71
+    - 7.58
+    - 8.46
+    - 9.33
+    - 10.21
+    - 11.08
+  - sound: gear click
+    volume: 0.4
+    at:
+    - 12.75
+    - 14.04
+    - 15.29
+  - sound: wooden domino drop
+    volume: 0.4
+    at:
+    - 20.5
+    - 21.12
+    - 21.75
+    - 22.38
+  - sound: glass marbles clink
+    volume: 0.45
+    at:
+    - 26.58
+    - 27.17
+  - sound: electric neon hum buzz
+    volume: 0.45
+    at:
+    - 28.0
+  - sound: dominoes falling chain
+    volume: 0.6
+    at:
+    - 42.92
+  - sound: glass marble clink
+    volume: 0.35
+    at:
+    - 31.71
+    - 34.38
+    - 37.04
+    - 39.71
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Coded a Marble Machine That Never Stops 🔮
+    description: 'This marble machine was built by a Python script in Blender, one layer at a time.
+
+      20 meters of track, a loop, a funnel and a lift wheel that carries the marbles back to the top.
+
+      Every marble rolls by gravity, and the gold one knocks down 28 dominoes.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #satisfying'
+    tags:
+    - blender
+    - blender 3d
+    - marble run
+    - marble machine
+    - kinetic sculpture
+    - dominoes
+    - satisfying
+    - procedural animation
+    - 3d animation
+    - layer by layer
+    - blender build
+  instagram:
+    caption: 'A marble machine that never stops, built with code. 🔮
+
+      Which part is the most satisfying?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#satisfying'
+    - '#marblerun'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: marbles rolling on wooden track
+    from: 28.62
+    volume: 0.35
+
+# 2026-12-18 夜間批次試作（待驗收）
+storm_lighthouse:
+  menu: 逐層搭建：暴風雨中的燈塔（試作）
+  topic: I Coded a Lighthouse in a Storm in Blender
+  hook:
+    seconds: 2.0
+    text: This storm is pure code
+    zh: 這場暴風雨全是程式寫的
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 7.38
+    small: Layer 1
+    big: Cliff
+    note: 6 noise-carved rock blocks and 12 boulders from one noise function
+  - at: 7.38
+    until: 13.62
+    small: Layer 2
+    big: Tower
+    note: A 10.5 m tapered tower, 20 corbels, a glass lantern and a dome
+  - at: 13.62
+    until: 19.88
+    small: Layer 3
+    big: Details
+    note: 36 rail posts, 16 glazing bars, 80 bolts and a keeper's hut
+  - at: 19.88
+    until: 25.29
+    small: Layer 4
+    big: Materials
+    note: Clay wipes bottom to top into painted stripes and cracked rock
+  - at: 25.29
+    until: 30.71
+    small: Layer 5
+    big: Sea
+    note: 'An FFT ocean rises: 9,801 vertices recomputed every frame'
+  - at: 30.71
+    until: 37.79
+    small: Layer 6
+    big: Storm
+    note: 'The sky turns black: 2,078 rain streaks, spray, foam, lightning'
+  - at: 37.79
+    until: 43.62
+    small: Layer 7
+    big: Light
+    note: The lamp flickers on and twin 34 m beams turn every 6 seconds
+  - at: 43.62
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: A slow push-in as a wave throws 3,200 droplets up the cliff
+  narration: []
+  music:
+    tags: epic cinematic orchestral, stormy, dramatic strings, deep taiko drums, rising tension, dark ocean, heroic,
+      building up, instrumental
+    bpm: 90
+    volume: 0.55
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 7.23
+    - 13.47
+    - 19.73
+    - 25.14
+    - 30.56
+    - 37.64
+    - 43.47
+  - sound: low rumble earth
+    volume: 0.5
+    at:
+    - 2.17
+  - sound: rock thud
+    volume: 0.4
+    at:
+    - 2.33
+    - 3.08
+    - 3.83
+    - 4.88
+    - 5.79
+    - 6.71
+  - sound: metal clank
+    volume: 0.45
+    at:
+    - 10.92
+  - sound: metal click
+    volume: 0.35
+    at:
+    - 13.79
+    - 14.54
+    - 15.29
+    - 16.12
+    - 16.92
+  - sound: water rushing
+    volume: 0.45
+    at:
+    - 25.29
+  - sound: thunder crack
+    volume: 0.7
+    at:
+    - 34.67
+    - 36.54
+    - 41.75
+    - 50.62
+  - sound: electric buzz flicker
+    volume: 0.45
+    at:
+    - 38.54
+  - sound: huge ocean wave crash
+    volume: 0.75
+    at:
+    - 52.71
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Coded a Lighthouse in a Storm in Blender ⚡🌊
+    description: 'This lighthouse and the whole storm were built by a Python script in Blender, one layer at a time.
+
+      Rocks from one noise function, a 10.5 m tower, 80 bolts, then an ocean that is recomputed on every frame.
+
+      The sky goes black, the rain comes in, the lamp turns on, and a wave hits the cliff.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #storm'
+    tags:
+    - blender
+    - blender 3d
+    - lighthouse
+    - storm
+    - ocean waves
+    - procedural
+    - 3d animation
+    - layer by layer
+    - blender build
+    - lightning
+    - satisfying 3d
+  instagram:
+    caption: 'A lighthouse in a storm, built with code. ⚡🌊
+
+      Would you keep this light?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#lighthouse'
+    - '#storm'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: storm wind rain ocean waves
+    from: 30.71
+    volume: 0.55
+
+# 2026-12-18 夜間批次試作（待驗收）
+steam_train:
+  menu: 建模動畫：蒸汽火車出站（試作）
+  topic: I Coded a Steam Locomotive From Scratch, Then It Left the Station
+  hook:
+    seconds: 2.0
+    text: I coded a steam train
+    zh: 我用程式做了一台蒸汽火車
+  label_style: layer
+  labels:
+  - at: 2.0
+    until: 8.21
+    small: Layer 1
+    big: Chassis
+    note: 228 sleepers, 912 spikes, 2 steel rails and a red buffer beam
+  - at: 8.21
+    until: 14.46
+    small: Layer 2
+    big: Boiler
+    note: 3 boiler rings, a smokebox, an arched cab roof and a tender
+  - at: 14.46
+    until: 20.71
+    small: Layer 3
+    big: Gear
+    note: 6 driving wheels and 152 spokes; one test roll is exactly 4.71 m
+  - at: 20.71
+    until: 26.96
+    small: Layer 4
+    big: Details
+    note: 384 rivets, a brass dome, a bell, a whistle and 84 lumps of coal
+  - at: 26.96
+    until: 32.38
+    small: Layer 5
+    big: Paint
+    note: 'One gold-edged sweep: gloss black, red and brass'
+  - at: 32.38
+    until: 38.62
+    small: Layer 6
+    big: Station
+    note: A platform, a station house, 22 trees and 3,450 grass tufts
+  - at: 38.62
+    until: 45.71
+    small: Layer 7
+    big: Depart
+    note: The wheels roll exactly x over r, 4 chuffs per wheel turn
+  - at: 45.71
+    until: 54.5
+    small: Layer 8
+    big: Final
+    note: Rods solved every frame, with a length error of 0.000 m
+  narration: []
+  music:
+    tags: whimsical orchestral, adventure, ragtime piano, folk, cinematic build-up, steam era, playful strings,
+      instrumental
+    bpm: 80
+    volume: 0.6
+  sfx:
+  - sound: soft whoosh transition
+    volume: 0.8
+    at:
+    - 1.75
+  - sound: soft whoosh transition
+    volume: 0.6
+    at:
+    - 8.06
+    - 14.31
+    - 20.56
+    - 26.81
+    - 32.23
+    - 38.47
+    - 45.56
+  - sound: wooden plank thud
+    volume: 0.4
+    at:
+    - 2.5
+    - 3.17
+    - 3.83
+  - sound: metal rail slide
+    volume: 0.4
+    at:
+    - 4.75
+  - sound: heavy metal clank
+    volume: 0.45
+    at:
+    - 12.83
+    - 15.75
+    - 16.17
+    - 16.46
+  - sound: metal click latch
+    volume: 0.4
+    at:
+    - 17.88
+    - 18.38
+  - sound: brass bell ding
+    volume: 0.5
+    at:
+    - 22.42
+  - sound: rocks coal pour
+    volume: 0.4
+    at:
+    - 26.67
+  - sound: steam train whistle
+    volume: 0.7
+    at:
+    - 38.96
+  - sound: steam hiss release
+    volume: 0.55
+    at:
+    - 40.08
+  cover_at: 54.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I Coded a Steam Locomotive From Scratch... Then It Left the Station 🚂
+    description: 'This steam locomotive was built by a Python script in Blender, one layer at a time.
+
+      228 sleepers, 6 driving wheels, 152 spokes and 384 rivets.
+
+      Then it leaves the station: the wheels roll without slipping and every rod is solved per frame, so the motion
+      is mechanically correct.
+
+
+      No downloaded models or textures. Every material is procedural.
+
+      Music is AI-generated.
+
+
+      #blender #3d #steamtrain'
+    tags:
+    - blender
+    - blender 3d
+    - steam train
+    - steam locomotive
+    - train
+    - procedural animation
+    - mechanical animation
+    - 3d animation
+    - layer by layer
+    - blender build
+    - satisfying 3d
+  instagram:
+    caption: 'A steam train built with code. Then it leaves the station. 🚂
+
+      Where should it go next?'
+    hashtags:
+    - '#blender'
+    - '#3d'
+    - '#steamtrain'
+    - '#train'
+    - '#procedural'
+  sources: []
+  ambience:
+    sound: steam locomotive chugging on rails
+    from: 40.08
+    volume: 0.5

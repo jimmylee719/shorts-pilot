@@ -112,15 +112,30 @@ def _label_png(lab, style, path):
     from PIL import Image, ImageDraw
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    if style == "layer":     # 逐層搭建：左下角「Layer N／名稱」
-        big, small = _font(69), _font(45)
-        x, y = 54, H - 255
-        bw = max(d.textlength(lab["big"], font=big), d.textlength(lab.get("small", ""), font=small))
-        d.rounded_rectangle((x - 21, y - 15, x + max(495, bw + 42), y + 156), 27, fill=(10, 12, 20, 140))
+    if style == "layer":     # 逐層搭建：左下角「Layer N／名稱」，可再加一兩行說明（note）
+        big, small, nf = _font(69), _font(45), _font(40)
+        note = []
+        for w in (lab.get("note") or "").split():   # 說明文字按寬度換行（最多 2 行）
+            if note and d.textlength(note[-1] + " " + w, font=nf) <= 900:
+                note[-1] += " " + w
+            else:
+                note.append(w)
+        note = note[:2]
+        nh = 52 * len(note) + (12 if note else 0)
+        x, y = 54, H - 255 - nh
+        bw = max([d.textlength(lab["big"], font=big), d.textlength(lab.get("small", ""), font=small)]
+                 + [d.textlength(n, font=nf) for n in note])
+        d.rounded_rectangle((x - 21, y - 15, x + max(495, bw + 42), y + 156 + nh), 27, fill=(10, 12, 20, 150))
         d.text((x, y), lab.get("small", ""), font=small, fill=(255, 200, 120, 255))
         d.text((x, y + 54), lab["big"], font=big, fill=(255, 255, 255, 255))
+        for i, n in enumerate(note):
+            d.text((x, y + 150 + i * 52), n, font=nf, fill=(225, 230, 240, 255))
     elif style == "hook":    # 開頭鉤子：上方置中大字＋陰影
-        f = _font(81)
+        size = 81
+        f = _font(size)
+        while d.textlength(lab["big"], font=f) > W - 160 and size > 48:   # 太長就縮小，左右各留 80px
+            size -= 3
+            f = _font(size)
         tw = d.textlength(lab["big"], font=f)
         x, y = (W - tw) / 2, H * 0.14
         d.text((x + 3, y + 3), lab["big"], font=f, fill=(0, 0, 0, 255))
