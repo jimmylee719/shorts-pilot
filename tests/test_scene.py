@@ -30,6 +30,7 @@ def test_templates_merge_and_windows(studio_scenes):
     assert len(w) == 7 and w[0] == round(7.29 - 0.3 - 0.15, 2) and w[-1] > 6
     # 預設旁白都過得了檢查
     assert scene.check_lines(tt, None) == [n["text"] for n in tt["narration"]]
+    assert all(n.get("zh") for n in tt["narration"])   # 繁中字幕軌要有翻譯
 
 
 def test_check_lines_rejects_bad_input(studio_scenes):

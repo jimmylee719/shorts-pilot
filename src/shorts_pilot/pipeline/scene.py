@@ -238,6 +238,16 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     else:
         txt = (t.get("hook") or {}).get("text") or t["topic"]
         assemble.build_srt([(0.0, min(hook or 2.0, total), txt)], srt, lang="en")
+    # 繁中可選字幕軌（上傳時另外加，不燒進畫面）：用範本寫好的翻譯；旁白被改過就沒有對應翻譯，跳過
+    zh = os.path.join(work, "subs.zh-Hant.srt")
+    if voices:
+        tz = [n.get("zh") if n["text"] == text else None for n, (_, _, _, text) in zip(t["narration"], voices)]
+        if all(tz):
+            assemble.build_srt([(at, sec, z) for (at, _, sec, _), z in zip(voices, tz)], zh, lang="zh")
+        else:
+            log("旁白改過，沒有對應的中文翻譯：這支不加繁中字幕軌")
+    elif (t.get("hook") or {}).get("zh"):
+        assemble.build_srt([(0.0, min(hook or 2.0, total), t["hook"]["zh"])], zh, lang="zh")
     final = os.path.join(ep, "final_9x16.mp4")
     for crf in (20, 23, 26):
         src = raw

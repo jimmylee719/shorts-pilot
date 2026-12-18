@@ -6,7 +6,7 @@
 cat_street_build:
   menu: 逐層搭建：黃昏貓咪小巷
   topic: I Built a Cat's Neon Alley Using Only Code
-  hook: {seconds: 2.0, text: Every object here is code}   # 開頭先放最後 2 秒成品
+  hook: {seconds: 2.0, text: Every object here is code, zh: 這裡每個東西都是程式寫出來的}   # 開頭先放最後 2 秒成品
   label_style: layer
   labels:
     - {at: 2.0, until: 8.21, small: Layer 1, big: Blockout}
@@ -70,13 +70,13 @@ turntable_exploded:
     - {at: 29.6, until: 37.4, big: Stylus + cartridge}
     - {at: 38.8, until: 45.8, big: Phono preamp}
   narration:   # at：這句開始的秒數（鏡頭照這個時間軸飛），下一句開始前要說完
-    - {at: 0.3, text: "Every vinyl record is just one groove. Unwind one side of an LP, and it's nearly half a kilometer long."}
-    - {at: 7.29, text: "Here's how a turntable turns that groove back into music."}
-    - {at: 10.52, text: "At the bottom, a small motor sits off to one side. A rubber belt spins the heavy platter at thirty-three and a third turns a minute, and the belt soaks up the motor's buzz."}
-    - {at: 22.79, text: "The record sits on top. Its groove walls wiggle, and each wall carries one stereo channel."}
-    - {at: 28.58, text: "A diamond tip rides those wiggles. A tiny arm called the cantilever carries the motion up into the cartridge, where a magnet moves next to coils and makes a voltage."}
-    - {at: 37.81, text: "That signal is only a few thousandths of a volt, so a phono preamp boosts it, and puts back the bass that was cut when the record was made."}
-    - {at: 46.16, text: "So the next time a record spins, you're hearing a diamond read half a kilometer of tiny mountains."}
+    - {at: 0.3, text: "Every vinyl record is just one groove. Unwind one side of an LP, and it's nearly half a kilometer long.", zh: "每張黑膠唱片，其實只有一條溝槽。把 LP 一面的溝槽拉直，長度將近半公里。"}
+    - {at: 7.29, text: "Here's how a turntable turns that groove back into music.", zh: "來看唱盤怎麼把這條溝槽，變回音樂。"}
+    - {at: 10.52, text: "At the bottom, a small motor sits off to one side. A rubber belt spins the heavy platter at thirty-three and a third turns a minute, and the belt soaks up the motor's buzz.", zh: "最底下，一顆小馬達放在旁邊。橡皮皮帶帶動沉重的轉盤，每分鐘轉，三十三又三分之一圈，皮帶也吸收掉馬達的嗡嗡聲。"}
+    - {at: 22.79, text: "The record sits on top. Its groove walls wiggle, and each wall carries one stereo channel.", zh: "唱片放在最上面。溝槽的兩面牆會左右起伏，每一面各帶一個立體聲聲道。"}
+    - {at: 28.58, text: "A diamond tip rides those wiggles. A tiny arm called the cantilever carries the motion up into the cartridge, where a magnet moves next to coils and makes a voltage.", zh: "鑽石唱針沿著這些起伏走。一根叫做懸臂的小桿子，把振動傳進唱頭，裡面的磁鐵在線圈旁移動，產生電壓。"}
+    - {at: 37.81, text: "That signal is only a few thousandths of a volt, so a phono preamp boosts it, and puts back the bass that was cut when the record was made.", zh: "這個訊號，只有幾千分之一伏特，所以要靠唱頭放大器放大，並把錄唱片時削掉的低音，補回來。"}
+    - {at: 46.16, text: "So the next time a record spins, you're hearing a diamond read half a kilometer of tiny mountains.", zh: "所以下次唱片轉起來，你聽到的是一顆鑽石，讀過半公里長的小山脈。"}
   music:
     tags: "jazz hop, mellow upright bass, brushed drums, warm electric piano, soft muted trumpet, vinyl crackle, calm, curious, background music for narration, instrumental"
     bpm: 88
