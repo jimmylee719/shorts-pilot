@@ -6,7 +6,6 @@
 #   label_style: callout   上方置中橘底大字（名稱）＋下面一行角色說明（labels[].note）
 #   captions: punch        逐段跳字字幕（1–3 個字、大寫，每段一個重點字變橘色）
 #   outro: {seconds, clay, cta}   片尾加「灰模 vs 成品」左右對比＋行動呼籲（clay＝最後一格的灰模 PNG）
-#   speed: 1.2             鉤子之後的畫面加快播放（字卡、旁白、音效時間照原速寫，程式自動縮；配樂沿用原長度的快取）
 
 cat_street_build:
   menu: 逐層搭建：黃昏貓咪小巷
@@ -1750,7 +1749,6 @@ steam_train:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_wrecking:
-  speed: 1.25   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: Impact Lab：破壞球 vs 積木塔（樣片）
   topic: 'Wrecking Ball vs Toy Brick Tower: 10 kg vs 500 kg vs 20,000 kg'
   hook:
@@ -1824,7 +1822,7 @@ phys_wrecking:
   credits: []
   assets: []
   youtube:
-    title: 10 kg vs 20,000 kg Wrecking Ball 💥 Toy Brick Tower Physics
+    title: 10 kg vs 500 kg vs 20,000 kg Wrecking Ball 💥
     description: 'Three towers. 650 toy bricks each. Three wrecking balls: 10 kg, 500 kg and 20,000 kg.
 
       Which round was the most satisfying? 👇
@@ -1841,17 +1839,17 @@ phys_wrecking:
     tags:
     - wrecking ball
     - physics simulation
-    - satisfying
-    - oddly satisfying
+    - blender simulation
+    - destruction simulation
     - blender physics
     - rigid body simulation
-    - destruction simulation
-    - 0% vs 100%
-    - toy bricks
-    - blender 3d
-    - 3d animation
-    - claude blender
+    - satisfying
+    - oddly satisfying
+    - satisfying animation
     - asmr
+    - 1kg vs 1000kg
+    - toy bricks
+    - 3d animation
     - impact lab
   instagram:
     caption: '10 kg vs 500 kg vs 20,000 kg 💥
@@ -1867,7 +1865,6 @@ phys_wrecking:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_pin_lock:
-  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: How It Works 3D：彈子鎖（樣片）
   topic: How a Pin Tumbler Lock Works
   hook:
@@ -2015,7 +2012,7 @@ how_pin_lock:
   credits: []
   assets: []
   youtube:
-    title: What Your Key Actually Does Inside a Lock 🔑 | How It Works 3D
+    title: What Your Key Actually Does Inside a Lock 🔑
     description: 'How does a key open a lock? Inside a pin tumbler lock, springs push five stacks of pins across
       the shear line so the plug can''t turn.
 
@@ -2042,17 +2039,17 @@ how_pin_lock:
     - how a lock works
     - pin tumbler lock
     - how it works
+    - how it really works
     - 3d animation
     - explained in 3d
+    - exploded view
     - lock mechanism
-    - key
     - locksmith
-    - engineering
-    - blender 3d
+    - engineering explained
+    - mechanical engineering
     - mechanism animation
     - cutaway
     - how it works 3d
-    - claude blender
   instagram:
     caption: 'What your key really does inside the lock 🔑
 
@@ -2229,7 +2226,7 @@ how_4stroke:
   credits: []
   assets: []
   youtube:
-    title: Inside an Engine at 800 RPM 🔥 How a 4-Stroke Engine Works
+    title: Inside a 4-Stroke Engine at 800 RPM 🔥
     description: 'Intake, compression, power, exhaust: how a 4-stroke engine turns fuel into motion, part by part.
 
       The crank turns twice per cycle and the timing chain spins the camshaft at exactly half speed, so each valve opens once every two turns.
@@ -2253,17 +2250,17 @@ how_4stroke:
     tags:
     - how an engine works
     - 4 stroke engine
-    - four stroke engine
-    - engine animation
+    - engine parts
+    - exploded view
+    - exploded view animation
     - how it works
+    - how cars work
     - 3d animation
-    - explained in 3d
-    - car engine
+    - engineering explained
+    - mechanical engineering
+    - car mechanics
     - piston
     - camshaft
-    - engineering
-    - blender 3d
-    - mechanism animation
     - how it works 3d
   instagram:
     caption: 'Inside an engine at 800 RPM 🔥
@@ -2282,7 +2279,6 @@ how_4stroke:
     url: https://en.wikipedia.org/wiki/Compression_ratio
 # 2026-12-19 三頻道樣片（待使用者評估）
 devlog_day1:
-  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: AI Builds a Game：Day 1（樣片）
   topic: Day 1 of Letting an AI Build a Demolition Game
   hook:
@@ -2440,7 +2436,7 @@ devlog_day1:
   credits: []
   assets: []
   youtube:
-    title: 'Day 1: I Let AI Build a Demolition Game 🏗️'
+    title: 'day 1: my building fell like toy blocks... 🏗️'
     description: 'Day 1 of letting an AI build a physics demolition game, from an empty grid.
 
       The whole town is generated with code: 8 buildings, 14 trees, 6 cars, zero downloaded assets.
@@ -2457,19 +2453,19 @@ devlog_day1:
 
       #gamedev #indiedev #devlog'
     tags:
-    - ai builds a game
-    - devlog
-    - game devlog
-    - indie game
-    - indie dev
     - gamedev
-    - making a game with ai
-    - claude blender
+    - devlog
+    - indie game
+    - indiedev
+    - game devlog
+    - godot
+    - godotengine
+    - game development
     - physics game
     - destruction game
     - demolition
-    - blender 3d
-    - claude code
+    - indie game developer
+    - making a game with ai
     - day 1
   instagram:
     caption: 'Day 1: an AI is building a demolition game 🏗️
@@ -2485,7 +2481,6 @@ devlog_day1:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 devlog_day2:
-  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: AI Builds a Game：Day 2（樣片）
   topic: 'Day 2: Making Buildings Collapse for Real'
   hook:
@@ -2664,7 +2659,7 @@ devlog_day2:
   credits: []
   assets: []
   youtube:
-    title: 'Day 2: Teaching an AI How Buildings Really Collapse 💥'
+    title: 'day 2: 384 links finally made it collapse 💥'
     description: 'Day 1 our tower fell like jelly. Day 2: every block gets glued to its neighbors.
 
       384 links: columns strong, slabs medium, walls weak. Every link has a limit, and past it, it snaps.
@@ -2682,19 +2677,19 @@ devlog_day2:
 
       #gamedev #indiedev #devlog'
     tags:
-    - ai builds a game
-    - devlog
-    - game devlog
-    - indie game
-    - indie dev
     - gamedev
-    - making a game with ai
-    - claude blender
-    - physics game
+    - devlog
+    - indie game
+    - indiedev
+    - game devlog
+    - godot
+    - godotengine
+    - game development
     - destruction physics
     - building collapse
+    - physics game
     - rigid body
-    - blender 3d
+    - making a game with ai
     - day 2
   instagram:
     caption: 'Day 2: 384 links. Every one can snap 💥'
@@ -2708,7 +2703,6 @@ devlog_day2:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_ragdoll:
-  speed: 1.25   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: Impact Lab：假人摔樓梯（樣片）
   topic: 'Crash Test Dummies vs 30 Stairs: 1 vs 10 vs 50'
   hook:
@@ -2793,7 +2787,7 @@ phys_ragdoll:
   credits: []
   assets: []
   youtube:
-    title: 1 vs 10 vs 50 Crash Test Dummies vs 30 Stairs 😵 Ragdoll Physics
+    title: 1 vs 10 vs 50 Crash Dummies vs 30 Stairs 😵
     description: 'Round 1: one crash test dummy. Round 2: ten. Round 3: a 3-ton steel roller vs fifty.
 
       Which round made you wince? 👇
@@ -2813,14 +2807,14 @@ phys_ragdoll:
     - crash test dummy
     - stairs
     - physics simulation
+    - blender physics
+    - blender simulation
+    - rigid body simulation
     - satisfying
     - oddly satisfying
-    - blender physics
-    - rigid body simulation
     - 1 vs 10 vs 50
-    - blender 3d
     - 3d animation
-    - claude blender
+    - asmr
     - impact lab
   instagram:
     caption: '1 vs 10 vs 50 dummies 😵
