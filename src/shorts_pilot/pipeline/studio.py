@@ -153,7 +153,7 @@ def music(tags, bpm, seconds, ep_rel, workdir, log):
     """輸出在 AI素材/<ep_rel>/music/bgm.mp3（gen-music-best 會挑最平穩的一版）"""
     jobs = {"root": ep_rel, "jobs": [{"folder": "music", "name": "bgm", "tags": tags, "lyrics": "[Instrumental]",
                                        "seconds": seconds + 15, "keep": seconds, "bpm": bpm, "language": "en",
-                                       "seed": 7, "takes": 1, "max_takes": 2}]}
+                                       "seed": 7, "takes": 1, "max_takes": 4}]}   # 不合格（太安靜、突然變大）就重生，最多 4 版
     _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-music-best.py", jobs, workdir, log, "配樂")
 
 

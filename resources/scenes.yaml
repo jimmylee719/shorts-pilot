@@ -18,7 +18,7 @@ cat_street_build:
     - {at: 44.46, until: 54.46, small: Layer 7, big: Final}
   narration: []          # 純配樂（使用者認可的版本沒有旁白）
   music:
-    tags: "lofi hip hop, chillhop, cozy city pop, dusty swung drum loop, warm rhodes chords, soft synth pad, gentle bell melody, warm round bass, vinyl crackle, building up, dreamy evening, instrumental"
+    tags: "lofi hip hop, chillhop, cozy city pop, dusty swung drum loop, warm rhodes chords, soft synth pad, gentle bell melody, warm round bass, vinyl crackle, dreamy evening, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 84
     volume: 0.6
   sfx:
@@ -119,9 +119,9 @@ turntable_exploded:
     - {claim: "Belt drive isolates motor vibration", url: "https://en.wikipedia.org/wiki/Belt-drive_turntable"}
     - {claim: "Moving-magnet cartridge output is a few millivolts", url: "https://www.electronicdesign.com/technologies/components/article/21801158/whats-the-difference-between-moving-magnet-coil-and-iron-cartridges-for-turntables"}
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 iso_gamer_room:
-  menu: 逐層搭建：等角電競小房間（試作）
+  menu: 逐層搭建：等角電競小房間
   topic: I Built a Cozy Gamer Room in Blender with 100% Code
   hook:
     seconds: 2.0
@@ -171,8 +171,7 @@ iso_gamer_room:
     note: One orthographic orbit around the finished room
   narration: []
   music:
-    tags: lofi hip hop, chillhop, cozy night, mellow rhodes keys, soft synth pad, dusty swung drums, warm bass,
-      gentle vinyl crackle, building up, instrumental
+    tags: "lofi hip hop, chillhop, cozy night, mellow rhodes keys, soft synth pad, soft dusty swung drums, warm bass, gentle vinyl crackle, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 82
     volume: 0.6
   sfx:
@@ -278,9 +277,9 @@ iso_gamer_room:
     - '#procedural'
   sources: []
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 watermill_cottage:
-  menu: 逐層搭建：中世紀水車小屋（試作）
+  menu: 逐層搭建：中世紀水車小屋
   topic: I Coded a Working Medieval Watermill in Blender
   hook:
     seconds: 2.0
@@ -330,8 +329,7 @@ watermill_cottage:
     note: One continuous orbit around the working mill
   narration: []
   music:
-    tags: cozy acoustic folk, celtic harp, gentle flute, warm fingerpicked guitar, soft strings, cottagecore, peaceful
-      countryside, building up, instrumental
+    tags: "cozy acoustic folk, celtic harp, gentle flute, warm fingerpicked guitar, soft strings, cottagecore, peaceful countryside, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 85
     volume: 0.6
   sfx:
@@ -435,9 +433,9 @@ watermill_cottage:
     from: 38.79
     volume: 0.45
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 mech_spider:
-  menu: 組裝動畫：會走路的機械蜘蛛（試作）
+  menu: 組裝動畫：會走路的機械蜘蛛
   topic: I Built a Walking Robot Spider With Pure Code in Blender
   hook:
     seconds: 2.0
@@ -487,8 +485,7 @@ mech_spider:
     note: It halts, rears up 24 degrees and its eyes flare
   narration: []
   music:
-    tags: dark cinematic, industrial, hybrid trailer, mechanical percussion, pulsing synth bass, metallic hits,
-      tension build-up, epic, instrumental
+    tags: "chill electronic, downtempo, soft mechanical ticking percussion, warm pulsing synth bass, ambient pads, curious, focused, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 120
     volume: 0.6
   sfx:
@@ -606,9 +603,9 @@ mech_spider:
     from: 34.46
     volume: 0.4
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 ramen_rain:
-  menu: 逐層搭建：雨夜拉麵店（試作）
+  menu: 逐層搭建：雨夜拉麵店
   topic: I Built a Rainy Tokyo Ramen Shop with Only Code
   hook:
     seconds: 2.0
@@ -653,8 +650,7 @@ ramen_rain:
     note: A slow dolly toward the glowing curtain while the rain keeps falling
   narration: []
   music:
-    tags: lofi hip hop, rainy night, japanese city pop, jazzy piano, soft rhodes, mellow bass, brushed drums, chill,
-      instrumental
+    tags: "lofi hip hop, rainy night, japanese city pop, jazzy piano, soft rhodes, mellow bass, soft brushed drums, chill, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 80
     volume: 0.55
   sfx:
@@ -763,9 +759,9 @@ ramen_rain:
     from: 35.29
     volume: 0.55
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 prop_plane:
-  menu: 建模動畫：螺旋槳飛機起飛（試作）
+  menu: 建模動畫：螺旋槳飛機起飛
   topic: I Coded a Plane in Blender, Then It Took Off
   hook:
     seconds: 2.0
@@ -815,8 +811,7 @@ prop_plane:
     note: Gear up, a banking climb into the sunrise
   narration: []
   music:
-    tags: uplifting cinematic, aviation, orchestral electronic build, soaring strings, driving percussion, sunrise,
-      hopeful, epic reveal, instrumental
+    tags: "uplifting ambient electronic, warm soft strings, gentle piano, light steady percussion, sunrise, hopeful, airy, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 110
     volume: 0.6
   sfx:
@@ -924,9 +919,9 @@ prop_plane:
     from: 38.83
     volume: 0.45
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 dusk_treehouse:
-  menu: 逐層搭建：黃昏樹屋（試作）
+  menu: 逐層搭建：黃昏樹屋
   topic: I Built a Cozy Treehouse in Blender Using Only Code
   hook:
     seconds: 2.0
@@ -976,8 +971,7 @@ dusk_treehouse:
     note: A crane-up orbit around 322k faces, all generated by code
   narration: []
   music:
-    tags: lofi, cozy acoustic guitar, warm piano, chillhop, soft brushed drums, dreamy pads, gentle evening, building
-      up, instrumental
+    tags: "lofi, cozy acoustic guitar, warm piano, chillhop, soft brushed drums, dreamy pads, gentle evening, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 80
     volume: 0.6
   sfx:
@@ -1087,9 +1081,9 @@ dusk_treehouse:
     from: 42.17
     volume: 0.45
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 mecha_walker:
-  menu: 組裝動畫：會走路的巨型機甲（試作）
+  menu: 組裝動畫：會走路的巨型機甲
   topic: I Built a Giant Mech With Only Code in Blender
   hook:
     seconds: 2.0
@@ -1139,8 +1133,7 @@ mecha_walker:
     note: It stops, turns its head to the lens, and the visor flares
   narration: []
   music:
-    tags: epic cinematic, dark synthwave, industrial, mecha anime build-up, hybrid orchestral trailer, heavy drums,
-      pulsing synth bass, instrumental
+    tags: "dark synthwave, downtempo, warm analog synth arpeggio, soft steady electronic drums, deep pulsing bass, night city, cool, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 120
     volume: 0.6
   sfx:
@@ -1267,9 +1260,9 @@ mecha_walker:
     from: 37.38
     volume: 0.4
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 marble_machine:
-  menu: 動畫：永不停止的彈珠機關（試作）
+  menu: 動畫：永不停止的彈珠機關
   topic: I Coded a Marble Machine That Never Stops
   hook:
     seconds: 2.0
@@ -1319,7 +1312,7 @@ marble_machine:
     note: Neon flashes and the marbles keep looping the 20 m circuit
   narration: []
   music:
-    tags: playful, satisfying, kinetic, marimba, plucky lo-fi, chill electronic, toy box, music box, upbeat, instrumental
+    tags: "playful, satisfying, marimba, plucky lo-fi, chill electronic, toy box, music box, light bouncy, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 100
     volume: 0.6
   sfx:
@@ -1433,9 +1426,9 @@ marble_machine:
     from: 28.62
     volume: 0.35
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 storm_lighthouse:
-  menu: 逐層搭建：暴風雨中的燈塔（試作）
+  menu: 逐層搭建：暴風雨中的燈塔
   topic: I Coded a Lighthouse in a Storm in Blender
   hook:
     seconds: 2.0
@@ -1485,8 +1478,7 @@ storm_lighthouse:
     note: A slow push-in as a wave throws 3,200 droplets up the cliff
   narration: []
   music:
-    tags: epic cinematic orchestral, stormy, dramatic strings, deep taiko drums, rising tension, dark ocean, heroic,
-      building up, instrumental
+    tags: "atmospheric ambient, calm cinematic pads, soft low strings, gentle piano, distant ocean mood, melancholic, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 90
     volume: 0.55
   sfx:
@@ -1595,9 +1587,9 @@ storm_lighthouse:
     from: 30.71
     volume: 0.55
 
-# 2026-12-18 夜間批次試作（待驗收）
+# 2026-12-18 夜間批次（2026-12-19 使用者驗收通過）
 steam_train:
-  menu: 建模動畫：蒸汽火車出站（試作）
+  menu: 建模動畫：蒸汽火車出站
   topic: I Coded a Steam Locomotive From Scratch, Then It Left the Station
   hook:
     seconds: 2.0
@@ -1647,8 +1639,7 @@ steam_train:
     note: Rods solved every frame, with a length error of 0.000 m
   narration: []
   music:
-    tags: whimsical orchestral, adventure, ragtime piano, folk, cinematic build-up, steam era, playful strings,
-      instrumental
+    tags: "whimsical folk, ragtime piano, gentle acoustic guitar, soft plucked strings, light shuffle rhythm, steam era, playful, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental"
     bpm: 80
     volume: 0.6
   sfx:

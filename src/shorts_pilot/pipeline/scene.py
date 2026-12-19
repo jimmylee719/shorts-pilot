@@ -183,6 +183,9 @@ def _fit_voice(vo, window, work, log, i):
     return out, assemble.duration(out)
 
 
+MUSIC_LEVEL = "acompressor=threshold=0.1:ratio=4:attack=20:release=400:makeup=2,dynaudnorm=f=400:g=9:m=8:p=0.9"   # 實測：水車 +11.7dB→平穩、彈珠起伏 11.7→3.9dB
+
+
 def compose(t, render_mp4, voices, music, ep, work, log):
     """畫面＋鉤子＋標籤＋音軌 → final_9x16.mp4（＞48MB 會自動提高壓縮）。voices：[(at, 檔案, 秒數, 字)]。"""
     b = os.path.join(work, "build")
@@ -215,7 +218,8 @@ def compose(t, render_mp4, voices, music, ep, work, log):
         flt.append(f"[{cur}][l{i}]overlay=0:0:enable='between(t,{a},{z})'[v{i}]")
         cur = f"v{i}"
     # 2. 音軌：配樂＋旁白＋音效＋環境音
-    ainp, af, k = ["-i", music], [f"[0:a]atrim=0:{total},afade=t=in:d=0.3,afade=t=out:st={total - 2.5}:d=2.5,"
+    # 配樂先壓縮＋慢速自動音量，鼓聲或段落突然變大會被抹平（2026-12-19 使用者：背景音樂要平穩、不要突然大聲）
+    ainp, af, k = ["-i", music], [f"[0:a]atrim=0:{total},{MUSIC_LEVEL},afade=t=in:d=0.3,afade=t=out:st={total - 2.5}:d=2.5,"
                                   f"volume={t['music'].get('volume', 0.3)}[m]"], 0
     ev = [(at, p, 1.0) for at, p, _, _ in voices]
     sd = os.path.join(OUTPUT, "sfx", "shorts-pilot-scenes")
