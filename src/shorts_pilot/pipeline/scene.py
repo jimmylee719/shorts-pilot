@@ -95,7 +95,12 @@ def _render(sid, log):
     with studio.studio_session(log, need_comfy=False):
         if studio._comfy_up():
             studio._free_comfy(log)  # 16GB：Blender 和 ComfyUI 不同時跑
-        r = subprocess.run([sys.executable, "-I", TOOL, "render", sid, out], capture_output=True, text=True)
+        # Blender（EEVEE）長時間渲半透明＋動態模糊會偶爾閃退（結束代碼 -11）；渲好的格會留著，重跑就接著渲
+        for n in range(1, 7):
+            r = subprocess.run([sys.executable, "-I", TOOL, "render", sid, out], capture_output=True, text=True)
+            if r.returncode == 0 or "結束代碼 -" not in (r.stderr or r.stdout):
+                break
+            log(f"畫面：Blender 閃退（第 {n} 次），從已渲好的格接著渲")
     if r.returncode != 0 or not os.path.exists(mp4):
         raise RuntimeError(f"Blender 渲染失敗：{(r.stderr or r.stdout).strip()[-400:]}（紀錄在 {out}/blender.log）")
     log(f"畫面：渲染完成，{(time.time() - t) / 60:.0f} 分鐘")

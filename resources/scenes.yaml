@@ -2827,3 +2827,431 @@ phys_ragdoll:
     - '#blender3d'
     - '#simulation'
   sources: []
+
+# 2026-12-19 第二輪樣片（研究版）：動作在第一格、20 秒內、最後一格接回第一格（不放鉤子重播、不放片尾，才能無縫循環）
+devlog_day2_v2:
+  menu: AI Builds a Game：Day 2 新版（第二輪樣片）
+  topic: 'Day 2: Breakable Links Made My Buildings Collapse for Real'
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.0
+    until: 1.46
+    big: Real Collapse
+    note: 392 breakable links
+  - at: 1.5
+    until: 2.21
+    big: Undo
+    note: Ctrl+Z
+  - at: 2.38
+    until: 5.62
+    big: Before · Day 1
+    note: no links, toy bricks
+  - at: 6.08
+    until: 9.79
+    big: Breakable Links
+    note: 392 links
+  - at: 10.12
+    until: 12.46
+    big: Links Broken
+    note: 102 / 392
+  - at: 12.5
+    until: 14.46
+    big: Links Broken
+    note: 117 / 392
+  - at: 14.5
+    until: 16.46
+    big: Links Broken
+    note: 124 / 392
+  - at: 16.5
+    until: 17.46
+    big: Links Broken
+    note: 152 / 392
+  - at: 17.5
+    until: 19.46
+    big: Replay
+    note: 0.3x slow motion
+  narration:
+  - at: 0.08
+    text: This is how my buildings fall now.
+    zh: 這就是我的建築現在倒塌的樣子。
+  - at: 2.96
+    text: On day one, it was loose toy bricks.
+    zh: 第一天的時候，它只是一堆散掉的玩具積木。
+  - at: 6.21
+    text: So my AI coding buddy glued every block together with links that snap.
+    zh: 所以我的 AI 寫程式搭檔用會斷的連結，把每一塊黏在一起。
+  - at: 11.46
+    text: Columns hold, walls snap first, then the whole top tears off.
+    zh: 柱子撐住、牆先斷，接著整個上半部被扯下來。
+  - at: 16.04
+    text: Comment what I should break next.
+    zh: 留言告訴我下一個要拆什麼。
+  music:
+    tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:
+  - sound: concrete grinding groan, debris rumble
+    volume: 0.7
+    at:
+    - 0.0
+  - sound: heavy concrete slab slams into the street, deep thud, rubble scatter
+    volume: 0.7
+    at:
+    - 0.83
+  - sound: tape rewind whoosh
+    volume: 0.7
+    at:
+    - 1.5
+  - sound: wrecking ball swing whoosh
+    volume: 0.6
+    at:
+    - 2.25
+    - 8.88
+  - sound: wrecking ball hits plastic toy blocks, clatter burst
+    volume: 0.7
+    at:
+    - 2.54
+  - sound: UI toggle click
+    volume: 0.6
+    at:
+    - 5.75
+  - sound: rising digital blips
+    volume: 0.5
+    at:
+    - 6.08
+  - sound: crane brake release clank, chain rattle
+    volume: 0.6
+    at:
+    - 8.5
+  - sound: heavy wrecking ball impact into concrete, crunch
+    volume: 0.75
+    at:
+    - 10.0
+  - sound: rapid crackling snaps
+    volume: 0.6
+    at:
+    - 10.04
+  - sound: concrete creak, building groaning
+    volume: 0.6
+    at:
+    - 12.46
+  - sound: massive concrete crash, dust burst
+    volume: 0.75
+    at:
+    - 14.5
+  - sound: secondary concrete slab crash
+    volume: 0.65
+    at:
+    - 15.25
+  - sound: low slow motion bass whoosh
+    volume: 0.6
+    at:
+    - 17.5
+  - sound: slowed heavy crunch
+    volume: 0.7
+    at:
+    - 18.96
+  cover_at: 14.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: glue made my buildings collapse better 💥
+    description: 'Day 1 my buildings fell apart like loose toy bricks.
+
+      Day 2: every block is glued to its neighbors with 392 links that can snap. Columns hold, walls break first, then
+      the whole top tears off.
+
+      Comment what I should break next.
+
+
+      Built with Claude + Blender. The voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - game devlog
+    - godot
+    - game development
+    - destruction physics
+    - building collapse
+    - physics game
+    - rigid body
+    - making a game with ai
+    - day 2
+  instagram:
+    caption: 'Day 2: 392 links. Every one can snap 💥'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#blender3d'
+    - '#physics'
+  sources: []
+
+how_pin_lock_v2:
+  menu: How It Works 3D：彈子鎖新版（第二輪樣片）
+  topic: Why the Wrong Key Won't Turn
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 1.75
+    big: Why only your key turns
+    note: real 3D cutaway
+  - at: 1.79
+    until: 4.13
+    big: Springs
+    note: push the pins down
+  - at: 4.29
+    until: 7.63
+    big: Wrong key
+    note: pins at wrong heights
+  - at: 8.79
+    until: 11.96
+    big: Right key
+    note: lifts each pin
+  - at: 12.13
+    until: 14.54
+    big: Shear line
+    note: every gap lines up
+  - at: 16.96
+    until: 18.29
+    big: Cam + bolt
+    note: turn pulls the bolt
+  narration:
+  - at: 0.04
+    text: Why won't the wrong key turn?
+    zh: 為什麼錯的鑰匙轉不動？
+  - at: 2.46
+    text: Springs push five stacks of pins down.
+    zh: 彈簧把五組彈子往下壓。
+  - at: 5.29
+    text: Its cuts leave pins across the shear line, so the plug jams.
+    zh: 它的齒讓彈子跨在剪切線上，鎖芯就卡住。
+  - at: 10.04
+    text: The right key lifts every gap to the shear line.
+    zh: 對的鑰匙把每道縫隙都推到剪切線。
+  - at: 14.04
+    text: Now the plug turns, and the cam pulls the bolt.
+    zh: 鎖芯轉了，凸輪把門栓拉回來。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even
+      groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: metal key sliding into lock cylinder, small pin clicks
+    volume: 0.7
+    at:
+    - 0.08
+    - 8.63
+  - sound: soft glassy whoosh
+    volume: 0.5
+    at:
+    - 1.04
+  - sound: lock plug jams against pins, short metallic rattle
+    volume: 0.7
+    at:
+    - 4.88
+    - 6.38
+  - sound: key withdrawn from lock, metal scrape
+    volume: 0.6
+    at:
+    - 7.63
+  - sound: soft metal click
+    volume: 0.6
+    at:
+    - 12.04
+  - sound: subtle bright chime
+    volume: 0.5
+    at:
+    - 12.08
+  - sound: lock cylinder turning click
+    volume: 0.7
+    at:
+    - 16.96
+  - sound: deadbolt sliding back, metal clunk
+    volume: 0.7
+    at:
+    - 17.83
+  - sound: fast camera whoosh
+    volume: 0.5
+    at:
+    - 17.88
+  cover_at: 12.96
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Why the Wrong Key Won't Turn (Real 3D Cutaway) 🔑
+    description: 'Why does only your key turn? Inside a pin tumbler lock, springs push five stacks of pins down.
+
+      The wrong key leaves pins across the shear line, so the plug jams. The right key lifts every gap to the shear
+      line, the plug turns and the cam pulls the bolt.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Pin_tumbler_lock
+
+
+      The 3D lock is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a lock works
+    - pin tumbler lock
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - lock mechanism
+    - locksmith
+    - engineering explained
+    - mechanism animation
+    - cutaway
+    - how it works 3d
+    - wrong key
+  instagram:
+    caption: 'Why only your key turns 🔑'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#lock'
+    - '#blender3d'
+  sources:
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Pin_tumbler_lock
+
+phys_wrecking_v2:
+  menu: Impact Lab：破壞球新版（第二輪樣片）
+  topic: '10 kg vs 20 kg vs 1 Ton: Same Hit, Heavier Ball'
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.0
+    until: 4.46
+    big: Round 1 · 10 kg
+    note: same swing, same spot
+  - at: 4.5
+    until: 9.46
+    big: Round 2 · 20 kg
+    note: same swing, same spot
+  - at: 9.5
+    until: 14.46
+    big: Round 3 · 1,000 kg
+    note: same swing, same spot
+  - at: 14.5
+    until: 17.96
+    big: Replay · 1/4 speed
+    note: low angle
+  narration: []
+  music:
+    tags: minimal ambient electronica, soft plucked synth, warm sub bass, light glassy percussion, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 96
+    volume: 0.22
+  sfx:
+  - sound: swinging chain rattle, soft air whoosh
+    volume: 0.5
+    at:
+    - 0.0
+    - 4.5
+  - sound: hollow plastic ball knocking a plastic brick tower, short dull thunk
+    volume: 0.7
+    at:
+    - 0.21
+  - sound: a few small plastic bricks clattering on a hard floor
+    volume: 0.6
+    at:
+    - 0.25
+  - sound: metal ball clunk into plastic bricks, dull heavy knock
+    volume: 0.7
+    at:
+    - 4.71
+  - sound: faint plastic creaks and ticks as bricks shift
+    volume: 0.5
+    at:
+    - 4.83
+  - sound: cascade of hundreds of plastic toy bricks clattering onto a hard floor
+    volume: 0.75
+    at:
+    - 6.83
+  - sound: deep whoosh, heavy chain clank
+    volume: 0.6
+    at:
+    - 9.5
+  - sound: heavy steel ball smashing through plastic bricks, deep thud, sharp plastic crack burst
+    volume: 0.8
+    at:
+    - 9.71
+  - sound: dense plastic brick avalanche, crisp clicky clatter
+    volume: 0.75
+    at:
+    - 9.79
+  - sound: low slow motion air swell
+    volume: 0.6
+    at:
+    - 14.5
+  - sound: pitched down slow motion deep impact boom with plastic crunch
+    volume: 0.8
+    at:
+    - 15.29
+  - sound: slow motion plastic debris rain, pitched down
+    volume: 0.6
+    at:
+    - 15.33
+  - sound: last plastic bricks settling and ticking
+    volume: 0.5
+    at:
+    - 17.29
+  cover_at: 15.46
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 10 kg vs 20 kg vs 1 ton wrecking ball 💥 same hit
+    description: 'Three toy brick towers. 4,416 bricks. Same swing, same height, same impact point. Only the ball gets
+      heavier: 10 kg, 20 kg, 1,000 kg.
+
+      Which round was the most satisfying? 👇
+
+
+      Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+      with code, written with Claude.
+
+
+      #physics #simulation #satisfying #blender #3danimation'
+    tags:
+    - wrecking ball
+    - physics simulation
+    - blender simulation
+    - destruction simulation
+    - blender physics
+    - rigid body simulation
+    - satisfying
+    - oddly satisfying
+    - satisfying animation
+    - asmr
+    - 10kg vs 1000kg
+    - toy bricks
+    - 3d animation
+    - impact lab
+  instagram:
+    caption: 'Same hit. Heavier ball. 💥'
+    hashtags:
+    - '#physics'
+    - '#satisfying'
+    - '#blender3d'
+    - '#simulation'
+    - '#3danimation'
+  sources: []
