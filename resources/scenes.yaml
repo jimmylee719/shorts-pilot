@@ -6,6 +6,7 @@
 #   label_style: callout   上方置中橘底大字（名稱）＋下面一行角色說明（labels[].note）
 #   captions: punch        逐段跳字字幕（1–3 個字、大寫，每段一個重點字變橘色）
 #   outro: {seconds, clay, cta}   片尾加「灰模 vs 成品」左右對比＋行動呼籲（clay＝最後一格的灰模 PNG）
+#   speed: 1.2             鉤子之後的畫面加快播放（字卡、旁白、音效時間照原速寫，程式自動縮；配樂沿用原長度的快取）
 
 cat_street_build:
   menu: 逐層搭建：黃昏貓咪小巷
@@ -1749,6 +1750,7 @@ steam_train:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_wrecking:
+  speed: 1.25   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: Impact Lab：破壞球 vs 積木塔（樣片）
   topic: 'Wrecking Ball vs Toy Brick Tower: 10 kg vs 500 kg vs 20,000 kg'
   hook:
@@ -1865,6 +1867,7 @@ phys_wrecking:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_pin_lock:
+  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: How It Works 3D：彈子鎖（樣片）
   topic: How a Pin Tumbler Lock Works
   hook:
@@ -2068,6 +2071,7 @@ how_pin_lock:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_4stroke:
+  speed: 1.1   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: How It Works 3D：四行程引擎（樣片）
   topic: How a 4-Stroke Engine Works
   hook:
@@ -2266,6 +2270,7 @@ how_4stroke:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 devlog_day1:
+  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: AI Builds a Game：Day 1（樣片）
   topic: Day 1 of Letting an AI Build a Demolition Game
   hook:
@@ -2311,7 +2316,7 @@ devlog_day1:
     text: 'First, the world: roads, a block, and buildings that grow from code.'
     zh: 先做世界：道路、街區，還有從程式長出來的建築。
   - at: 11.79
-    text: Everything here is generated. No assets, no downloads.
+    text: All generated. Zero downloads.
     zh: 這裡的一切都是生成的，沒有素材、沒有下載。
   - at: 16.62
     text: 'Here''s the trick: every building is made of one-meter blocks.'
@@ -2326,7 +2331,7 @@ devlog_day1:
     text: Pull the ball back… and let go.
     zh: 把球拉到後面……放手。
   - at: 34.04
-    text: Rigid body physics. Every block falls on its own.
+    text: Rigid bodies. Every block falls alone.
     zh: 剛體物理，每一塊各自掉落。
   - at: 38.62
     text: It works. Kind of. It collapses like a pile of toy bricks.
@@ -2468,6 +2473,7 @@ devlog_day1:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 devlog_day2:
+  speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: AI Builds a Game：Day 2（樣片）
   topic: 'Day 2: Making Buildings Collapse for Real'
   hook:
@@ -2527,7 +2533,7 @@ devlog_day2:
     note: 0.4x slow motion
   narration:
   - at: 2.12
-    text: Day two. Yesterday my tower fell like jelly.
+    text: Day two. My tower fell like jelly.
     zh: 第二天。昨天我的大樓像果凍一樣倒下。
   - at: 5.71
     text: Today, every block gets glued to its neighbors.
@@ -2690,6 +2696,7 @@ devlog_day2:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_ragdoll:
+  speed: 1.25   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: Impact Lab：假人摔樓梯（樣片）
   topic: 'Crash Test Dummies vs 30 Stairs: 1 vs 10 vs 50'
   hook:

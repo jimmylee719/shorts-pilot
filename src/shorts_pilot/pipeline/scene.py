@@ -5,6 +5,7 @@
 內容設定在 resources/scenes.yaml；旁白可以在控制台改字，每句要在自己的時段內說完。
 """
 import datetime as dt
+import copy
 import json
 import os
 import shutil
@@ -40,8 +41,44 @@ def templates():
             r = theirs[k]
             secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0) \
                 + float((v.get("outro") or {}).get("seconds") or 0)
-            out[k] = dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
-                          est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
+            out[k] = _speed(dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
+                                 est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2)))
+    return out
+
+
+def _speed(t):
+    """speed: 1.2 → 鉤子之後的畫面加快播放，字卡、旁白、音效時間跟著縮（yaml 裡照原速寫）。
+    2026-12-19 使用者看三頻道樣片：整體稍微慢了一點，要更流暢。"""
+    s = float(t.get("speed") or 1)
+    if s == 1:
+        return t
+    t = copy.deepcopy(t)
+    hook = float((t.get("hook") or {}).get("seconds") or 0)
+    f = lambda x: round(x if x < hook else hook + (x - hook) / s, 3)
+    for lab in t.get("labels") or []:
+        lab["at"], lab["until"] = f(float(lab["at"])), f(float(lab["until"]))
+    for n in t.get("narration") or []:
+        n["at"] = f(float(n["at"]))
+    for x in t.get("sfx") or []:
+        x["at"] = [f(float(a)) for a in x["at"]]
+    if t.get("ambience"):
+        t["ambience"]["from"] = f(float(t["ambience"]["from"]))
+    t["music_seconds"] = t["seconds"]          # 配樂照原長度生（快取不用重做），合成時裁掉多的
+    t["seconds"] = round(t["seconds"] - t["render_seconds"] + t["render_seconds"] / s, 2)
+    t["render_seconds"] = round(t["render_seconds"] / s, 2)
+    return t
+
+
+def _speed_render(t, render_mp4, work, log):
+    s = float(t.get("speed") or 1)
+    if s == 1:
+        return render_mp4
+    out = os.path.join(work, "build", f"render_x{s:g}.mp4")
+    if not (os.path.exists(out) and os.path.getmtime(out) > os.path.getmtime(render_mp4)):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        _ff(["-i", render_mp4, "-vf", f"setpts=PTS/{s},fps=24", "-an", "-c:v", "libx264", "-crf", "14", "-preset", "medium",
+             "-pix_fmt", "yuv420p", out], os.path.join(work, "build", "ffmpeg.log"))
+        log(f"畫面加快 {s:g} 倍：{assemble.duration(render_mp4):.1f} → {assemble.duration(out):.1f} 秒")
     return out
 
 
@@ -401,6 +438,7 @@ def make(sid, lines=None, day=None, log=print):
 
     # 2. 畫面
     render_mp4, info = _render(sid, log)
+    render_mp4 = _speed_render(t, render_mp4, work, log)
 
     # 3. 配音＋配樂（AI 工作室）
     names = [f"b{i:02d}" for i in range(len(lines))]
@@ -408,13 +446,13 @@ def make(sid, lines=None, day=None, log=print):
     music_path = os.path.join(assets, "music", "bgm.mp3")
     cache = BeatCache(ep, work, log)
     fp_vo = [fingerprint("vo", "qwen3-tts", L["speaker"], L["instruct"], L["tts_lang"], s) for s in lines]
-    fp_music = fingerprint("music", "ace-step", t["music"]["tags"], t["music"]["bpm"], round(t["seconds"]) + 3)
+    fp_music = fingerprint("music", "ace-step", t["music"]["tags"], t["music"]["bpm"], round(t.get("music_seconds", t["seconds"])) + 3)
     need_vo = [(n, s) for n, s, p, f in zip(names, lines, vo_paths, fp_vo) if cache.need(p, f)]
     need_music = cache.need(music_path, fp_music)
     if need_vo or need_music:
         with studio.studio_session(log, need_comfy=need_music):
             if need_music:
-                studio.music(t["music"]["tags"], t["music"]["bpm"], round(t["seconds"]) + 3, stage_rel, work, log)
+                studio.music(t["music"]["tags"], t["music"]["bpm"], round(t.get("music_seconds", t["seconds"])) + 3, stage_rel, work, log)
             if need_vo:
                 studio.voice(need_vo, assets, work, log, speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
     _collect(stage, assets, "music")
