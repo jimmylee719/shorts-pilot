@@ -61,6 +61,8 @@ def _speed(t):
         n["at"] = f(float(n["at"]))
     for x in t.get("sfx") or []:
         x["at"] = [f(float(a)) for a in x["at"]]
+    if t.get("cover_at") is not None:
+        t["cover_at"] = f(float(t["cover_at"]))
     if t.get("ambience"):
         t["ambience"]["from"] = f(float(t["ambience"]["from"]))
     t["music_seconds"] = t["seconds"]          # 配樂照原長度生（快取不用重做），合成時裁掉多的
@@ -331,7 +333,7 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     if osec:   # 片尾：最後一格的灰模版 → 分隔線從右滑到中間，左灰模、右成品，加行動呼籲
         clay = os.path.expanduser(outro["clay"])
         last = os.path.join(b, "last_frame.png")
-        _ff(["-sseof", "-0.1", "-i", render_mp4, "-frames:v", "1", "-update", "1", last], flog)
+        _ff(["-sseof", "-0.3", "-i", render_mp4, "-frames:v", "1", "-update", "1", last], flog)
         cta = os.path.join(b, "outro.png")
         _label_png({"cta": outro.get("cta", "")}, "outro", cta)
         inp += ["-loop", "1", "-t", str(osec), "-i", clay, "-loop", "1", "-t", str(osec), "-i", last,

@@ -2071,7 +2071,6 @@ how_pin_lock:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_4stroke:
-  speed: 1.1   # 2026-12-19 使用者：整體稍慢，加快播放
   menu: How It Works 3D：四行程引擎（樣片）
   topic: How a 4-Stroke Engine Works
   hook:
@@ -2081,136 +2080,151 @@ how_4stroke:
   label_style: callout
   captions: punch
   labels:
-  - at: 2.46
-    until: 5.92
+  - at: 2.29
+    until: 3.88
     big: Single-cylinder engine
-    note: air-cooled, 4-stroke
-  - at: 9.04
-    until: 10.5
+    note: air-cooled 4-stroke
+  - at: 4.29
+    until: 6.88
+    big: Exploded view
+    note: every part, apart
+  - at: 8.12
+    until: 9.29
     big: Piston
-    note: rides up and down
-  - at: 10.5
-    until: 12.17
-    big: Crankshaft + rod
-    note: turns push into spin
-  - at: 12.17
-    until: 13.62
-    big: Valves + springs
-    note: let gas in and out
-  - at: 13.62
-    until: 15.5
-    big: Spark plug
-    note: lights the fuel
-  - at: 15.92
-    until: 19.38
+    note: 3 rings seal the fire
+  - at: 9.29
+    until: 10.46
+    big: Crank + con-rod
+    note: push becomes spin
+  - at: 10.46
+    until: 11.71
+    big: Cams + valves
+    note: open, shut, on time
+  - at: 11.71
+    until: 12.88
+    big: Spark plug + coil
+    note: tens of thousands of volts
+  - at: 14.04
+    until: 16.54
     big: 1 · Intake
-    note: sucks in air + fuel
-  - at: 19.58
-    until: 23.0
+    note: air + fuel in
+  - at: 16.54
+    until: 19.04
     big: 2 · Compression
     note: squeezed ~10x
-  - at: 23.0
-    until: 26.75
+  - at: 19.04
+    until: 21.54
     big: 3 · Power
     note: spark, bang, push
-  - at: 26.96
-    until: 30.62
+  - at: 21.54
+    until: 24.04
     big: 4 · Exhaust
-    note: pushes burnt gas out
-  - at: 32.04
-    until: 37.79
+    note: burnt gas out
+  - at: 24.79
+    until: 27.79
     big: Timing chain
-    note: cams spin half speed
-  - at: 41.96
-    until: 44.88
+    note: cams at half speed
+  - at: 30.29
+    until: 32.96
     big: 'Idle: 800 RPM'
     note: ~7 sparks per second
   narration:
-  - at: 2.0
-    text: This little engine turns fuel into motion in four steps. Let's cut it open.
-    zh: 這台小引擎用四個步驟把燃料變成動力。來把它剖開。
-  - at: 8.96
-    text: 'Piston, rod, crankshaft: up-and-down becomes spin.'
-    zh: 活塞、連桿、曲軸：上下運動變成旋轉。
-  - at: 11.96
-    text: 'Up top: two valves and a spark plug.'
-    zh: 上面是兩個氣門和一個火星塞。
-  - at: 15.96
-    text: 'Intake: the piston drops, pulling in air and fuel.'
-    zh: 進氣：活塞往下，把空氣和燃料吸進來。
-  - at: 19.62
-    text: 'Compression: both valves shut, squeezing it about tenfold.'
-    zh: 壓縮：兩個氣門關上，把它壓縮約十倍。
-  - at: 22.92
-    text: 'Power: a spark, and the blast shoves it down.'
-    zh: 做功：火花一點，爆炸把活塞往下推。
-  - at: 26.96
-    text: 'Exhaust: it rises again and pushes the burnt gas out.'
-    zh: 排氣：活塞再上來，把燃燒後的廢氣推出去。
-  - at: 31.33
-    text: A timing chain spins the camshafts at exactly half crank speed, so each valve opens once every two turns.
-    zh: 正時鏈條讓凸輪軸剛好用曲軸一半的速度轉，所以每個氣門曲軸轉兩圈才開一次。
-  - at: 38.96
-    text: At idle, eight hundred turns a minute, each valve opens nearly seven times a second.
-    zh: 怠速每分鐘 800 轉時，每個氣門每秒開關將近七次。
-  - at: 43.88
-    text: 'Every spark: a tiny explosion.'
-    zh: 每一次火花，都是一場小爆炸。
+  - at: 2.12
+    text: Let's take this engine apart.
+    zh: 我們把這台引擎拆開。
+  - at: 4.54
+    text: Every part has one job.
+    zh: 每個零件都只負責一件事。
+  - at: 8.12
+    text: 'Piston and crank: push becomes spin.'
+    zh: 活塞和曲軸：推力變成旋轉。
+  - at: 10.54
+    text: Cams open valves; the plug fires.
+    zh: 凸輪推開氣門，火星塞點火。
+  - at: 14.12
+    text: 'Intake: piston drops, air rushes in.'
+    zh: 進氣：活塞下降，空氣湧進來。
+  - at: 16.62
+    text: 'Compression: squeezed about ten times.'
+    zh: 壓縮：被壓縮約十倍。
+  - at: 19.04
+    text: 'Power: spark, bang, shoved down.'
+    zh: 做功：火花、爆炸，活塞被推下去。
+  - at: 21.62
+    text: 'Exhaust: burnt gas pushed out.'
+    zh: 排氣：把燃燒後的廢氣推出去。
+  - at: 24.21
+    text: A chain spins the cams at half crank speed.
+    zh: 鏈條讓凸輪軸用曲軸一半的速度轉。
+  - at: 28.04
+    text: Now rev it to eight hundred turns a minute.
+    zh: 現在把它拉到每分鐘 800 轉。
+  - at: 31.21
+    text: That's about seven sparks every second.
+    zh: 等於每秒大約點火七次。
   music:
-    tags: minimal ambient electronic, soft mechanical ticking percussion, warm analog synth pads, gentle plucked
-      bass, curious documentary mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    tags: minimal ambient electronic, soft mechanical ticking percussion, warm analog synth pads, gentle plucked bass, curious documentary mood, steady even groove, consistent volume, smooth mellow mix, no
+      breakdown, instrumental
     bpm: 96
     volume: 0.22
   sfx:
+  - sound: quiet garage room tone
+    volume: 0.4
+    at:
+    - 2.04
   - sound: heavy aluminum casing lifting metallic slide whoosh
     volume: 0.7
     at:
+    - 4.04
+  - sound: mechanical parts separating whoosh with light metal clinks
+    volume: 0.7
+    at:
+    - 4.38
+  - sound: parts snapping back together metal clunk
+    volume: 0.7
+    at:
     - 6.12
-  - sound: subtle metal clunk
-    volume: 0.7
-    at:
-    - 8.83
   - sound: slow crank ratchet turn
-    volume: 0.7
+    volume: 0.6
     at:
-    - 10.29
+    - 7.12
   - sound: soft air intake suction whoosh
-    volume: 0.7
+    volume: 0.6
     at:
-    - 15.96
+    - 14.04
   - sound: rising compression hiss
-    volume: 0.7
+    volume: 0.6
     at:
-    - 19.62
+    - 16.54
   - sound: sharp electric spark snap
-    volume: 0.7
+    volume: 0.8
     at:
-    - 23.0
+    - 18.92
   - sound: muffled combustion thump deep boom
-    volume: 0.7
+    volume: 0.8
     at:
-    - 23.08
+    - 19.0
   - sound: exhaust puff gas rush
-    volume: 0.7
+    volume: 0.6
     at:
-    - 26.96
+    - 21.54
   - sound: timing chain rattle
-    volume: 0.7
+    volume: 0.6
     at:
-    - 31.33
+    - 24.46
   - sound: engine revving up accelerating
     volume: 0.7
     at:
-    - 38.62
-  - sound: rapid firing pops with exhaust bark
+    - 27.79
+  - sound: steady single cylinder idle thump with exhaust bark
     volume: 0.7
     at:
-    - 44.96
+    - 32.96
   outro:
     seconds: 3.0
-    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/how_4stroke/prev_1080_clay.png
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/how_4stroke/prev_0792_clay.png
     cta: Comment ENGINE for the prompt list
-  cover_at: 24.04
+  cover_at: 19.0
   synthetic_realistic: false
   credits: []
   assets: []
@@ -2218,8 +2232,7 @@ how_4stroke:
     title: Inside an Engine at 800 RPM 🔥 How a 4-Stroke Engine Works
     description: 'Intake, compression, power, exhaust: how a 4-stroke engine turns fuel into motion, part by part.
 
-      The crank turns twice per cycle and the timing chain spins the camshaft at exactly half speed, so each valve
-      opens once every two turns.
+      The crank turns twice per cycle and the timing chain spins the camshaft at exactly half speed, so each valve opens once every two turns.
 
       At an 800 rpm idle, each valve opens almost 7 times a second.
 
@@ -2267,7 +2280,6 @@ how_4stroke:
     url: https://en.wikipedia.org/wiki/Four-stroke_engine
   - claim: source
     url: https://en.wikipedia.org/wiki/Compression_ratio
-
 # 2026-12-19 三頻道樣片（待使用者評估）
 devlog_day1:
   speed: 1.2   # 2026-12-19 使用者：整體稍慢，加快播放
