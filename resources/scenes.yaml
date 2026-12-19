@@ -1746,3 +1746,1071 @@ steam_train:
     sound: steam locomotive chugging on rails
     from: 40.08
     volume: 0.5
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+phys_wrecking:
+  menu: Impact Lab：破壞球 vs 積木塔（樣片）
+  topic: 'Wrecking Ball vs Toy Brick Tower: 10 kg vs 500 kg vs 20,000 kg'
+  hook:
+    seconds: 2.0
+    text: 10 kg vs 20,000 kg
+    zh: 10 公斤 vs 2 萬公斤
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 3.21
+    until: 12.38
+    big: Round 1
+    note: 10 kg
+  - at: 13.42
+    until: 24.46
+    big: Round 2
+    note: 500 kg
+  - at: 25.5
+    until: 36.96
+    big: Round 3
+    note: 20,000 kg
+  narration: []
+  music:
+    tags: minimal lo-fi electronic, soft plucked synth, light percussion, satisfying ASMR vibe, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 96
+    volume: 0.6
+  sfx:
+  - sound: metal chain creak and rattle
+    volume: 0.7
+    at:
+    - 4.88
+  - sound: light plastic clack bricks tumbling on concrete
+    volume: 0.7
+    at:
+    - 6.21
+  - sound: heavy chain clank
+    volume: 0.7
+    at:
+    - 15.08
+  - sound: deep thud crunch plastic bricks shattering
+    volume: 0.7
+    at:
+    - 16.5
+  - sound: hundreds of plastic toy bricks clattering on concrete
+    volume: 0.7
+    at:
+    - 16.96
+  - sound: industrial crane winch whir
+    volume: 0.7
+    at:
+    - 26.96
+  - sound: massive chain release clank low whoosh
+    volume: 0.7
+    at:
+    - 32.58
+  - sound: huge slow motion impact boom
+    volume: 0.7
+    at:
+    - 34.38
+  - sound: slow motion bricks bouncing on floor low rumble
+    volume: 0.7
+    at:
+    - 35.5
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/phys_wrecking/prev_0840.png
+    cta: Comment BRICK for the prompt list
+  cover_at: 35.29
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 10 kg vs 20,000 kg Wrecking Ball 💥 Toy Brick Tower Physics
+    description: 'Three towers. 650 toy bricks each. Three wrecking balls: 10 kg, 500 kg and 20,000 kg.
+
+      Which round was the most satisfying? 👇
+
+
+      Every brick is a real rigid body (1,950 in total), simulated in Blender. No downloaded models: the scene,
+      the physics and the camera were all built with code, written with Claude.
+
+
+      Comment BRICK and I''ll reply with the full prompt list.
+
+
+      #physics #simulation #satisfying #blender #3danimation'
+    tags:
+    - wrecking ball
+    - physics simulation
+    - satisfying
+    - oddly satisfying
+    - blender physics
+    - rigid body simulation
+    - destruction simulation
+    - 0% vs 100%
+    - toy bricks
+    - blender 3d
+    - 3d animation
+    - claude blender
+    - asmr
+    - impact lab
+  instagram:
+    caption: '10 kg vs 500 kg vs 20,000 kg 💥
+
+      Which round hit hardest?'
+    hashtags:
+    - '#physics'
+    - '#satisfying'
+    - '#blender3d'
+    - '#simulation'
+    - '#3danimation'
+  sources: []
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+how_pin_lock:
+  menu: How It Works 3D：彈子鎖（樣片）
+  topic: How a Pin Tumbler Lock Works
+  hook:
+    seconds: 2.0
+    text: What your key does inside
+    zh: 你的鑰匙在鎖裡做了什麼
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 2.46
+    until: 5.71
+    big: Pin tumbler lock
+    note: inside every door
+  - at: 7.17
+    until: 8.83
+    big: Springs
+    note: push the pins down
+  - at: 8.83
+    until: 10.29
+    big: Driver pins
+    note: block the turn
+  - at: 10.29
+    until: 11.96
+    big: Key pins
+    note: set the height
+  - at: 11.96
+    until: 14.46
+    big: Shear line
+    note: the only way through
+  - at: 15.21
+    until: 21.54
+    big: Wrong key
+    note: wrong heights = stuck
+  - at: 24.79
+    until: 30.71
+    big: Right key
+    note: every gap aligned
+  - at: 31.12
+    until: 35.29
+    big: Plug + cam
+    note: turns, pulls the bolt
+  - at: 45.04
+    until: 46.96
+    big: Bolt
+    note: clears the frame
+  narration:
+  - at: 2.0
+    text: You use this every day. Here's what's actually inside.
+    zh: 你每天都在用它，來看看裡面到底長什麼樣。
+  - at: 6.96
+    text: Five stacks of pins. Springs push the blue driver pins down across the shear line, so the plug can't turn.
+    zh: 五組彈子。彈簧把藍色上彈子壓過剪切線，所以鎖芯轉不動。
+  - at: 15.21
+    text: A wrong key lifts them to the wrong heights. One pin too high, two too low. Still jammed.
+    zh: 錯的鑰匙把彈子推到錯的高度：一根太高、兩根太低，還是卡死。
+  - at: 24.79
+    text: The right key's cuts lift every gap exactly to the shear line.
+    zh: 正確鑰匙的齒，把每一道縫隙都剛好推到剪切線上。
+  - at: 31.12
+    text: Now the plug turns, the cam swings, and the bolt slides back.
+    zh: 這時鎖芯轉得動，凸輪一撥，門栓就退回來。
+  - at: 36.54
+    text: With ten cut depths on five pins, that's a hundred thousand possible keys.
+    zh: 五根彈子、每根十種齒深，等於十萬種可能的鑰匙。
+  - at: 41.88
+    text: Ancient Egyptians used wooden pin locks four thousand years ago.
+    zh: 四千年前，古埃及人就在用木製的彈子鎖。
+  music:
+    tags: minimal ambient electronic, soft plucked synth, warm pads, light ticking clockwork percussion, curious
+      documentary mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:
+  - sound: soft metallic slide whoosh
+    volume: 0.7
+    at:
+    - 4.54
+  - sound: subtle electric hum shimmer
+    volume: 0.7
+    at:
+    - 8.21
+  - sound: low warning buzz pulse
+    volume: 0.7
+    at:
+    - 11.33
+  - sound: small metal pin click
+    volume: 0.7
+    at:
+    - 14.88
+    - 15.71
+    - 16.54
+    - 17.38
+    - 18.21
+  - sound: dull metal clunk
+    volume: 0.7
+    at:
+    - 18.83
+    - 20.29
+  - sound: key withdrawing scrape
+    volume: 0.7
+    at:
+    - 21.96
+  - sound: crisp pin click
+    volume: 0.7
+    at:
+    - 25.29
+    - 26.12
+    - 26.96
+    - 27.79
+    - 28.62
+  - sound: bright soft chime
+    volume: 0.7
+    at:
+    - 28.62
+  - sound: cylinder turn click
+    volume: 0.7
+    at:
+    - 31.12
+  - sound: steel bolt sliding back clack
+    volume: 0.7
+    at:
+    - 32.38
+  - sound: bolt shooting out thunk
+    volume: 0.7
+    at:
+    - 39.46
+  - sound: crisp unlock click
+    volume: 0.7
+    at:
+    - 45.12
+  - sound: metallic slide
+    volume: 0.7
+    at:
+    - 45.71
+  - sound: wooden door creak
+    volume: 0.7
+    at:
+    - 46.29
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/how_pin_lock/prev_1080_clay.png
+    cta: Comment LOCK for the prompt list
+  cover_at: 29.46
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What Your Key Actually Does Inside a Lock 🔑 | How It Works 3D
+    description: 'How does a key open a lock? Inside a pin tumbler lock, springs push five stacks of pins across
+      the shear line so the plug can''t turn.
+
+      The right key lifts every gap exactly to the shear line, the plug turns and the cam pulls the bolt.
+
+      Five pins with ten cut depths each: about 100,000 possible keys. And wooden pin locks go back about 4,000
+      years to ancient Egypt.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Pin_tumbler_lock
+
+      https://en.wikipedia.org/wiki/Linus_Yale_Sr.
+
+
+      The 3D lock is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      Comment LOCK and I''ll reply with the full prompt list.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a lock works
+    - pin tumbler lock
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - lock mechanism
+    - key
+    - locksmith
+    - engineering
+    - blender 3d
+    - mechanism animation
+    - cutaway
+    - how it works 3d
+    - claude blender
+  instagram:
+    caption: 'What your key really does inside the lock 🔑
+
+      100,000 possible keys. Only one turns.'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#lock'
+    - '#blender3d'
+  sources:
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Pin_tumbler_lock
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Linus_Yale_Sr.
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+how_4stroke:
+  menu: How It Works 3D：四行程引擎（樣片）
+  topic: How a 4-Stroke Engine Works
+  hook:
+    seconds: 2.0
+    text: Inside an engine at 800 RPM
+    zh: 每分鐘 800 轉的引擎內部
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 2.46
+    until: 5.92
+    big: Single-cylinder engine
+    note: air-cooled, 4-stroke
+  - at: 9.04
+    until: 10.5
+    big: Piston
+    note: rides up and down
+  - at: 10.5
+    until: 12.17
+    big: Crankshaft + rod
+    note: turns push into spin
+  - at: 12.17
+    until: 13.62
+    big: Valves + springs
+    note: let gas in and out
+  - at: 13.62
+    until: 15.5
+    big: Spark plug
+    note: lights the fuel
+  - at: 15.92
+    until: 19.38
+    big: 1 · Intake
+    note: sucks in air + fuel
+  - at: 19.58
+    until: 23.0
+    big: 2 · Compression
+    note: squeezed ~10x
+  - at: 23.0
+    until: 26.75
+    big: 3 · Power
+    note: spark, bang, push
+  - at: 26.96
+    until: 30.62
+    big: 4 · Exhaust
+    note: pushes burnt gas out
+  - at: 32.04
+    until: 37.79
+    big: Timing chain
+    note: cams spin half speed
+  - at: 41.96
+    until: 44.88
+    big: 'Idle: 800 RPM'
+    note: ~7 sparks per second
+  narration:
+  - at: 2.0
+    text: This little engine turns fuel into motion in four steps. Let's cut it open.
+    zh: 這台小引擎用四個步驟把燃料變成動力。來把它剖開。
+  - at: 8.96
+    text: 'Piston, rod, crankshaft: up-and-down becomes spin.'
+    zh: 活塞、連桿、曲軸：上下運動變成旋轉。
+  - at: 11.96
+    text: 'Up top: two valves and a spark plug.'
+    zh: 上面是兩個氣門和一個火星塞。
+  - at: 15.96
+    text: 'Intake: the piston drops, pulling in air and fuel.'
+    zh: 進氣：活塞往下，把空氣和燃料吸進來。
+  - at: 19.62
+    text: 'Compression: both valves shut, squeezing it about tenfold.'
+    zh: 壓縮：兩個氣門關上，把它壓縮約十倍。
+  - at: 22.92
+    text: 'Power: a spark, and the blast shoves it down.'
+    zh: 做功：火花一點，爆炸把活塞往下推。
+  - at: 26.96
+    text: 'Exhaust: it rises again and pushes the burnt gas out.'
+    zh: 排氣：活塞再上來，把燃燒後的廢氣推出去。
+  - at: 31.33
+    text: A timing chain spins the camshafts at exactly half crank speed, so each valve opens once every two turns.
+    zh: 正時鏈條讓凸輪軸剛好用曲軸一半的速度轉，所以每個氣門曲軸轉兩圈才開一次。
+  - at: 38.96
+    text: At idle, eight hundred turns a minute, each valve opens nearly seven times a second.
+    zh: 怠速每分鐘 800 轉時，每個氣門每秒開關將近七次。
+  - at: 43.88
+    text: 'Every spark: a tiny explosion.'
+    zh: 每一次火花，都是一場小爆炸。
+  music:
+    tags: minimal ambient electronic, soft mechanical ticking percussion, warm analog synth pads, gentle plucked
+      bass, curious documentary mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 96
+    volume: 0.22
+  sfx:
+  - sound: heavy aluminum casing lifting metallic slide whoosh
+    volume: 0.7
+    at:
+    - 6.12
+  - sound: subtle metal clunk
+    volume: 0.7
+    at:
+    - 8.83
+  - sound: slow crank ratchet turn
+    volume: 0.7
+    at:
+    - 10.29
+  - sound: soft air intake suction whoosh
+    volume: 0.7
+    at:
+    - 15.96
+  - sound: rising compression hiss
+    volume: 0.7
+    at:
+    - 19.62
+  - sound: sharp electric spark snap
+    volume: 0.7
+    at:
+    - 23.0
+  - sound: muffled combustion thump deep boom
+    volume: 0.7
+    at:
+    - 23.08
+  - sound: exhaust puff gas rush
+    volume: 0.7
+    at:
+    - 26.96
+  - sound: timing chain rattle
+    volume: 0.7
+    at:
+    - 31.33
+  - sound: engine revving up accelerating
+    volume: 0.7
+    at:
+    - 38.62
+  - sound: rapid firing pops with exhaust bark
+    volume: 0.7
+    at:
+    - 44.96
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/how_4stroke/prev_1080_clay.png
+    cta: Comment ENGINE for the prompt list
+  cover_at: 24.04
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Inside an Engine at 800 RPM 🔥 How a 4-Stroke Engine Works
+    description: 'Intake, compression, power, exhaust: how a 4-stroke engine turns fuel into motion, part by part.
+
+      The crank turns twice per cycle and the timing chain spins the camshaft at exactly half speed, so each valve
+      opens once every two turns.
+
+      At an 800 rpm idle, each valve opens almost 7 times a second.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Four-stroke_engine
+
+      https://en.wikipedia.org/wiki/Compression_ratio
+
+
+      The 3D engine is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      Comment ENGINE and I''ll reply with the full prompt list.
+
+
+      #howitworks #engine #3danimation'
+    tags:
+    - how an engine works
+    - 4 stroke engine
+    - four stroke engine
+    - engine animation
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - car engine
+    - piston
+    - camshaft
+    - engineering
+    - blender 3d
+    - mechanism animation
+    - how it works 3d
+  instagram:
+    caption: 'Inside an engine at 800 RPM 🔥
+
+      Intake. Squeeze. Bang. Blow.'
+    hashtags:
+    - '#howitworks'
+    - '#engine'
+    - '#3danimation'
+    - '#engineering'
+    - '#blender3d'
+  sources:
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Four-stroke_engine
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Compression_ratio
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+devlog_day1:
+  menu: AI Builds a Game：Day 1（樣片）
+  topic: Day 1 of Letting an AI Build a Demolition Game
+  hook:
+    seconds: 2.0
+    text: AI built a city to wreck it
+    zh: AI 蓋了一座城，只為了拆掉它
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 2.12
+    until: 4.46
+    big: New Project
+    note: empty grid, frame 1
+  - at: 4.88
+    until: 10.29
+    big: City Block
+    note: 8 buildings, 0 assets
+  - at: 10.88
+    until: 16.12
+    big: Props
+    note: 14 trees, 6 cars
+  - at: 16.62
+    until: 23.62
+    big: Breakable
+    note: 1 tower = 144 chunks
+  - at: 24.46
+    until: 31.12
+    big: Wrecking Crane
+    note: 7.5 m cable, 50° swing
+  - at: 32.83
+    until: 38.21
+    big: Rigid Bodies
+    note: 146 pieces, gravity on
+  - at: 44.96
+    until: 46.96
+    big: Replay
+    note: 0.5x slow motion
+  narration:
+  - at: 2.21
+    text: Day one of letting an AI build a demolition game.
+    zh: 讓 AI 做一款拆除遊戲的第一天。
+  - at: 6.54
+    text: 'First, the world: roads, a block, and buildings that grow from code.'
+    zh: 先做世界：道路、街區，還有從程式長出來的建築。
+  - at: 11.79
+    text: Everything here is generated. No assets, no downloads.
+    zh: 這裡的一切都是生成的，沒有素材、沒有下載。
+  - at: 16.62
+    text: 'Here''s the trick: every building is made of one-meter blocks.'
+    zh: 關鍵在這：每棟建築都是 1 公尺的方塊拼成的。
+  - at: 21.54
+    text: A hundred forty-four in this tower. All breakable.
+    zh: 這棟有 144 塊，全部可以拆。
+  - at: 25.29
+    text: Then I drove in a crane.
+    zh: 然後我開進一台吊車。
+  - at: 28.83
+    text: Pull the ball back… and let go.
+    zh: 把球拉到後面……放手。
+  - at: 34.04
+    text: Rigid body physics. Every block falls on its own.
+    zh: 剛體物理，每一塊各自掉落。
+  - at: 38.62
+    text: It works. Kind of. It collapses like a pile of toy bricks.
+    zh: 成功了，算是吧。它倒得像一堆玩具積木。
+  - at: 43.62
+    text: 'Tomorrow: real structural collapse.'
+    zh: 明天：照真的結構倒塌。
+  music:
+    tags: lofi chiptune, playful indie game devlog, light synth plucks, soft bass, mellow drums, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 100
+    volume: 0.22
+  sfx:
+  - sound: soft whoosh platform rising
+    volume: 0.7
+    at:
+    - 4.12
+  - sound: plastic click pop
+    volume: 0.7
+    at:
+    - 5.29
+  - sound: wooden toy block clack
+    volume: 0.7
+    at:
+    - 7.38
+    - 8.21
+    - 9.04
+  - sound: soft pop
+    volume: 0.7
+    at:
+    - 11.54
+  - sound: small plastic car drop bounce
+    volume: 0.7
+    at:
+    - 13.62
+  - sound: sci-fi scan sweep
+    volume: 0.7
+    at:
+    - 16.62
+  - sound: UI select blip
+    volume: 0.7
+    at:
+    - 18.29
+  - sound: blocks pop apart whoosh
+    volume: 0.7
+    at:
+    - 19.62
+  - sound: snap back click
+    volume: 0.7
+    at:
+    - 22.21
+  - sound: tracked crane engine rumble
+    volume: 0.7
+    at:
+    - 25.29
+  - sound: winch ratchet
+    volume: 0.7
+    at:
+    - 30.71
+  - sound: release clank swinging whoosh
+    volume: 0.7
+    at:
+    - 31.33
+  - sound: heavy crash of toy concrete blocks
+    volume: 0.7
+    at:
+    - 32.83
+  - sound: dust burst
+    volume: 0.7
+    at:
+    - 33.62
+  - sound: tumbling brick clatter
+    volume: 0.7
+    at:
+    - 34.88
+  - sound: dull hit
+    volume: 0.7
+    at:
+    - 38.38
+  - sound: rewind tape stop whoosh
+    volume: 0.7
+    at:
+    - 44.96
+  - sound: slow motion deep boom
+    volume: 0.7
+    at:
+    - 45.29
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/devlog_day1/prev_clay_1080.png
+    cta: Comment CITY for the prompt list
+  cover_at: 33.62
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 'Day 1: I Let AI Build a Demolition Game 🏗️'
+    description: 'Day 1 of letting an AI build a physics demolition game, from an empty grid.
+
+      The whole town is generated with code: 8 buildings, 14 trees, 6 cars, zero downloaded assets.
+
+      The tower is 144 breakable blocks. Then the crane drives in… and it falls like a pile of toy bricks.
+
+      Tomorrow: real structural collapse.
+
+
+      Built with Claude + Blender. The voice is AI-generated.
+
+      Comment CITY and I''ll reply with the full prompt list.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - ai builds a game
+    - devlog
+    - game devlog
+    - indie game
+    - indie dev
+    - gamedev
+    - making a game with ai
+    - claude blender
+    - physics game
+    - destruction game
+    - demolition
+    - blender 3d
+    - claude code
+    - day 1
+  instagram:
+    caption: 'Day 1: an AI is building a demolition game 🏗️
+
+      It works. Kind of.'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#blender3d'
+    - '#ai'
+  sources: []
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+devlog_day2:
+  menu: AI Builds a Game：Day 2（樣片）
+  topic: 'Day 2: Making Buildings Collapse for Real'
+  hook:
+    seconds: 2.0
+    text: No more toy-brick collapses
+    zh: 不再像玩具積木一樣倒
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 2.12
+    until: 4.54
+    big: Day 1
+    note: no glue, toy bricks
+  - at: 6.12
+    until: 9.04
+    big: Rigid Body Links
+    note: glue between blocks
+  - at: 9.29
+    until: 12.38
+    big: 384 Links
+    note: fixed + break limit
+  - at: 12.38
+    until: 12.88
+    big: Columns · Slabs · Walls
+    note: strong · medium · weak
+  - at: 13.04
+    until: 14.88
+    big: Stress View
+    note: red = about to snap
+  - at: 15.12
+    until: 18.29
+    big: Test 1 · Charges
+    note: 4 ground-floor columns
+  - at: 19.46
+    until: 25.29
+    big: Links Broken
+    note: 359 / 384
+  - at: 26.38
+    until: 27.38
+    big: Undo
+    note: Ctrl+Z
+  - at: 27.88
+    until: 32.79
+    big: Test 2 · Wrecking Ball
+    note: aimed at one corner
+  - at: 35.29
+    until: 38.62
+    big: Links Broken
+    note: 98 / 392
+  - at: 39.04
+    until: 44.46
+    big: Links Broken
+    note: 195 / 392
+  - at: 44.96
+    until: 46.96
+    big: Replay
+    note: 0.4x slow motion
+  narration:
+  - at: 2.12
+    text: Day two. Yesterday my tower fell like jelly.
+    zh: 第二天。昨天我的大樓像果凍一樣倒下。
+  - at: 5.71
+    text: Today, every block gets glued to its neighbors.
+    zh: 今天，每一塊都要黏在旁邊的塊上。
+  - at: 9.29
+    text: Three hundred eighty-four links. Columns strong, slabs medium, walls weak.
+    zh: 384 個連結。柱子強、樓板中等、牆最弱。
+  - at: 14.12
+    text: Every link has a limit. Go past it, it snaps.
+    zh: 每個連結都有上限，超過就斷。
+  - at: 19.88
+    text: The floors sit down. Then three hundred fifty-nine links snap, one after another.
+    zh: 樓層整層坐下去，接著 359 個連結一個接一個斷掉。
+  - at: 26.38
+    text: Undo.
+    zh: 復原。
+  - at: 27.88
+    text: 'Test two: the wrecking ball, aimed at one corner.'
+    zh: 測試二：破壞球，瞄準一個角。
+  - at: 31.79
+    text: Pull back… and let go.
+    zh: 拉到後面……放手。
+  - at: 35.29
+    text: It punches a hole. Ninety-eight links break in half a second, and the rest still stand.
+    zh: 它打穿一個洞。半秒內斷了 98 個連結，其他部分還站著。
+  - at: 40.71
+    text: That's real structure. Tomorrow, you get the explosives.
+    zh: 這才是真的結構。明天，炸藥交給你放。
+  music:
+    tags: lofi chiptune, playful indie game devlog, light synth plucks, soft bass, mellow drums, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 100
+    volume: 0.22
+  sfx:
+  - sound: heavy crash of toy concrete blocks
+    volume: 0.7
+    at:
+    - 2.29
+  - sound: tape rewind whoosh
+    volume: 0.7
+    at:
+    - 4.88
+  - sound: rapid soft electric zip ticks
+    volume: 0.7
+    at:
+    - 6.96
+  - sound: scanner hum sweep
+    volume: 0.7
+    at:
+    - 12.88
+  - sound: tape strap rip arming beep
+    volume: 0.7
+    at:
+    - 14.96
+    - 15.29
+    - 15.62
+    - 15.96
+  - sound: accelerating beeping
+    volume: 0.7
+    at:
+    - 16.96
+  - sound: deep explosion boom with debris
+    volume: 0.7
+    at:
+    - 18.46
+  - sound: heavy concrete floor slam low rumble
+    volume: 0.7
+    at:
+    - 19.21
+  - sound: cascading concrete cracks and snaps rubble
+    volume: 0.7
+    at:
+    - 20.71
+  - sound: rewind whoosh
+    volume: 0.7
+    at:
+    - 26.54
+  - sound: tracked crane engine rumble
+    volume: 0.7
+    at:
+    - 27.79
+  - sound: winch ratchet
+    volume: 0.7
+    at:
+    - 31.38
+  - sound: release clank swinging whoosh
+    volume: 0.7
+    at:
+    - 32.96
+  - sound: massive wrecking ball impact concrete crash
+    volume: 0.7
+    at:
+    - 34.46
+  - sound: crumbling concrete debris
+    volume: 0.7
+    at:
+    - 35.29
+  - sound: dull wrecking ball hit
+    volume: 0.7
+    at:
+    - 38.21
+  - sound: tape stop whoosh
+    volume: 0.7
+    at:
+    - 44.96
+  - sound: slow motion deep boom
+    volume: 0.7
+    at:
+    - 45.25
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/devlog_day2/prev_clay_1080.png
+    cta: Comment GLUE for the prompt list
+  cover_at: 35.29
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 'Day 2: Teaching an AI How Buildings Really Collapse 💥'
+    description: 'Day 1 our tower fell like jelly. Day 2: every block gets glued to its neighbors.
+
+      384 links: columns strong, slabs medium, walls weak. Every link has a limit, and past it, it snaps.
+
+      Test 1: charges on the ground-floor columns, and the floors sit down. Test 2: a wrecking ball punches a hole
+      and the rest still stands.
+
+      Tomorrow: you get the explosives.
+
+
+      Built with Claude + Blender. The voice is AI-generated.
+
+      Comment GLUE and I''ll reply with the full prompt list.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - ai builds a game
+    - devlog
+    - game devlog
+    - indie game
+    - indie dev
+    - gamedev
+    - making a game with ai
+    - claude blender
+    - physics game
+    - destruction physics
+    - building collapse
+    - rigid body
+    - blender 3d
+    - day 2
+  instagram:
+    caption: 'Day 2: 384 links. Every one can snap 💥'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#blender3d'
+    - '#physics'
+  sources: []
+
+# 2026-12-19 三頻道樣片（待使用者評估）
+phys_ragdoll:
+  menu: Impact Lab：假人摔樓梯（樣片）
+  topic: 'Crash Test Dummies vs 30 Stairs: 1 vs 10 vs 50'
+  hook:
+    seconds: 2.0
+    text: 1 vs 10 vs 50 dummies
+    zh: 1 個、10 個、50 個假人
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 3.21
+    until: 12.38
+    big: Round 1
+    note: 1 dummy
+  - at: 13.0
+    until: 21.96
+    big: Round 2
+    note: 10 dummies
+  - at: 22.58
+    until: 36.96
+    big: Round 3
+    note: 50 dummies + 3 t roller
+  narration: []
+  music:
+    tags: quirky minimal lo-fi electronic, soft plucked synth, light bouncy percussion, playful satisfying vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 100
+    volume: 0.6
+  sfx:
+  - sound: hydraulic piston hiss
+    volume: 0.6
+    at:
+    - 4.46
+    - 14.12
+  - sound: hollow plastic thud on concrete
+    volume: 0.8
+    at:
+    - 4.96
+  - sound: hollow plastic dummy tumbling down concrete steps clunks
+    volume: 0.7
+    at:
+    - 5.71
+    - 8.21
+  - sound: body sliding to a stop on concrete
+    volume: 0.6
+    at:
+    - 11.46
+  - sound: many plastic bodies clattering
+    volume: 0.8
+    at:
+    - 14.67
+  - sound: cascade of plastic bodies tumbling down stairs
+    volume: 0.7
+    at:
+    - 15.71
+  - sound: heavy hydraulic push metal grind
+    volume: 0.7
+    at:
+    - 28.96
+  - sound: massive steel drum dropping onto concrete boom
+    volume: 0.9
+    at:
+    - 30.0
+  - sound: deep rolling rumble on steps
+    volume: 0.7
+    at:
+    - 30.71
+  - sound: heavy impact into plastic bodies
+    volume: 0.9
+    at:
+    - 31.46
+  - sound: slow motion low boom muffled whoosh deep rumble
+    volume: 0.8
+    at:
+    - 31.62
+    - 34.88
+  outro:
+    seconds: 3.0
+    clay: /Users/jimmy/ai-studio/projects/channel-samples/clay/phys_ragdoll/prev_0840.png
+    cta: Comment DUMMY for the prompt list
+  cover_at: 35.96
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 1 vs 10 vs 50 Crash Test Dummies vs 30 Stairs 😵 Ragdoll Physics
+    description: 'Round 1: one crash test dummy. Round 2: ten. Round 3: a 3-ton steel roller vs fifty.
+
+      Which round made you wince? 👇
+
+
+      671 rigid bodies and 610 joints, simulated in Blender. Every dummy, stair and camera move was built with code,
+      written with Claude. No downloaded models.
+
+
+      Comment DUMMY and I''ll reply with the full prompt list.
+
+
+      #ragdoll #physics #simulation #satisfying #blender'
+    tags:
+    - ragdoll physics
+    - ragdoll
+    - crash test dummy
+    - stairs
+    - physics simulation
+    - satisfying
+    - oddly satisfying
+    - blender physics
+    - rigid body simulation
+    - 1 vs 10 vs 50
+    - blender 3d
+    - 3d animation
+    - claude blender
+    - impact lab
+  instagram:
+    caption: '1 vs 10 vs 50 dummies 😵
+
+      Round 3 hurts.'
+    hashtags:
+    - '#ragdoll'
+    - '#physics'
+    - '#satisfying'
+    - '#blender3d'
+    - '#simulation'
+  sources: []
