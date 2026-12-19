@@ -38,7 +38,8 @@ def templates():
     for k, v in mine.items():
         if k in theirs:
             r = theirs[k]
-            secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0)
+            secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0) \
+                + float((v.get("outro") or {}).get("seconds") or 0)
             out[k] = dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
                           est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
     return out
@@ -54,7 +55,7 @@ def get(sid):
 def windows(t):
     """每句旁白可用的秒數：到下一句開始前留 0.15 秒；最後一句到片尾前留 0.4 秒。"""
     n = t["narration"]
-    ends = [x["at"] for x in n[1:]] + [t["seconds"] - 0.25]
+    ends = [x["at"] for x in n[1:]] + [t["seconds"] - float((t.get("outro") or {}).get("seconds") or 0) - 0.25]
     return [round(e - x["at"] - 0.15, 2) for x, e in zip(n, ends)]
 
 
@@ -140,6 +141,35 @@ def _label_png(lab, style, path):
         x, y = (W - tw) / 2, H * 0.14
         d.text((x + 3, y + 3), lab["big"], font=f, fill=(0, 0, 0, 255))
         d.text((x, y), lab["big"], font=f, fill=(255, 255, 255, 255))
+    elif style == "callout":  # 名稱＋角色（2026-12-19 學無人機組裝片）：上方置中橘底大字，下面一行深色小框寫它的角色
+        f, nf = _font(66), _font(44)
+        big, note = lab["big"].upper(), (lab.get("note") or "").upper()
+        tw = d.textlength(big, font=f)
+        x, y = (W - tw) / 2, 190
+        d.rounded_rectangle((x - 30, y - 18, x + tw + 30, y + 92), 18, fill=(255, 122, 26, 245))
+        d.text((x, y), big, font=f, fill=(255, 255, 255, 255))
+        if note:
+            nw = d.textlength(note, font=nf)
+            nx, ny = (W - nw) / 2, y + 112
+            d.rounded_rectangle((nx - 22, ny - 10, nx + nw + 22, ny + 62), 14, fill=(12, 14, 20, 200))
+            d.text((nx, ny), note, font=nf, fill=(255, 255, 255, 255))
+    elif style == "outro":   # 片尾「灰模 vs 成品」：左右小標＋底部行動呼籲
+        f, cf = _font(46), _font(48)
+        d.line((W / 2, 0, W / 2, H), fill=(255, 255, 255, 230), width=5)
+        for txt, cx in (("CLAY", W * 0.25), ("FINAL", W * 0.75)):
+            tw = d.textlength(txt, font=f)
+            d.rounded_rectangle((cx - tw / 2 - 24, H * 0.70 - 12, cx + tw / 2 + 24, H * 0.70 + 66), 16, fill=(12, 14, 20, 190))
+            d.text((cx - tw / 2, H * 0.70), txt, font=f, fill=(255, 255, 255, 255))
+        cta = lab.get("cta") or ""
+        if cta:
+            size = 48
+            while d.textlength(cta, font=cf) > W - 140 and size > 32:
+                size -= 2
+                cf = _font(size)
+            tw = d.textlength(cta, font=cf)
+            y = H * 0.80
+            d.rounded_rectangle(((W - tw) / 2 - 30, y - 16, (W + tw) / 2 + 30, y + size + 26), 22, fill=(46, 204, 113, 240))
+            d.text(((W - tw) / 2, y), cta, font=cf, fill=(10, 20, 12, 255))
     else:                    # 零件名稱：左上角圓角框
         f = _font(50)
         tw = d.textlength(lab["big"], font=f)
@@ -147,6 +177,47 @@ def _label_png(lab, style, path):
         d.rounded_rectangle((x - 22, y - 14, x + tw + 22, y + 72), 20, fill=(15, 17, 22, 178))
         d.text((x, y), lab["big"], font=f, fill=(255, 255, 255, 255))
     im.save(path)
+
+
+PUNCH_ORANGE = "&H001A7AFF"   # ASS 顏色是 BGR：橘 (255,122,26)
+
+
+def _punch_ass(voices, path):
+    """逐段跳字字幕（2026-12-19 學無人機組裝片）：每次 1–3 個字、大寫粗體白字黑邊，每段挑一個字變橘色
+    （有數字的字優先，否則最長、≥5 個字母的字）。時間照每句配音長度按字長分配。"""
+    from .. import fonts
+    ev = []
+    for at, _, sec, text in voices:
+        words = text.split()
+        if not words:
+            continue
+        chunks, cur = [], []
+        for w in words:
+            cur.append(w)
+            if len(cur) == 3 or w[-1] in ",.;:!?":
+                chunks.append(cur)
+                cur = []
+        if cur:
+            chunks.append(cur)
+        weight = [sum(len(w) + 1 for w in c) for c in chunks]
+        tot, t = sum(weight), float(at)
+        for c, wt in zip(chunks, weight):
+            d = sec * wt / tot
+            hi = next((w for w in c if any(ch.isdigit() for ch in w)), None) or max(c, key=len)
+            hi = hi if (any(ch.isdigit() for ch in hi) or len(hi.strip(",.;:!?")) >= 5) else None
+            txt = " ".join((r"{\c" + PUNCH_ORANGE + "&}" + w.upper() + r"{\c&H00FFFFFF&}") if w is hi else w.upper() for w in c)
+            ev.append((t, t + d, txt))
+            t += d
+    ass = "\n".join([
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0", "ScaledBorderAndShadow: yes", "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
+        "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: P,{fonts.FAMILY},84,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,1,0,1,7,3,2,70,70,330,1", "",
+        "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ] + [f"Dialogue: 0,{assemble._ass_ts(a)},{assemble._ass_ts(b)},P,,0,0,0,,{x}" for a, b, x in ev]) + "\n"
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(ass)
 
 
 def _sfx(sound, d, log, seconds=None):
@@ -193,7 +264,9 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     flog = os.path.join(b, "ffmpeg.log")
     hook = float((t.get("hook") or {}).get("seconds") or 0)
     rsec = assemble.duration(render_mp4)
-    total = round(rsec + hook, 3)
+    outro = t.get("outro") or {}
+    osec = float(outro.get("seconds") or 0)
+    total = round(rsec + hook + osec, 3)
     # 1. 畫面：放大到 1080×1920；有鉤子就先放最後 hook 秒
     inp = ["-i", render_mp4]
     if hook:
@@ -217,6 +290,24 @@ def compose(t, render_mp4, voices, music, ep, work, log):
         flt.append(f"[{i}:v]format=rgba,{fade}fade=t=out:st={max(a, z - 0.3)}:d=0.3:alpha=1[l{i}]")
         flt.append(f"[{cur}][l{i}]overlay=0:0:enable='between(t,{a},{z})'[v{i}]")
         cur = f"v{i}"
+    n_in = len(items) + 1
+    if osec:   # 片尾：最後一格的灰模版 → 分隔線從右滑到中間，左灰模、右成品，加行動呼籲
+        clay = os.path.expanduser(outro["clay"])
+        last = os.path.join(b, "last_frame.png")
+        _ff(["-sseof", "-0.1", "-i", render_mp4, "-frames:v", "1", "-update", "1", last], flog)
+        cta = os.path.join(b, "outro.png")
+        _label_png({"cta": outro.get("cta", "")}, "outro", cta)
+        inp += ["-loop", "1", "-t", str(osec), "-i", clay, "-loop", "1", "-t", str(osec), "-i", last,
+                "-loop", "1", "-t", str(osec), "-i", cta]
+        c, fi, ct = n_in, n_in + 1, n_in + 2
+        n_in += 3
+        flt += [f"[{c}:v]scale={W}:{H}:flags=lanczos,setsar=1,format=yuv420p,fps=24[oc]",
+                f"[{fi}:v]scale={W}:{H}:flags=lanczos,setsar=1,format=yuv420p,fps=24[of]",
+                f"[of][oc]blend=all_expr='if(lt(X,W-W/2*min(1,T/0.9)),B,A)'[ob]",
+                f"[{ct}:v]format=rgba,fade=t=in:st=0.8:d=0.3:alpha=1[octa]",
+                "[ob][octa]overlay=0:0:enable='gte(t,0.8)',format=yuv420p[oo]",
+                f"[{cur}]trim=0:{rsec + hook},setpts=PTS-STARTPTS,format=yuv420p,fps=24[mm]", "[mm][oo]concat=n=2:v=1:a=0[vo]"]
+        cur = "vo"
     # 2. 音軌：配樂＋旁白＋音效＋環境音
     # 配樂先壓縮＋慢速自動音量，鼓聲或段落突然變大會被抹平（2026-12-19 使用者：背景音樂要平穩、不要突然大聲）
     ainp, af, k = ["-i", music], [f"[0:a]atrim=0:{total},{MUSIC_LEVEL},afade=t=in:d=0.3,afade=t=out:st={total - 2.5}:d=2.5,"
@@ -247,7 +338,7 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     wav = os.path.join(b, "mix.wav")
     _ff([*ainp, "-filter_complex", ";".join(af), "-map", "[a]", "-ar", "48000", wav], flog)
     raw = os.path.join(b, "raw.mp4")
-    _ff([*inp, "-i", wav, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-map", f"{len(items) + 1}:a",
+    _ff([*inp, "-i", wav, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-map", f"{n_in}:a",
          "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", str(total), raw], flog)
     # 3. 字幕：有旁白就照時段切句燒上去；沒有就只記開頭那句字（給品管和字幕軌）
@@ -270,7 +361,14 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     final = os.path.join(ep, "final_9x16.mp4")
     for crf in (20, 23, 26):
         src = raw
-        if voices:
+        if voices and t.get("captions") == "punch":
+            ass = os.path.join(b, "punch.ass")
+            _punch_ass(voices, ass)
+            from .. import fonts
+            _ff(["-i", raw, "-vf", f"ass='{ass}':fontsdir='{fonts.BURN_DIR}'", "-c:v", "libx264", "-crf", "17",
+                 "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", os.path.join(b, "subbed.mp4")], flog)
+            src = os.path.join(b, "subbed.mp4")
+        elif voices:
             assemble.burn_subs(raw, srt, os.path.join(b, "subbed.mp4"), b, flog)
             src = os.path.join(b, "subbed.mp4")
         _ff(["-i", src, "-c:v", "libx264", "-crf", str(crf), "-preset", "medium", "-pix_fmt", "yuv420p",
