@@ -1,7 +1,9 @@
 """YouTube 上傳（YouTube Data API v3）。
 
 - 授權：shorts-pilot auth youtube --channel <代號> --client-file <下載的 OAuth 用戶端 JSON>
-  用戶端設定（全部頻道共用一份）和各頻道的授權 token 都存進鑰匙圈，不寫檔、不印出。
+  用戶端設定和各頻道的授權 token 都存進鑰匙圈，不寫檔、不印出。
+  每個頻道可以用自己的 Google Cloud 專案（各自 10,000 配額）：綁定時給那個專案的 JSON，
+  存成 youtube-client:<代號>；沒有就用共用的 youtube-client。
 - 多頻道：每個頻道一個代號（預設 test＝測試頻道），token 存在 youtube-token:<代號>，
   頻道 ID 記在 settings.yaml 的 youtube.channels.<代號>。
 - 安全鎖：上傳時比對授權帳號的頻道 ID 和該代號綁定的 ID，不符就拒絕。
@@ -50,9 +52,12 @@ def auth(channel=None, client_file=None, no_browser=False, log=print):
             cfg = json.load(f)
         if "installed" not in cfg:
             raise YouTubeError("這個 JSON 不是「電腦版應用程式」的 OAuth 用戶端，請重新建立（類型選電腦版應用程式）")
-        secrets.put(K_CLIENT, json.dumps(cfg))
+        # 第一個用戶端當共用的；之後給的 JSON 存成這個頻道專用（=這個頻道用自己的 Cloud 專案配額）
+        key = K_CLIENT if not secrets.get(K_CLIENT) else f"{K_CLIENT}:{channel}"
+        secrets.put(key, json.dumps(cfg))
         log("✅ OAuth 用戶端已存進鑰匙圈（之後可以把下載的 JSON 檔刪掉）")
-    raw = secrets.get(K_CLIENT)
+    own = secrets.get(f"{K_CLIENT}:{channel}")
+    raw = own or secrets.get(K_CLIENT)
     if not raw:
         raise YouTubeError("鑰匙圈裡沒有 OAuth 用戶端：加上 --client-file <JSON 路徑>")
     flow = InstalledAppFlow.from_client_config(json.loads(raw), SCOPES)
@@ -71,6 +76,7 @@ def auth(channel=None, client_file=None, no_browser=False, log=print):
         if other != channel and info.get("channel_id") == ch["id"]:
             log(f"⚠️ 這個頻道已經綁在代號「{other}」，同一個頻道綁了兩個代號")
     chans[channel] = {"channel_id": ch["id"], "channel_title": ch["title"],
+                      "project": ((json.loads(own).get("installed") or {}).get("project_id") if own else None) or "default",
                       "bound_at": dt.datetime.now().isoformat(timespec="seconds")}
     settings.save(cfg)
     log(f"✅ 代號「{channel}」已綁定頻道：{ch['title']}（{ch['id']}）。用這個代號只會上傳到這個頻道。")
@@ -173,8 +179,8 @@ def upload(ep, publish_at=None, channel=None, log=print):
     if not allowed or me["id"] != allowed:
         raise YouTubeError(f"授權的頻道 {me['title']}（{me['id']}）不是設定裡綁定的頻道，停止上傳")
     need = quota.upload_cost()
-    if quota.remaining() < need:
-        raise YouTubeError(f"今天的 API 配額只剩 {quota.remaining()} 單位，上傳一支要約 {need}；明天（太平洋時間午夜後）再傳")
+    if quota.remaining(channel) < need:
+        raise YouTubeError(f"今天的 API 配額只剩 {quota.remaining(channel)} 單位，上傳一支要約 {need}；明天（太平洋時間午夜後）再傳")
     body = _body(pub, publish_at)
     log(f"上傳到「{me['title']}」：{body['snippet']['title']}（私人{'，排程 ' + publish_at if publish_at else ''}）")
     req = yt.videos().insert(part=",".join(body), body=body,
@@ -211,7 +217,7 @@ def upload(ep, publish_at=None, channel=None, log=print):
         except HttpError as e:
             thumb = f"失敗：HTTP {e.resp.status} {e._get_reason()}（自訂縮圖要先完成頻道手機驗證）"
     log(f"  封面：{thumb}")
-    caps = add_captions(yt, vid, work, log)
+    caps = add_captions(yt, vid, work, log, channel=channel)
     rec = verify(vid, yt)
     rec["containsSyntheticMedia"] = echo
     rec["aiLabelSource"] = "write-response"
@@ -225,7 +231,7 @@ def upload(ep, publish_at=None, channel=None, log=print):
 CAPTION_TRACKS = [("subs.zh-Hant.srt", "zh-Hant", "繁體中文")]
 
 
-def add_captions(yt, vid, work, log=print):
+def add_captions(yt, vid, work, log=print, channel=None):
     """把「可選字幕」上傳成 YouTube 字幕軌（觀眾自己切換，不燒在畫面上）。每軌約 400 單位配額。"""
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
@@ -235,7 +241,7 @@ def add_captions(yt, vid, work, log=print):
         if not os.path.exists(path):
             continue
         try:
-            quota.spend("captions.insert")
+            quota.spend("captions.insert", channel=channel)
             r = yt.captions().insert(part="snippet", body={"snippet": {"videoId": vid, "language": lang, "name": name}},
                                      media_body=MediaFileUpload(path, mimetype="application/octet-stream")).execute()
             done.append({"language": lang, "id": r["id"]})

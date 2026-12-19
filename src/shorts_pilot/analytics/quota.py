@@ -1,4 +1,7 @@
-"""YouTube Data API 配額記帳：每天（太平洋時間午夜重置）預設 10,000 單位。
+"""YouTube Data API 配額記帳：每天（太平洋時間午夜重置）每個 Google Cloud 專案 10,000 單位。
+
+配額是「每個 Cloud 專案」各算各的：頻道綁定時若用了自己的用戶端（自己的專案），
+settings.yaml 的 youtube.channels.<代號>.project 會記專案 ID，各頻道依專案分開算；沒記的都算同一個（default）。
 
 API 不會告訴你今天用了多少，所以每次呼叫自己記在 DATA/quota.json。
 單價照官方配額表（developers.google.com/youtube/v3/determine_quota_cost）；上傳以 1,600 保守估。
@@ -45,12 +48,26 @@ def spend(call, n=1, channel=None):
         json.dump(d, f, ensure_ascii=False, indent=2, sort_keys=True)
 
 
-def used_today():
-    return _load().get(_today(), {"units": 0, "calls": {}})
+def _projects():
+    from .. import settings
+    chans = (settings.load().get("youtube") or {}).get("channels") or {}
+    return {c: (info or {}).get("project") or "default" for c, info in chans.items()}
 
 
-def remaining():
-    return DAILY - used_today()["units"]
+def used_today(channel=None):
+    """今天這個頻道所屬 Cloud 專案用了多少（同專案的頻道合計）。calls 的鍵是「頻道:呼叫」。"""
+    from .. import settings
+    channel = channel or settings.default_channel()
+    proj = _projects()
+    mine = proj.get(channel, "default")
+    day = _load().get(_today(), {"units": 0, "calls": {}})
+    calls = {k: n for k, n in day.get("calls", {}).items() if proj.get(k.split(":", 1)[0], "default") == mine}
+    units = sum(COST.get(k.split(":", 1)[-1], 0) * n for k, n in calls.items())
+    return {"units": units, "calls": calls, "project": mine}
+
+
+def remaining(channel=None):
+    return DAILY - used_today(channel)["units"]
 
 
 def upload_cost(n_captions=1):

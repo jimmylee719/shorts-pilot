@@ -234,10 +234,17 @@ def main(argv=None):
         return 0
     if args.cmd == "quota":
         from .analytics import quota
-        u = quota.used_today()
-        print(f"今天已用 {u['units']} / {quota.DAILY} 單位，還能上傳約 {quota.remaining() // quota.upload_cost()} 支")
-        for k, n in sorted(u["calls"].items()):
-            print(f"  {k} × {n}")
+        from . import settings as _st
+        seen = set()
+        for ch in _st.channels() or [_st.default_channel()]:
+            u = quota.used_today(ch)
+            if u["project"] in seen:
+                continue
+            seen.add(u["project"])
+            print(f"Cloud 專案 {u['project']}：今天已用 {u['units']} / {quota.DAILY} 單位，"
+                  f"還能上傳約 {quota.remaining(ch) // quota.upload_cost()} 支")
+            for k, n in sorted(u["calls"].items()):
+                print(f"  {k} × {n}")
         return 0
     if args.cmd == "scenes":
         from .pipeline import scene
