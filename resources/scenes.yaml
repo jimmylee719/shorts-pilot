@@ -3559,3 +3559,161 @@ devlog_v020:
     - '#godot'
     - '#physics'
   sources: []
+
+# 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
+how_4stroke_v2:
+  channel: howitworks
+  menu: How It Works 3D：四行程引擎（20 秒循環版）
+  topic: How a 4-Stroke Engine Works
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 1.9
+    big: 4 strokes, 1 spark
+    note: real 3D cutaway
+  - at: 3.29
+    until: 5.75
+    big: Intake
+    note: intake valve opens
+  - at: 5.79
+    until: 8.08
+    big: Compression
+    note: both valves shut
+  - at: 8.17
+    until: 10.75
+    big: Power
+    note: spark 10° before top
+  - at: 10.79
+    until: 13.25
+    big: Exhaust
+    note: exhaust valve opens
+  - at: 13.46
+    until: 15.88
+    big: 2 turns = 1 cycle
+    note: cams turn at half speed
+  - at: 16.04
+    until: 18.3
+    big: 800 rpm
+    note: about 7 sparks a second
+  narration:
+  - at: 0.04
+    text: How does one spark drive a whole engine?
+    zh: 一個火花怎麼推動整具引擎？
+  - at: 3.29
+    text: Intake pulls in fuel and air.
+    zh: 進氣：吸進燃料和空氣。
+  - at: 5.79
+    text: Compression squeezes it tight.
+    zh: 壓縮：把它壓緊。
+  - at: 8.04
+    text: One spark, and the piston slams down.
+    zh: 一個火花，活塞就被猛推下去。
+  - at: 10.79
+    text: Exhaust pushes the burnt gas out.
+    zh: 排氣：把燒完的氣體推出去。
+  - at: 13.46
+    text: Four strokes, one spark, every two turns.
+    zh: 曲軸轉兩圈，四個行程，點火一次。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: small single cylinder engine idling, steady putt putt
+    volume: 0.55
+    at:
+    - 0.0
+  - sound: soft glassy whoosh
+    volume: 0.5
+    at:
+    - 1.1
+  - sound: engine winding down to a slow tick
+    volume: 0.45
+    at:
+    - 1.6
+  - sound: soft air intake hiss
+    volume: 0.45
+    at:
+    - 3.46
+  - sound: soft metal valve click
+    volume: 0.55
+    at:
+    - 6.04
+    - 10.88
+  - sound: electric spark snap
+    volume: 0.7
+    at:
+    - 8.12
+  - sound: deep muffled combustion thump
+    volume: 0.75
+    at:
+    - 8.21
+  - sound: exhaust gas whoosh
+    volume: 0.5
+    at:
+    - 10.96
+  - sound: single cylinder engine revving up
+    volume: 0.6
+    at:
+    - 13.38
+  - sound: small single cylinder engine idling, steady putt putt
+    volume: 0.55
+    at:
+    - 15.96
+  - sound: fast camera whoosh
+    volume: 0.5
+    at:
+    - 17.12
+  cover_at: 9.54
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does a 4-Stroke Engine Work? 3D Cutaway 🔧
+    description: 'How does a 4-stroke engine work? Intake pulls in fuel and air, compression squeezes it, a spark ignites
+      it and the blast shoves the piston down, then exhaust pushes the burnt gas out.
+
+      Four strokes take two turns of the crankshaft, so the cams turn at half speed and there is one spark per cycle. At 800
+      rpm that is about 7 sparks a second.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Four-stroke_engine
+
+
+      The 3D engine is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a 4 stroke engine works
+    - four stroke engine
+    - 4 stroke engine animation
+    - how an engine works
+    - internal combustion engine
+    - engine cutaway
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - engine explained
+    - piston
+    - spark plug
+    - how it works 3d
+  instagram:
+    caption: 'How does one spark drive a whole engine? 🔧
+
+      Intake, compression, power, exhaust: four strokes, one spark, every two turns of the crank.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#lock'
+    - '#blender3d'
+  sources:
+  - claim: source
+    url: https://en.wikipedia.org/wiki/Four-stroke_engine
