@@ -36,6 +36,10 @@ def templates():
         theirs = {}
     out = {}
     for k, v in mine.items():
+        if v.get("footage"):
+            got = _footage(v["footage"])
+            if got:
+                theirs[k] = got
         if k in theirs:
             r = theirs[k]
             secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0) \
@@ -43,6 +47,36 @@ def templates():
             out[k] = dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
                                  est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
     return out
+
+
+def _footage(f):
+    """遊戲實機錄影當畫面（Godot 遊戲每次更新錄的 Shorts 版）：scenes.yaml 裡寫 footage: {path, title, summary}。
+    檔案還沒錄好就當作這個片型不能用。"""
+    path = os.path.expanduser(f["path"])
+    if not os.path.exists(path):
+        return None
+    st = os.stat(path)
+    secs = _probe_seconds(path, st.st_size, st.st_mtime)
+    if not secs:
+        return None
+    return {"title": f.get("title") or os.path.basename(path), "summary": f.get("summary", ""), "kind": "footage",
+            "fps": 60, "frames": round(secs * 60), "est_min": 0, "path": path,
+            "fingerprint": fingerprint("footage", path, st.st_size, int(st.st_mtime))}
+
+
+_PROBE = {}
+
+
+def _probe_seconds(path, size, mtime):
+    key = (path, size, mtime)
+    if key not in _PROBE:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                           capture_output=True, text=True)
+        try:
+            _PROBE[key] = float(r.stdout.strip())
+        except ValueError:
+            _PROBE[key] = 0
+    return _PROBE[key]
 
 
 def get(sid):
@@ -82,8 +116,14 @@ def check_lines(t, lines):
     return out
 
 
-def _render(sid, log):
-    """請 AI 工作室渲染（或拿已經渲好的）。回傳 render.mp4 路徑。"""
+def _render(sid, log, t=None):
+    """請 AI 工作室渲染（或拿已經渲好的）。回傳 render.mp4 路徑。遊戲實機錄影直接用錄好的檔。"""
+    if t and t.get("footage"):
+        info = _footage(t["footage"])
+        if not info:
+            raise RuntimeError(f"找不到遊戲錄影：{t['footage']['path']}（先在遊戲專案錄好 Shorts 版）")
+        log(f"畫面：用遊戲實機錄影 {info['path']}（{info['frames'] / 60:.1f} 秒）")
+        return info["path"], info
     info = json.loads(subprocess.run([sys.executable, "-I", TOOL, "list"], capture_output=True, text=True, check=True).stdout)[sid]
     out = os.path.join(OUTPUT, "3d", "scenes", sid, info["fingerprint"])
     mp4 = os.path.join(out, "render.mp4")
@@ -413,7 +453,7 @@ def make(sid, lines=None, day=None, log=print):
         json.dump(script, f, ensure_ascii=False, indent=2)
 
     # 2. 畫面
-    render_mp4, info = _render(sid, log)
+    render_mp4, info = _render(sid, log, t)
 
     # 3. 配音＋配樂（AI 工作室）
     names = [f"b{i:02d}" for i in range(len(lines))]
@@ -458,9 +498,13 @@ def make(sid, lines=None, day=None, log=print):
     log(f"合成完成：{final}（{total:.1f} 秒，{os.path.getsize(final) / 1e6:.1f} MB）")
 
     # 5. 出處
-    prov = [{"file": os.path.relpath(render_mp4, OUTPUT), "kind": "video-clip", "asset": f"scene:{sid}",
-             "model": f"Blender（AI 工作室 tools/3d/scenes/{sid}，程式建模）", "license": "MIT",
-             "fingerprint": info["fingerprint"]}]
+    if t.get("footage"):
+        prov = [{"file": render_mp4, "kind": "video-clip", "asset": f"game:{sid}",
+                 "model": "Godot 遊戲實機錄影（自己開發的遊戲）", "license": "own-work", "fingerprint": info["fingerprint"]}]
+    else:
+        prov = [{"file": os.path.relpath(render_mp4, OUTPUT), "kind": "video-clip", "asset": f"scene:{sid}",
+                 "model": f"Blender（AI 工作室 tools/3d/scenes/{sid}，程式建模）", "license": "MIT",
+                 "fingerprint": info["fingerprint"]}]
     prov += [dict(a) for a in t.get("assets") or []]
     prov += [{"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice", "license": "Apache-2.0",
               "speaker": L["speaker"]} for p in vo_paths]

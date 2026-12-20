@@ -67,3 +67,29 @@ def test_panel_make_scene(studio_scenes, monkeypatch, tmp_path):
     assert "error" in server.make({"motion": "scene", "scene": "nope"})
     v = server.scenes_view()["scenes"]
     assert {x["id"] for x in v} == {"turntable_exploded", "cat_street_build"} and v[0]["narration"] is not None
+
+
+def test_game_footage_template(studio_scenes, tmp_path, monkeypatch):
+    """遊戲實機錄影當畫面：檔案在就列為片型，秒數由錄影長度決定；檔案不在就不列。"""
+    import subprocess
+    vid = tmp_path / "short.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=108x192:r=60:d=3", "-y", str(vid)], check=True)
+    yml = tmp_path / "scenes.yaml"
+    yml.write_text(f"game_v01:\n  menu: g\n  topic: t\n  narration: []\n  footage: {{path: '{vid}', title: 遊戲 v0.1}}\n"
+                   f"game_missing:\n  menu: m\n  topic: t\n  narration: []\n  footage: {{path: '{tmp_path}/nope.mp4'}}\n",
+                   encoding="utf-8")
+    real_open = open
+
+    def fake_open(path, *a, **k):
+        if str(path).endswith(os.path.join("resources", "scenes.yaml")):
+            path = yml
+        return real_open(path, *a, **k)
+    import builtins
+    import os
+    monkeypatch.setattr(builtins, "open", fake_open)
+    t = scene.templates()
+    assert "game_missing" not in t
+    g = t["game_v01"]
+    assert g["kind"] == "footage" and g["title"] == "遊戲 v0.1" and abs(g["render_seconds"] - 3) < 0.1
+    path, info = scene._render("game_v01", lambda m: None, g)
+    assert path == str(vid) and info["fingerprint"]

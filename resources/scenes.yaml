@@ -6,6 +6,7 @@
 #   label_style: callout   上方置中橘底大字（名稱）＋下面一行角色說明（labels[].note）
 #   captions: punch        逐段跳字字幕（1–3 個字、大寫，每段一個重點字變橘色）
 #   outro: {seconds, clay, cta}   片尾加「灰模 vs 成品」左右對比＋行動呼籲（clay＝最後一格的灰模 PNG）
+#   footage: {path, title, summary}   畫面改用遊戲實機錄影（Godot 遊戲每次更新錄的 9:16 版），不經 Blender 渲染；檔案不在就不列（2026-12-20）
 
 cat_street_build:
   menu: 逐層搭建：黃昏貓咪小巷

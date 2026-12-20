@@ -4,7 +4,8 @@
 # 欄位：kind（local-model / cloud-llm / cloud-gen / asset-source / api / software）
 
 # CC-BY-*：可商用但要署名；只用在 Blender 動畫的 3D 模型（blender_models.yaml 的 attribution 會自動寫進影片說明）
-license_allowlist: [Apache-2.0, MIT, BSD-3-Clause, CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1, Unlicense, Pexels-License, Pixabay-Content-License, PD]
+license_allowlist: [own-work, Apache-2.0, MIT, BSD-3-Clause, CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1, Unlicense, Pexels-License, Pixabay-Content-License, PD]
+# own-work：我們自己開發的 Godot 遊戲（~/Game/wreck-sandbox）的實機錄影，2026-12-20 加入
 
 local:
   - id: z-image-turbo
