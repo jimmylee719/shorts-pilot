@@ -35,7 +35,7 @@ description: 每天讓 Godot 破壞沙盒遊戲（~/Game/wreck-sandbox）前進�
 
 1. 版本號：小功能 +0.0.1（0.2.0 → 0.2.1），一週累積成一個大更新再 +0.1。
 2. `CHANGELOG.md` 最上面寫一段（英文，格式照舊）：版本、日期、新增什麼、**Best moment**。
-3. 改 `project.godot` 的 `config/version` → commit（訊息寫中文、說明新增什麼）→ `git tag v<版本>`。遊戲 repo 沒有遠端，只 commit 不 push。
+3. 改 `project.godot` 的 `config/version` → commit（訊息寫中文、說明新增什麼）→ `git tag v<版本>`。推到 GitHub（公開 repo jimmylee719/wreck-sandbox）：`git push && git push --tags`。
 4. `zsh ~/Game/wreck-sandbox/tools/record_release.sh <版本>`（約 3 分鐘）。
 5. 驗收 `media/releases/<版本>/`：`release.json` 的測試全 PASS、循環 PSNR > 40 dB、short 1080×1920 60 fps 19.5 秒；看 `contact_short.png`，新功能要看得到。不過就修，修不好今天就停在這一步並回報。
 
@@ -55,7 +55,7 @@ description: 每天讓 Godot 破壞沙盒遊戲（~/Game/wreck-sandbox）前進�
 ## 5. 收尾
 
 1. `.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`。
-2. shorts-pilot commit（「遊戲 <版本> 開發日誌：…」）＋push；遊戲 repo 只 commit。
+2. shorts-pilot commit（「遊戲 <版本> 開發日誌：…」）＋push；遊戲 repo commit＋push（含 tag）。遊戲 repo 是公開的：commit 前 `git grep` 確認沒有信箱、頻道 ID、`/Users/` 路徑。
 3. `docs/爆款趨勢與最佳紀錄.md`「試過的改法」記一行：日期、版本、功能、片型代號。
 4. 回報 3 行：遊戲做了什麼（版本）、開發日誌片型進了片庫沒（評審分數、品管結果）、明天建議做什麼；最後一行寫改了哪些檔案。
 
