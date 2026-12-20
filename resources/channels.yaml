@@ -14,6 +14,12 @@
 
 nightly_at: "00:00"        # 台灣時間每天這時開始排進當晚所有頻道的片
 
+# 片庫不夠時請 Claude 提「變化版」（scenes.yaml 有 variant_knobs 的物理片）：先提參數→驗證範圍→Blender 只跑模擬→
+# 用量到的結果寫文案→驗證→存 DATA/scene-variants.json。每頻道每晚最多補幾支；量不到結果、結果沒看點、文案數字不對都不收。
+variant_refill:
+  enabled: true
+  max_per_night: 2
+
 channels:
   impact:
     name: Impact Lab

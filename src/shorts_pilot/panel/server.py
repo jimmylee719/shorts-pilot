@@ -382,7 +382,7 @@ def scenes_view():
                     "seconds": t["seconds"], "est_min": t.get("est_min"), "kind": t["kind"],
                     "narration": [{"at": n["at"], "text": n["text"], "window": w, "max_words": scene.max_words(w)}
                                   for n, w in zip(t["narration"], scene.windows(t))],
-                    "youtube_title": t["youtube"]["title"]})
+                    "youtube_title": t["youtube"]["title"], "ready": t.get("ready", True), "check": t.get("check", "")})
     return {"scenes": out}
 
 

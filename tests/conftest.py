@@ -22,6 +22,8 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(quota, "DATA", str(d))
     from shorts_pilot.pipeline import argus
     monkeypatch.setattr(argus, "FLAG", str(d / "openclaw_paused"))
+    from shorts_pilot.pipeline import variants
+    monkeypatch.setattr(variants, "AUTO", str(d / "scene-variants.json"))
     from shorts_pilot.panel import activity
     monkeypatch.setattr(activity, "PATH", str(d / "activity.jsonl"))
     monkeypatch.setattr(activity, "DATA", str(d))
