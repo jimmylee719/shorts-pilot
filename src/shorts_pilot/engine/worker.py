@@ -135,6 +135,7 @@ class Engine:
         self.check_stats()
         self.check_inspire(now)
         self.check_argus()
+        self.check_channels(now)
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
                 topic = schedule.pop_topic()
@@ -156,6 +157,33 @@ class Engine:
                     args["motion"] = r["motion"]
                 j = jobs.add("make", args, source=f"schedule:{r['id']}", notify=["telegram"], publish=pub)
                 self.log(f"排程 {r['id']}：排進 {jobs.label(j)}")
+
+    def check_channels(self, now=None):
+        """三頻道每晚排片（resources/channels.yaml 的 nightly_at）＋每 30 分鐘看一次留言關鍵字自動回覆。"""
+        from . import channels
+        if self.auto_stats and channels.nightly_due(now):
+            try:
+                _, _, text = channels.queue_tonight(log=self.log)
+            except Exception as e:
+                text = f"⚠️ 每晚排片失敗：{type(e).__name__}: {e}"
+                self.log(text)
+            jobs.add("notice", source="nightly", notify=["telegram"], text=text)
+        now_ = now or dt.datetime.now()
+        if self.auto_stats and channels.active() and now_.hour >= 9 and getattr(self, "_report_day", None) != now_.date():
+            self._report_day = now_.date()
+            st = channels._load(channels.STATE, {})
+            if st.get("report") != now_.date().isoformat():
+                st["report"] = now_.date().isoformat()
+                channels._save(channels.STATE, st)
+                from ..analytics import chanstats
+                try:
+                    jobs.add("notice", source="report", notify=["telegram"], text=chanstats.daily_report())
+                except Exception as e:
+                    self.log(f"日報失敗：{type(e).__name__}: {e}")
+        if self.auto_stats and time.time() >= getattr(self, "_next_engage", 0):
+            self._next_engage = time.time() + 1800
+            from ..analytics import engage
+            threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
 
     def check_argus(self):
         """保險：做片暫停了 Argus 卻沒開回來（做片的程式當掉、被取消），每分鐘檢查一次幫它開回來。"""
@@ -195,6 +223,11 @@ class Engine:
             stats.refresh(log=lambda m: self.log("數據：" + m))
         except Exception as e:
             self.log(f"數據更新失敗：{type(e).__name__}: {e}")
+        try:  # 三頻道總覽（訂閱、90 天 Shorts 觀看、最近上架的片）
+            from ..analytics import chanstats
+            chanstats.refresh(log=lambda m: self.log("頻道：" + m))
+        except Exception as e:
+            self.log(f"頻道數據更新失敗：{type(e).__name__}: {e}")
         try:  # 留言跟觀看數一起更新（有新留言才請 Claude 分類）
             comments.refresh(log=lambda m: self.log("留言：" + m))
         except Exception as e:
@@ -270,9 +303,18 @@ class Engine:
         lines = []
         try:
             # at_iso：控制台指定的確切時間（UTC）；at：排程規則的 HH:MM（當天或隔天）
-            at = p.get("at_iso") or (schedule.publish_time(p["at"]) if p.get("at") else None)
-            res = yt.upload(os.path.dirname(r["path"]), at, (p.get("channel") or settings.default_channel()), log=lines.append)
-            info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": (p.get("channel") or settings.default_channel())}
+            from . import channels
+            code = p.get("channel") or settings.default_channel()
+            slot = None
+            if p.get("slot") == "auto":  # 每晚排片：做完才挑下一個空的公開時段（美東時間，見 channels.yaml）
+                at, slot = channels.next_slot(code)
+            else:
+                at = p.get("at_iso") or (schedule.publish_time(p["at"]) if p.get("at") else None)
+            res = yt.upload(os.path.dirname(r["path"]), at, code, log=lines.append)
+            info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": code, "slot": slot}
+            sid = (job.get("args") or {}).get("scene")
+            if sid and res.get("id"):
+                channels.record(code, sid, res["id"], at, slot)  # 公開後 analytics/engage.py 會留第一則留言
         except Exception as e:  # 上傳失敗不影響成品，記下來通知你
             info = {"ok": False, "error": f"{type(e).__name__}: {e}"}
         with open(job["log"], "a", encoding="utf-8") as f:

@@ -144,6 +144,13 @@ def run():
         cm = ycm.view()
         _check(f"觀眾留言 {len(cm['comments'])} 則（{cm['videos']} 支片，引擎每 6 小時跟觀看數一起更新）" if cm["fetched_at"] else
                "觀眾留言還沒抓過（選用）→ 控制台「數據」分頁按「更新留言」", True)
+        from .engine import channels as chs
+        act = chs.active()
+        if act:
+            parts = [f"{chs.channel(c).get('name', c)} 片庫 {len(chs.bank(c))}／每天 {chs.channel(c).get('per_day')}" for c in act]
+            _check("三頻道每晚排片：" + "、".join(parts) + "（片庫不夠的頻道當晚只做有的）", True)
+        else:
+            _check("三頻道每晚排片沒有啟用（選用）→ resources/channels.yaml 的 per_day 設 1 以上、頻道要綁定", True)
     except Exception as e:  # 選用項目出錯不影響其他檢查
         _check(f"排程狀態讀不到：{e}", True)
     try:  # 選用：可用空間（每支片的素材、AI 動態片段、舊版都很佔空間）

@@ -1,0 +1,131 @@
+"""三頻道總覽：訂閱、總觀看、近 90 天 Shorts 觀看、營利門檻進度、最近上架的片（控制台「頻道」分頁、Telegram 日報）。
+
+- channels.list（1 單位）＋ videos.list（每 50 支 1 單位）；90 天 Shorts 觀看用 YouTube Analytics API（另一套配額）。
+- 營利門檻（2026 年，YouTube 說明頁為準）：
+  完整版 1,000 訂閱＋90 天 1,000 萬 Shorts 觀看（或 12 個月 4,000 小時長片觀看）；
+  入門版（部分地區）500 訂閱＋90 天 300 萬 Shorts 觀看＋90 天內 3 支公開影片。
+  2027-02-01 起新申請者門檻加倍：2,000 萬 Shorts 觀看／8,000 小時。
+- 存在 DATA/channel-stats.json；引擎每 6 小時跟觀看數一起更新。
+"""
+import datetime as dt
+import json
+import os
+
+from ..paths import DATA
+from . import quota
+
+PATH = os.path.join(DATA, "channel-stats.json")
+YPP = {"full": {"subs": 1000, "shorts_views_90d": 10_000_000}, "entry": {"subs": 500, "shorts_views_90d": 3_000_000}}
+NEW_RULES_FROM = "2027-02-01"
+
+
+def load():
+    try:
+        with open(PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"updated": None, "channels": {}}
+
+
+def _save(d):
+    os.makedirs(DATA, exist_ok=True)
+    tmp = PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, PATH)
+
+
+def _shorts_views_90d(code, today=None):
+    from ..publish import youtube
+    today = today or dt.date.today()
+    ya = youtube.analytics_client(code)
+    r = ya.reports().query(ids="channel==MINE", startDate=(today - dt.timedelta(days=90)).isoformat(),
+                           endDate=today.isoformat(), metrics="views", dimensions="creatorContentType").execute()
+    rows = {row[0]: row[1] for row in r.get("rows") or []}
+    return int(rows.get("SHORTS", 0)), int(sum(rows.values()))
+
+
+def refresh(log=print):
+    from ..engine import channels
+    from ..publish import youtube
+    d = load()
+    pubs = channels.published()
+    for code in channels.active():
+        try:
+            yt = youtube._client(code)
+            quota.spend("channels.list", channel=code)
+            s = yt.channels().list(part="statistics", mine=True).execute()["items"][0]["statistics"]
+            info = {"subs": int(s.get("subscriberCount", 0)), "views": int(s.get("viewCount", 0)),
+                    "videos": int(s.get("videoCount", 0)), "hidden_subs": bool(s.get("hiddenSubscriberCount"))}
+            try:
+                info["shorts_views_90d"], info["views_90d"] = _shorts_views_90d(code)
+            except Exception as e:
+                info["analytics_error"] = f"{type(e).__name__}: {e}"[:200]
+            ids = [p["video_id"] for p in pubs if p["channel"] == code and p.get("video_id")][-50:]
+            vids = []
+            if ids:
+                quota.spend("videos.list", channel=code)
+                r = yt.videos().list(part="snippet,statistics,status", id=",".join(ids)).execute()
+                for it in r.get("items", []):
+                    st = it.get("statistics") or {}
+                    vids.append({"id": it["id"], "title": it["snippet"]["title"],
+                                 "published_at": it["snippet"].get("publishedAt"),
+                                 "privacy": it["status"]["privacyStatus"], "publish_at": it["status"].get("publishAt"),
+                                 "views": int(st.get("viewCount", 0)), "likes": int(st.get("likeCount", 0)),
+                                 "comments": int(st.get("commentCount", 0))})
+            info["recent"] = sorted(vids, key=lambda v: v.get("publish_at") or v.get("published_at") or "", reverse=True)
+            info["updated"] = dt.datetime.now().isoformat(timespec="seconds")
+            d["channels"][code] = info
+            log(f"{channels.channel(code).get('name', code)}：訂閱 {info['subs']}，總觀看 {info['views']}")
+        except Exception as e:
+            d["channels"].setdefault(code, {})["error"] = f"{type(e).__name__}: {e}"[:300]
+            log(f"{code} 頻道數據失敗：{type(e).__name__}: {e}")
+    d["updated"] = dt.datetime.now().isoformat(timespec="seconds")
+    _save(d)
+    return d
+
+
+def ypp_progress(info):
+    """營利門檻進度（0–1）。"""
+    out = {}
+    for tier, need in YPP.items():
+        out[tier] = {"subs": min(1, info.get("subs", 0) / need["subs"]),
+                     "shorts_views_90d": min(1, info.get("shorts_views_90d", 0) / need["shorts_views_90d"])}
+    return out
+
+
+def view():
+    """控制台「頻道」分頁要的全部資料。"""
+    from ..engine import channels, jobs
+    d = load()
+    cfg = channels.config().get("channels") or {}
+    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running")}
+    out = []
+    for code in channels.active():
+        info = d["channels"].get(code) or {}
+        nxt = [t.isoformat(timespec="minutes") for t, _ in channels.slot_times(code)[:4]]
+        queued = [{"scene": (j.get("args") or {}).get("scene"), "state": j["state"], "id": j["id"]} for j in jobs.work()
+                  if (j.get("publish") or {}).get("channel") == code and j["state"] in ("queued", "running")]
+        out.append({"code": code, "name": cfg[code].get("name", code), "per_day": cfg[code].get("per_day"),
+                    "slots_et": cfg[code].get("slots"), "next_slots": nxt, "stats": info,
+                    "ypp": ypp_progress(info), "bank": channels.bank(code, busy=busy), "queued": queued,
+                    "published": [p for p in channels.published() if p["channel"] == code][-10:]})
+    return {"updated": d.get("updated"), "channels": out, "ypp": YPP, "new_rules_from": NEW_RULES_FROM}
+
+
+def daily_report():
+    """Telegram 日報文字。"""
+    v = view()
+    lines = ["📊 三頻道日報"]
+    for c in v["channels"]:
+        s = c["stats"]
+        lines.append(f"\n【{c['name']}】訂閱 {s.get('subs', '?')}、總觀看 {s.get('views', '?')}、"
+                     f"90 天 Shorts 觀看 {s.get('shorts_views_90d', '?')}")
+        for r in (s.get("recent") or [])[:3]:
+            lines.append(f"• {r['title'][:40]}：{r['views']} 觀看／{r['likes']} 讚／{r['comments']} 留言")
+        lines.append(f"片庫剩 {len(c['bank'])} 支（每天要 {c['per_day']} 支）")
+        from . import slots
+        tip = slots.suggest(c["code"])
+        if tip:
+            lines.append("⏰ " + tip)
+    return "\n".join(lines)

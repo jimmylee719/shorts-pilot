@@ -333,6 +333,7 @@ body.helpon #helpbar{display:block}
   <button data-t="insp">靈感<small>現在什麼片在紅</small></button>
   <button data-t="make">做片<small>交辦一支新影片</small></button>
   <button data-t="lib">素材庫<small>看做好的影片</small></button>
+  <button data-t="chan">頻道<small>三頻道經營總覽</small></button>
   <button data-t="stats">數據<small>觀看數和週檢討</small></button>
   <button data-t="sched">排程<small>每天自動做片</small></button>
   <button data-t="logs">紀錄<small>每件工作的經過</small></button>
@@ -464,6 +465,18 @@ body.helpon #helpbar{display:block}
   </section>
 
   <!-- 數據 -->
+  <section class="tab" id="t-chan">
+    <div class="card"><h2>三頻道經營<i class="tip" tabindex="0" data-tip="每個頻道的訂閱、90 天 Shorts 觀看、營利門檻進度、片庫、接下來的公開時段、最近上架的片。每晚 00:00 自動排片，做完挑下一個空的公開時段（美東時間）。設定在 resources/channels.yaml。"></i><small id="ch-when"></small></h2>
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
+        <button class="btn sm" id="ch-refresh" style="flex:0 0 auto">更新頻道數據</button>
+        <span class="hint" style="margin:0">每 6 小時自動更新；每天早上 9 點 Telegram 會收到日報。</span>
+      </div>
+      <div class="msg" id="ch-out"></div>
+      <div id="ch-list"></div>
+      <div class="hint" id="ch-ypp"></div>
+    </div>
+  </section>
+
   <section class="tab" id="t-stats">
     <div class="card"><h2>YouTube 數據<i class="tip" tabindex="0" data-tip="每支上傳過的片的觀看、讚、留言。只讀，不會改影片。"></i><small id="st-when"></small></h2>
       <div class="kpis" id="st-kpis"></div>
@@ -637,11 +650,37 @@ function say(el, text, cls) { el.className = "msg " + (cls || ""); el.textConten
 function ago(iso) { if (!iso) return ""; const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 function srcZh(s) { if (!s) return ""; if (s.startsWith("schedule:")) return "排程 " + s.slice(9); return {telegram:"Telegram", panel:"控制台", cli:"命令列"}[s] || s; }
 
+
+// ---------- 頻道 ----------
+function pct(x) { return Math.round((x || 0) * 1000) / 10 + "%"; }
+function etLocal(iso) { const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
+async function loadChan() {
+  const d = await get("/api/channels");
+  $("#ch-when").textContent = d.updated ? `更新於 ${ago(d.updated)}` : "還沒抓過頻道數據";
+  $("#ch-list").innerHTML = d.channels.map(c => {
+    const s = c.stats || {}, f = c.ypp.full, e = c.ypp.entry;
+    const rec = (s.recent || []).slice(0, 6).map(r => `<tr><td><a href="https://youtube.com/shorts/${esc(r.id)}" target="_blank">${esc(r.title)}</a></td><td>${r.privacy === "public" ? "公開" : (r.publish_at ? "排程 " + etLocal(r.publish_at) : "私人")}</td><td>${num(r.views)}</td><td>${num(r.likes)}</td><td>${num(r.comments)}</td></tr>`).join("");
+    return `<div class="card" style="margin:10px 0"><h2>${esc(c.name)}<small>每天 ${c.per_day} 支，美東 ${esc((c.slots_et || []).join("、"))} 公開</small></h2>
+      ${s.error ? `<div class="msg bad">${esc(s.error)}</div>` : ""}
+      <div class="kpis">
+        <div class="kpi"><small>訂閱</small><b>${s.subs != null ? num(s.subs) : "—"}</b><span>完整營利 ${pct(f.subs)}・入門 ${pct(e.subs)}</span></div>
+        <div class="kpi"><small>90 天 Shorts 觀看</small><b>${s.shorts_views_90d != null ? num(s.shorts_views_90d) : "—"}</b><span>完整營利 ${pct(f.shorts_views_90d)}・入門 ${pct(e.shorts_views_90d)}</span></div>
+        <div class="kpi"><small>總觀看</small><b>${s.views != null ? num(s.views) : "—"}</b><span>${s.videos != null ? s.videos + " 支影片" : ""}</span></div>
+        <div class="kpi"><small>片庫</small><b>${c.bank.length}</b><span title="${esc(c.bank.join(", "))}">${c.bank.length < c.per_day ? "不夠今晚用，要新片型" : "還沒上傳的片型"}</span></div>
+      </div>
+      <div class="hint">排隊中：${c.queued.length ? c.queued.map(q => esc(q.scene) + "（" + (q.state === "running" ? "做片中" : "等待") + "）").join("、") : "沒有"}；接下來的時段：${c.next_slots.map(etLocal).join("、")}（你的電腦時間）</div>
+      ${rec ? `<div style="overflow:auto"><table class="st"><tr><th>影片</th><th>狀態</th><th>觀看</th><th>讚</th><th>留言</th></tr>${rec}</table></div>` : `<div class="hint">還沒有上架的片。</div>`}
+    </div>`;
+  }).join("") || `<div class="hint">還沒有要自動經營的頻道（resources/channels.yaml 的 per_day 設 1 以上，而且頻道要綁定）。</div>`;
+  $("#ch-ypp").textContent = `營利門檻：完整版 ${num(d.ypp.full.subs)} 訂閱＋90 天 ${num(d.ypp.full.shorts_views_90d)} Shorts 觀看；入門版 ${num(d.ypp.entry.subs)} 訂閱＋${num(d.ypp.entry.shorts_views_90d)}（部分地區）。${d.new_rules_from} 起新申請門檻加倍。流程見 docs/三頻道經營手冊.md。`;
+}
+$("#ch-refresh").onclick = async () => { const r = await post("/api/channels", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); setTimeout(loadChan, 12000); };
+
 // ---------- 分頁 ----------
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "logs") { renderJobs(); loadActs(); loadSyslog(); } if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
+  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "chan") loadChan(); if (t === "logs") { renderJobs(); loadActs(); loadSyslog(); } if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
   history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
@@ -1492,6 +1531,7 @@ const HELP = {
   '#sys-refresh': "重新讀一次系統紀錄的最後 200 行。",
   '#sys-clear': "刪掉系統紀錄檔，之後的新訊息照常記。不會影響任何功能。",
   '#st-refresh': "向 YouTube 重抓每支片的觀看、讚、留言（約 1–3 單位配額）。只讀，不會改影片。平常每 6 小時自動更新。",
+  '#ch-refresh': '馬上去 YouTube 抓三個頻道的訂閱、90 天 Shorts 觀看和最近上架的片。只讀，每個頻道約 2 單位配額。',
   '#cm-refresh': "抓上傳過的片的熱門留言，請 Claude 分類。只讀，不會回覆或刪留言。",
   '#rv-run': "請 Claude 看這週數據寫一份週檢討（約 1–2 分鐘），存成檔案，下週選題會參考。",
   '[data-idea]': "把觀眾在問的這個主題加到排程主題清單最下面。",

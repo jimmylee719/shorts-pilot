@@ -1,0 +1,55 @@
+# 三頻道正式經營設定（2026-12-20 使用者：每晚做、每頻道每天 2 支、直接公開、目標百萬訂閱）
+# 這裡不放頻道 ID（個人資料在 config/settings.yaml，不進 repo）；代號要和 settings.yaml 的 youtube.channels 一致。
+#
+# per_day：每晚幾支（0＝不自動做）。片庫（scenes.yaml 裡 channel 是這個代號、還沒上傳過的片型）不夠時只做有的，
+#          並在 Telegram 說缺幾支。
+# slots：公開時段，美東時間（觀眾主要在美國；夏令時間自動換算）。2026 年研究：長片 14–16 ET 最穩（vidIQ 4,020 萬支），
+#        Shorts 週五 16–19 ET 最強、03–07 ET 最弱（SocialPilot 30 萬支）。三個頻道錯開 1 小時。
+#        analytics/slots.py 比各時段公開滿 48 小時的觀看中位數（每個時段至少 6 支才比），差太多會在日報建議換掉
+#        最差的時段；一次只換一個（一次一個變數），改這裡就生效。
+# category：YouTube 分類 ID（28 科學與科技、20 遊戲）。
+# first_comment：上架後頻道自己留的第一則留言（互動話術；只能手動置頂，API 不能置頂）。
+# keyword_reply：留言裡有這些字（不分大小寫、整個字）就自動回 reply（固定文字，不拿留言內容去生成；每支片每則只回一次）。
+# test 頻道是沙盒：不自動做片、不公開，只用來先試新功能。
+
+nightly_at: "00:00"        # 台灣時間每天這時開始排進當晚所有頻道的片
+
+channels:
+  impact:
+    name: Impact Lab
+    category: "28"
+    per_day: 2
+    slots: ["14:00", "19:00"]
+    first_comment: "What should we drop on it next? Most-liked answer becomes a future test 👇"
+    keyword_reply:
+      words: [prompt, code, blender, software, tutorial, recipe]
+      reply: >-
+        It's 100% code: Blender's physics engine plus a Python script, no keyframes and no AI video.
+        The full build recipe is in the description. Comment what we should test next!
+  howitworks:
+    name: How It Works 3D
+    category: "28"
+    per_day: 2
+    slots: ["15:00", "20:00"]
+    first_comment: "Which everyday object should we cut open next? Most-liked answer gets built 👇"
+    keyword_reply:
+      words: [prompt, code, blender, software, tutorial, recipe]
+      reply: >-
+        Every part is modeled in code in Blender (Python), then animated from the real mechanism.
+        The build recipe is in the description. Tell us what to cut open next!
+  aibuilds:
+    name: AI Builds a Game
+    category: "20"
+    per_day: 2
+    slots: ["16:00", "21:00"]
+    first_comment: "Vote for the next feature: more weapons, bigger buildings, or multiplayer? 👇"
+    keyword_reply:
+      words: [prompt, code, godot, steam, wishlist, engine]
+      reply: >-
+        The game is built in Godot with an AI coding assistant; every sound and model is made locally by AI tools.
+        Devlog notes are in the description. Steam page coming soon, vote for the next feature!
+  test:
+    name: shorts-pilot 測試
+    category: "27"
+    per_day: 0
+    slots: []

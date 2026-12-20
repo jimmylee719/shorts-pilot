@@ -590,6 +590,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
+            if u.path == "/api/channels":
+                from ..analytics import chanstats
+                return self.send(200, chanstats.view())
             if u.path == "/api/scenes":
                 return self.send(200, scenes_view())
             if u.path == "/api/jobs":
@@ -702,6 +705,10 @@ class Handler(BaseHTTPRequestHandler):
                     r = {"ok": True, "msg": "重新整理中，約 1 分鐘"} if lessons.distill_bg() else {"error": "已經在整理了"}
                 else:
                     r = {"error": "不認得的動作"}
+            elif u.path == "/api/channels":
+                from ..analytics import chanstats
+                threading.Thread(target=chanstats.refresh, kwargs={"log": log}, daemon=True).start()
+                r = {"ok": True, "msg": "更新中，約 10 秒後重新整理"}
             elif u.path == "/api/insights":
                 r = insights_action(body)
             elif u.path == "/api/jobs":
@@ -736,7 +743,7 @@ class Handler(BaseHTTPRequestHandler):
 # ---------- 紀錄分頁：工作紀錄、操作紀錄、系統紀錄 ----------
 PATH_ZH = {"/api/make": "做片", "/api/cancel": "停止／取消工作", "/api/confirm": "確認打字交辦",
            "/api/schedule": "排程", "/api/inspire": "靈感", "/api/check": "影片檢查", "/api/settings": "系統設定",
-           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據"}
+           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據", "/api/channels": "頻道數據"}
 ACT_ZH = {"feedback": "評分", "redo": "重做一段", "still": "改成推鏡", "unstill": "改回動態", "set": "改規則",
           "on": "啟用", "off": "暫停", "topic_add": "加主題", "topic_rm": "刪主題", "plan": "請 Claude 想主題",
           "planner": "改每週選題", "refresh": "重新抓", "add_topic": "加進主題清單", "topic": "加進主題清單",

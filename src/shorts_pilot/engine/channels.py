@@ -1,0 +1,162 @@
+"""三頻道經營：每晚排片、片庫、公開時段、上架紀錄（2026-12-20 使用者：每頻道每天 2 支、直接公開）。
+
+- 設定在 resources/channels.yaml（不含頻道 ID）；片型歸屬寫在 scenes.yaml 的 channel 欄位。
+- 片庫＝這個頻道的片型裡，還沒上傳過、也沒在工作清單裡的。片庫不夠就只做有的，並通知缺幾支。
+- 公開時段用美東時間寫，換算成 UTC 給 YouTube（publishAt）；同一頻道同一時段只排一支，排滿就往後一天。
+- 上架紀錄存在 DATA/published.json：哪個頻道、哪個片型、影片 ID、公開時間、時段（給時段分析用）。
+"""
+import datetime as dt
+import json
+import os
+from zoneinfo import ZoneInfo
+
+import yaml
+
+from ..paths import DATA
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
+CFG = os.path.join(ROOT, "resources", "channels.yaml")
+PUBLISHED = os.path.join(DATA, "published.json")
+STATE = os.path.join(DATA, "channels-state.json")
+ET = ZoneInfo("America/New_York")
+LEAD = dt.timedelta(minutes=30)
+
+
+def _load(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def _save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def config():
+    with open(CFG, encoding="utf-8") as f:
+        return yaml.safe_load(f) or {}
+
+
+def channel(code):
+    return (config().get("channels") or {}).get(code) or {}
+
+
+def category(code, default="27"):
+    return str(channel(code).get("category") or default)
+
+
+def active():
+    """要自動經營的頻道（per_day > 0 而且已綁定）。"""
+    from .. import settings
+    bound = (settings.load().get("youtube") or {}).get("channels") or {}
+    return [c for c, v in (config().get("channels") or {}).items() if int(v.get("per_day") or 0) > 0 and c in bound]
+
+
+# ---------- 上架紀錄 ----------
+def published():
+    return _load(PUBLISHED, [])
+
+
+def record(code, scene, video_id, publish_at, slot=None):
+    items = published()
+    items.append({"channel": code, "scene": scene, "video_id": video_id, "publish_at": publish_at, "slot": slot,
+                  "uploaded": dt.datetime.now().isoformat(timespec="seconds")})
+    _save(PUBLISHED, items)
+
+
+# ---------- 片庫 ----------
+def bank(code, templates=None, busy=()):
+    """這個頻道可以做的片型 ID（照 scenes.yaml 順序）：還沒上傳過、不在工作清單（busy）裡。"""
+    if templates is None:
+        from ..pipeline import scene
+        templates = scene.templates()
+    done = {p["scene"] for p in published() if p.get("channel") == code}
+    return [sid for sid, t in templates.items() if t.get("channel") == code and sid not in done and sid not in busy]
+
+
+# ---------- 公開時段 ----------
+def slot_times(code, now=None, days=8):
+    """接下來幾天這個頻道的每個時段（帶時區的 datetime，美東）。"""
+    now = (now or dt.datetime.now().astimezone()).astimezone(ET)
+    out = []
+    for add in range(days):
+        day = now.date() + dt.timedelta(days=add)
+        for s in channel(code).get("slots") or []:
+            h, m = map(int, s.split(":"))
+            out.append((dt.datetime.combine(day, dt.time(h, m), tzinfo=ET), s))
+    return sorted(out)
+
+
+def taken(code):
+    """已經排了公開的時間（UTC ISO）：上架紀錄＋工作清單裡已指定時段的。"""
+    from . import jobs
+    t = {p["publish_at"] for p in published() if p.get("channel") == code and p.get("publish_at")}
+    for j in jobs.all_jobs():
+        pub = j.get("publish") or {}
+        if pub.get("channel") == code and pub.get("at_iso") and j.get("state") in ("queued", "running"):
+            t.add(pub["at_iso"])
+    return t
+
+
+def next_slot(code, now=None, exclude=()):
+    """下一個空的公開時段（至少 30 分鐘後）。回傳 (UTC ISO, 時段字串)；沒設時段回傳 (None, None)。"""
+    now = now or dt.datetime.now().astimezone()
+    busy = taken(code) | set(exclude)
+    for t, s in slot_times(code, now):
+        iso = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        if t >= now + LEAD and iso not in busy:
+            return iso, s
+    return None, None
+
+
+# ---------- 每晚排片 ----------
+def nightly_due(now=None):
+    """到了 nightly_at（台灣時間）而且今天還沒排過：回傳 True 並記下來。開機晚了 3 小時內還會補。"""
+    now = now or dt.datetime.now()
+    h, m = map(int, str(config().get("nightly_at", "00:00")).split(":"))
+    t = dt.datetime.combine(now.date(), dt.time(h, m))
+    st = _load(STATE, {})
+    if t <= now < t + dt.timedelta(hours=3) and st.get("nightly") != now.date().isoformat():
+        st["nightly"] = now.date().isoformat()
+        _save(STATE, st)
+        return True
+    return False
+
+
+def plan_tonight(templates=None, busy=()):
+    """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。"""
+    picks, short = {}, {}
+    for code in active():
+        want = int(channel(code).get("per_day") or 0)
+        got = bank(code, templates, busy)[:want]
+        picks[code] = got
+        if len(got) < want:
+            short[code] = want - len(got)
+    return picks, short
+
+
+def queue_tonight(log=print):
+    """把今晚的片排進工作清單（每支都指定頻道；公開時段等做完上傳時才挑，避免做太久錯過）。"""
+    from . import jobs
+    from ..pipeline import scene
+    tpl = scene.templates()
+    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running")}
+    picks, short = plan_tonight(tpl, busy=busy)
+    added = []
+    for code, sids in picks.items():
+        for sid in sids:
+            j = jobs.add("make", {"topic": tpl[sid]["topic"], "scene": sid, "motion": "scene"}, source=f"nightly:{code}", notify=["telegram"],
+                         publish={"channel": code, "slot": "auto"})
+            added.append((code, sid, j["id"]))
+            log(f"每晚排片：{code} ← {sid}")
+    lines = [f"🌙 今晚排了 {len(added)} 支："] + [f"• {channel(c).get('name', c)}：{s}" for c, s, _ in added]
+    if short:
+        lines.append("⚠️ 片庫不夠：" + "、".join(f"{channel(c).get('name', c)} 缺 {n} 支" for c, n in short.items())
+                     + "（要新的片型或變化版，見 docs/三頻道經營手冊.md）")
+    return added, short, "\n".join(lines)

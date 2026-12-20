@@ -529,7 +529,8 @@ def make(sid, lines=None, day=None, log=print):
                    "assets": prov, "brain": "none（固定文案）"}, f, ensure_ascii=False, indent=2)
 
     # 6. 發佈資料（AI 標示一律「是」，見 run.py 的政策）
-    pub = {"youtube": {**t["youtube"], "categoryId": "27", "privacyStatus": "private", "containsSyntheticMedia": True,
+    from ..engine import channels as _ch
+    pub = {"youtube": {**t["youtube"], "categoryId": _ch.category(t.get("channel")) if t.get("channel") else "27", "privacyStatus": "private", "containsSyntheticMedia": True,
                        "aiStyleRealistic": script["synthetic_realistic"], "selfDeclaredMadeForKids": False,
                        "hasPaidProductPlacement": False, "defaultLanguage": "en", "defaultAudioLanguage": "en"},
            "instagram": t["instagram"], "sources": t.get("sources") or []}
