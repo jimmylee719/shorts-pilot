@@ -165,3 +165,30 @@ def test_topic_cannot_inject_options():
     with pytest.raises(ValueError):
         jobs._path("../../etc/passwd")
     assert jobs.get("../x") is None
+
+
+def test_auto_revoice_once_on_asr_only(tmp_path):
+    import json
+    ep = tmp_path / "2026-12-20" / "Key"
+    (ep / "工作檔").mkdir(parents=True)
+    (ep / "素材" / "voice" / "vo").mkdir(parents=True)
+    (ep / "素材" / "voice" / "vo" / "b01.wav").write_bytes(b"x")
+    (ep / "工作檔" / "qc.json").write_text(json.dumps([
+        {"check": "響度", "ok": True, "detail": ""},
+        {"check": "配音逐段聽寫比對（抓唸錯字）", "ok": False, "detail": "第 2 段 腳本「push」→ 聽到「pushed」"}]), encoding="utf-8")
+    j = jobs.add("make", {"topic": "k", "scene": "how_pin_lock_v2", "motion": "scene"}, publish={"channel": "howitworks", "slot": "auto"})
+    jobs.update(j["id"], result={"path": str(ep / "final_9x16.mp4"), "ok": 18, "all": 19})
+    eng = worker.Engine(log=lambda m: None)
+    assert eng.auto_revoice(jobs.get(j["id"]))
+    assert not (ep / "素材" / "voice" / "vo" / "b01.wav").exists()
+    assert (ep / "工作檔" / "build" / "b01_asr.wav").exists()
+    nj = jobs.queued()[-1]
+    assert nj["args"]["day"] == "2026-12-20" and nj["args"]["revoiced"] and nj["publish"]["channel"] == "howitworks"
+    assert not eng.auto_revoice(nj | {"result": {"path": str(ep / "final_9x16.mp4"), "ok": 18, "all": 19}})  # 只重做一次
+
+
+def test_fix_hint_for_every_known_check():
+    from shorts_pilot.pipeline import qc
+    for name in ("響度 -14 ±1.5 LUFS", "配音逐段聽寫比對（抓唸錯字）", "畫面不卡（沒有停住 ≥1.2 秒、停住總長 ≤10%）",
+                 "沒有黑畫面（≥0.2 秒）", "場景片 60 格原生輸出", "跟最近作品不雷同（頻道整體處罰風險）"):
+        assert qc.fix_hint(name), name

@@ -99,7 +99,9 @@ def qc_summary(ep):
             items = json.load(f)
     except (OSError, ValueError):
         return None, 0
-    return [f"❌ {x['check']}：{x['detail']}" for x in items if not x["ok"]], len(items)
+    from ..pipeline.qc import fix_hint
+    return [f"❌ {x['check']}：{x['detail']}" + (f"\n   → 怎麼修：{fix_hint(x['check'])}" if fix_hint(x["check"]) else "")
+            for x in items if not x["ok"]], len(items)
 
 
 def intent_prompt(text):
@@ -482,7 +484,9 @@ class Server:
             when = (f"，{dt.datetime.fromisoformat(at.replace('Z', '+00:00')).astimezone():%m/%d %H:%M} 公開"
                     if at else "，維持私人")
             return self.say(f"📤 已上傳到頻道 {published.get('channel')}{when}：{published.get('url')}")
-        self.say(f"📤 沒有上傳：{(published or {}).get('error', '原因不明')}\n成品在 Mac mini：{ep}")
+        if not published:
+            return self.say(f"📤 上傳結果還沒回來（還在上傳或排隊），之後到控制台「紀錄」看。\n成品在 Mac mini：{ep}")
+        self.say(f"📤 沒有上傳：{published.get('error') or '沒有記錄原因（請看控制台「紀錄」這件工作的上傳段落）'}\n成品在 Mac mini：{ep}")
 
 
 def _source_zh(src):

@@ -189,6 +189,10 @@ class Engine:
                     if quota.remaining(j["publish"].get("channel")) >= quota.upload_cost():
                         self.log(f"{jobs.label(j)}：配額恢復了，補傳")
                         self.publish(j)
+                        pb = jobs.get(j["id"]).get("published") or {}
+                        jobs.add("notice", source="retry", notify=["telegram"],
+                                 text=(f"📤 補傳成功：{jobs.label(j)} → {pb.get('channel')}，{pb.get('url')}" if pb.get("ok")
+                                       else f"⚠️ 補傳失敗：{jobs.label(j)}：{pb.get('error')}"))
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
 
@@ -295,10 +299,47 @@ class Engine:
         else:
             state = "failed"
             err = "引擎重開時這支已經中斷" if code is None and not done else f"沒有做出成品（結束代碼 {code}）"
-        job = jobs.update(job["id"], state=state, finished=_now(), result=done, error=err)
-        self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}" + (f"（{err}）" if err else ""))
+        # 有要上傳的：先上傳完、記下結果，最後才標「完成」——Telegram 看到完成時上傳結果已經在了
+        # （2026-12-20 以前順序相反，Telegram 會在上傳前就通知，顯示「沒有上傳：原因不明」）
+        job = jobs.update(job["id"], result=done, error=err)
+        if state == "done" and self.auto_revoice(job):
+            jobs.update(job["id"], state=state, finished=_now(),
+                        published={"ok": False, "error": "配音聽寫比對沒過，已自動重配那句、重做一次（看下一件工作）"})
+            return
         if state == "done" and job.get("publish"):
             self.publish(job)
+        job = jobs.update(job["id"], state=state, finished=_now())
+        self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}" + (f"（{err}）" if err else ""))
+
+    def auto_revoice(self, job):
+        """品管只差「配音逐段聽寫比對」時：把那句配音移到 工作檔/build/，同一個資料夾重做一次（只自動重做一次）。
+        連兩次都被聽成別的字就停，等人換字（例 push→press）。回傳有沒有排重做。"""
+        import json as _json
+        import re as _re
+        a = job.get("args") or {}
+        r = job.get("result") or {}
+        if not a.get("scene") or a.get("revoiced") or not r.get("path") or r["ok"] == r["all"]:
+            return False
+        ep = os.path.dirname(r["path"])
+        try:
+            with open(os.path.join(ep, "工作檔", "qc.json"), encoding="utf-8") as f:
+                bad = [c for c in _json.load(f) if not c["ok"]]
+        except (OSError, ValueError):
+            return False
+        if len(bad) != 1 or not bad[0]["check"].startswith("配音逐段聽寫比對"):
+            return False
+        segs = sorted({int(n) for n in _re.findall(r"第 (\d+) 段", bad[0]["detail"])})
+        vo = [os.path.join(ep, "素材", "voice", "vo", f"b{n - 1:02d}.wav") for n in segs]
+        if not segs or not all(os.path.exists(p) for p in vo):
+            return False
+        os.makedirs(os.path.join(ep, "工作檔", "build"), exist_ok=True)
+        for p in vo:
+            os.replace(p, os.path.join(ep, "工作檔", "build", os.path.basename(p)[:-4] + "_asr.wav"))
+        day = os.path.basename(os.path.dirname(ep))
+        args = dict(a, day=day, revoiced=True, note="自動重配第 " + "、".join(map(str, segs)) + " 句")
+        nj = jobs.add("make", args, source=job.get("source", "cli"), notify=job.get("notify") or [], publish=job.get("publish"))
+        self.log(f"{jobs.label(job)}：配音聽寫沒過，自動重配第 {segs} 句 → {nj['id']}")
+        return True
 
     def publish(self, job):
         """品管全過才上傳（upload 自己也會再檢查一次品管、頻道、配額、有沒有傳過）。"""

@@ -1,4 +1,7 @@
-"""品管：每一項回傳 (名稱, 通過, 說明)。任何一項沒過，這支片就不能進「自動發佈」。"""
+"""品管：每一項回傳 (名稱, 通過, 說明)。任何一項沒過，這支片就不能進「自動發佈」。
+
+加新項目：run() 加一行、FIX 補「怎麼修」、用使用者認可的片校準門檻、tests 補名稱；流程見 docs/整體流程與邏輯.md §3。
+"""
 import json
 import os
 import re
@@ -35,6 +38,41 @@ def _loudness(path):
                         "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True)
     i = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
     return float(i[-1]) if i else None
+
+
+def _motion_issues(path):
+    """畫面細節：凍結（畫面停住不動）與黑畫面的段落。回傳 ([(開始, 秒數)…凍結], [(開始, 秒數)…黑])。"""
+    r = subprocess.run([os.path.join(FFMPEG_FULL, "ffmpeg"), "-hide_banner", "-nostats", "-i", path, "-an",
+                        "-vf", "freezedetect=n=0.002:d=0.5,blackdetect=d=0.2:pix_th=0.08", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    fs = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", r.stderr)]
+    fd = [float(x) for x in re.findall(r"freeze_duration: ([\d.]+)", r.stderr)]
+    blk = [(float(a), float(b)) for a, b in re.findall(r"black_start:([\d.]+) black_end:[\d.]+ black_duration:([\d.]+)", r.stderr)]
+    return list(zip(fs, fd)), blk
+
+
+# 每一項品管沒過時「為什麼、怎麼修」（Telegram 和控制台會附在沒過的項目後面）。新增品管項目時一起補。
+FIX = {
+    "解析度": "合成設定錯了：看 工作檔/run.log 的 ffmpeg 指令，重做這支。",
+    "H.264": "畫面格式錯（常見是遊戲錄影的 full range）：scene.py 的 scale 要有 out_range=tv、format=yuv420p。",
+    "長度": "旁白或場景時間軸太長／太短：改 scenes.yaml 的 narration 或場景秒數。",
+    "有聲音": "配音或配樂沒生出來：看 工作檔/_配音.log、_配樂.log，重做。",
+    "檔案": "碼率太高：降低 crf 或縮短片長。",
+    "響度": "混音音量不對：重做一次（配樂重生後常會恢復）；還是不過就調 scenes.yaml 的 music.volume。",
+    "結尾沒被切掉": "最後一句旁白超出影片：縮短最後一句或把它的 at 提前。",
+    "字幕每句": "字幕太長：把那句旁白拆短。",
+    "所有素材授權": "素材不在 resources/registry.yaml 白名單或缺署名：換素材或把署名寫進說明。",
+    "沒有誇大": "標題／說明有禁用詞：改 scenes.yaml 的 youtube 文案。",
+    "跟最近作品不雷同": "和最近的片太像：換變因、換開頭或換標題角度再做（政策：大量重複的內容不能營利）。",
+    "配音逐段聽寫比對": "配音可能唸錯：先自動重配那句；連兩次都被聽成別的字，就換一個意思相同、不易聽錯的字（例：push→press）。",
+    "畫面不卡": "畫面有停住的段落（觀眾會覺得頓）：檢查場景腳本那段時間軸是否沒有動畫，或渲染缺格；用 60 格原生輸出，不要 ffmpeg 加速。",
+    "沒有黑畫面": "有黑掉的畫面：渲染缺格或剪接接錯，看那個秒數的 render.mp4。",
+    "場景片 60 格": "場景片要原生 60 格（使用者 2026-12-20：要流暢，不是加快播放）：scenes.json 的 params 加 out_fps: 60。",
+}
+
+
+def fix_hint(check):
+    return next((v for k, v in FIX.items() if check.startswith(k)), "")
 
 
 def _allowlist():
@@ -159,6 +197,19 @@ def run(ep, work, script, provenance, lang="zh", pub=None):
     res.append(("跟最近作品不雷同（頻道整體處罰風險）", ok, msg))
     warn = variety.lint(script)
     res.append(("開頭與標題檢查（只提醒、不擋）", True, "；".join(warn) or "沒有問題"))
+    # 畫面細節（2026-12-20 起）：卡頓、黑畫面、場景片的格率。門檻用使用者認可的 v2 樣片校過（都是 0 段）
+    freezes, blacks = _motion_issues(final)
+    worst = max((d for _, d in freezes), default=0)
+    tot = sum(d for _, d in freezes)
+    res.append(("畫面不卡（沒有停住 ≥1.2 秒、停住總長 ≤10%）", worst < 1.2 and tot <= dur * 0.10,
+                "沒有停住的段落" if not freezes else
+                "、".join(f"{a:.1f}s 停 {d:.1f}s" for a, d in freezes[:4]) + f"（共 {tot:.1f} 秒）"))
+    res.append(("沒有黑畫面（≥0.2 秒）", not blacks,
+                "無" if not blacks else "、".join(f"{a:.1f}s 黑 {d:.1f}s" for a, d in blacks[:4])))
+    if script.get("scene"):
+        num, den = (int(x) for x in v.get("avg_frame_rate", "0/1").split("/"))
+        fps = num / den if den else 0
+        res.append(("場景片 60 格原生輸出", fps >= 59, f"{fps:.2f} fps"))
     ok, msg = asr_check(ep, work, script, lang)
     res.append(("配音逐段聽寫比對（抓唸錯字）", ok is not False, msg))
     return res
