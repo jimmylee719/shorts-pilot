@@ -193,8 +193,30 @@ class Engine:
                         jobs.add("notice", source="retry", notify=["telegram"],
                                  text=(f"📤 補傳成功：{jobs.label(j)} → {pb.get('channel')}，{pb.get('url')}" if pb.get("ok")
                                        else f"⚠️ 補傳失敗：{jobs.label(j)}：{pb.get('error')}"))
+            self.check_trends(now_)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
+
+    def check_trends(self, now=None):
+        """每週一次（channels.yaml 的 trends_weekday／trends_at）各頻道掃爆款趨勢，背景跑，結果發 Telegram。"""
+        from . import channels
+        from ..research import trends
+        due = [c for c in channels.active() if trends.queries(c) and trends.due(c, now)]
+        if not due or getattr(self, "_trends_running", False):
+            return
+        self._trends_running = True
+
+        def go():
+            try:
+                for code in due:
+                    try:
+                        r = trends.scan(code, log=lambda m: self.log("趨勢：" + m))
+                        jobs.add("notice", source="trends", notify=["telegram"], text=trends.telegram_text(r))
+                    except Exception as e:
+                        self.log(f"趨勢 {code} 沒掃成：{type(e).__name__}: {e}")
+            finally:
+                self._trends_running = False
+        threading.Thread(target=go, daemon=True).start()
 
     def check_argus(self):
         """保險：做片暫停了 Argus 卻沒開回來（做片的程式當掉、被取消），每分鐘檢查一次幫它開回來。"""

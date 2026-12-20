@@ -469,6 +469,7 @@ body.helpon #helpbar{display:block}
     <div class="card"><h2>三頻道經營<i class="tip" tabindex="0" data-tip="每個頻道的訂閱、90 天 Shorts 觀看、營利門檻進度、片庫、接下來的公開時段、最近上架的片。每晚 00:00 自動排片，做完挑下一個空的公開時段（美東時間）。設定在 resources/channels.yaml。"></i><small id="ch-when"></small></h2>
       <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
         <button class="btn sm" id="ch-refresh" style="flex:0 0 auto">更新頻道數據</button>
+        <button class="btn sm" id="ch-trends" style="flex:0 0 auto">掃爆款趨勢</button>
         <span class="hint" style="margin:0">每 6 小時自動更新；每天早上 9 點 Telegram 會收到日報。</span>
       </div>
       <div class="msg" id="ch-out"></div>
@@ -659,7 +660,16 @@ async function loadChan() {
   $("#ch-when").textContent = d.updated ? `更新於 ${ago(d.updated)}` : "還沒抓過頻道數據";
   $("#ch-list").innerHTML = d.channels.map(c => {
     const s = c.stats || {}, f = c.ypp.full, e = c.ypp.entry;
-    const rec = (s.recent || []).slice(0, 6).map(r => `<tr><td><a href="https://youtube.com/shorts/${esc(r.id)}" target="_blank">${esc(r.title)}</a></td><td>${r.privacy === "public" ? "公開" : (r.publish_at ? "排程 " + etLocal(r.publish_at) : "私人")}</td><td>${num(r.views)}</td><td>${num(r.likes)}</td><td>${num(r.comments)}</td></tr>`).join("");
+    const rec = (s.recent || []).slice(0, 6).map(r => `<tr><td><a href="https://youtube.com/shorts/${esc(r.id)}" target="_blank">${esc(r.title)}</a></td><td>${r.privacy === "public" ? "公開" : (r.publish_at ? "排程 " + etLocal(r.publish_at) : "私人")}</td><td>${num(r.views)}</td><td>${num(r.likes)}</td><td>${num(r.comments)}</td><td>${r.is_short === true ? "✓" : r.is_short === false ? "⚠️ 不是" : "—"}</td></tr>`).join("");
+    const tr = c.trends, best = (c.best || []).slice(0, 5);
+    const trHtml = tr ? `<details style="margin-top:8px"><summary><b>爆款趨勢 ${esc(tr.date)}</b>（${tr.n} 支美國同類 Shorts；前 1/4 標題 ${tr.len_top.p25}–${tr.len_top.p75} 字、片長中位數 ${tr.seconds_top_median} 秒）</summary>
+      ${tr.advice ? `<p>${esc(tr.advice.summary)}</p><ul>${tr.advice.title_tips.concat(tr.advice.visual_tips).map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="hint">新題目：${tr.advice.ideas.map(i => esc(i.title) + "（" + esc(i.angle) + "）").join("；")}</div>` : ""}
+      <div class="hint">標題特徵（前 1/4 vs 全部）：${Object.entries(tr.features).map(([k, f]) => esc(k) + " " + pct(f.top) + "/" + pct(f.all)).join("、")}</div>
+      <table class="st"><tr><th>我們的標題</th><th>熱門度</th><th>原因</th></tr>${tr.ours.map(o => `<tr><td>${esc(o.title)}<br><small>${esc(o.state)}・${esc(o.scene)}</small></td><td>${o.score ?? "—"}</td><td><small>${(o.why || []).map(esc).join("<br>")}</small></td></tr>`).join("")}</table>
+      <div class="hint">現在最紅：${tr.top.map(v => `<a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a>（${v.multiple ?? "?"}x）`).join("、")}</div>
+      <div class="hint">正在起來：${tr.rising.map(v => `<a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a>（${num(v.per_day)}/天）`).join("、") || "沒有"}</div>
+    </details>` : `<div class="hint">還沒掃過爆款趨勢（每週一台灣 16:30 自動掃，或按上面「掃爆款趨勢」）。</div>`;
+    const bestHtml = best.length ? `<div class="hint">最佳紀錄：${best.map(b => esc(b.title) + "（" + num(b.views) + " 觀看）").join("、")}</div>` : "";
     return `<div class="card" style="margin:10px 0"><h2>${esc(c.name)}<small>每天 ${c.per_day} 支，美東 ${esc((c.slots_et || []).join("、"))} 公開</small></h2>
       ${s.error ? `<div class="msg bad">${esc(s.error)}</div>` : ""}
       <div class="kpis">
@@ -669,11 +679,13 @@ async function loadChan() {
         <div class="kpi"><small>片庫</small><b>${c.bank.length}</b><span title="${esc(c.bank.join(", "))}">${c.bank.length < c.per_day ? "不夠今晚用，要新片型" : "還沒上傳的片型"}</span></div>
       </div>
       <div class="hint">排隊中：${c.queued.length ? c.queued.map(q => esc(q.scene) + "（" + (q.state === "running" ? "做片中" : "等待") + "）").join("、") : "沒有"}；接下來的時段：${c.next_slots.map(etLocal).join("、")}（你的電腦時間）</div>
-      ${rec ? `<div style="overflow:auto"><table class="st"><tr><th>影片</th><th>狀態</th><th>觀看</th><th>讚</th><th>留言</th></tr>${rec}</table></div>` : `<div class="hint">還沒有上架的片。</div>`}
+      ${rec ? `<div style="overflow:auto"><table class="st"><tr><th>影片</th><th>狀態</th><th>觀看</th><th>讚</th><th>留言</th><th>Shorts</th></tr>${rec}</table></div>` : `<div class="hint">還沒有上架的片。</div>`}
+      ${bestHtml}${trHtml}
     </div>`;
   }).join("") || `<div class="hint">還沒有要自動經營的頻道（resources/channels.yaml 的 per_day 設 1 以上，而且頻道要綁定）。</div>`;
   $("#ch-ypp").textContent = `營利門檻：完整版 ${num(d.ypp.full.subs)} 訂閱＋90 天 ${num(d.ypp.full.shorts_views_90d)} Shorts 觀看；入門版 ${num(d.ypp.entry.subs)} 訂閱＋${num(d.ypp.entry.shorts_views_90d)}（部分地區）。${d.new_rules_from} 起新申請門檻加倍。流程見 docs/三頻道經營手冊.md。`;
 }
+$("#ch-trends").onclick = async () => { const r = await post("/api/trends", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); };
 $("#ch-refresh").onclick = async () => { const r = await post("/api/channels", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); setTimeout(loadChan, 12000); };
 
 // ---------- 分頁 ----------
@@ -1531,6 +1543,7 @@ const HELP = {
   '#sys-refresh': "重新讀一次系統紀錄的最後 200 行。",
   '#sys-clear': "刪掉系統紀錄檔，之後的新訊息照常記。不會影響任何功能。",
   '#st-refresh': "向 YouTube 重抓每支片的觀看、讚、留言（約 1–3 單位配額）。只讀，不會改影片。平常每 6 小時自動更新。",
+  '#ch-trends': '掃各頻道同類型的美國 Shorts（近 30 天）：現在什麼紅、什麼正在起來，並幫我們的標題打熱門度分數、請 Claude 給建議。每個頻道約 600 單位配額，用該頻道自己的專案；配額不夠留給上傳就不掃。每週一 16:30 也會自動掃。',
   '#ch-refresh': '馬上去 YouTube 抓三個頻道的訂閱、90 天 Shorts 觀看和最近上架的片。只讀，每個頻道約 2 單位配額。',
   '#cm-refresh': "抓上傳過的片的熱門留言，請 Claude 分類。只讀，不會回覆或刪留言。",
   '#rv-run': "請 Claude 看這週數據寫一份週檢討（約 1–2 分鐘），存成檔案，下週選題會參考。",

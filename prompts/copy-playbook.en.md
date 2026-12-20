@@ -3,7 +3,7 @@
 The brain must follow this when writing titles, descriptions and tags for the English channel.
 (Chinese notes for the owner are in parentheses. 中文頻道用 `copy-playbook.md`。)
 
-- **Updating:** after a `shorts-pilot research` run or a weekly review, Claude rewrites this file from the new data (this is not automatic yet; ask Claude to do it). Each rule carries its evidence and date. When new data overturns a rule, change it and add a line to the changelog.
+- **Updating:** after the weekly trend scan (`shorts-pilot trends`, every Monday) Claude follows `.claude/skills/trend-review` to update this file; after a `shorts-pilot research` run or a weekly review, Claude rewrites this file from the new data (this is not automatic yet; ask Claude to do it). Each rule carries its evidence and date. When new data overturns a rule, change it and add a line to the changelog.
 - **Every rule is tagged:**
   - **[data]** backed by research or our own analytics, with evidence and date.
   - **[unverified]** a common practice, a skill's advice or a single observation. Follow it, but it is not settled; keep or drop it once our own channel has data.
@@ -24,6 +24,18 @@ The brain must follow this when writing titles, descriptions and tags for the En
 4. **Length: 35–50 characters of title text [data]**; optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
    - Evidence: median title text 36 characters (2026-12-15) and 39 (2026-12-17); top quartile 37–38. Longer gets cut off on phones; the QC lint warns above 50.
 5. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe". **[policy]**
+
+## Shorts format [policy]
+
+- YouTube makes a video a Short by format, not by hashtag: uploaded after 2024-10-15, vertical or square, up to 3 minutes (YouTube Help answer/15424877, checked 2026-12-20). Our videos are 1080×1920 and 15–60 s; QC blocks anything else. After a video goes public, `chanstats` checks that `/shorts/<id>` is not redirected to `/watch`, and the daily report warns if it is.
+- `#shorts` is optional. **[data]** 2026-12-20 trend scan: top-quartile use was 73% vs 54% overall for 3D how-it-works, but 19% vs 38% for game devlogs. No consistent effect. It may go in the description hashtags; never sell it as a growth trick.
+
+## Three-channel notes (Impact Lab / How It Works 3D / AI Builds a Game)
+
+Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-channel rules above were researched on cat Shorts; for these channels they are only a starting point.
+- **How It Works 3D [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% questions vs 37% overall), 38–63 characters. Trying: our next template title ends with "?".
+- **AI Builds a Game [unverified]:** top-quartile titles carry a concrete number (52% vs 46%), 36–56 characters. Use the real numbers from the build (sound count, link count, how many broke). Trying: the next devlog title includes one.
+- **All three [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
 
 ## Description
 
@@ -65,6 +77,7 @@ The brain must follow this when writing titles, descriptions and tags for the En
 
 ## Changelog
 
+- 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.
 - 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).
 - 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).
 - 2026-12-15: First version. Research: 3 queries, 73 US Shorts (last 365 days, region US, language en). Non-English titles in the results (Indonesian, Hindi, Uzbek) were ignored for title rules.

@@ -73,6 +73,17 @@ def refresh(log=print):
                                  "privacy": it["status"]["privacyStatus"], "publish_at": it["status"].get("publishAt"),
                                  "views": int(st.get("viewCount", 0)), "likes": int(st.get("likeCount", 0)),
                                  "comments": int(st.get("commentCount", 0))})
+            sc = d.setdefault("is_short", {})  # 公開後確認被當成 Shorts（/shorts/<id> 不會被轉去 /watch）
+            from ..research import trends as _tr
+            for v in vids:
+                if v["privacy"] == "public" and sc.get(v["id"]) is None:
+                    sc[v["id"]] = _tr.is_short(v["id"])
+                v["is_short"] = sc.get(v["id"])
+            best = {b["id"]: b for b in d.setdefault("best", {}).get(code, [])}  # 最佳紀錄：歷來觀看最高的 10 支
+            for v in vids:
+                if v["privacy"] == "public":
+                    best[v["id"]] = {k: v[k] for k in ("id", "title", "views", "likes", "comments", "published_at")}
+            d["best"][code] = sorted(best.values(), key=lambda b: -b["views"])[:10]
             info["recent"] = sorted(vids, key=lambda v: v.get("publish_at") or v.get("published_at") or "", reverse=True)
             info["updated"] = dt.datetime.now().isoformat(timespec="seconds")
             d["channels"][code] = info
@@ -109,8 +120,24 @@ def view():
         out.append({"code": code, "name": cfg[code].get("name", code), "per_day": cfg[code].get("per_day"),
                     "slots_et": cfg[code].get("slots"), "next_slots": nxt, "stats": info,
                     "ypp": ypp_progress(info), "bank": channels.bank(code, busy=busy), "queued": queued,
-                    "published": [p for p in channels.published() if p["channel"] == code][-10:]})
+                    "published": [p for p in channels.published() if p["channel"] == code][-10:],
+                    "best": (d.get("best") or {}).get(code, []), "trends": _trend_view(code)})
     return {"updated": d.get("updated"), "channels": out, "ypp": YPP, "new_rules_from": NEW_RULES_FROM}
+
+
+def _trend_view(code):
+    """最新一次爆款趨勢的摘要（控制台用）。"""
+    from ..research import trends
+    r = trends.latest(code)
+    if not r:
+        return None
+    an = r["analysis"]
+    return {"date": r["date"], "n": an["n"], "len_top": an["len_top"], "seconds_top_median": an["seconds_top_median"],
+            "features": an["features"], "top": [{k: v.get(k) for k in ("title", "url", "views", "multiple", "seconds")}
+                                                for v in an["top"][:5]],
+            "rising": [{k: v.get(k) for k in ("title", "url", "per_day", "seconds")} for v in an["rising"][:5]],
+            "ours": sorted(({"scene": k, **o} for k, o in r["ours"].items()), key=lambda o: o.get("score") or 0),
+            "advice": r.get("advice")}
 
 
 def daily_report():
@@ -123,6 +150,9 @@ def daily_report():
                      f"90 天 Shorts 觀看 {s.get('shorts_views_90d', '?')}")
         for r in (s.get("recent") or [])[:3]:
             lines.append(f"• {r['title'][:40]}：{r['views']} 觀看／{r['likes']} 讚／{r['comments']} 留言")
+        for r in s.get("recent") or []:
+            if r.get("is_short") is False:
+                lines.append(f"⚠️ 「{r['title'][:40]}」沒有被當成 Shorts（檢查是不是直式、3 分鐘內）")
         lines.append(f"片庫剩 {len(c['bank'])} 支（每天要 {c['per_day']} 支）")
         from . import slots
         tip = slots.suggest(c["code"])

@@ -1,0 +1,44 @@
+---
+name: trend-review
+description: >-
+  shorts-pilot 三頻道的每週爆款趨勢檢討：讀引擎掃好的趨勢報告和自己頻道的數據，
+  更新文案守則、趨勢與最佳紀錄，跑隱私檢查後 commit+push。使用者說「趨勢檢討」「爆款分析」
+  「更新文案守則」「這週什麼在紅」，或每週排程觸發時使用。
+---
+
+# 每週爆款趨勢檢討（shorts-pilot）
+
+引擎每週一台灣 16:30 自動掃（`research/trends.py`），這個技能負責「判斷」那一段：
+看數據、決定哪些變成守則、寫紀錄、commit+push。不重寫掃描程式，不手動上傳或改影片。
+
+## 步驟
+
+1. **讀資料**（只讀）：
+   - 趨勢報告：`~/Desktop/社群經營/趨勢/<日期>-<頻道>.md`（這週的）與 `DATA/trends/history.json`（歷次摘要）。
+     DATA 路徑用 `.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"` 查。
+   - 自己的成績：`DATA/channel-stats.json`（`best` 是各頻道歷來觀看最高的片、`recent` 的 `is_short`）。
+   - 這週掃描沒成功（配額不夠）的頻道：手動跑 `.venv/bin/shorts-pilot trends --only <代號>`，
+     先確認 `quota.remaining(代號)` 夠留 2 次上傳（掃描會自己檢查）。
+2. **判斷**（照 `prompts/copy-playbook.en.md` 的證據分級）：
+   - 別人的爆款只能標【unverified】；連續 3 週同方向、而且兩個以上頻道都一樣，才可以寫成
+     「趨勢觀察（多週一致）」，仍然是 unverified。
+   - 自己頻道的數據（公開滿 48 小時、每組至少 6 支）才能升級成 [data]。
+   - Claude 建議和守則衝突（全大寫、編數字、誇大）時，守則贏。
+3. **寫回唯一正確的地方**：
+   - 標題、說明、hashtag、長度的規則 → `prompts/copy-playbook.en.md`（各頻道一節）＋最下面變更紀錄。
+   - 每週摘要、最佳紀錄（名人堂）、試過有效／沒效的改法 → `docs/爆款趨勢與最佳紀錄.md`（新的寫最上面）。
+   - 畫面、節奏、題目方向的建議 → 同一份紀錄的「給 AI 工作室」段；被使用者認可後才寫進 AI 工作室配方。
+   - 片庫要改標題：只改還沒上傳的片型（`resources/scenes.yaml`），已上架的不動。
+4. **不寫進 repo**：頻道 ID、影片 ID、別人的頻道名稱、信箱、Cloud 專案 ID。別人的標題最多引用 3 個、
+   每個都要是說明規律必要的例子。
+5. **收尾**：`.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`，
+   commit 訊息寫「每週趨勢檢討 <日期>：…」，結尾加 Co-Authored-By，push。
+   最後用 3–5 行繁體中文告訴使用者：這週什麼在紅、改了哪條守則、下週要試什麼。
+
+## 已知事實（2026-12-20 查證）
+
+- **Shorts 怎麼判定：** 2024-10-15 以後上傳、直式或正方形、3 分鐘以內就自動是 Shorts，
+  不靠 #shorts（YouTube 說明 answer/15424877）。我們的片 1080×1920、15–60 秒，品管會擋。
+  公開後 `chanstats` 會用 `/shorts/<id>` 有沒有被轉去 `/watch` 再確認一次，日報會警告。
+- **#shorts 標籤：** 2026-12-20 兩個頻道的前 1/4 方向相反（How It Works 73% vs 全部 54%；
+  AI Builds a Game 19% vs 38%），沒有一致關係。可以放在說明欄的 hashtag 裡，不當成爆紅手段。

@@ -149,6 +149,10 @@ def run():
         if act:
             parts = [f"{chs.channel(c).get('name', c)} 片庫 {len(chs.bank(c))}／每天 {chs.channel(c).get('per_day')}" for c in act]
             _check("三頻道每晚排片：" + "、".join(parts) + "（片庫不夠的頻道當晚只做有的）", True)
+            from .research import trends as _tr
+            last = {c: (_tr.latest(c) or {}).get("date") for c in act}
+            _check("每週爆款趨勢最後一次：" + "、".join(f"{chs.channel(c).get('name', c)} {d or '還沒掃'}" for c, d in last.items())
+                   + "（每週一 16:30 自動掃，或 `shorts-pilot trends`）", True)
         else:
             _check("三頻道每晚排片沒有啟用（選用）→ resources/channels.yaml 的 per_day 設 1 以上、頻道要綁定", True)
     except Exception as e:  # 選用項目出錯不影響其他檢查

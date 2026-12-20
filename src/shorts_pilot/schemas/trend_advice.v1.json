@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "爆款趨勢：Claude 看完每週數據給的建議",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "title_tips", "visual_tips", "ideas"],
+  "properties": {
+    "summary": {"type": "string", "minLength": 10, "maxLength": 400},
+    "title_tips": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 6, "maxLength": 300}},
+    "visual_tips": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "minLength": 6, "maxLength": 300}},
+    "ideas": {
+      "type": "array", "minItems": 1, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["title", "angle"],
+        "properties": {"title": {"type": "string", "minLength": 6, "maxLength": 100},
+                       "angle": {"type": "string", "minLength": 4, "maxLength": 240}}
+      }
+    }
+  }
+}

@@ -709,6 +709,19 @@ class Handler(BaseHTTPRequestHandler):
                 from ..analytics import chanstats
                 threading.Thread(target=chanstats.refresh, kwargs={"log": log}, daemon=True).start()
                 r = {"ok": True, "msg": "更新中，約 10 秒後重新整理"}
+            elif u.path == "/api/trends":
+                from ..engine import channels as _chs
+                from ..research import trends as _tr
+
+                def _scan_all():
+                    for code in _chs.active():
+                        try:
+                            res = _tr.scan(code, log=log)
+                            jobs.add("notice", source="trends", notify=["telegram"], text=_tr.telegram_text(res))
+                        except Exception as e:
+                            log(f"趨勢 {code} 沒掃成：{type(e).__name__}: {e}")
+                threading.Thread(target=_scan_all, daemon=True).start()
+                r = {"ok": True, "msg": "掃描中，每個頻道約 1–3 分鐘，好了會發 Telegram"}
             elif u.path == "/api/insights":
                 r = insights_action(body)
             elif u.path == "/api/jobs":
@@ -743,7 +756,7 @@ class Handler(BaseHTTPRequestHandler):
 # ---------- 紀錄分頁：工作紀錄、操作紀錄、系統紀錄 ----------
 PATH_ZH = {"/api/make": "做片", "/api/cancel": "停止／取消工作", "/api/confirm": "確認打字交辦",
            "/api/schedule": "排程", "/api/inspire": "靈感", "/api/check": "影片檢查", "/api/settings": "系統設定",
-           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據", "/api/channels": "頻道數據"}
+           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據", "/api/channels": "頻道數據", "/api/trends": "爆款趨勢"}
 ACT_ZH = {"feedback": "評分", "redo": "重做一段", "still": "改成推鏡", "unstill": "改回動態", "set": "改規則",
           "on": "啟用", "off": "暫停", "topic_add": "加主題", "topic_rm": "刪主題", "plan": "請 Claude 想主題",
           "planner": "改每週選題", "refresh": "重新抓", "add_topic": "加進主題清單", "topic": "加進主題清單",

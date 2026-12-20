@@ -20,6 +20,10 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(stats, "DATA", str(d))
     monkeypatch.setattr(quota, "PATH", str(d / "quota.json"))
     monkeypatch.setattr(quota, "DATA", str(d))
+    from shorts_pilot.research import trends
+    monkeypatch.setattr(trends, "DIR", str(d / "trends"))
+    monkeypatch.setattr(trends, "HISTORY", str(d / "trends" / "history.json"))
+    monkeypatch.setattr(trends, "REPORTS", str(d / "trend-reports"))
     from shorts_pilot.pipeline import argus
     monkeypatch.setattr(argus, "FLAG", str(d / "openclaw_paused"))
     from shorts_pilot.panel import activity

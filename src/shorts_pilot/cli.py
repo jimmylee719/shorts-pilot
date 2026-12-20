@@ -40,6 +40,8 @@ def main(argv=None):
     pv.add_argument("video_id", nargs="+")
     d = ysub.add_parser("delete", help="永久刪除一支影片（會顯示標題，要輸入影片 ID 確認）")
     d.add_argument("video_id")
+    tr = sub.add_parser("trends", help="爆款趨勢：各頻道同類 Shorts 現在什麼紅、什麼在起來，幫我們的標題打熱門度分數")
+    tr.add_argument("--only", action="append", help="只掃這個頻道代號（可重複）；不寫就掃全部在經營的頻道")
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
     r.add_argument("query", nargs="+", help="關鍵字，可以給多個")
     r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
@@ -164,6 +166,17 @@ def main(argv=None):
             print("❌", e)
             return 1
         return 0
+    if args.cmd == "trends":
+        from .engine import channels as _chs
+        from .research import trends
+        ok = True
+        for code in args.only or _chs.active():
+            try:
+                print(trends.telegram_text(trends.scan(code)))
+            except Exception as e:
+                ok = False
+                print(f"❌ {code}：{type(e).__name__}: {e}")
+        return 0 if ok else 1
     if args.cmd == "research":
         from .publish.youtube import YouTubeError
         from .research.viral import search

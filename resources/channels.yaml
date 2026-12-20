@@ -14,8 +14,15 @@
 
 nightly_at: "00:00"        # 台灣時間每天這時開始排進當晚所有頻道的片
 
+# 爆款趨勢掃描（research/trends.py）：每週一台灣時間 trends_at 之後（太平洋午夜配額剛重置）各頻道各掃一次，
+# 用各頻道自己的 Cloud 專案配額（每個關鍵字約 150 單位）；配額不夠留 2 次上傳就延後。
+# trends.queries：每頻道最多 4 個英文關鍵字，找美國近 30 天同類 Shorts；改關鍵字就改這裡。
+trends_weekday: 0          # 0＝週一
+trends_at: "16:30"
+
 channels:
   impact:
+    trends: [satisfying destruction simulation, wrecking ball physics, hydraulic press vs, physics simulation]
     name: Impact Lab
     category: "28"
     per_day: 2
@@ -27,6 +34,7 @@ channels:
         It's 100% code: Blender's physics engine plus a Python script, no keyframes and no AI video.
         The full build recipe is in the description. Comment what we should test next!
   howitworks:
+    trends: [how it works 3d animation, how a lock works, inside engine animation, how does it work]
     name: How It Works 3D
     category: "28"
     per_day: 2
@@ -38,6 +46,7 @@ channels:
         Every part is modeled in code in Blender (Python), then animated from the real mechanism.
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
+    trends: [indie game devlog, godot devlog, made a game with ai, physics destruction game]
     name: AI Builds a Game
     category: "20"
     per_day: 2
