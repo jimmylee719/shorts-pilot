@@ -3036,7 +3036,7 @@ how_pin_lock_v2:
     text: Why won't the wrong key turn?
     zh: 為什麼錯的鑰匙轉不動？
   - at: 2.46
-    text: Springs push five stacks of pins down.
+    text: Springs press five stacks of pins down.   # 2026-12-20：push 連兩次被聽寫成 pushed，改 press
     zh: 彈簧把五組彈子往下壓。
   - at: 5.29
     text: Its cuts leave pins across the shear line, so the plug jams.
