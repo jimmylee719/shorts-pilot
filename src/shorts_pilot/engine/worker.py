@@ -182,6 +182,13 @@ class Engine:
                     self.log(f"日報失敗：{type(e).__name__}: {e}")
         if self.auto_stats and time.time() >= getattr(self, "_next_engage", 0):
             self._next_engage = time.time() + 1800
+            for j in jobs.work():  # 因為配額不夠沒傳成的：配額每天（太平洋時間午夜）重置後自動補傳
+                pb = j.get("published") or {}
+                if j["state"] == "done" and j.get("publish") and pb.get("ok") is False and "配額" in (pb.get("error") or ""):
+                    from ..analytics import quota
+                    if quota.remaining(j["publish"].get("channel")) >= quota.upload_cost():
+                        self.log(f"{jobs.label(j)}：配額恢復了，補傳")
+                        self.publish(j)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
 
