@@ -1,5 +1,6 @@
 """shorts-pilot 命令列入口。"""
 import argparse
+import json
 import sys
 
 from . import __version__
@@ -88,6 +89,10 @@ def main(argv=None):
     tr = tpsub.add_parser("rm", help="刪掉第幾個")
     tr.add_argument("index", type=int)
     sub.add_parser("scenes", help="列出 Blender 程式場景片型（做片 --motion scene --scene 代號）")
+    vp = sub.add_parser("variants", help="場景片變化版：列出每支能不能用（模擬結果和文案一致才進片庫）")
+    vp.add_argument("--simulate", metavar="片型:變化版", help="只跑這個變化版的物理模擬（不渲染，約 3 分鐘），量完再列一次")
+    vp.add_argument("--refill", metavar="頻道", help="現在就請 Claude 為這個頻道提新的變化版（會跑模擬，每支約 3 分鐘）")
+    vp.add_argument("--count", type=int, default=1, help="--refill 要補幾支")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
@@ -97,7 +102,7 @@ def main(argv=None):
                    help="畫面動態：i2v＝AI 圖生影片（預設，慢）；kenburns＝圖片推鏡平移（快）；"
                         "blender＝用 AI 工作室的 Blender 把核准的 3D 模型做成動畫（resources/blender_models.yaml）；"
                         "scene＝Blender 程式場景片型（--scene，見 shorts-pilot scenes）")
-    p.add_argument("--scene", help="--motion scene 用哪個場景（resources/scenes.yaml 的代號）")
+    p.add_argument("--scene", help="--motion scene 用哪個場景（resources/scenes.yaml 的代號；變化版寫「片型:變化版」，見 shorts-pilot variants）")
     p.add_argument("--lines-json", help="--motion scene 的旁白（JSON 字串陣列，句數要和範本一樣；不給＝範本預設）")
     p.add_argument("--day", help="接著做某一天的同主題作品（YYYY-MM-DD），例如刪掉配音後重做；已存在的檔案會沿用")
     args = ap.parse_args(argv)
@@ -263,6 +268,23 @@ def main(argv=None):
         from .pipeline import scene
         for k, t in scene.templates().items():
             print(f"{k}\t{t['menu']}\t{t['seconds']:.0f} 秒\t旁白 {len(t['narration'])} 句\t渲染約 {t.get('est_min')} 分鐘")
+        return 0
+    if args.cmd == "variants":
+        from .pipeline import scene, variants
+        if args.simulate:
+            t = scene.templates().get(args.simulate)
+            if not t or not t.get("variant"):
+                print(f"沒有這個變化版：{args.simulate}（shorts-pilot variants 看有哪些）")
+                return 1
+            scene.simulate(t["base"], t["params"])
+        if args.refill:
+            print("新增：", variants.refill(args.refill, args.count) or "沒有")
+        bad = []
+        for k, t in scene.templates(with_bad=bad).items():
+            if t.get("variant"):
+                print(f"{'✅' if t['ready'] else '⏳'} {k}\t{t['channel']}\t{json.dumps(t['params'])}\t{t['check']}")
+        for k, why in bad:
+            print(f"❌ {k}\t" + "；".join(why))
         return 0
     if args.cmd == "make":
         from .pipeline.run import make

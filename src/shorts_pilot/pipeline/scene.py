@@ -25,10 +25,17 @@ MAX_TEMPO = 1.15      # 旁白太長時最多加快到 1.15 倍（聽不太出�
 WPS = 3.3             # 英文旁白約每秒幾個字（2026-12-18 黑膠那支實測：最快一句 29 字放進 8.1 秒）；只當提示，真正看配音秒數
 
 
-def templates():
-    """scenes.yaml（文案、後製）＋ AI 工作室 scenes.json（渲染資訊），兩邊都有的才算能用的片型。"""
+def load_yaml():
     with open(os.path.join(ROOT, "resources", "scenes.yaml"), encoding="utf-8") as f:
-        mine = yaml.safe_load(f) or {}
+        return yaml.safe_load(f) or {}
+
+
+def templates(with_bad=None):
+    """scenes.yaml（文案、後製）＋ AI 工作室 scenes.json（渲染資訊），兩邊都有的才算能用的片型。
+    有 variants 的片型另外展開成「片型:變化版」（見 variants.py）；參數不合規定的變化版不列（with_bad 是 list 就把原因放進去），
+    物理片的變化版要模擬結果和文案一致才 ready（每晚排片只挑 ready 的）。"""
+    from . import variants as V
+    mine = load_yaml()
     try:
         with open(os.path.join(os.path.dirname(TOOL), "scenes.json"), encoding="utf-8") as f:
             theirs = {k: v for k, v in json.load(f).items() if not k.startswith("_")}
@@ -44,8 +51,22 @@ def templates():
             r = theirs[k]
             secs = r["frames"] / r["fps"] + float((v.get("hook") or {}).get("seconds") or 0) \
                 + float((v.get("outro") or {}).get("seconds") or 0)
-            out[k] = dict(v, id=k, title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
-                                 est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
+            info = dict(title=r["title"], summary=r.get("summary", ""), kind=r["kind"],
+                        est_min=r.get("est_min"), render_seconds=round(r["frames"] / r["fps"], 2), seconds=round(secs, 2))
+            out[k] = dict({x: y for x, y in v.items() if x not in V.BASE_ONLY},
+                          id=k, base=k, ready=True, **info)
+            vs = V.all_for(k, v)
+            for var in vs:
+                bad = V.problems(v, var, vs)
+                key = f"{k}{V.SEP}{var.get('id')}"
+                if bad:
+                    if with_bad is not None:
+                        with_bad.append((key, bad))
+                    continue
+                t = dict(V.merge(v, var), id=key, base=k, **info)
+                m = V.measured(t, TOOL)
+                t["ready"], t["check"] = V.verify(t, m)
+                out[key] = V.apply_measure(t, m)
     return out
 
 
@@ -124,20 +145,23 @@ def _render(sid, log, t=None):
             raise RuntimeError(f"找不到遊戲錄影：{t['footage']['path']}（先在遊戲專案錄好 Shorts 版）")
         log(f"畫面：用遊戲實機錄影 {info['path']}（{info['frames'] / 60:.1f} 秒）")
         return info["path"], info
-    info = json.loads(subprocess.run([sys.executable, "-I", TOOL, "list"], capture_output=True, text=True, check=True).stdout)[sid]
-    out = os.path.join(OUTPUT, "3d", "scenes", sid, info["fingerprint"])
+    base = (t or {}).get("base") or sid
+    pj = ["--params-json", json.dumps(t["params"])] if t and t.get("params") else []
+    info = json.loads(subprocess.run([sys.executable, "-I", TOOL, "info", base, *pj], capture_output=True, text=True, check=True).stdout)
+    out = os.path.join(OUTPUT, "3d", "scenes", base, info["fingerprint"])
     mp4 = os.path.join(out, "render.mp4")
     if os.path.exists(os.path.join(out, "done.json")) and os.path.exists(mp4):
         log(f"畫面：沿用已渲好的 {sid}（{os.path.relpath(out, OUTPUT)}），不用重渲")
         return mp4, info
-    log(f"畫面：Blender 渲染 {info['title']}（{info['frames']} 格，約 {info.get('est_min', '?')} 分鐘；中途停掉下次會接著渲）")
+    log(f"畫面：Blender 渲染 {info['title']}" + (f"（變化版參數 {pj[1]}）" if pj else "")
+        + f"（{info['frames']} 格，約 {info.get('est_min', '?')} 分鐘；中途停掉下次會接著渲）")
     t = time.time()
     with studio.studio_session(log, need_comfy=False):
         if studio._comfy_up():
             studio._free_comfy(log)  # 16GB：Blender 和 ComfyUI 不同時跑
         # Blender（EEVEE）長時間渲半透明＋動態模糊會偶爾閃退（結束代碼 -11）；渲好的格會留著，重跑就接著渲
         for n in range(1, 7):
-            r = subprocess.run([sys.executable, "-I", TOOL, "render", sid, out], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, "-I", TOOL, "render", base, out, *pj], capture_output=True, text=True)
             if r.returncode == 0 or "結束代碼 -" not in (r.stderr or r.stdout):
                 break
             log(f"畫面：Blender 閃退（第 {n} 次），從已渲好的格接著渲")
@@ -145,6 +169,23 @@ def _render(sid, log, t=None):
         raise RuntimeError(f"Blender 渲染失敗：{(r.stderr or r.stdout).strip()[-400:]}（紀錄在 {out}/blender.log）")
     log(f"畫面：渲染完成，{(time.time() - t) / 60:.0f} 分鐘")
     return mp4, info
+
+
+def simulate(sid, params, log=print):
+    """變化版先只跑模擬（不渲染），stats.json 寫到 AI素材/3d/scenes/<片型>/<指紋>/，給量測和寫文案用。"""
+    from . import variants as V
+    fp, path = V.stats_path(TOOL, sid, params)
+    if path and os.path.exists(path):
+        return path
+    log(f"變化版：模擬 {sid} {json.dumps(params)}（只跑物理、不渲染，約 3–5 分鐘）")
+    with studio.studio_session(log, need_comfy=False):
+        if studio._comfy_up():
+            studio._free_comfy(log)
+        r = subprocess.run([sys.executable, "-I", TOOL, "render", sid, V.out_dir(sid, fp), "--params-json", json.dumps(params),
+                            "--sim-only"], capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(path):
+        raise RuntimeError(f"模擬失敗：{(r.stderr or r.stdout).strip()[-300:]}")
+    return path
 
 
 def _font(size):
@@ -463,7 +504,15 @@ def make(sid, lines=None, day=None, log=print):
         json.dump(script, f, ensure_ascii=False, indent=2)
 
     # 2. 畫面
+    if not t.get("ready", True):
+        raise RuntimeError(f"變化版 {sid} 還不能做：{t.get('check')}")
     render_mp4, info = _render(sid, log, t)
+    if t.get("variant") and t.get("variant_measure"):   # 正式渲染完再比一次：旁白不能講模擬沒發生的事
+        from . import variants as V
+        ok, why = V.verify(t, V.measured(t, TOOL))
+        log(("✅ " if ok else "❌ ") + f"變化版量測：{why}")
+        if not ok:
+            raise RuntimeError(f"變化版 {sid} 渲染後的結果和文案對不上：{why}")
 
     # 3. 配音＋配樂（AI 工作室）
     names = [f"b{i:02d}" for i in range(len(lines))]
@@ -512,9 +561,10 @@ def make(sid, lines=None, day=None, log=print):
         prov = [{"file": render_mp4, "kind": "video-clip", "asset": f"game:{sid}",
                  "model": "Godot 遊戲實機錄影（自己開發的遊戲）", "license": "own-work", "fingerprint": info["fingerprint"]}]
     else:
-        prov = [{"file": os.path.relpath(render_mp4, OUTPUT), "kind": "video-clip", "asset": f"scene:{sid}",
-                 "model": f"Blender（AI 工作室 tools/3d/scenes/{sid}，程式建模）", "license": "MIT",
-                 "fingerprint": info["fingerprint"]}]
+        prov = [{"file": os.path.relpath(render_mp4, OUTPUT), "kind": "video-clip", "asset": f"scene:{t['base']}",
+                 "model": f"Blender（AI 工作室 tools/3d/scenes/{t['base']}，程式建模）", "license": "MIT",
+                 "fingerprint": info["fingerprint"], **({"variant": t["variant"], "params": t["params"],
+                                                        "measured": t.get("measured")} if t.get("variant") else {})}]
     prov += [dict(a) for a in t.get("assets") or []]
     prov += [{"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice", "license": "Apache-2.0",
               "speaker": L["speaker"]} for p in vo_paths]

@@ -8,6 +8,9 @@
 #   outro: {seconds, clay, cta}   片尾加「灰模 vs 成品」左右對比＋行動呼籲（clay＝最後一格的灰模 PNG）
 #   channel: impact       自動上架的頻道代號（resources/channels.yaml）；沒寫的片型不會被每晚排程挑到（2026-12-20）
 #   footage: {path, title, summary}   畫面改用遊戲實機錄影（Godot 遊戲每次更新錄的 9:16 版），不經 Blender 渲染；檔案不在就不列（2026-12-20）
+#   variants: [...]       變化版：同一個場景腳本換參數＝一支新片，片庫代號「片型:id」（2026-12-20，寫法見 src/shorts_pilot/pipeline/variants.py）
+#     variant_knobs        允許改的參數和範圍（人寫的、Claude 提的都照這個驗證）；variant_defaults 原片的值；variant_max_params 一次改幾個
+#     variant_measure      有量測器的物理片（wrecking）：變化版要先 --sim-only，stats.json 量到的結果＝expect 才進片庫，音效時間照量測排
 # 注意：labels 用 {at: …, note: …} 一行寫法時，文字裡有逗號要加引號（note: 'a, b'），不然逗號後面會被吃掉（2026-12-20 踩過）
 
 cat_street_build:
@@ -3139,6 +3142,15 @@ how_pin_lock_v2:
 
 phys_wrecking_v2:
   channel: impact          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
+  variant_measure: wrecking   # 量測器：stats.json → 每一輪 stands／chips／topple／smash（pipeline/variants.py）
+  variant_max_params: 1       # 一支變化版只改一個條件（三輪之間永遠只差球重）
+  variant_defaults: {masses: [10, 20, 1000], layers: 45, ball_r: 0.4, fric: 0.9, rest: 0.04}
+  variant_knobs:              # 範圍＝畫面和物理都驗證過的（2026-12-20 sim_only＋預覽格）
+    masses: {list: 3, min: 1, max: 2000, increasing: true}   # 三輪的球重（kg），由小到大
+    layers: {min: 30, max: 52, int: true}     # 塔高（層）：52 層以上塔頂出鏡（相機固定），30 層以下太矮
+    ball_r: {min: 0.25, max: 0.6}             # 球半徑（m，12.5 倍尺度）：質量不變，只改大小
+    fric: {min: 0.2, max: 1.0}                # 積木摩擦（0.9＝塑膠積木互卡；0.3 像打蠟）
+    rest: {min: 0.0, max: 0.6}                # 積木彈性（0.04＝塑膠；0.5 會彈）
   menu: Impact Lab：破壞球新版（第二輪樣片）
   topic: '10 kg vs 20 kg vs 1 Ton: Same Hit, Heavier Ball'
   label_style: callout
@@ -3261,7 +3273,215 @@ phys_wrecking_v2:
     - '#simulation'
     - '#3danimation'
   sources: []
+  # 變化版（2026-12-20）：每支都先 --sim-only 量過，expect＝stats.json 量到的結果；note 記實測數字（寫文案的依據）
+  variants:
+  - id: tipping_point
+    params: {masses: [12, 15, 18]}
+    expect: [stands, topple, topple]
+    note: 實測 12 kg 最多 6 塊在動；15 kg 撞後約 4.0 秒倒；18 kg 撞後約 3.0 秒倒（原片 20 kg 約 2.5 秒）
+    menu: Impact Lab：破壞球・找臨界點 12／15／18 kg
+    topic: '12 kg vs 15 kg vs 18 kg: Where Does the Tower Tip?'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 12 kg', note: 'where is the tipping point?'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 15 kg', note: 'plus 3 kg'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 18 kg', note: 'plus 3 kg'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'the 18 kg hit'}
+    cover_at: 13.0
+    youtube:
+      title: 12 kg vs 15 kg vs 18 kg 🧱 find the tipping point
+      description: 'Same toy brick towers, same swing, same impact point. The ball gets 3 kg heavier each round: 12 kg, 15 kg, 18 kg.
 
+        12 kg: the tower holds. 15 kg: it stands for a moment, then goes over about 4 seconds later. 18 kg: it goes over
+        sooner, about 3 seconds after the hit.
+
+        So the tipping point sits somewhere between 12 and 15 kg. Where would you guess exactly? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, tipping point, blender simulation, destruction simulation, rigid body simulation,
+        satisfying, oddly satisfying, toy bricks, 3d animation, impact lab, 12kg vs 18kg]
+  - id: heavy_ladder
+    params: {masses: [100, 300, 1000]}
+    expect: [smash, smash, smash]
+    note: 實測三輪都在撞擊後 0.12 秒內打穿；同時在動的積木最多 1,079／1,065／1,077 塊
+    menu: Impact Lab：破壞球・100／300／1,000 kg
+    topic: '100 kg vs 300 kg vs 1,000 kg: Does Heavier Still Matter?'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 100 kg', note: 'same swing, same spot'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 300 kg', note: '3x heavier'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 1,000 kg', note: '10x heavier'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
+    cover_at: 15.46
+    youtube:
+      title: 100 kg vs 300 kg vs 1,000 kg 💥 does heavier still matter?
+      description: 'Three toy brick towers, 4,416 bricks. Same swing, same impact point. This time every ball is heavy: 100 kg,
+        300 kg, 1,000 kg.
+
+        All three punch straight through on contact. At the peak, about 1,070 bricks are flying in every round. Once the ball
+        is this heavy, 10 times more weight looks almost the same.
+
+        Did you spot any difference between the rounds? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, 100kg vs 1000kg, toy bricks, 3d animation, impact lab, asmr]
+  - id: short_tower
+    params: {layers: 30}
+    expect: [stands, stands, smash]
+    note: 實測 30 層（每座 985 塊、3.6 m）：10 kg、20 kg 都沒倒（最多 5／10 塊在動）；1,000 kg 撞擊瞬間打穿
+    menu: Impact Lab：破壞球・矮塔 30 層
+    topic: 'Shorter Tower: 10 kg vs 20 kg vs 1 Ton'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'tower cut to 30 layers'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 20 kg', note: 'knocked the tall one over'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 1,000 kg', note: 'same swing, same spot'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
+    cover_at: 15.46
+    youtube:
+      title: Shorter tower vs 10 kg, 20 kg, 1,000 kg 🧱 does 20 kg still win?
+      description: 'Same balls as last time: 10 kg, 20 kg, 1,000 kg. Same swing, same impact point at half height.
+        One change: the towers are shorter, 30 layers instead of 45.
+
+        10 kg: holds. 20 kg, which knocked the taller tower over: this time it holds too. 1,000 kg still punches straight through.
+
+        A shorter tower is harder to tip. What should we change next? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, toy bricks, tower height, 3d animation, impact lab, 10kg vs 1000kg]
+  - id: tall_tower
+    params: {layers: 52}
+    expect: [topple, topple, smash]
+    note: 實測 52 層（每座 1,710 塊、6.2 m）：10 kg 撞後約 3.5 秒倒；20 kg 約 1.8 秒倒；1,000 kg 撞擊瞬間打穿
+    menu: Impact Lab：破壞球・高塔 52 層
+    topic: 'Taller Tower: Even 10 kg Brings It Down'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'tower raised to 52 layers'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 20 kg', note: 'same swing, same spot'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 1,000 kg', note: 'same swing, same spot'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
+    cover_at: 15.46
+    youtube:
+      title: Taller tower vs 10 kg, 20 kg, 1,000 kg 🧱 even 10 kg wins
+      description: 'Same balls: 10 kg, 20 kg, 1,000 kg. Same swing, same impact point at half height. One change: the towers
+        are taller, 52 layers instead of 45 (5,130 bricks).
+
+        10 kg, which the 45-layer tower survived, now tips it over about 3.5 seconds after the hit. 20 kg brings it down
+        in under 2 seconds. 1,000 kg punches straight through.
+
+        Taller means easier to tip. How tall would you go? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, toy bricks, tower height, 3d animation, impact lab, tall tower]
+  - id: big_ball
+    params: {ball_r: 0.6}
+    expect: [stands, topple, smash]
+    note: 實測半徑 0.6（原片 0.4，同質量）：結果和原片同一類；20 kg 撞後約 2.6 秒倒（原片 2.5 秒）
+    menu: Impact Lab：破壞球・大顆球（同重量）
+    topic: 'Bigger Ball, Same Weight: Does Size Matter?'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'ball 1.5x wider'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 20 kg', note: 'same weight as before'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 1,000 kg', note: 'same swing, same spot'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
+    cover_at: 15.46
+    youtube:
+      title: Bigger ball, same weight 💥 10 kg vs 20 kg vs 1,000 kg
+      description: 'Same towers, same swing, same impact point, same weights: 10 kg, 20 kg, 1,000 kg. One change: every ball
+        is 1.5 times wider.
+
+        The result matches the smaller balls: 10 kg leaves the tower standing, 20 kg tips the tower over a couple of seconds later,
+        1,000 kg punches through. With the speed the same, it is the weight that decides, not the size.
+
+        What should we change next? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, toy bricks, mass vs size, 3d animation, impact lab, 10kg vs 1000kg]
+  - id: falls_faster
+    params: {masses: [20, 25, 30]}
+    expect: [topple, topple, topple]
+    note: 實測三輪都慢慢倒：20 kg 撞後約 2.6 秒、25 kg 約 1.8 秒、30 kg 約 1.1 秒開始大量倒塌
+    menu: Impact Lab：破壞球・20／25／30 kg 倒得多快
+    topic: '20 kg vs 25 kg vs 30 kg: How Fast Does It Fall?'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 20 kg', note: 'watch the delay'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 25 kg', note: 'plus 5 kg'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 30 kg', note: 'plus 5 kg'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'the 30 kg hit'}
+    cover_at: 11.5
+    youtube:
+      title: 20 kg vs 25 kg vs 30 kg ⏱️ how fast does the tower fall?
+      description: 'Same toy brick towers, same swing, same impact point. All three balls are heavy enough to bring the tower
+        down: 20 kg, 25 kg, 30 kg. The difference is how long it takes.
+
+        20 kg: the tower starts to go about 2.6 seconds after the hit. 25 kg: about 1.8 seconds. 30 kg: about 1.1 seconds.
+
+        Which one felt the most satisfying? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, toy bricks, 20kg vs 30kg, 3d animation, impact lab, slow collapse]
+  - id: times_ten
+    params: {masses: [1, 10, 100]}
+    expect: [stands, stands, smash]
+    note: 實測 1 kg 沒有積木在動；10 kg 最多 4 塊；100 kg 撞擊瞬間打穿（最多 1,078 塊在動）
+    menu: Impact Lab：破壞球・1／10／100 kg
+    topic: '1 kg vs 10 kg vs 100 kg: Ten Times Heavier Each Round'
+    labels:
+    - {at: 0.0, until: 4.46, big: 'Round 1 · 1 kg', note: 'same swing, same spot'}
+    - {at: 4.5, until: 9.46, big: 'Round 2 · 10 kg', note: '10x heavier'}
+    - {at: 9.5, until: 14.46, big: 'Round 3 · 100 kg', note: '10x heavier again'}
+    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
+    cover_at: 15.46
+    youtube:
+      title: 1 kg vs 10 kg vs 100 kg 💥 ten times heavier each round
+      description: 'Three toy brick towers, 4,416 bricks. Same swing, same impact point. Each ball is ten times heavier
+        than the last: 1 kg, 10 kg, 100 kg.
+
+        1 kg: not a single brick moves. 10 kg: the tower holds. 100 kg: it punches straight through, with over 1,000 bricks
+        flying at once.
+
+        Somewhere between 10 and 100 kg everything changes. Where would you guess? 👇
+
+
+        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
+        with code, written with Claude.
+
+
+        #physics #simulation #satisfying #blender #3danimation'
+      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
+        oddly satisfying, toy bricks, 1kg vs 100kg, 3d animation, impact lab, asmr]
 devlog_v020:
   channel: aibuilds          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   menu: AI Builds a Game：遊戲 0.2.0 開發日誌（手感＋音效，實機錄影）

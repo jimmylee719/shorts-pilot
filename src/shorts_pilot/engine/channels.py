@@ -72,12 +72,22 @@ def record(code, scene, video_id, publish_at, slot=None):
 
 # ---------- 片庫 ----------
 def bank(code, templates=None, busy=()):
-    """這個頻道可以做的片型 ID（照 scenes.yaml 順序）：還沒上傳過、不在工作清單（busy）裡。"""
+    """這個頻道可以做的片型 ID：還沒上傳過、不在工作清單（busy）裡、ready（變化版要模擬結果和文案一致）。
+    變化版的代號是「片型:變化版」。排序是各片型輪流（原片、別的片型的原片、再來才是同一片型的第 2 個變化版…），
+    讓同一晚的兩支盡量不是同一個場景（YouTube「不真實內容」政策）。"""
     if templates is None:
         from ..pipeline import scene
         templates = scene.templates()
     done = {p["scene"] for p in published() if p.get("channel") == code}
-    return [sid for sid, t in templates.items() if t.get("channel") == code and sid not in done and sid not in busy]
+    fam = {}
+    for sid, t in templates.items():
+        if t.get("channel") == code and sid not in done and sid not in busy and t.get("ready", True):
+            fam.setdefault(t.get("base") or sid, []).append(sid)
+    out, rnd = [], 0
+    while any(len(v) > rnd for v in fam.values()):
+        out += [v[rnd] for v in fam.values() if len(v) > rnd]
+        rnd += 1
+    return out
 
 
 # ---------- 公開時段 ----------
@@ -148,6 +158,16 @@ def queue_tonight(log=print):
     tpl = scene.templates()
     busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running")}
     picks, short = plan_tonight(tpl, busy=busy)
+    rf = config().get("variant_refill") or {}
+    if short and rf.get("enabled"):   # 片庫不夠：請 Claude 提變化版（先模擬、量到結果才寫文案，見 pipeline/variants.py）
+        from ..pipeline import variants
+        for code, n in list(short.items()):
+            try:
+                variants.refill(code, min(n, int(rf.get("max_per_night", 2))), log=log)
+            except Exception as e:
+                log(f"變化版補片失敗（{code}）：{type(e).__name__}: {e}")
+        tpl = scene.templates()
+        picks, short = plan_tonight(tpl, busy=busy)
     added = []
     for code, sids in picks.items():
         for sid in sids:
