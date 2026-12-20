@@ -16,7 +16,7 @@ description: >-
 - 片庫天數＝片庫支數 ÷ 每天支數（`.venv/bin/shorts-pilot doctor` 的「三頻道每晚排片」那行）。挑天數最少的頻道；
   每個頻道都有 ≥ 3 天份就今天不做，直接結束。
 - Impact Lab 先用變化版補（引擎每晚自動補，`pipeline/variants.py`）；只有變化版提不出新結果時才寫新腳本。
-- AI Builds a Game 的片來自 Godot 遊戲的新版本（`~/Game/wreck-sandbox`，由遊戲專用的工作階段負責），這裡不寫假的開發日誌。
+- AI Builds a Game 的片來自 Godot 遊戲的新版本，由每天 13:00 的技能 `.claude/skills/game-daily` 做（遊戲前進一步＋錄影＋開發日誌片型），這裡跳過這個頻道、不寫假的開發日誌。
 - 題材來源，依序：
   1. 最新趨勢報告 `~/Desktop/社群經營/趨勢/<日期>-<頻道>.md` 的「現在最紅」「正在起來」「新題目」；
   2. 控制台「數據」的觀眾留言點子（`DATA/comments.json`）；
