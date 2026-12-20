@@ -23,7 +23,7 @@ def studio_scenes(tmp_path, monkeypatch):
 
 def test_templates_merge_and_windows(studio_scenes):
     t = scene.templates()
-    assert set(t) == {"turntable_exploded", "cat_street_build"}
+    assert {k for k, v in t.items() if v["kind"] != "footage"} == {"turntable_exploded", "cat_street_build"}
     assert t["cat_street_build"]["seconds"] == 54.5          # 52.5 秒渲染＋2 秒鉤子
     tt = t["turntable_exploded"]
     w = scene.windows(tt)
@@ -66,7 +66,7 @@ def test_panel_make_scene(studio_scenes, monkeypatch, tmp_path):
     assert r["job"]["args"]["lines"][1] == "Here is how it works."
     assert "error" in server.make({"motion": "scene", "scene": "nope"})
     v = server.scenes_view()["scenes"]
-    assert {x["id"] for x in v} == {"turntable_exploded", "cat_street_build"} and v[0]["narration"] is not None
+    assert {x["id"] for x in v if x["kind"] != "footage"} == {"turntable_exploded", "cat_street_build"} and v[0]["narration"] is not None
 
 
 def test_game_footage_template(studio_scenes, tmp_path, monkeypatch):

@@ -7,6 +7,7 @@
 #   captions: punch        逐段跳字字幕（1–3 個字、大寫，每段一個重點字變橘色）
 #   outro: {seconds, clay, cta}   片尾加「灰模 vs 成品」左右對比＋行動呼籲（clay＝最後一格的灰模 PNG）
 #   footage: {path, title, summary}   畫面改用遊戲實機錄影（Godot 遊戲每次更新錄的 9:16 版），不經 Blender 渲染；檔案不在就不列（2026-12-20）
+# 注意：labels 用 {at: …, note: …} 一行寫法時，文字裡有逗號要加引號（note: 'a, b'），不然逗號後面會被吃掉（2026-12-20 踩過）
 
 cat_street_build:
   menu: 逐層搭建：黃昏貓咪小巷
@@ -3255,4 +3256,81 @@ phys_wrecking_v2:
     - '#blender3d'
     - '#simulation'
     - '#3danimation'
+  sources: []
+
+devlog_v020:
+  menu: AI Builds a Game：遊戲 0.2.0 開發日誌（手感＋音效，實機錄影）
+  topic: 'My Destruction Game Finally Has Sound and Weight'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.2.0/short.mp4
+    title: Wreck Sandbox 0.2.0 實機錄影
+    summary: 'Godot 遊戲 0.2.0：鏡頭震動、停格、碎屑、20 個音效；最後 TNT 炸倒整棟再倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 3.4, big: Update 0.2, note: sound + game feel}
+  - {at: 3.5, until: 7.9, big: Hit-Stop, note: camera shake on every hit}
+  - {at: 8.0, until: 12.4, big: Heavy Balls, note: 'walls break, columns hold'}
+  - {at: 12.5, until: 16.1, big: TNT, note: 1.2 s fuse}
+  - {at: 16.2, until: 18.9, big: 730 / 863, note: links broken}
+  - {at: 18.92, until: 19.5, big: Rewind, note: Ctrl+Z}
+  narration:
+  - at: 0.1
+    text: My destruction game finally has sound.
+    zh: 我的破壞遊戲終於有聲音了。
+  - at: 3.5
+    text: Every hit shakes the camera and freezes for a split second.
+    zh: 每一次撞擊，鏡頭都會震一下，畫面停格一瞬間。
+  - at: 8.0
+    text: Heavy balls punch through the walls, but the columns hold.
+    zh: 重球打穿牆壁，但柱子還撐著。
+  - at: 12.5
+    text: TNT time. Tell me what to blow up next.
+    zh: 放炸藥了。留言告訴我下一個要炸什麼。
+  music:
+    tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.14
+  cover_at: 16.6
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: AI made every sound in my destruction game 💥
+    description: 'Update 0.2 of the physics destruction sandbox I''m building with AI in Godot.
+
+      New: camera shake and hit-stop on every impact, concrete chips and dust, and 20 sound effects. One TNT took out 730
+      of the tower''s 863 links.
+
+      Tell me what to blow up next.
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - destruction game
+    - physics game
+    - building collapse
+    - wrecking ball
+    - tnt
+    - making a game with ai
+  instagram:
+    caption: 'Update 0.2: my destruction game finally has sound 💥'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#physics'
   sources: []

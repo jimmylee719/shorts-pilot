@@ -278,6 +278,12 @@ def _sfx(sound, d, log, seconds=None):
     return p
 
 
+def _has_audio(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
 def _fps(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
                         "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip() or "24/1"
@@ -323,11 +329,11 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     # 1. 畫面：放大到 1080×1920；有鉤子就先放最後 hook 秒
     inp = ["-i", render_mp4]
     if hook:
-        flt = [f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1,split=2[va][vb]",
+        flt = [f"[0:v]scale={W}:{H}:flags=lanczos:out_range=tv,setsar=1,format=yuv420p,split=2[va][vb]",
                f"[va]trim=start={rsec - hook}:end={rsec},setpts=PTS-STARTPTS[h]",
                "[vb]setpts=PTS-STARTPTS[m]", "[h][m]concat=n=2:v=1:a=0[v0]"]
     else:
-        flt = [f"[0:v]scale={W}:{H}:flags=lanczos,setsar=1[v0]"]
+        flt = [f"[0:v]scale={W}:{H}:flags=lanczos:out_range=tv,setsar=1,format=yuv420p[v0]"]   # 遊戲錄影是 full range（yuvj420p），轉成一般範圍
     labs = list(t.get("labels") or [])
     items = [(lab, t.get("label_style", "part")) for lab in labs]
     if hook and (t["hook"].get("text")):
@@ -366,6 +372,10 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     ainp, af, k = ["-i", music], [f"[0:a]atrim=0:{total},{MUSIC_LEVEL},afade=t=in:d=0.3,afade=t=out:st={total - 2.5}:d=2.5,"
                                   f"volume={t['music'].get('volume', 0.3)}[m]"], 0
     ev = [(at, p, 1.0) for at, p, _, _ in voices]
+    # 遊戲實機錄影本身有遊戲音效：拿來當底（footage.native_audio 是音量，0＝不用），scenes.yaml 就不用再列 sfx
+    fa = t.get("footage") or {}
+    if fa and float(fa.get("native_audio", 1.0)) > 0 and _has_audio(render_mp4):
+        ev.append((hook, render_mp4, float(fa.get("native_audio", 1.0))))
     sd = os.path.join(OUTPUT, "sfx", "shorts-pilot-scenes")
     os.makedirs(sd, exist_ok=True)
     for s in t.get("sfx") or []:
