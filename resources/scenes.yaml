@@ -3560,6 +3560,88 @@ devlog_v020:
     - '#physics'
   sources: []
 
+devlog_v031:
+  channel: aibuilds          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
+  menu: AI Builds a Game：遊戲 0.3.1 開發日誌（可打破的玻璃窗，實機錄影）
+  topic: 'My Destruction Game Now Has 140 Breakable Windows'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.1/short.mp4
+    title: Wreck Sandbox 0.3.1 實機錄影
+    summary: 'Godot 遊戲 0.3.1：140 片玻璃窗可打碎、碎玻璃灑到街上；重球、TNT 炸倒整棟（斷 712/863 條連結）再倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 3.4, big: 140 Windows, note: every pane breaks}
+  - {at: 3.5, until: 7.9, big: Own Sound, note: one per pane}
+  - {at: 8.0, until: 14.9, big: Heavy Balls, note: glass rains on the street}
+  - {at: 15.0, until: 17.7, big: TNT, note: 1.2 s fuse}
+  - {at: 17.8, until: 18.9, big: 712 / 863, note: links broken}
+  - {at: 18.92, until: 19.5, big: Rewind, note: Ctrl+Z}
+  narration:
+  - at: 0.1
+    text: This tower has 140 windows, all breakable.
+    zh: 這棟大樓有 140 片窗戶，全部打得碎。
+  - at: 3.5
+    text: Each window breaks on its own, with its own sound.
+    zh: 每一片玻璃各自碎，各有各的聲音。
+  - at: 8.0
+    text: Heavy balls punch through and glass rains on the street.
+    zh: 重球打穿牆壁，碎玻璃像雨一樣灑到街上。
+  - at: 15.0
+    text: Now the TNT.
+    zh: 現在放炸藥。
+  - at: 16.4
+    text: 712 links gone. What should I wreck next?
+    zh: 總共斷了 712 條連結。下一個要拆什麼？
+  music:
+    tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.14
+  cover_at: 16.6
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I let AI code 140 breakable windows in my game 💥
+    description: 'My destruction game now has 140 breakable windows, recorded in version 0.3.1 of the physics sandbox I''m building with AI in Godot.
+
+      All 140 window panes can shatter when they''re hit, blasted or jolted, and the glass slivers spray out and glitter on the street.
+
+      This run: the wrecking ball, two heavy balls and one TNT broke 712 of the tower''s 863 links.
+
+      Gas station, water tower or bridge: what should I build (and wreck) next?
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - destruction game
+    - physics game
+    - breaking glass
+    - glass shatter
+    - wrecking ball
+    - making a game with ai
+  instagram:
+    caption: '140 windows, every one breakable 💥'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#physics'
+  sources: []
+
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
