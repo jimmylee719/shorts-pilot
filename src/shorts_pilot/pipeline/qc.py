@@ -105,7 +105,11 @@ def _norm_en(t):
         if out and w.isdigit() and len(w) == 1 and out[-1].isdigit() and len(out[-1]) == 2 and out[-1].endswith("0"):
             out[-1] = str(int(out[-1]) + int(w))
             continue
-        out.append(HOMOPHONES.get(w, w))
+        w = HOMOPHONES.get(w, w)
+        # 單複數不算唸錯：whisper 常把短片尾音的 s 聽掉（2026-12-21「walls」→「wall」連兩次被擋、那支沒上傳）
+        if len(w) > 3 and w.endswith("s") and not w.endswith("ss") and not w.isdigit():
+            w = w[:-1]
+        out.append(w)
     return out
 
 

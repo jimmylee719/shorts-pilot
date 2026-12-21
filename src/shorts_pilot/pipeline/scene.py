@@ -7,6 +7,7 @@
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -332,6 +333,25 @@ def _fps(path):
     return round(float(n) / float(d or 1), 3)
 
 
+def _loudnorm_af(wav, target=-14.0):
+    """兩段式響度：先量 mix.wav，再用量到的數字做線性 loudnorm。
+    單段 loudnorm 在 20 秒短片上常常不到目標（2026-12-21 四行程引擎重做只到 -16.0 LUFS，品管不過）。量不到就退回單段。"""
+    base = f"loudnorm=I={target}:TP=-1.5:LRA=11"
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", base + ":print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)
+    if not m:
+        return base
+    j = json.loads(m.group(0))
+    try:
+        if float(j["input_i"]) < -60:  # 幾乎沒聲音：量的數字不可靠
+            return base
+    except ValueError:
+        return base
+    return (f"{base}:measured_I={j['input_i']}:measured_TP={j['input_tp']}:measured_LRA={j['input_lra']}"
+            f":measured_thresh={j['input_thresh']}:offset={j['target_offset']}:linear=true")
+
+
 def _ff(args, flog):
     with open(flog, "a", encoding="utf-8") as f:
         r = subprocess.run(["ffmpeg", "-hide_banner", "-y", *args], stdout=f, stderr=subprocess.STDOUT)
@@ -444,7 +464,7 @@ def compose(t, render_mp4, voices, music, ep, work, log):
     raw = os.path.join(b, "raw.mp4")
     _ff([*inp, "-i", wav, "-filter_complex", ";".join(flt), "-map", f"[{cur}]", "-map", f"{n_in}:a",
          "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p",
-         "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", str(total), raw], flog)
+         "-af", _loudnorm_af(wav), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", str(total), raw], flog)
     # 3. 字幕：有旁白就照時段切句燒上去；沒有就只記開頭那句字（給品管和字幕軌）
     srt = os.path.join(work, "subs.srt")
     if voices:

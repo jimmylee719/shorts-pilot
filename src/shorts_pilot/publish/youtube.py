@@ -181,6 +181,10 @@ def upload(ep, publish_at=None, channel=None, log=print):
     need = quota.upload_cost()
     if quota.remaining(channel) < need:
         raise YouTubeError(f"今天的 API 配額只剩 {quota.remaining(channel)} 單位，上傳一支要約 {need}；明天（太平洋時間午夜後）再傳")
+    keep = quota.reserved_for_others(channel)
+    if quota.remaining(channel) - need < keep:
+        raise YouTubeError(f"這個頻道和正式頻道共用配額：今天要先留 {keep} 單位給正式頻道上傳，"
+                           f"剩 {quota.remaining(channel)} 不夠再傳一支測試片；明天（太平洋時間午夜後）再傳")
     body = _body(pub, publish_at)
     log(f"上傳到「{me['title']}」：{body['snippet']['title']}（私人{'，排程 ' + publish_at if publish_at else ''}）")
     req = yt.videos().insert(part=",".join(body), body=body,

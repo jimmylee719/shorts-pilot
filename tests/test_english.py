@@ -14,3 +14,23 @@ def test_norm_en_numbers_and_contractions():
     assert _diffs(_norm_en("It's three times faster."), _norm_en("Its 3 times faster")) == []
     assert _diffs(_norm_en("kittens knead their mom"), _norm_en("kittens need there mom")) == []
     assert _diffs(_norm_en("helps the milk flow"), _norm_en("P-huh. helps the milk flow")) != []
+
+
+def test_norm_en_plural_not_a_misread():
+    """whisper 聽掉尾音 s 不算唸錯；真的換字還是抓得到。"""
+    assert _diffs(_norm_en("Now the walls crumble."), _norm_en("Now the wall crumble")) == []
+    assert _diffs(_norm_en("press the glass"), _norm_en("push the glass")) == [(["press"], ["push"])]
+
+
+def test_loudnorm_two_pass_hits_target(tmp_path):
+    """兩段式響度：安靜的混音也要拉到 -14 ±1.5 LUFS（單段在 20 秒短片上會不到）。"""
+    import re
+    import subprocess
+    from shorts_pilot.pipeline.scene import _loudnorm_af
+    wav, out = tmp_path / "mix.wav", tmp_path / "out.wav"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "lavfi", "-i", "sine=f=220:d=20,volume=0.05", str(wav)], check=True)
+    af = _loudnorm_af(str(wav))
+    assert "linear=true" in af
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(wav), "-af", af, "-ar", "48000", str(out)], check=True)
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
+    assert abs(float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)[-1]) + 14) <= 1.5
