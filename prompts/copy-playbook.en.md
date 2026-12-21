@@ -33,8 +33,10 @@ The brain must follow this when writing titles, descriptions and tags for the En
 ## Three-channel notes (Impact Lab / How It Works 3D / AI Builds a Game)
 
 Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-channel rules above were researched on cat Shorts; for these channels they are only a starting point.
-- **How It Works 3D [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% questions vs 37% overall), 38–63 characters. Trying: our next template title ends with "?".
-- **AI Builds a Game [unverified]:** top-quartile titles carry a concrete number (52% vs 46%), 36–56 characters. Use the real numbers from the build (sound count, link count, how many broke). Trying: the next devlog title includes one.
+- **Impact Lab [unverified]:** first scan 2026-12-21 (99 US Shorts): the top quartile used *fewer* digits (12% vs 34%) and *fewer* "vs" (29% vs 43%), more questions (38% vs 28%) and more emoji (75% vs 59%); 34–61 characters, median length 24.5 s. Our library titles are all "N kg vs N kg vs N kg". One week of other people's videos is not enough to rewrite them. Trying: the next not-yet-uploaded variant keeps its numbers but becomes a question (e.g. "…: which one tips the tower?"); uploaded videos stay as they are.
+- **How It Works 3D [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% vs 37–38% overall in both scans, a small gap), 38–63 characters; common words "how … works", "inside", "engine". Trying: our next template title ends with "?".
+- **AI Builds a Game [unverified]:** questions were clearly more common in the top quartile in both scans (19% vs 11% on 12-20, 27% vs 12% on 12-21). The number signal did not hold (52% vs 46%, then 45% vs 47%). Real numbers from the build are still fine when they are the hook; they are no longer the reason. Trying (unchanged, one variable): the next devlog title includes one real number; questions come after that test.
+- **All three [unverified], week 1 of 3:** questions were more common in the top quartile in all three niches on 2026-12-21. Becomes a multi-week trend observation only after three weeks in the same direction; still not [data] until our own videos show it.
 - **All three [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
 
 ## Description
@@ -77,6 +79,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-chann
 
 ## Changelog
 
+- 2026-12-21: First weekly review with all three channels (Impact Lab 99, How It Works 91, AI Builds 88 US Shorts). Added Impact Lab notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
 - 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.
 - 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).
 - 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).
