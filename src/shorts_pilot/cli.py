@@ -94,6 +94,10 @@ def main(argv=None):
     vp.add_argument("--refill", metavar="頻道", help="現在就請 Claude 為這個頻道提新的變化版（會跑模擬，每支約 3 分鐘）")
     vp.add_argument("--count", type=int, default=1, help="--refill 要補幾支")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
+    tr = sub.add_parser("taskrun", help="Claude App 排程任務跑完時記一筆（控制台「運作圖」用來判斷有沒有真的跑）")
+    tr.add_argument("task", help="排程任務代號，例如 shorts-daily-game-devlog")
+    tr.add_argument("--note", default="", help="這次做了什麼（一句話）")
+    tr.add_argument("--ok", choices=["yes", "no"], default="yes", help="有沒有做成")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
@@ -112,6 +116,10 @@ def main(argv=None):
         from . import settings
         args.channel = settings.default_channel()
 
+    if args.cmd == "taskrun":
+        from .panel import automap
+        automap.record_task(args.task, args.note, args.ok == "yes")
+        return 0
     if args.cmd == "repair":
         from .pipeline import repair
         row = repair.run(args.job)

@@ -49,6 +49,27 @@
   .grid3 { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap:20px; }
   @media (max-width:1100px) { .grid3 { grid-template-columns:1fr 1fr; } }
   @media (max-width:1000px) { .grid2, .grid3 { grid-template-columns:1fr; } }
+  /* 運作圖 */
+  .flow { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:26px; position:relative; }
+  .lane h3 { margin:0 0 10px; font:600 13px var(--num); color:var(--fog); letter-spacing:.02em; }
+  .lane { position:relative; }
+  .lane:not(:last-child)::after { content:"→"; position:absolute; right:-21px; top:34px; color:var(--rail2); font-size:18px; }
+  .nd { position:relative; background:var(--ink); border:1px solid var(--rail); border-left:3px solid var(--fog); border-radius:var(--r);
+        padding:10px 12px; margin-bottom:10px; }
+  .nd.s-run { border-left-color:var(--tally); } .nd.s-ok { border-left-color:var(--ok); } .nd.s-wait { border-left-color:var(--iris); }
+  .nd.s-warn { border-left-color:var(--warn); } .nd.s-off { border-left-color:var(--rail2); opacity:.62; }
+  .nd b { display:flex; gap:7px; align-items:center; font-size:13.5px; font-weight:600; }
+  .nd .when { font-size:11.5px; color:var(--fog); }
+  .nd .t { font:11.5px var(--mono); color:var(--paper); margin-top:4px; }
+  .nd p { font-size:12px; color:var(--fog); margin:5px 0 0; line-height:1.5; }
+  .brain { font-style:normal; white-space:nowrap; } .nd .brain { margin-left:auto; font-size:10.5px; padding:0 6px; border-radius:99px; background:rgba(125,107,255,.18); color:#b9afff; font-weight:500; }
+  .led.s-ok { background:var(--ok); } .led.s-run { background:var(--tally); animation:pulse 1.2s infinite; }
+  .led.s-wait { background:var(--iris); } .led.s-warn { background:var(--warn); } .led.s-off { background:var(--rail2); }
+  .offrow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--fog); margin-bottom:14px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .chrow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  @media (max-width:1000px) { .flow, .offrow, .chrow { grid-template-columns:1fr; } .lane:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-22px; } }
   .card { background:var(--deck); border:1px solid var(--rail); border-radius:var(--R); padding:18px 20px; margin-bottom:20px; }
   .card h2 { margin:0 0 14px; font:600 16px "Avenir Next", "PingFang TC", sans-serif; color:var(--paper); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .card h2 small { color:var(--fog); font-size:12.5px; font-weight:400; }
@@ -330,6 +351,7 @@ body.helpon #helpbar{display:block}
 </header>
 <nav id="tabs">
   <button data-t="home" class="on">控制室<small>AI 現在在做什麼</small></button>
+  <button data-t="map">運作圖<small>哪些自動化真的在跑</small></button>
   <button data-t="insp">靈感<small>現在什麼片在紅</small></button>
   <button data-t="make">做片<small>交辦一支新影片</small></button>
   <button data-t="lib">素材庫<small>看做好的影片</small></button>
@@ -369,6 +391,22 @@ body.helpon #helpbar{display:block}
   </section>
 
   <!-- 靈感 -->
+  <!-- 運作圖 -->
+  <section class="tab" id="t-map">
+    <div class="card"><h2>整套自動化運作圖<i class="tip" tabindex="0" data-tip="每一格的狀態都從實際紀錄算出來（工作清單、上架紀錄、資料檔時間、Claude 排程任務的執行紀錄），不是看設定。灰色的是只有設定、沒在運作的。每 30 秒自動更新。"></i><small id="map-when"></small></h2>
+      <div class="legend">
+        <span><i class="led s-run"></i>正在跑</span><span><i class="led s-ok"></i>照時間跑過</span>
+        <span><i class="led s-wait"></i>已接上、還沒輪到第一次</span><span><i class="led s-warn"></i>有問題／沒幫助</span>
+        <span><i class="led s-off"></i>沒在運作</span><span><i class="brain">🧠 Claude</i>這一步用 Claude 判斷或寫東西</span>
+      </div>
+      <div class="flow" id="map-flow"></div>
+    </div>
+    <div class="card"><h2>三個頻道<small>每晚各做幾支、公開時段（美東）、片庫、已排好的公開時間</small></h2><div class="chrow" id="map-ch"></div></div>
+    <div class="card"><h2>沒在運作的<small>只有設定或對三頻道沒幫助，避免誤以為有在跑</small></h2><div class="offrow" id="map-off"></div></div>
+    <div class="card"><h2>你可以怎麼指揮<small>實際做得到的；「沒有」就是還沒做這個入口</small></h2><div style="overflow:auto"><table class="st" id="map-ctl"></table></div>
+      <div class="hint">Claude App 的排程任務（新片型、遊戲進度、趨勢檢討）要 Claude App 開著、Mac 沒睡才會跑；引擎的部分（排片、做片、上傳、日報）跟著控制台背景服務一直在跑。</div></div>
+  </section>
+
   <section class="tab" id="t-insp">
     <div class="insp-top">
       <div><h2 class="big">現在什麼在紅</h2><div class="mute" id="i-when">還沒抓過</div></div>
@@ -688,10 +726,34 @@ async function loadChan() {
 $("#ch-trends").onclick = async () => { const r = await post("/api/trends", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); };
 $("#ch-refresh").onclick = async () => { const r = await post("/api/channels", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); setTimeout(loadChan, 12000); };
 
+// ---------- 運作圖 ----------
+const ST_ZH = {run: "正在跑", ok: "照時間跑過", wait: "還沒輪到", warn: "要注意", off: "沒在運作"};
+function nodeHtml(n) {
+  return `<div class="nd s-${n.status}"><b><i class="led s-${n.status}" title="${ST_ZH[n.status]}"></i>${esc(n.title)}${n.brain ? ' <i class="brain">🧠 Claude</i>' : ""}</b>
+    <div class="when">${esc(n.when)}</div>
+    <div class="t">上次：${esc(n.last || "—")}${n.next ? "　下次：" + esc(n.next) : ""}</div>
+    <p>${esc(n.detail)}</p></div>`;
+}
+let mapTimer = null;
+async function loadMap() {
+  const d = await get("/api/automap");
+  $("#map-when").textContent = "更新於 " + d.now.slice(11, 16);
+  $("#map-flow").innerHTML = d.lanes.filter(l => l.id !== "off").map(l =>
+    `<div class="lane"><h3>${esc(l.title)}</h3>${d.nodes.filter(n => n.lane === l.id).map(nodeHtml).join("")}</div>`).join("");
+  $("#map-off").innerHTML = d.nodes.filter(n => n.lane === "off").map(nodeHtml).join("");
+  $("#map-ch").innerHTML = d.channels.map(c => `<div class="nd s-${c.bank >= c.per_day ? "ok" : "warn"}"><b>${esc(c.name)}</b>
+    <div class="t">每晚 ${c.per_day} 支・美東 ${esc(c.slots.join("、"))}</div>
+    <p>片庫 ${c.bank} 支${c.bank < c.per_day ? "（不夠今晚用：等 10:30 新片型或變化版補）" : ""}・已上傳 ${c.uploaded} 支</p>
+    <p>排好要公開：${c.upcoming.length ? c.upcoming.map(etLocal).join("、") + "（你的電腦時間）" : "沒有"}</p></div>`).join("");
+  $("#map-ctl").innerHTML = `<tr><th>想做的事</th><th>Telegram</th><th>控制台</th><th>跟 Claude 講</th></tr>` +
+    d.control.map(r => `<tr><td>${esc(r.what)}</td>${[r.telegram, r.panel, r.claude].map(x => `<td style="color:var(--${x.startsWith("有") ? "ok" : "fog"})">${esc(x)}</td>`).join("")}</tr>`).join("");
+}
+
 // ---------- 分頁 ----------
 function show(t) {
   $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
+  clearInterval(mapTimer); if (t === "map") { loadMap(); mapTimer = setInterval(loadMap, 30000); }
   if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "chan") loadChan(); if (t === "logs") { renderJobs(); loadActs(); loadSyslog(); } if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
   history.replaceState(null, "", "#" + t);
 }
@@ -1519,6 +1581,7 @@ show(["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(s
 // ---------- 說明：每個按鈕做什麼、會影響什麼 ----------
 const HELP = {
   '#tabs [data-t="home"]': "控制室：正在做哪支片、生產線走到哪、排隊中的片。只看，不會改東西。",
+  '#tabs [data-t="map"]': "運作圖：整套自動化每一步真的有沒有在跑、上次和下次什麼時候、三個頻道的排程、你能怎麼指揮。只看，不會改東西。",
   '#tabs [data-t="insp"]': "靈感：同主題爆紅排行、熱門片、Claude 想的新主題。",
   '#tabs [data-t="make"]': "做片：填表做一支新片，或打字交辦。",
   '#tabs [data-t="lib"]': "素材庫：所有做好的片，可以看、評分、重做某一段、上傳或刪除。",

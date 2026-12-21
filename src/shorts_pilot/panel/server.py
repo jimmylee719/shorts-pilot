@@ -590,6 +590,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
+            if u.path == "/api/automap":
+                from . import automap
+                return self.send(200, automap.build())
             if u.path == "/api/channels":
                 from ..analytics import chanstats
                 return self.send(200, chanstats.view())

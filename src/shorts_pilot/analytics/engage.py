@@ -91,7 +91,8 @@ def run(log=print, client=None, today=None):
             kr = channels.channel(code).get("keyword_reply") or {}
             if not kr.get("words") or not kr.get("reply"):
                 continue
-            vids = [p["video_id"] for p in pubs if p["channel"] == code and p.get("video_id")][-MAX_VIDEOS:]
+            vids = [p["video_id"] for p in pubs if p["channel"] == code and p.get("video_id")
+                    and (p.get("publish_at") or "") <= now][-MAX_VIDEOS:]  # 還沒公開的片讀不到留言，不浪費配額
             yt = client(code) if client else youtube._client(code)
             n = 0
             for vid in reversed(vids):

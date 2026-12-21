@@ -397,6 +397,13 @@ class Engine:
             # at_iso：控制台指定的確切時間（UTC）；at：排程規則的 HH:MM（當天或隔天）
             from . import channels
             code = p.get("channel") or settings.default_channel()
+            sid = (job.get("args") or {}).get("scene")
+            dup = sid and next((x for x in channels.published() if x.get("channel") == code and x.get("scene") == sid), None)
+            if dup:  # 同一個片型已經傳到這個頻道（例：等配額補傳時，隔晚又排了同一支）：不重複上傳
+                info = {"ok": False, "error": f"片型 {sid} 已經傳到 {code}（{dup.get('video_id')}），不重複上傳"}
+                jobs.update(job["id"], published=info)
+                self.log(f"{jobs.label(job)}：{info['error']}")
+                return
             slot = None
             if p.get("slot") == "auto":  # 每晚排片：做完才挑下一個空的公開時段（美東時間，見 channels.yaml）
                 at, slot = channels.next_slot(code)
@@ -404,7 +411,6 @@ class Engine:
                 at = p.get("at_iso") or (schedule.publish_time(p["at"]) if p.get("at") else None)
             res = yt.upload(os.path.dirname(r["path"]), at, code, log=lines.append)
             info = {"ok": True, "url": res.get("url"), "publish_at": at, "channel": code, "slot": slot}
-            sid = (job.get("args") or {}).get("scene")
             if sid and res.get("id"):
                 channels.record(code, sid, res["id"], at, slot)  # 公開後 analytics/engage.py 會留第一則留言
         except Exception as e:  # 上傳失敗不影響成品，記下來通知你

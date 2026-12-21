@@ -125,6 +125,12 @@ def next_slot(code, now=None, exclude=()):
     return None, None
 
 
+def waiting_quota(j):
+    """做好、品管過，只是配額不夠還沒傳的片（引擎每 30 分鐘補傳）：今晚不要再排同一個片型。"""
+    pb = j.get("published") or {}
+    return j.get("state") == "done" and bool(j.get("publish")) and pb.get("ok") is False and "配額" in (pb.get("error") or "")
+
+
 # ---------- 每晚排片 ----------
 def nightly_due(now=None):
     """到了 nightly_at（台灣時間）而且今天還沒排過：回傳 True 並記下來。開機晚了 3 小時內還會補。"""
@@ -156,7 +162,7 @@ def queue_tonight(log=print):
     from . import jobs
     from ..pipeline import scene
     tpl = scene.templates()
-    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running")}
+    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running") or waiting_quota(j)}
     picks, short = plan_tonight(tpl, busy=busy)
     rf = config().get("variant_refill") or {}
     if short and rf.get("enabled"):   # 片庫不夠：請 Claude 提變化版（先模擬、量到結果才寫文案，見 pipeline/variants.py）

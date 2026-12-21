@@ -31,3 +31,21 @@ def test_keyword_match_whole_word():
     assert engage.matches("What's the PROMPT?", ["prompt"])
     assert not engage.matches("prompted me", ["prompt"])
     assert not engage.matches("", ["code"])
+
+
+def test_no_duplicate_upload_of_same_scene(tmp_path, monkeypatch):
+    """2026-12-21：等配額補傳的片，隔晚又被排了同一個片型，兩支都傳上去。現在兩道關：排片跳過、上傳前再擋。"""
+    from shorts_pilot.engine import jobs, worker
+    from shorts_pilot.publish import youtube as yt
+    a = jobs.add("make", {"topic": "T", "scene": "s1", "motion": "scene"}, publish={"channel": "impact", "slot": "auto"})
+    a = jobs.update(a["id"], state="done", result={"path": str(tmp_path / "x" / "f.mp4"), "ok": 3, "all": 3},
+                    published={"ok": False, "error": "YouTubeError: 配額不夠"})
+    assert channels.waiting_quota(a)
+    monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "s1", "video_id": "V1"}])
+    monkeypatch.setattr(yt, "upload", lambda *a, **k: 1 / 0)
+    log = tmp_path / "log.txt"
+    jobs.update(a["id"], log=str(log))
+    eng = worker.Engine(log=lambda m: None)
+    eng.publish(jobs.get(a["id"]))
+    pb = jobs.get(a["id"])["published"]
+    assert pb["ok"] is False and "不重複上傳" in pb["error"] and "配額" not in pb["error"]
