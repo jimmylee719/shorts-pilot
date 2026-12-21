@@ -3642,6 +3642,81 @@ devlog_v031:
     - '#physics'
   sources: []
 
+build_v031:
+  channel: aibuilds          # 2026-12-21 使用者破例同意：建構錄影重播 v0.3.0 打勾的 A02，但這是第一支建構片，照樣登記
+  menu: AI Builds a Game：遊戲 0.3.1 建構片（玻璃塔一塊塊蓋起來，實機錄影）
+  topic: 'AI Built This 266-Block Tower So I Can Wreck It'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.1/build.mp4
+    title: Wreck Sandbox 0.3.1 建構錄影
+    summary: 'Godot 遊戲 0.3.1：A02 玻璃塔 266 塊從空草地一層層落下組起來，全鎮 292 塊；鏡頭繞一圈、最後 1 秒倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 4.2, big: Built to Be Wrecked, note: the ball is already waiting}
+  - {at: 4.3, until: 8.9, big: 266 Blocks, note: dropping in floor by floor}
+  - {at: 9.0, until: 13.7, big: 7 Floors, note: every block breakable}
+  - {at: 13.8, until: 18.4, big: 292 Pieces, note: the town so far}
+  - {at: 18.5, until: 19.5, big: Rewind, note: Ctrl+Z}
+  narration:
+  - at: 0.1
+    text: AI built this tower just so I can wreck it.
+    zh: AI 蓋這棟塔，就是為了讓我拆掉它。
+  - at: 4.3
+    text: Watch 266 blocks drop in, floor by floor.
+    zh: 266 塊一塊塊落到空草地上。
+  - at: 9.0
+    text: Seven floors tall, and every block can break.
+    zh: 七層樓高，每一塊都打得壞。
+  - at: 13.8
+    text: The town has 292 pieces. Gas station or water tower next?
+    zh: 小鎮現在有 292 塊。下一個蓋加油站還是水塔？
+  music:
+    tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.14
+  cover_at: 15.5
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: AI built this 266-block tower so I can wreck it 🏗️
+    description: 'AI built this 266-block glass tower in my Godot destruction game, and later I get to wreck it.
+
+      The blocks drop onto the empty lawn floor by floor, seven floors tall. The town grows one part a day; it has 292 pieces now.
+
+      Gas station or water tower: what should I build next?
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - city builder
+    - building a town
+    - destruction game
+    - physics game
+    - making a game with ai
+  instagram:
+    caption: 'AI built this 266-block tower so I can wreck it 🏗️'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#citybuilder'
+  sources: []
+
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
