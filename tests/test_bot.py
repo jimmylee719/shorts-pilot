@@ -219,3 +219,24 @@ def test_schedule_on_off():
     assert "已暫停" in s.bot.sent[-1][1] and not schedule.rules()[0]["enabled"]
     s.handle(msg(42, "/schedule on"))
     assert "已啟用" in s.bot.sent[-1][1] and schedule.rules()[0]["enabled"]
+
+
+def test_make_preview_is_small(tmp_path):
+    """預覽版要比原檔小、在 5MB 內、720×1280。"""
+    import shutil as sh
+    import subprocess
+    from shorts_pilot.bot.telegram import make_preview, _ffmpeg
+    if not sh.which(_ffmpeg("ffmpeg")) and not os.path.exists(_ffmpeg("ffmpeg")):
+        pytest.skip("沒有 ffmpeg")
+    src = tmp_path / "src.mp4"
+    subprocess.run([_ffmpeg("ffmpeg"), "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=4",
+                    "-f", "lavfi", "-i", "sine=d=4", "-c:v", "libx264", "-crf", "1", "-c:a", "aac", "-shortest", str(src)], check=True)
+    out = make_preview(str(src), mb=1)
+    try:
+        assert out and os.path.getsize(out) < min(os.path.getsize(src), 1.3e6)
+        wh = subprocess.run([_ffmpeg("ffprobe"), "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
+                             "-of", "csv=p=0", out], capture_output=True, text=True).stdout.strip()
+        assert wh == "720,1280"
+    finally:
+        if out:
+            os.remove(out)

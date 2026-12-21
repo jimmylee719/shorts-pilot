@@ -468,7 +468,7 @@ class Server:
                 else f"⚠️ {label} 做好了，但品管 {done['ok']}/{done['all']}，沒過的不能上傳")
         caption = f"{head}（{mins:.0f} 分鐘）"
         try:
-            self.bot.send_video(self.chat, done["path"], caption)
+            self.bot.send_video(self.chat, done["path"], caption + "\n（手機預覽版 720p，原檔在 Mac mini）")
         except TelegramError as e:
             self.say(f"{caption}\n影片傳不上來：{e}\n位置：{done['path']}")
         if bad:

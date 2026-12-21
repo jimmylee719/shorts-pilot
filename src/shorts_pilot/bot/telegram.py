@@ -2,6 +2,9 @@
 權杖只從鑰匙圈讀，任何錯誤訊息都不帶權杖。"""
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 
 import requests
 
@@ -12,6 +15,41 @@ CHAT_KEY = "telegram_chat_id"
 VIDEO_LIMIT = 49 * 1024 * 1024  # bot 傳檔上限 50MB，留一點餘裕
 TEXT_LIMIT = 4000                 # 單則訊息上限 4096 字
 CAPTION_LIMIT = 1000              # 影片說明上限 1024 字
+PREVIEW_MB = 4.8                  # 傳到手機的預覽版大小上限（使用者 2026-12-21：每支約 5MB，原檔留在 Mac mini）
+PREVIEW_HEIGHT = 1280             # 720×1280，手機看夠清楚
+
+
+def _ffmpeg(name):
+    for d in ("/opt/homebrew/opt/ffmpeg-full/bin", "/opt/homebrew/bin"):
+        if os.access(os.path.join(d, name), os.X_OK):
+            return os.path.join(d, name)
+    return shutil.which(name) or name
+
+
+def make_preview(path, mb=PREVIEW_MB):
+    """把成品壓成約 mb MB 的 720p 預覽版（暫存檔，傳完要刪）。做不出來回傳 None，呼叫端改傳原檔。"""
+    try:
+        dur = float(subprocess.run([_ffmpeg("ffprobe"), "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                                   capture_output=True, text=True, timeout=30).stdout.strip())
+    except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+    audio_k = 64
+    video_k = max(300, int(mb * 8 * 1000 * 0.92 / max(dur, 1)) - audio_k)  # 留 8% 給容器
+    fd, out = tempfile.mkstemp(suffix="_preview.mp4")
+    os.close(fd)
+    cmd = [_ffmpeg("ffmpeg"), "-loglevel", "error", "-y", "-i", path, "-vf", f"scale=-2:{PREVIEW_HEIGHT}",
+           "-c:v", "libx264", "-preset", "medium", "-b:v", f"{video_k}k", "-maxrate", f"{int(video_k * 1.3)}k",
+           "-bufsize", f"{video_k * 2}k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", f"{audio_k}k",
+           "-movflags", "+faststart", out]
+    try:
+        subprocess.run(cmd, check=True, timeout=600, capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        os.remove(out)
+        return None
+    if not os.path.getsize(out) or os.path.getsize(out) >= os.path.getsize(path):
+        os.remove(out)
+        return None
+    return out
 
 
 class TelegramError(RuntimeError):
@@ -79,7 +117,16 @@ class Bot:
                              link_preview_options={"is_disabled": True})
         return last
 
-    def send_video(self, chat_id, path, caption=""):
+    def send_video(self, chat_id, path, caption="", preview=True):
+        """預設傳約 5MB 的 720p 預覽版（省手機容量）；壓不出來才傳原檔。"""
+        small = make_preview(path) if preview else None
+        try:
+            return self._send_video_file(chat_id, small or path, caption)
+        finally:
+            if small:
+                os.remove(small)
+
+    def _send_video_file(self, chat_id, path, caption=""):
         if os.path.getsize(path) > VIDEO_LIMIT:
             raise TelegramError(f"影片 {os.path.getsize(path) / 1e6:.0f}MB，超過 Telegram 機器人 50MB 上限")
         with open(path, "rb") as f:
