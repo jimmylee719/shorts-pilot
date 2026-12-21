@@ -177,14 +177,18 @@ def label(job):
         m = a.get("motion")
         return (f"「{a.get('topic')}」" + (f"（{MOTION_ZH[m]}）" if m in ("kenburns", "blender", "scene") else "")
                 + (f"・{a['note']}" if a.get("note") else ""))
+    if job["kind"] == "repair":
+        return f"自動修「{a.get('scene') or a.get('topic')}」"
     return job["kind"]
 
 
 def argv(job):
     """對應的 shorts-pilot 指令。"""
     a = job.get("args") or {}
+    if job["kind"] == "repair":  # 品管沒過的自動修（pipeline/repair.py）
+        return ["repair", a["job"]]
     if job["kind"] != "make":
-        raise ValueError(f"引擎只做片，不跑 {job['kind']}")
+        raise ValueError(f"引擎只做片和自動修，不跑 {job['kind']}")
     out = ["make"]
     for k in ("motion", "seconds", "lang", "day", "scene"):
         if a.get(k):

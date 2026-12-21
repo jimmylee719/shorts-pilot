@@ -94,6 +94,8 @@ def main(argv=None):
     vp.add_argument("--refill", metavar="頻道", help="現在就請 Claude 為這個頻道提新的變化版（會跑模擬，每支約 3 分鐘）")
     vp.add_argument("--count", type=int, default=1, help="--refill 要補幾支")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
+    rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
+    rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
     p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
@@ -110,6 +112,10 @@ def main(argv=None):
         from . import settings
         args.channel = settings.default_channel()
 
+    if args.cmd == "repair":
+        from .pipeline import repair
+        row = repair.run(args.job)
+        return 0  # 修好沒修好都記在 repairs.jsonl，日報會寫
     if args.cmd == "doctor":
         from .doctor import run
         return run()

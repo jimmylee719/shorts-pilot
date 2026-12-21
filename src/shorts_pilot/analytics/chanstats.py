@@ -140,10 +140,56 @@ def _trend_view(code):
             "advice": r.get("advice")}
 
 
+def night_summary(hours=26):
+    """日報的「昨晚做片」段：每支排程片的最後結果（上傳網址／等配額補傳／品管沒過），以及自動修了什麼。"""
+    import datetime as dt
+    from ..engine import jobs, channels
+    from ..pipeline import repair
+    since = (dt.datetime.now() - dt.timedelta(hours=hours)).isoformat(timespec="seconds")
+    mk = [j for j in jobs.work() if j["kind"] == "make" and (j.get("created") or "") >= since
+          and str(j.get("source", "")).startswith("nightly:")]
+    if not mk:
+        return []
+    last = {}
+    for j in mk:  # 同一支片型重做過的，看最後一次
+        last[(j["source"], (j.get("args") or {}).get("scene"))] = j
+    fixes = {}
+    for r in repair.recent(hours):
+        fixes.setdefault(r.get("scene"), []).append(r)
+    lines = ["\n🎬 昨晚做片（品管沒過會自動修、重做，過了才上傳）"]
+    ok = 0
+    for (src, sid), j in sorted(last.items()):
+        code = src.split(":", 1)[1]
+        name = (channels.channel(code) or {}).get("name", code)
+        pb = j.get("published") or {}
+        if j["state"] in ("queued", "running"):
+            res = "還在做"
+        elif pb.get("ok"):
+            ok += 1
+            at = pb.get("publish_at")
+            when = (dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone().strftime("，台灣 %m/%d %H:%M 公開")
+                    if at else "")
+            res = f"✅ 已上傳{when}：{pb.get('url')}"
+        elif "配額" in (pb.get("error") or ""):
+            res = "⏳ 做好了、品管全過，配額不夠：太平洋時間午夜（台灣 16:00）後自動補傳"
+        else:
+            res = f"❌ 沒上傳：{(pb.get('error') or j.get('error') or '原因不明')[:80]}"
+        lines.append(f"• {name}｜{sid}：{res}")
+        for f in fixes.get(sid, []):
+            lines.append(f"   🔧 {'修好' if f.get('fixed') else '沒修好'}：{f.get('summary', '')[:120]}"
+                         + (f"（commit {f['commit'][:7]}）" if f.get("commit") else ""))
+    lines.append(f"共 {len(last)} 支，上傳 {ok} 支")
+    return lines
+
+
 def daily_report():
     """Telegram 日報文字。"""
     v = view()
     lines = ["📊 三頻道日報"]
+    try:
+        lines += night_summary()
+    except Exception as e:  # 日報其他部分照樣要發
+        lines.append(f"\n⚠️ 昨晚做片結果讀不到：{type(e).__name__}: {e}")
     for c in v["channels"]:
         s = c["stats"]
         lines.append(f"\n【{c['name']}】訂閱 {s.get('subs', '?')}、總觀看 {s.get('views', '?')}、"

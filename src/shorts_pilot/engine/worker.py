@@ -313,6 +313,11 @@ class Engine:
         if not job:
             return
         text = _read(job.get("log"))
+        if job["kind"] == "repair":  # 自動修：結果在 DATA/repairs.jsonl，修好的話已經排了重做
+            state = "cancelled" if job.get("cancel") else ("done" if code == 0 else "failed")
+            jobs.update(job["id"], state=state, finished=_now(), error=None if code == 0 else f"自動修沒跑完（結束代碼 {code}）")
+            self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}")
+            return
         done = parse_done(text)
         if job.get("cancel"):
             state, err = "cancelled", None
@@ -330,8 +335,25 @@ class Engine:
             return
         if state == "done" and job.get("publish"):
             self.publish(job)
+            if self.auto_repair(job):
+                jobs.update(job["id"], published={"ok": False, "error": "品管沒過，已交給自動修，修好會重做再上傳（看下一件工作）"})
         job = jobs.update(job["id"], state=state, finished=_now())
         self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}" + (f"（{err}）" if err else ""))
+
+    def auto_repair(self, job):
+        """排程要上傳的片品管沒過（內建的重配配音也救不了）：排一件「自動修」，Claude 修好會自動重做、照原排程上傳。
+        回傳有沒有排。每支片型每天最多修 pipeline/repair.py 的 MAX_REPAIRS 次。"""
+        from ..pipeline import repair
+        r = job.get("result") or {}
+        a = job.get("args") or {}
+        if not r.get("path") or r.get("ok") == r.get("all"):
+            return False
+        if len(repair.history(a.get("scene") or a.get("topic"))) >= repair.MAX_REPAIRS:
+            return False
+        nj = jobs.add("repair", {"job": job["id"], "scene": a.get("scene"), "topic": a.get("topic")},
+                      source=job.get("source", "cli"))
+        self.log(f"{jobs.label(job)}：品管 {r['ok']}/{r['all']}，排自動修 → {nj['id']}")
+        return True
 
     def auto_revoice(self, job):
         """品管只差「配音逐段聽寫比對」時：把那句配音移到 工作檔/build/，同一個資料夾重做一次（只自動重做一次）。

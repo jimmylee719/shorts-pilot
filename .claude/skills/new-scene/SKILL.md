@@ -44,6 +44,9 @@ description: >-
 4. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
    沒過就照「怎麼修」修好重做；修不好就把 scenes.yaml 的 `channel:` 拿掉（不進片庫），在紀錄寫原因。
 
+進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 2 次），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
+
+
 ## 4. 收尾
 
 - 兩個 repo 都跑測試（shorts-pilot：`.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`），commit 訊息
