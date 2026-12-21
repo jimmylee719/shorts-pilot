@@ -31,7 +31,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 - 照 `godot-*` 技能寫（GDScript、Jolt 物理）；全部程式產生，沒有外部素材檔（AI 工作室生成的除外）；不複製 GPL 程式碼。
 - 加或改 `tests/` 的測試，跑：
   `/Applications/Godot.app/Contents/MacOS/Godot --headless --path ~/Game/wreck-sandbox --script res://tests/test_structure.gd`（`test_game.gd` 同樣），全部 PASS。
-- 改 `scripts/main.gd` 的循環示範（`_loop_demo_physics`），讓新東西在 short（破壞）錄影裡出現；`--build-demo`（建構）錄影要拍到今天新蓋的部分一塊塊組起來。兩支的最後一格都要接回第 1 格。
+- 改 `scripts/main.gd` 的循環示範（`_loop_demo_physics`），讓新東西在 short（破壞）錄影裡出現；`--build-demo`（建構）錄影要拍到今天新蓋的部分一塊塊組起來。兩支的最後一格都要接回第 1 格。A 階段新加的可見物件都要 `Town.tag(node, "A06")`（項目代號），建構錄影才找得到；B 階段那天沒有新的 A 項目，build.mp4 會重播最新一個 A 項目，這天不登記 `build_v*`。
 - 效能：`--bench` 跑一次，fps 不能比上一版掉超過 10%。
 
 ## 3. 出版本、錄影
@@ -45,7 +45,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 ## 4. 兩個片型：建構＋破壞
 
 在 `resources/scenes.yaml` 加兩個，都照最新一個 `devlog_v*` 的格式：
-- `build_v<版本去點>`：`footage:` 指到這版的 `build.mp4`。賣點是「AI 一天一天把整個小鎮蓋起來」：開頭一句說今天蓋什麼、第幾天，用 `release.json` 的 `build` 段數字（今天加了幾塊、全鎮共幾塊）；結尾邀留言「下一個要蓋什麼／最後要怎麼炸掉它」。
+- `build_v<版本去點>`：`footage:` 指到這版的 `build.mp4`。賣點是「AI 一天一天把整個小鎮蓋起來」：開頭一句說今天蓋什麼、第幾天，用 `release.json` 的 `build` 段數字（`part`／`title` 今天蓋的項目、`pieces_added` 今天加了幾塊、`town_pieces` 全鎮共幾塊、`loop_psnr_db`）；`part` 不是這版打勾的項目（重播舊的）就不登記；結尾邀留言「下一個要蓋什麼／最後要怎麼炸掉它」。
 - `devlog_v<版本去點>`：`footage:` 指到這版的 `short.mp4`（破壞）。
 
 兩個都要：
