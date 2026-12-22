@@ -49,4 +49,5 @@ description: >-
 
 最後一定要執行 `.venv/bin/shorts-pilot taskrun shorts-weekly-trend-review --note "<一句話>"`（沒做成加 `--ok no`），控制台「運作圖」靠這個判斷排程有沒有真的跑。
 
+- 每週跑一次 `python3 -I ~/ai-studio/tools/training/log.py brief blender-scene` 和 `brief game-video`：看哪些落差一再出現、首輪分數有沒有進步，寫一行進這週的「給 AI 工作室」段。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。

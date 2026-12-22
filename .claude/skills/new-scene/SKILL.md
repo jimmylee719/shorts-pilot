@@ -37,6 +37,7 @@ description: >-
 
 ## 2. 寫場景腳本（AI 工作室 `~/local-ai-generated/tools/3d/scenes/`）
 
+- **先看以前錯在哪**：`python3 -I ~/ai-studio/tools/training/log.py brief blender-scene`。這份紀錄和 AI 工作室共用；列出來的重複落差，寫腳本時就先避開，評審時逐項問有沒有再犯。
 - 先讀 `skill/local-media-studio/references/blender.md` 的「Shorts 片型：20 秒循環版」和 `prompt-recipes.md` 的認可配方。
 - 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`；物理片用 `world_phys_wrecking_v2.py`。
   共用的東西（材質、PCHIP 鏡頭、`_smooth` 60 格輸出、動態模糊）照抄，不要另寫一套。
@@ -53,9 +54,11 @@ description: >-
    連續兩輪沒升、或 6 輪仍低於 70 才放棄（12-21 機械錶 40→50→55 還在升就停，白做了）。70 分的門檻不降。
    放棄後這一次可以再換**一個**題目做（題庫下一個，挑機構比較單純的），紀錄寫原因；兩個都沒過就結束。
    評審子代理第 2 輪起用 SendMessage 接著問同一個，只給新的渲染圖，不要每輪重開（省一半以上 token，標準也一致）。
-3. 在 `resources/scenes.yaml` 加片型（`channel:` 設好；旁白每句要符合 `scene.check_lines` 的字數；數字只能用模擬或出處裡有的；
+3. 共面閃爍：`python3 -I ~/ai-studio/tools/3d/scenes/zfight_check.py <代號>`（約半分鐘，要先登記在 `scenes.json`；結束代碼 2＝有閃爍，看標記圖修好再繼續）。
+   正式渲染前 `render_scene.py` 也會自動查，有閃爍就不渲（使用者 12-19：飛機跑道閃爍「以後不要發生」）。不要加 `--allow-flicker` 跳過。
+4. 在 `resources/scenes.yaml` 加片型（`channel:` 設好；旁白每句要符合 `scene.check_lines` 的字數；數字只能用模擬或出處裡有的；
    標題照 `prompts/copy-playbook.en.md` 和這週趨勢），在 AI 工作室 `scenes.json` 登記同名一段並標 `trial`。
-4. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
+5. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
    沒過就照「怎麼修」修好重做；修不好就把 scenes.yaml 的 `channel:` 拿掉（不進片庫），在紀錄寫原因。
 
 進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 2 次），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
@@ -64,6 +67,8 @@ description: >-
 ## 4. 收尾
 
 - 最後一定要記一筆（控制台「運作圖」靠這個判斷排程有沒有真的跑）：`.venv/bin/shorts-pilot taskrun shorts-daily-new-scene --note "<一句話：做了什麼或為什麼沒做>"`，沒做成加 `--ok no`。
+- **記進共用訓練紀錄**（成功、失敗都要）：`python3 -I ~/ai-studio/tools/training/log.py add '{"kind":"blender-scene","name":"<代號>","by":"shorts-pilot","scores":[每輪分數],"gaps":["落差標籤"],"result":"passed 或 failed","lesson":"一句話，下次怎麼做"}'`（標籤用 `log.py tags` 看）。
+  它說「第 3 次了」的落差，這次就要做成自動檢查或改進範本，不要只再寫一條文字。細節教訓照舊寫進 AI 工作室 `blender.md`。
 - 兩個 repo 都跑測試（shorts-pilot：`.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`），commit 訊息
   「新片型 <代號>：…」，結尾加 `Co-Authored-By`（照系統給的那行），兩邊都 push。
 - 在 `docs/爆款趨勢與最佳紀錄.md` 的「試過的改法」記一行：哪天、哪個頻道、做了什麼題材、評審分數、品管結果。

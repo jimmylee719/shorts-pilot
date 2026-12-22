@@ -9,7 +9,7 @@ from ..paths import STUDIO
 
 NAME = "shorts-prompt-rules.md"
 CANDIDATES = [
-    os.path.expanduser("~/.claude/skills/local-media-studio/references/" + NAME),   # 全域 skill（安裝時複製）
+    os.path.expanduser("~/.claude/skills/local-media-studio/references/" + NAME),   # 全域 skill（指向工作室 repo 的捷徑，永遠最新）
     os.path.join(STUDIO, "skill/local-media-studio/references/" + NAME),          # 直接 clone 的工作室
 ]
 

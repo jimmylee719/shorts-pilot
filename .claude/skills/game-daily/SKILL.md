@@ -59,7 +59,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 - `scene.check_lines` 要過。
 
 然後：
-1. 子代理評審（照 `.claude/skills/new-scene` 第 3 步的評審做法）≥70 分，最多改 3 輪。兩支標題不能太像（同一晚會一起上）。
+1. 子代理評審（照 `.claude/skills/new-scene` 第 3 步的評審做法）≥70 分，幾輪停也照那裡的規則（還在升就繼續，最多 6 輪）。開始前先看 `python3 -I ~/ai-studio/tools/training/log.py brief game-video`。兩支標題不能太像（同一晚會一起上）。
 2. 各完整做一支不上傳：`.venv/bin/shorts-pilot make "<topic>" --motion scene --scene <片型>`，品管要全過；不過就修，修不好就拿掉那支的 `channel:`。
 
 進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 2 次），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
@@ -70,7 +70,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 0. 最後一定要記一筆（控制台「運作圖」靠這個判斷排程有沒有真的跑）：`.venv/bin/shorts-pilot taskrun shorts-daily-game-devlog --note "<一句話>"`，沒做成加 `--ok no`。
 1. `.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`。
 2. shorts-pilot commit（「遊戲 <版本> 開發日誌：…」）＋push；遊戲 repo commit＋push（含 tag）。遊戲 repo 是公開的：commit 前 `git grep` 確認沒有信箱、頻道 ID、`/Users/` 路徑。
-3. `docs/爆款趨勢與最佳紀錄.md`「試過的改法」記一行：日期、版本、功能、兩個片型代號。
+3. `docs/爆款趨勢與最佳紀錄.md`「試過的改法」記一行：日期、版本、功能、兩個片型代號。評審分數、落差、教訓用 `log.py add` 記進共用訓練紀錄（`kind` 寫 `game-video`，寫法見 new-scene 第 4 步）；這筆在 `~/local-ai-generated`，要另外 commit＋push。
 4. 回報 3 行：遊戲做了什麼（版本、ROADMAP 哪一格）、兩個片型進了片庫沒（評審分數、品管結果）、明天 ROADMAP 下一格是什麼；最後一行寫改了哪些檔案。
 
 ## 不要做

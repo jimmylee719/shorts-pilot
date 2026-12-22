@@ -80,7 +80,7 @@ def run():
     rp = studio_rules.path()
     _check(f"AI 工作室提示詞規則 {os.path.basename(rp)}（寫畫面、動作提示詞時照用）" if rp else
            "AI 工作室提示詞規則 shorts-prompt-rules.md 找不到：畫面與動作提示詞會少掉工作室訓練出來的規則",
-           bool(rp), "在 AI 工作室 repo 資料夾執行 cp -R skill/local-media-studio ~/.claude/skills/（AI 工作室 docs/INSTALL.md 3-5）")
+           bool(rp), "在 AI 工作室 repo 資料夾執行 ln -s \"$PWD/skill/local-media-studio\" ~/.claude/skills/（AI 工作室 docs/INSTALL.md 3-5）")
     drift_tool = os.path.join(STUDIO, "tools/video/i2v_drift.py")
     _check("AI 動態漂移檢查 i2v_drift.py（重畫太多的段落改推鏡）" if os.path.exists(drift_tool) else
            "AI 動態漂移檢查 i2v_drift.py 找不到：AI 動態段落不會檢查有沒有重畫走樣",
