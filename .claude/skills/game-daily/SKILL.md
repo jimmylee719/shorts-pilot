@@ -40,7 +40,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 ## 3. 出版本、錄影
 
 1. 版本號：小功能 +0.0.1（0.2.0 → 0.2.1），一週累積成一個大更新再 +0.1。
-2. `CHANGELOG.md` 最上面寫一段（英文，格式照舊）：版本、日期、新增什麼、**Best moment**；`ROADMAP.md` 那一格改成 `- [x]` 並寫上版本。
+2. `CHANGELOG.md` 最上面寫一段（英文，格式照舊）：版本、日期、新增什麼、**Best moment**；有 `## Unreleased` 段（別的工作階段先做好、還沒出版的修正）就併進這一段、刪掉 Unreleased 標題；`ROADMAP.md` 那一格改成 `- [x]` 並寫上版本。
 3. 改 `project.godot` 的 `config/version` → commit（訊息寫中文、說明新增什麼）→ `git tag v<版本>`。推到 GitHub（公開 repo jimmylee719/wreck-sandbox）：`git push && git push --tags`。
 4. `zsh ~/Game/wreck-sandbox/tools/record_release.sh <版本>`（約 3 分鐘）。
 5. 驗收 `media/releases/<版本>/`：`release.json` 的測試全 PASS；`short.mp4` 和 `build.mp4` 都是 1080×1920 60 fps 約 19.5 秒、循環 PSNR > 40 dB（`build` 段的數字也要有）；抽幾格看（ffmpeg 截圖），今天的新東西兩支都要看得到。不過就修，修不好今天就停在這一步並回報。
