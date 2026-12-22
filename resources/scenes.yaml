@@ -4169,3 +4169,157 @@ how_watch_escapement:
     url: https://en.wikipedia.org/wiki/Lever_escapement
   - claim: 28,800 beats per hour = 8 beats a second; balance swings about 270° each way; hairspring returns the balance
     url: https://en.wikipedia.org/wiki/Balance_wheel
+
+how_differential:
+  channel: howitworks
+  menu: How It Works 3D：汽車差速器（20 秒循環版）
+  topic: How a Car Differential Works
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.6
+    big: Outer wheel goes farther
+    note: 53% farther in this tight turn
+  - at: 3.8
+    until: 6.0
+    big: Ring gear + cage
+    note: 41 teeth driven by 11
+  - at: 6.2
+    until: 8.6
+    big: Straight road
+    note: gold gears don't spin
+  - at: 8.8
+    until: 12.1
+    big: Turning
+    note: outer faster, inner slower
+  - at: 12.4
+    until: 15.6
+    big: One wheel stopped
+    note: other wheel at 2x speed
+  - at: 16.0
+    until: 18.4
+    big: Differential
+    note: same power, two speeds
+  narration:
+  - at: 0.04
+    text: Why don't both wheels turn at the same speed?
+    zh: 為什麼左右兩個輪子轉速不一樣？
+  - at: 3.8
+    text: The engine spins this cage.
+    zh: 引擎帶著這個籠子轉。
+  - at: 6.2
+    text: Driving straight, both axles turn with it.
+    zh: 直走時，兩根軸都跟著一起轉。
+  - at: 8.8
+    text: In a turn, the gold gears start spinning.
+    zh: 轉彎時，金色齒輪開始自轉。
+  - at: 12.4
+    text: Stop one wheel, and the other spins twice as fast.
+    zh: 卡住一輪，另一輪就轉兩倍快。
+  - at: 16.0
+    text: That's your car's differential.
+    zh: 這就是你車上的差速器。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: car tires rolling slowly on asphalt, steady
+    volume: 0.5
+    at:
+    - 0.0
+  - sound: soft glassy whoosh
+    volume: 0.5
+    at:
+    - 1.4
+  - sound: heavy metal cover lifting off
+    volume: 0.5
+    at:
+    - 2.3
+  - sound: smooth metal gears turning steadily, close up
+    volume: 0.45
+    at:
+    - 3.8
+    - 6.8
+    - 9.6
+  - sound: soft metal click
+    volume: 0.55
+    at:
+    - 8.8
+  - sound: metal brake clamp clunk
+    volume: 0.6
+    at:
+    - 12.4
+  - sound: smooth metal gears turning steadily, close up
+    volume: 0.5
+    at:
+    - 12.9
+  - sound: heavy metal cover closing with a clunk
+    volume: 0.55
+    at:
+    - 17.2
+  - sound: fast camera whoosh
+    volume: 0.45
+    at:
+    - 16.4
+  - sound: car tires rolling slowly on asphalt, steady
+    volume: 0.5
+    at:
+    - 17.4
+  cover_at: 14.17
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Do Car Wheels Turn at Different Speeds? 🚗
+    description: 'How does a car differential work? In a turn the outer wheel travels farther than the inner one, so the two
+      wheels must turn at different speeds while one engine drives both.
+
+      The engine turns a ring gear and a cage. Driving straight, the small gears inside the cage don''t spin and both axles
+      turn together. In a turn they roll, so one axle speeds up exactly as much as the other slows down. Stop one wheel and
+      the other turns at twice the cage speed.
+
+      The 53% in the video is for the modeled turn: 1.5 m between the wheels, with the middle of the axle on a 3.6 m radius.
+      The turn is slowed down so you can see the gears.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Differential_(mechanical_device)
+
+
+      The 3D differential is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a differential works
+    - car differential
+    - differential gear
+    - open differential
+    - rear axle cutaway
+    - ring and pinion
+    - how cars work
+    - gear animation
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - engineering
+    - how it works 3d
+  instagram:
+    caption: 'How do two wheels on one engine turn at different speeds? 🚗
+
+      Watch the gold gears: still on a straight road, rolling in a turn.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#cars'
+    - '#blender3d'
+  sources:
+  - claim: A differential lets the driven wheels turn at different speeds; the average of the two equals the cage speed
+    url: https://en.wikipedia.org/wiki/Differential_(mechanical_device)

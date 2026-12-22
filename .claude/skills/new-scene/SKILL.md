@@ -39,7 +39,7 @@ description: >-
 
 - **先看以前錯在哪**：`python3 -I ~/ai-studio/tools/training/log.py brief blender-scene`。這份紀錄和 AI 工作室共用；列出來的重複落差，寫腳本時就先避開，評審時逐項問有沒有再犯。
 - 先讀 `skill/local-media-studio/references/blender.md` 的「Shorts 片型：20 秒循環版」和 `prompt-recipes.md` 的認可配方。
-- 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`；物理片用 `world_phys_wrecking_v2.py`。
+- 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`，有齒輪的用 `world_how_differential.py`（`gear_solid()` 直接產生會咬合的傘齒輪）；物理片用 `world_phys_wrecking_v2.py`。
   共用的東西（材質、PCHIP 鏡頭、`_smooth` 60 格輸出、動態模糊）照抄，不要另寫一套。
 - 格式（使用者認可，不改）：468 格左右（約 19.5 秒）、第 1 格就在動、真實情境開場 → 剖面（切面亮橘）→ 一次講一個因果 →
   最後 2–3 秒最好看的一幕 → 最後一格的鏡位接回第 1 格。
@@ -49,6 +49,7 @@ description: >-
 ## 3. 自己檢查（代替人工審核的關卡）
 
 1. 渲關鍵格（第 1 格、每段中間、最後一格）拼成一張圖看；最後一格和第 1 格的平均差距要 < 5（灰階 0–255）。
+   在 `scenes.json` 寫 `framing`（主體至少占畫面多寬、不能出畫），跑 `python3 -I ~/ai-studio/tools/3d/scenes/framing_check.py <代號>`（約 10–30 秒，同時查過曝）通過再送評審。
 2. 開一個子代理當評審：只給目標圖和渲染圖，分項打分（構圖、機構看不看得懂、材質、光、有沒有穿模或出畫），
    列最大的 5 個落差，改最大的落差再評。**分數還在升（比上一輪多 3 分以上）就繼續修，最多 6 輪**；
    連續兩輪沒升、或 6 輪仍低於 70 才放棄（12-21 機械錶 40→50→55 還在升就停，白做了）。70 分的門檻不降。
