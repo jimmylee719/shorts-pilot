@@ -46,3 +46,5 @@ description: >-
 ## 收尾：記一筆
 
 最後一定要執行 `.venv/bin/shorts-pilot taskrun shorts-weekly-trend-review --note "<一句話>"`（沒做成加 `--ok no`），控制台「運作圖」靠這個判斷排程有沒有真的跑。
+
+- 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
