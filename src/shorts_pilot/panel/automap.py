@@ -23,7 +23,7 @@ GAME = os.path.join(HOME, "Game", "wreck-sandbox")
 
 # Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
 TASKS = {
-    "shorts-daily-new-scene": {"at": "10:30", "days": "每天"},
+    "shorts-daily-new-scene": {"at": "08:30", "more": ["15:30", "19:30"], "days": "每天 3 次"},
     "shorts-daily-game-devlog": {"at": "13:00", "days": "每天"},
     "shorts-weekly-trend-review": {"at": "18:30", "days": "每週一"},
 }
@@ -141,9 +141,11 @@ def build(now=None):
     # ---------- 想題材、做片型（Claude）----------
     _, subj = _last_commit(REPO, "--", "resources/scenes.yaml")
     stt, t, note = _task_status("shorts-daily-new-scene", now)
-    nodes.append(_node("newscene", "idea", "每天找熱門題材、做新片型", "每天 10:30（Claude App 排程）",
-                       stt, t, _next_daily(now, TASKS["shorts-daily-new-scene"]["at"]),
-                       "片庫最少的頻道：從爆款趨勢挑題材，寫 Blender 場景、評審 ≥70、品管全過才進片庫。" + note
+    ns = TASKS["shorts-daily-new-scene"]
+    nxt = min((x for x in (_next_daily(now, h) for h in [ns["at"], *ns.get("more", [])]) if x), default=None)
+    nodes.append(_node("newscene", "idea", "每天找熱門題材、做新場景", "每天 08:30、15:30、19:30（Claude App 排程）",
+                       stt, t, nxt,
+                       "不同場景最少的頻道：從爆款趨勢、靈感、留言或題庫（resources/topic_bank.yaml）挑題材，寫 Blender 場景、評審 ≥70、品管全過才進片庫。" + note
                        + (f" 片庫最近一次變動：{subj[:50]}…" if subj else ""), True, now))
 
     gstt, gt, gnote = _task_status("shorts-daily-game-devlog", now)
@@ -161,9 +163,9 @@ def build(now=None):
 
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])
     tt = max((dt.datetime.fromisoformat(h["date"]) for h in hist if h.get("date")), default=None)
-    nodes.append(_node("trends", "idea", "爆款趨勢掃描", "每週一 16:30（引擎）",
-                       "ok" if tt and (now - tt).days < 8 else "wait", tt, _next_daily(now, "16:30", 0),
-                       "各頻道用自己的配額找美國近 30 天同類爆紅 Shorts，結果發 Telegram，給新片型和標題用。"
+    nodes.append(_node("trends", "idea", "爆款趨勢掃描", "每天 16:30（引擎）",
+                       "ok" if tt and (now - tt).days < 2 else "wait", tt, _next_daily(now, "16:30"),
+                       "各頻道用自己的配額找美國近 30 天同類爆紅 Shorts，給新場景和標題用；週一那次結果發 Telegram。"
                        + (" 上次是手動掃的；排程第一次自動跑在下面寫的時間。" if tt and tt.weekday() != 0 else ""), False, now))
     rst, rt, rnote = _task_status("shorts-weekly-trend-review", now)
     nodes.append(_node("trendreview", "idea", "每週趨勢檢討、改文案守則", "每週一 18:30（Claude App 排程）",

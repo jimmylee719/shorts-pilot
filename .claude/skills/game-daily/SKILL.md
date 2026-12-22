@@ -64,6 +64,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 
 ## 5. 收尾
 
+0. 最後一定要記一筆（控制台「運作圖」靠這個判斷排程有沒有真的跑）：`.venv/bin/shorts-pilot taskrun shorts-daily-game-devlog --note "<一句話>"`，沒做成加 `--ok no`。
 1. `.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`。
 2. shorts-pilot commit（「遊戲 <版本> 開發日誌：…」）＋push；遊戲 repo commit＋push（含 tag）。遊戲 repo 是公開的：commit 前 `git grep` 確認沒有信箱、頻道 ID、`/Users/` 路徑。
 3. `docs/爆款趨勢與最佳紀錄.md`「試過的改法」記一行：日期、版本、功能、兩個片型代號。

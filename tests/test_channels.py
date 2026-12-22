@@ -7,7 +7,22 @@ from shorts_pilot.engine import channels
 def test_config_has_three_channels():
     c = channels.config()["channels"]
     for code in ("impact", "howitworks", "aibuilds"):
-        assert c[code]["per_day"] == 2 and len(c[code]["slots"]) == 2 and c[code]["category"] in ("20", "28")
+        assert c[code]["per_day"] >= 2 and len(c[code]["slots"]) == c[code]["per_day"] and c[code]["category"] in ("20", "28")
+        assert c[code].get("trends") and c[code].get("about")
+
+
+def test_one_scene_family_per_night(monkeypatch):
+    """2026-12-22：同一個場景的變化版一晚最多 1 支，片庫只有一個場景時當晚就只上一支。"""
+    tpl = {"a": {"channel": "impact", "base": "a"}, "a:x": {"channel": "impact", "base": "a"},
+           "a:y": {"channel": "impact", "base": "a"}, "b": {"channel": "impact", "base": "b"}}
+    monkeypatch.setattr(channels, "published", lambda: [])
+    monkeypatch.setattr(channels, "active", lambda: ["impact"])
+    monkeypatch.setattr(channels, "channel", lambda c: {"per_day": 2})
+    picks, short = channels.plan_tonight(tpl)
+    assert picks == {"impact": ["a", "b"]} and short == {}
+    monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "b"}])
+    picks, short = channels.plan_tonight(tpl)
+    assert picks == {"impact": ["a"]} and short == {"impact": 1}
 
 
 def test_bank_skips_published(monkeypatch):

@@ -46,8 +46,8 @@ channels:
     name: How It Works 3D
     about: "Everyday machines and mechanisms cut open in 3D (toilets, locks, engines, guns' firing cycle, zippers, gearboxes), modelled in code from real public sources, one cause per beat."
     category: "28"
-    per_day: 2
-    slots: ["15:00", "20:00"]
+    per_day: 3                 # 2026-12-22 使用者：3D 原理會熱門，要多一點；片庫不夠時當晚只做有的
+    slots: ["11:00", "15:00", "20:00"]
     first_comment: "Which everyday object should we cut open next? Most-liked answer gets built 👇"
     keyword_reply:
       words: [prompt, code, blender, software, tutorial, recipe]

@@ -146,11 +146,24 @@ def nightly_due(now=None):
 
 
 def plan_tonight(templates=None, busy=()):
-    """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。"""
+    """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。
+    同一個場景（同一個 base）一晚最多 1 支（2026-12-22 使用者：每晚都是同一個鐵球撞塔，看起來都一樣）：
+    寧可當晚少上一支，也不要兩支幾乎一樣的片（YouTube「不真實內容」政策也會處罰）。"""
+    if templates is None:
+        from ..pipeline import scene
+        templates = scene.templates()
     picks, short = {}, {}
     for code in active():
         want = int(channel(code).get("per_day") or 0)
-        got = bank(code, templates, busy)[:want]
+        got, fams = [], set()
+        for sid in bank(code, templates, busy):
+            fam = (templates.get(sid) or {}).get("base") or sid
+            if fam in fams:
+                continue
+            fams.add(fam)
+            got.append(sid)
+            if len(got) == want:
+                break
         picks[code] = got
         if len(got) < want:
             short[code] = want - len(got)
@@ -168,6 +181,8 @@ def queue_tonight(log=print):
     if short and rf.get("enabled"):   # 片庫不夠：請 Claude 提變化版（先模擬、量到結果才寫文案，見 pipeline/variants.py）
         from ..pipeline import variants
         for code, n in list(short.items()):
+            if len(bank(code, tpl, busy)) >= 3:   # 片庫還有，只是同場景一晚只能排一支：缺的是新場景，不是更多變化版
+                continue
             try:
                 variants.refill(code, min(n, int(rf.get("max_per_night", 2))), log=log)
             except Exception as e:

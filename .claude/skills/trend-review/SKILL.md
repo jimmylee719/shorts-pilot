@@ -42,3 +42,7 @@ description: >-
   公開後 `chanstats` 會用 `/shorts/<id>` 有沒有被轉去 `/watch` 再確認一次，日報會警告。
 - **#shorts 標籤：** 2026-12-20 兩個頻道的前 1/4 方向相反（How It Works 73% vs 全部 54%；
   AI Builds a Game 19% vs 38%），沒有一致關係。可以放在說明欄的 hashtag 裡，不當成爆紅手段。
+
+## 收尾：記一筆
+
+最後一定要執行 `.venv/bin/shorts-pilot taskrun shorts-weekly-trend-review --note "<一句話>"`（沒做成加 `--ok no`），控制台「運作圖」靠這個判斷排程有沒有真的跑。
