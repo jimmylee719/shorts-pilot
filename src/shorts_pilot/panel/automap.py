@@ -214,7 +214,7 @@ def build(now=None):
     nodes.append(_node("upload", "pub", "上傳並排程公開", "品管全過就上傳",
                        "ok" if ut else "wait", ut, None,
                        "挑下一個空的公開時段（美東時間），同一個片型不會傳兩次。", False, now))
-    wq = [j for j in all_jobs if channels.waiting_quota(j)]
+    wq = [j for j in all_jobs if channels.waiting_upload(j)]
     rty = [j for j in all_jobs if j.get("source") == "retry"]
     ryt = max((dt.datetime.fromisoformat(j["created"]) for j in rty), default=None)
     nodes.append(_node("retry", "pub", "配額不夠就補傳", "每 30 分鐘檢查",

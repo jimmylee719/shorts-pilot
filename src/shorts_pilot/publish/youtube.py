@@ -154,6 +154,18 @@ def _body(pub, publish_at=None):
             "paidProductPlacementDetails": {"hasPaidProductPlacement": bool(y["hasPaidProductPlacement"])}}
 
 
+def is_transient(e):
+    """斷線、逾時、Google 暫時出錯：之後再試就會好。上傳到一半斷掉的（UploadInterrupted）不算，影片可能已經在 YouTube 上。"""
+    if isinstance(e, YouTubeError):
+        return False
+    status = getattr(getattr(e, "resp", None), "status", None)
+    if status is not None:
+        return int(status) in (500, 502, 503, 504)
+    names = {c.__name__ for c in type(e).__mro__}
+    return isinstance(e, (ConnectionError, TimeoutError)) or bool(
+        names & {"ServerNotFoundError", "TransportError", "ConnectionError", "Timeout", "SSLError", "gaierror", "HTTPException"})
+
+
 def upload(ep, publish_at=None, channel=None, log=print):
     """ep：社群經營/日期/主題 資料夾。一律以「私人」上傳；publish_at（ISO 8601、UTC）給了就排程公開。
     總開關 publish.allow_public 沒打開時，給了 publish_at 直接拒絕（最後一道關卡，入口也各自擋）。"""
@@ -190,11 +202,12 @@ def upload(ep, publish_at=None, channel=None, log=print):
     req = yt.videos().insert(part=",".join(body), body=body,
                              media_body=MediaFileUpload(video, mimetype="video/mp4", chunksize=8 * 1024 * 1024,
                                                         resumable=True))
-    resp, tries = None, 0
+    resp, tries, st_seen = None, 0, False
     while resp is None:
         try:
             st, resp = req.next_chunk()
             if st:
+                st_seen = True
                 log(f"  上傳中 {st.progress() * 100:.0f}%")
         except HttpError as e:
             if e.resp.status in (500, 502, 503, 504) and tries < 5:
@@ -202,9 +215,39 @@ def upload(ep, publish_at=None, channel=None, log=print):
                 time.sleep(2 ** tries)
                 continue
             raise YouTubeError(f"上傳失敗：HTTP {e.resp.status} {e._get_reason()}") from None
+        except Exception as e:  # 斷線：可續傳，等一下從斷掉的地方接著傳
+            if not is_transient(e):
+                raise
+            if tries < 8:
+                tries += 1
+                log(f"  斷線（{type(e).__name__}），{min(2 ** tries, 60)} 秒後續傳")
+                time.sleep(min(2 ** tries, 60))
+                continue
+            if not st_seen:  # 一個位元組都沒送成：YouTube 上不會有這支，之後整支補傳
+                raise
+            raise YouTubeError(f"上傳到一半斷線（{type(e).__name__}），請到 YouTube 工作室確認有沒有這支") from None
     vid = resp["id"]
     quota.spend("videos.insert", channel=channel)
     log(f"  影片 ID：{vid}")
+    base = {"id": vid, "channel": me, "channel_code": channel, "url": f"https://youtube.com/shorts/{vid}",
+            "uploaded_at": dt.datetime.now().isoformat(timespec="seconds")}
+    with open(done, "w", encoding="utf-8") as f:   # 影片已經在 YouTube 上：馬上記，後面的步驟出錯也不會再傳一次
+        json.dump(base, f, ensure_ascii=False, indent=2)
+    try:
+        rec = _finish_upload(yt, vid, resp, body, cover, work, channel, log)
+    except Exception as e:  # 封面、字幕、核對沒做完不算上傳失敗
+        log(f"  ⚠️ 影片已上傳，但後續設定沒做完：{type(e).__name__}: {e}")
+        rec = {"warning": f"{type(e).__name__}: {e}"}
+    rec = {**rec, **base}
+    with open(done, "w", encoding="utf-8") as f:
+        json.dump(rec, f, ensure_ascii=False, indent=2)
+    return rec
+
+
+def _finish_upload(yt, vid, resp, body, cover, work, channel, log):
+    """影片傳上去之後：核對 AI 標示、設封面、加字幕、讀回來確認。"""
+    from googleapiclient.errors import HttpError
+    from googleapiclient.http import MediaFileUpload
     # AI 標示只會出現在「寫入的回應」裡，videos.list 不回傳（官方 schema 寫明），所以在這裡核對
     sent = body["status"]["containsSyntheticMedia"]
     echo = (resp.get("status") or {}).get("containsSyntheticMedia")
@@ -222,13 +265,10 @@ def upload(ep, publish_at=None, channel=None, log=print):
             thumb = f"失敗：HTTP {e.resp.status} {e._get_reason()}（自訂縮圖要先完成頻道手機驗證）"
     log(f"  封面：{thumb}")
     caps = add_captions(yt, vid, work, log, channel=channel)
-    rec = verify(vid, yt)
+    rec = verify(vid, yt, channel)
     rec["containsSyntheticMedia"] = echo
     rec["aiLabelSource"] = "write-response"
-    rec.update({"channel": me, "channel_code": channel, "thumbnail": thumb, "captions": caps, "uploaded_at": dt.datetime.now().isoformat(timespec="seconds"),
-                "url": f"https://youtube.com/shorts/{vid}"})
-    with open(done, "w", encoding="utf-8") as f:
-        json.dump(rec, f, ensure_ascii=False, indent=2)
+    rec.update({"thumbnail": thumb, "captions": caps})
     return rec
 
 

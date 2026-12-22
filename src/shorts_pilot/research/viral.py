@@ -47,7 +47,27 @@ def _channel_median(yt, channel_id, n=15):
     return statistics.median(views), subs
 
 
-def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel=None, log=print):
+def _path(query):
+    safe = re.sub(r"[^\w]+", "_", query)[:40]
+    return os.path.join(DATA, "research", f"viral-{dt.date.today().isoformat()}-{safe}.json")
+
+
+def cached(query, days, region, lang):
+    """今天已經用同樣條件抓過就回傳檔案路徑（靈感和趨勢共用，不重複花配額），沒有就 None。"""
+    p = _path(query)
+    try:
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return p if (d.get("query"), d.get("days"), d.get("region"), d.get("lang")) == (query, days, region, lang) else None
+
+
+def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel=None, log=print, fresh=True):
+    """fresh=False：今天同樣條件抓過就直接用。"""
+    hit = None if fresh else cached(query, days, region, lang)
+    if hit:
+        return hit
     from .. import settings
     channel = channel or settings.default_channel()
     yt = ytmod._client(channel)
@@ -81,8 +101,7 @@ def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel
     rows.sort(key=lambda x: (x["multiple"] or 0, x["views"]), reverse=True)
     out_dir = os.path.join(DATA, "research")
     os.makedirs(out_dir, exist_ok=True)
-    safe = re.sub(r"[^\w]+", "_", query)[:40]
-    path = os.path.join(out_dir, f"viral-{dt.date.today().isoformat()}-{safe}.json")
+    path = _path(query)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"query": query, "region": region, "lang": lang, "days": days,
                    "fetched_at": dt.datetime.now().isoformat(timespec="seconds"), "videos": rows},

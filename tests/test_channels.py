@@ -55,7 +55,7 @@ def test_no_duplicate_upload_of_same_scene(tmp_path, monkeypatch):
     a = jobs.add("make", {"topic": "T", "scene": "s1", "motion": "scene"}, publish={"channel": "impact", "slot": "auto"})
     a = jobs.update(a["id"], state="done", result={"path": str(tmp_path / "x" / "f.mp4"), "ok": 3, "all": 3},
                     published={"ok": False, "error": "YouTubeError: 配額不夠"})
-    assert channels.waiting_quota(a)
+    assert channels.waiting_upload(a)
     monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "s1", "video_id": "V1"}])
     monkeypatch.setattr(yt, "upload", lambda *a, **k: 1 / 0)
     log = tmp_path / "log.txt"

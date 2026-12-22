@@ -225,10 +225,16 @@ class Server:
             started = Engine(log=lambda m: log("引擎：" + m)).start_thread()
             log("引擎在這個窗口裡執行" if started else "引擎已經在別的程式裡執行，窗口只負責收發")
         threading.Thread(target=self._watch, daemon=True).start()
-        self.say("✅ shorts-pilot 窗口上線了。打 /help 看怎麼用。")
+        from ..engine import reload
+        if not reload.just_reloaded():
+            self.say("✅ shorts-pilot 窗口上線了。打 /help 看怎麼用。")
+        rl = reload.Reloader(log=log)
         while True:
             try:
-                for u in self.bot.updates(self.offset):
+                ups = self.bot.updates(self.offset)
+                if not ups:   # 沒有新訊息（上一則也已經跟 Telegram 確認過）、沒有等你按的按鈕，才換新版
+                    rl.check(lambda: not (self.pending or jobs.queued() or jobs.running()))
+                for u in ups:
                     self.offset = u["update_id"] + 1
                     try:
                         self.handle(u)

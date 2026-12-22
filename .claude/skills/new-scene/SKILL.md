@@ -49,7 +49,10 @@ description: >-
 
 1. 渲關鍵格（第 1 格、每段中間、最後一格）拼成一張圖看；最後一格和第 1 格的平均差距要 < 5（灰階 0–255）。
 2. 開一個子代理當評審：只給目標圖和渲染圖，分項打分（構圖、機構看不看得懂、材質、光、有沒有穿模或出畫），
-   列最大的 5 個落差。改最大的落差，最多 3 輪；第 3 輪總分仍低於 70 就放棄這個題材，換一個，並在紀錄寫原因。
+   列最大的 5 個落差，改最大的落差再評。**分數還在升（比上一輪多 3 分以上）就繼續修，最多 6 輪**；
+   連續兩輪沒升、或 6 輪仍低於 70 才放棄（12-21 機械錶 40→50→55 還在升就停，白做了）。70 分的門檻不降。
+   放棄後這一次可以再換**一個**題目做（題庫下一個，挑機構比較單純的），紀錄寫原因；兩個都沒過就結束。
+   評審子代理第 2 輪起用 SendMessage 接著問同一個，只給新的渲染圖，不要每輪重開（省一半以上 token，標準也一致）。
 3. 在 `resources/scenes.yaml` 加片型（`channel:` 設好；旁白每句要符合 `scene.check_lines` 的字數；數字只能用模擬或出處裡有的；
    標題照 `prompts/copy-playbook.en.md` 和這週趨勢），在 AI 工作室 `scenes.json` 登記同名一段並標 `trial`。
 4. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
@@ -62,7 +65,7 @@ description: >-
 
 - 最後一定要記一筆（控制台「運作圖」靠這個判斷排程有沒有真的跑）：`.venv/bin/shorts-pilot taskrun shorts-daily-new-scene --note "<一句話：做了什麼或為什麼沒做>"`，沒做成加 `--ok no`。
 - 兩個 repo 都跑測試（shorts-pilot：`.venv/bin/python -m pytest -q`、`bash scripts/check-private.sh`），commit 訊息
-  「新片型 <代號>：…」，結尾加 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`，兩邊都 push。
+  「新片型 <代號>：…」，結尾加 `Co-Authored-By`（照系統給的那行），兩邊都 push。
 - 在 `docs/爆款趨勢與最佳紀錄.md` 的「試過的改法」記一行：哪天、哪個頻道、做了什麼題材、評審分數、品管結果。
 - 不重啟服務、不上傳、不改系統設定；不把頻道 ID、影片 ID 寫進 repo。
 - 最後用 3 行繁體中文告訴使用者：做了什麼片型、進了哪個頻道的片庫、哪天晚上會被排到。

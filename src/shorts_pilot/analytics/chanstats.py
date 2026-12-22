@@ -199,9 +199,27 @@ def daily_report():
         for r in s.get("recent") or []:
             if r.get("is_short") is False:
                 lines.append(f"⚠️ 「{r['title'][:40]}」沒有被當成 Shorts（檢查是不是直式、3 分鐘內）")
-        lines.append(f"片庫剩 {len(c['bank'])} 支（每天要 {c['per_day']} 支）")
+        fams = len({b.split(":")[0] for b in c["bank"]})   # 同一個場景一晚只排 1 支，看的是不同場景數
+        lines.append(f"{'⚠️ ' if fams < c['per_day'] else ''}片庫剩 {fams} 個不同場景（每晚要 {c['per_day']} 支）")
         from . import slots
         tip = slots.suggest(c["code"])
         if tip:
             lines.append("⏰ " + tip)
+    lines += task_alerts()
     return "\n".join(lines)
+
+
+def task_alerts(now=None):
+    """Claude App 的每日排程任務（做新場景、遊戲）超過 26 小時沒有跑完的紀錄：片庫會斷，日報要講。"""
+    import datetime as dt
+    from ..panel import automap
+    now, out, runs = now or dt.datetime.now(), [], automap.task_runs()
+    for task, zh in (("shorts-daily-new-scene", "做新場景"), ("shorts-daily-game-devlog", "遊戲進度")):
+        r = runs.get(task)
+        if not r:
+            out.append(f"⚠️ 「{zh}」還沒有跑完的紀錄：Claude App 要開著它才會跑")
+        elif now - dt.datetime.fromisoformat(r["at"]) > dt.timedelta(hours=26):
+            out.append(f"⚠️ 「{zh}」上次跑完是 {r['at'][5:16].replace('T', ' ')}，超過一天了：確認 Claude App 開著")
+        elif not r.get("ok"):
+            out.append(f"⚠️ 「{zh}」上次沒做成：{(r.get('note') or '看 Claude App 該任務')[:100]}")
+    return ["\n🤖 排程"] + out if out else []

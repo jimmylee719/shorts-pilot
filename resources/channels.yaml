@@ -14,8 +14,8 @@
 
 nightly_at: "00:00"        # 台灣時間每天這時開始排進當晚所有頻道的片
 
-# 爆款趨勢掃描（research/trends.py）：每週一台灣時間 trends_at 之後（太平洋午夜配額剛重置）各頻道各掃一次，
-# 用各頻道自己的 Cloud 專案配額（每個關鍵字約 150 單位）；配額不夠留 2 次上傳就延後。
+# 爆款趨勢掃描（research/trends.py）：每 trends_every_days 天、台灣時間 trends_at 之後各頻道各掃一次。
+# 和「靈感」（早上 6 點）共用同一天的搜尋結果，不重複花配額；Claude 建議只有 trends_weekday 那天做。
 # trends.queries：每頻道最多 4 個英文關鍵字，找美國近 30 天同類 Shorts；改關鍵字就改這裡。
 trends_weekday: 0          # 0＝週一：這天的掃描結果傳 Telegram，週一 18:30 的檢討任務也讀這天的報告
 trends_every_days: 1       # 2026-12-22 使用者：爆款要不斷更新 → 每天掃（各頻道用自己的配額，先留給上傳）

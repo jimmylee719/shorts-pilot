@@ -18,7 +18,7 @@ from ..paths import DATA
 PATH = os.path.join(DATA, "inspire.json")
 DEFAULT_QUERIES = ["physics simulation", "how it works 3d animation", "godot devlog"]
 MAX_QUERIES = 4
-PER_QUERY = 15
+PER_QUERY = 25     # 和 trends.py 一樣：兩邊共用同一次搜尋
 RUN = {"running": False, "msg": None}
 _lock = threading.Lock()
 _file_lock = threading.Lock()
@@ -62,7 +62,7 @@ def settings(code=None):
     q = [x for x in (ch.get("trends") or cfg.get("queries") or DEFAULT_QUERIES)
          if isinstance(x, str) and x.strip()][:MAX_QUERIES]
     return {"queries": q, "region": cfg.get("region", "US"), "lang": cfg.get("lang", "en"),
-            "days": int(cfg.get("days", 90)), "auto": bool(cfg.get("auto", True)), "hour": int(cfg.get("hour", 6)),
+            "days": int(cfg.get("days", 30)), "auto": bool(cfg.get("auto", True)), "hour": int(cfg.get("hour", 6)),
             "category": str(ch.get("category") or "28"), "name": ch.get("name", code or ""), "about": ch.get("about", "")}
 
 
@@ -143,7 +143,7 @@ def _trending(yt, region, category="28", channel=None):
     return out
 
 
-def refresh(code, queries=None, log=print):
+def refresh(code, queries=None, log=print, fresh=True):
     """抓這個頻道的排行與熱門，存檔後請 Claude 照這個頻道的定位想靈感。回傳這個頻道存好的資料。配額不夠就丟 RuntimeError。
     用這個頻道自己的 YouTube 授權和配額。"""
     from ..analytics import quota
@@ -158,7 +158,7 @@ def refresh(code, queries=None, log=print):
     ranks = []
     for q in qs:
         path = search(q, max_results=PER_QUERY, days=cfg["days"], region=cfg["region"], lang=cfg["lang"],
-                      channel=code, log=log)
+                      channel=code, log=log, fresh=fresh)
         with open(path, encoding="utf-8") as f:
             vids = json.load(f)["videos"]
         quota.spend("channels.list", n=len({v["channel"] for v in vids}) * 3, channel=code)  # 算頻道中位數的讀取
@@ -191,7 +191,7 @@ def _put(code, d):
         _save({"channels": all_["channels"]})
 
 
-def run_bg(codes, queries=None, log=print):
+def run_bg(codes, queries=None, log=print, fresh=True):
     """在背景依序抓這些頻道（控制台按鈕、引擎每天一次都走這裡）；已經在抓就回 False。"""
     if isinstance(codes, str):
         codes = [codes]
@@ -204,7 +204,7 @@ def run_bg(codes, queries=None, log=print):
         try:
             for code in codes:
                 try:
-                    d = refresh(code, queries, log=log)
+                    d = refresh(code, queries, log=log, fresh=fresh)
                     done.append(f"{settings(code)['name']} {sum(len(r['videos']) for r in d['ranks'])} 支排行、{len(d['ideas'])} 個靈感")
                 except Exception as e:
                     bad.append(f"{code}：{e}")

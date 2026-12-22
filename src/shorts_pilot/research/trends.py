@@ -229,18 +229,20 @@ def history():
         return []
 
 
-def scan(code, log=print, search=None, ask=None, today=None):
+def scan(code, log=print, search=None, ask=None, today=None, advice=False):
     """掃一個頻道：抓 → 分析 → 打分 → Claude 建議 → 存檔與報告。回傳結果 dict。配額不夠丟 RuntimeError。"""
     from ..analytics import quota
     qs = queries(code)
     if not qs:
         raise RuntimeError(f"{code} 沒有設定 trends 關鍵字（resources/channels.yaml）")
     if search is None:
-        need = estimate(len(qs)) + quota.upload_cost() * 2
-        if quota.remaining(code) < need:
+        from .viral import cached
+        todo = [q for q in qs if not cached(q, DAYS, "US", "en")]
+        need = estimate(len(todo)) + quota.upload_cost() * 2
+        if todo and quota.remaining(code) < need:
             raise RuntimeError(f"{code} 今天配額剩 {quota.remaining(code)}，要留給上傳，趨勢晚點再掃")
         from .viral import search as _search
-        search = lambda q: _search(q, max_results=PER_QUERY, days=DAYS, region="US", lang="en", channel=code, log=log)  # noqa: E731
+        search = lambda q: _search(q, max_results=PER_QUERY, days=DAYS, region="US", lang="en", channel=code, log=log, fresh=False)  # noqa: E731
     from .inspire import _lang_ok
     rows = []
     for q in qs:
@@ -252,8 +254,8 @@ def scan(code, log=print, search=None, ask=None, today=None):
     ours = our_titles(code)
     for o in ours.values():
         o.update(score_title(o["title"], an))
-    try:
-        adv = _advice(code, an, ours, ask=ask)
+    try:  # 每天掃只算數字；Claude 的建議一週一次就夠（每天的新題目由「靈感」提供），省一半呼叫
+        adv = _advice(code, an, ours, ask=ask) if (ask or advice or notify_today()) else None
         adv_err = None
     except Exception as e:
         adv, adv_err = None, f"{type(e).__name__}: {e}"

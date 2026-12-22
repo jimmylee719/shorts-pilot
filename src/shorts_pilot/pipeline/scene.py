@@ -22,6 +22,7 @@ from .cache import BeatCache, fingerprint
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 TOOL = os.path.join(STUDIO, "tools", "3d", "scenes", "render_scene.py")
 W, H = 1080, 1920
+RETAKES = 3            # 配音太長最多重配幾次
 MAX_TEMPO = 1.15      # 旁白太長時最多加快到 1.15 倍（聽不太出來），再長就重配一次，還是太長才請使用者縮短
 WPS = 3.3             # 英文旁白約每秒幾個字（2026-12-18 黑膠那支實測：最快一句 29 字放進 8.1 秒）；只當提示，真正看配音秒數
 
@@ -558,12 +559,15 @@ def make(sid, lines=None, day=None, log=print):
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
     win = windows(t)
     os.makedirs(os.path.join(work, "build"), exist_ok=True)
-    # Qwen3-TTS 每次唸的長度會差 ±15%：太長的句子先重配一次（舊檔留在 工作檔/build/），還是太長才停
-    long_ = [i for i, p in enumerate(vo_paths) if assemble.duration(p) > win[i] * MAX_TEMPO]
-    if long_:
-        log("第 " + "、".join(str(i + 1) for i in long_) + " 句配音太長，重配一次")
+    # Qwen3-TTS 每次唸的長度會差 ±15%（實測同一句 3.4／4.6 秒）：太長的句子最多重配 RETAKES 次，
+    # 舊檔留在 工作檔/build/；還是太長才停（引擎會請 Claude 縮短句子）
+    for take in range(1, RETAKES + 1):
+        long_ = [i for i, p in enumerate(vo_paths) if assemble.duration(p) > win[i] * MAX_TEMPO]
+        if not long_:
+            break
+        log("第 " + "、".join(str(i + 1) for i in long_) + f" 句配音太長，重配（第 {take} 次）")
         for i in long_:
-            shutil.move(vo_paths[i], os.path.join(work, "build", f"{names[i]}_long.wav"))
+            shutil.move(vo_paths[i], os.path.join(work, "build", f"{names[i]}_long{take}.wav"))
         with studio.studio_session(log, need_comfy=False):
             studio.voice([(names[i], lines[i]) for i in long_], assets, work, log,
                          speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])

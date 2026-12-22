@@ -83,6 +83,13 @@ def bank(code, templates=None, busy=()):
     for sid, t in templates.items():
         if t.get("channel") == code and sid not in done and sid not in busy and t.get("ready", True):
             fam.setdefault(t.get("base") or sid, []).append(sid)
+    # 最久沒上（或從沒上過）的場景排前面，連續幾晚才不會都是同一個場景
+    last = {}
+    for p in published():
+        if p.get("channel") == code:
+            f = (templates.get(p["scene"]) or {}).get("base") or p["scene"].split(":")[0]
+            last[f] = max(last.get(f, ""), p.get("uploaded") or "")
+    fam = dict(sorted(fam.items(), key=lambda kv: last.get(kv[0], "")))
     out, rnd = [], 0
     while any(len(v) > rnd for v in fam.values()):
         out += [v[rnd] for v in fam.values() if len(v) > rnd]
@@ -125,20 +132,21 @@ def next_slot(code, now=None, exclude=()):
     return None, None
 
 
-def waiting_quota(j):
-    """做好、品管過，只是配額不夠還沒傳的片（引擎每 30 分鐘補傳）：今晚不要再排同一個片型。"""
+def waiting_upload(j):
+    """做好、品管過，只是配額不夠或斷線還沒傳的片（引擎每 30 分鐘補傳）：今晚不要再排同一個片型。"""
     pb = j.get("published") or {}
-    return j.get("state") == "done" and bool(j.get("publish")) and pb.get("ok") is False and "配額" in (pb.get("error") or "")
+    return (j.get("state") == "done" and bool(j.get("publish")) and pb.get("ok") is False
+            and ("配額" in (pb.get("error") or "") or bool(pb.get("retry"))))
 
 
 # ---------- 每晚排片 ----------
 def nightly_due(now=None):
-    """到了 nightly_at（台灣時間）而且今天還沒排過：回傳 True 並記下來。開機晚了 3 小時內還會補。"""
+    """到了 nightly_at（台灣時間）而且今天還沒排過：回傳 True 並記下來。開機晚了 10 小時內還會補。"""
     now = now or dt.datetime.now()
     h, m = map(int, str(config().get("nightly_at", "00:00")).split(":"))
     t = dt.datetime.combine(now.date(), dt.time(h, m))
     st = _load(STATE, {})
-    if t <= now < t + dt.timedelta(hours=3) and st.get("nightly") != now.date().isoformat():
+    if t <= now < t + dt.timedelta(hours=10) and st.get("nightly") != now.date().isoformat():
         st["nightly"] = now.date().isoformat()
         _save(STATE, st)
         return True
@@ -175,7 +183,7 @@ def queue_tonight(log=print):
     from . import jobs
     from ..pipeline import scene
     tpl = scene.templates()
-    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running") or waiting_quota(j)}
+    busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running") or waiting_upload(j)}
     picks, short = plan_tonight(tpl, busy=busy)
     rf = config().get("variant_refill") or {}
     if short and rf.get("enabled"):   # 片庫不夠：請 Claude 提變化版（先模擬、量到結果才寫文案，見 pipeline/variants.py）

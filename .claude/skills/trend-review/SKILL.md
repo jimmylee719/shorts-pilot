@@ -8,7 +8,7 @@ description: >-
 
 # 每週爆款趨勢檢討（shorts-pilot）
 
-引擎每週一台灣 16:30 自動掃（`research/trends.py`），這個技能負責「判斷」那一段：
+引擎每天台灣 16:30 自動掃（`research/trends.py`；Claude 建議只有週一那次有），這個技能負責「判斷」那一段：
 看數據、決定哪些變成守則、寫紀錄、commit+push。不重寫掃描程式，不手動上傳或改影片。
 
 ## 步驟
@@ -16,6 +16,8 @@ description: >-
 1. **讀資料**（只讀）：
    - 趨勢報告：`~/Desktop/社群經營/趨勢/<日期>-<頻道>.md`（這週的）與 `DATA/trends/history.json`（歷次摘要）。
      DATA 路徑用 `.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"` 查。
+   - 週檢討（留存、哪種格式好）：每個經營中的頻道先跑一次 `.venv/bin/shorts-pilot review --days 7 --channel <代號>`
+     （沒有別的地方會自動跑），有足夠資料才拿來改守則。
    - 自己的成績：`DATA/channel-stats.json`（`best` 是各頻道歷來觀看最高的片、`recent` 的 `is_short`）。
    - 這週掃描沒成功（配額不夠）的頻道：手動跑 `.venv/bin/shorts-pilot trends --only <代號>`，
      先確認 `quota.remaining(代號)` 夠留 2 次上傳（掃描會自己檢查）。

@@ -22,6 +22,10 @@ from . import jobs, schedule
 
 LOCK = os.path.join(DATA, "engine.lock")
 PY = [sys.executable, "-m", "shorts_pilot.cli"]
+# 一件工作最久做多久（秒）：超過就停掉，不讓一支卡住的片堵住整晚（場景片平常 1–17 分鐘）
+MAX_SECONDS = {"repair": 60 * 60, "scene": 2 * 3600, None: 6 * 3600}
+KILL_AFTER = 120     # 先請它自己收尾（Ctrl-C），這麼久還沒停才強制結束
+RETRY_DAYS = 2       # 上傳因為斷線／配額沒成的，最多補傳幾天
 DONE_RE = re.compile(r"成品：(?P<path>.+?\.mp4)（品管 (?P<ok>\d+)/(?P<all>\d+) 通過）")
 
 
@@ -62,6 +66,7 @@ class Engine:
         self.pid = None       # 上一個引擎留下、還在跑的子程式
         self.job_id = None
         self.sigint_sent = False
+        self._kill_at = None  # 超時停掉的工作，到這個時間還沒停就強制結束
         self._lockf = None
         self._next_stats = 0
 
@@ -85,11 +90,14 @@ class Engine:
         return True
 
     def loop(self):
+        from .reload import Reloader
         self.recover()
         self.log("引擎啟動")
+        rl = Reloader(log=self.log)
         while True:
             try:
                 self.step()
+                rl.check(self.idle)
             except Exception as e:  # 一次出錯不能讓引擎停掉
                 self.log(f"引擎出錯：{type(e).__name__}: {e}")
             time.sleep(self.tick)
@@ -105,6 +113,16 @@ class Engine:
             else:
                 self.finish(j, None)
 
+    def idle(self):
+        """沒有在做片、排隊、上傳、抓資料：可以放心換新版。"""
+        from ..research import inspire
+        return not (self.job_id or jobs.queued() or inspire.RUN["running"] or getattr(self, "_trends_running", False)
+                    or self.busy())
+
+    def busy(self):
+        """帶著引擎的程式（控制台）自己還有事在忙，例如手動上傳；由控制台換掉這個函式。"""
+        return False
+
     # ---------- 每一輪 ----------
     def step(self, now=None):
         self.check_schedule(now)
@@ -115,6 +133,7 @@ class Engine:
                 if _alive(pid):
                     os.kill(pid, signal.SIGINT)  # 跟按 Ctrl-C 一樣：流水線會收尾、放掉生成鎖
                 self.sigint_sent = True
+            self.watchdog(job)
             if self.proc is not None:
                 code = self.proc.poll()
                 if code is None:
@@ -128,6 +147,23 @@ class Engine:
         nxt = jobs.queued()
         if nxt:
             self.start(nxt[0])
+
+    def watchdog(self, job):
+        """做太久就停掉：先 Ctrl-C，KILL_AFTER 秒後還活著就強制結束。之後照一般失敗處理（會排自動修）。"""
+        if not job or not job.get("started"):
+            return
+        pid = self.proc.pid if self.proc else self.pid
+        if self._kill_at:
+            if time.time() >= self._kill_at and _alive(pid):
+                os.kill(pid, signal.SIGKILL)
+            return
+        kind = "repair" if job["kind"] == "repair" else (job.get("args") or {}).get("motion")
+        limit = MAX_SECONDS.get(kind, MAX_SECONDS[None])
+        if (dt.datetime.now() - dt.datetime.fromisoformat(job["started"])).total_seconds() > limit and _alive(pid):
+            self.log(f"{jobs.label(job)}：超過 {limit // 60} 分鐘，停掉")
+            jobs.update(job["id"], timed_out=True)
+            os.kill(pid, signal.SIGINT)
+            self._kill_at = time.time() + KILL_AFTER
 
     def check_schedule(self, now=None):
         if schedule.planner_due(now):
@@ -182,14 +218,17 @@ class Engine:
                     self.log(f"日報失敗：{type(e).__name__}: {e}")
         if self.auto_stats and time.time() >= getattr(self, "_next_engage", 0):
             self._next_engage = time.time() + 1800
-            for j in jobs.work():  # 因為配額不夠沒傳成的：配額每天（太平洋時間午夜）重置後自動補傳
-                pb = j.get("published") or {}
-                if j["state"] == "done" and j.get("publish") and pb.get("ok") is False and "配額" in (pb.get("error") or ""):
+            since = (now_ - dt.timedelta(days=RETRY_DAYS)).isoformat()
+            for j in jobs.work():  # 配額不夠（太平洋時間午夜重置）或斷線沒傳成的：自動補傳
+                if channels.waiting_upload(j) and (j.get("created") or "") >= since:
                     from ..analytics import quota
                     if quota.remaining(j["publish"].get("channel")) >= quota.upload_cost():
-                        self.log(f"{jobs.label(j)}：配額恢復了，補傳")
+                        self.log(f"{jobs.label(j)}：補傳")
                         self.publish(j)
-                        pb = jobs.get(j["id"]).get("published") or {}
+                        j = jobs.get(j["id"])
+                        pb = j.get("published") or {}
+                        if channels.waiting_upload(j):   # 還是斷線或配額不夠：下一輪再試，不用每次都通知
+                            continue
                         jobs.add("notice", source="retry", notify=["telegram"],
                                  text=(f"📤 補傳成功：{jobs.label(j)} → {pb.get('channel')}，{pb.get('url')}" if pb.get("ok")
                                        else f"⚠️ 補傳失敗：{jobs.label(j)}：{pb.get('error')}"))
@@ -247,7 +286,7 @@ class Engine:
         now = now or dt.datetime.now()
         due = [c for c in inspire.channels() if inspire.due(c)]
         if due and cfg["auto"] and now.hour >= cfg["hour"]:
-            if inspire.run_bg(due, log=lambda m: self.log("靈感：" + m)):
+            if inspire.run_bg(due, log=lambda m: self.log("靈感：" + m), fresh=False):
                 self.log("靈感：開始每天的爆紅排行更新（" + "、".join(due) + "）")
 
     def _refresh_stats(self):
@@ -304,12 +343,12 @@ class Engine:
         self.proc = subprocess.Popen(PY + jobs.argv(job), stdout=out, stderr=subprocess.STDOUT,
                                      stdin=subprocess.DEVNULL, text=True)
         out.close()
-        self.job_id, self.pid, self.sigint_sent = job["id"], None, False
+        self.job_id, self.pid, self.sigint_sent, self._kill_at = job["id"], None, False, None
         jobs.update(job["id"], state="running", started=_now(), pid=self.proc.pid, log=logpath)
         self.log(f"開始做 {jobs.label(job)}")
 
     def finish(self, job, code):
-        self.proc, self.pid, self.job_id = None, None, None
+        self.proc, self.pid, self.job_id, self._kill_at = None, None, None, None
         if not job:
             return
         text = _read(job.get("log"))
@@ -325,7 +364,8 @@ class Engine:
             state, err = "done", None
         else:
             state = "failed"
-            err = "引擎重開時這支已經中斷" if code is None and not done else f"沒有做出成品（結束代碼 {code}）"
+            err = ("做太久，已停掉" if job.get("timed_out") else
+                   "引擎重開時這支已經中斷" if code is None else f"沒有做出成品（結束代碼 {code}）")
         # 有要上傳的：先上傳完、記下結果，最後才標「完成」——Telegram 看到完成時上傳結果已經在了
         # （2026-12-20 以前順序相反，Telegram 會在上傳前就通知，顯示「沒有上傳：原因不明」）
         job = jobs.update(job["id"], result=done, error=err)
@@ -339,20 +379,28 @@ class Engine:
                 jobs.update(job["id"], published={"ok": False, "error": "品管沒過，已交給自動修，修好會重做再上傳（看下一件工作）"})
         job = jobs.update(job["id"], state=state, finished=_now())
         self.log(f"{jobs.label(job)}：{jobs.STATE_ZH[state]}" + (f"（{err}）" if err else ""))
+        if state == "failed" and job.get("publish"):   # 要上傳的片中途當掉也要救（2026-12-22：配音太長當掉，整支就消失了）
+            a = job.get("args") or {}
+            if code is None and not a.get("resumed"):  # 只是被重開打斷：做好的步驟有快取，接著做就好，不用請 Claude
+                nj = jobs.add("make", dict(a, resumed=True), source=job.get("source", "cli"),
+                              notify=job.get("notify") or [], publish=job["publish"])
+                self.log(f"{jobs.label(job)}：被中斷，接著做 → {nj['id']}")
+            else:
+                self.auto_repair(job)
 
     def auto_repair(self, job):
-        """排程要上傳的片品管沒過（內建的重配配音也救不了）：排一件「自動修」，Claude 修好會自動重做、照原排程上傳。
+        """排程要上傳的片品管沒過（內建的重配配音也救不了）或中途當掉：排一件「自動修」，Claude 修好會自動重做、照原排程上傳。
         回傳有沒有排。每支片型每天最多修 pipeline/repair.py 的 MAX_REPAIRS 次。"""
         from ..pipeline import repair
         r = job.get("result") or {}
         a = job.get("args") or {}
-        if not r.get("path") or r.get("ok") == r.get("all"):
+        if r.get("path") and r.get("ok") == r.get("all"):
             return False
         if len(repair.history(a.get("scene") or a.get("topic"))) >= repair.MAX_REPAIRS:
             return False
         nj = jobs.add("repair", {"job": job["id"], "scene": a.get("scene"), "topic": a.get("topic")},
                       source=job.get("source", "cli"))
-        self.log(f"{jobs.label(job)}：品管 {r['ok']}/{r['all']}，排自動修 → {nj['id']}")
+        self.log(f"{jobs.label(job)}：{'品管 %s/%s' % (r['ok'], r['all']) if r.get('path') else '沒做出來'}，排自動修 → {nj['id']}")
         return True
 
     def auto_revoice(self, job):
@@ -414,7 +462,7 @@ class Engine:
             if sid and res.get("id"):
                 channels.record(code, sid, res["id"], at, slot)  # 公開後 analytics/engage.py 會留第一則留言
         except Exception as e:  # 上傳失敗不影響成品，記下來通知你
-            info = {"ok": False, "error": f"{type(e).__name__}: {e}"}
+            info = {"ok": False, "error": f"{type(e).__name__}: {e}", "retry": yt.is_transient(e)}  # retry：斷線，之後自動補傳
         with open(job["log"], "a", encoding="utf-8") as f:
             f.write("\n".join(["", "[上傳]"] + lines + [str(info)]) + "\n")
         jobs.update(job["id"], published=info)

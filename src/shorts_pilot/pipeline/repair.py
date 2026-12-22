@@ -32,7 +32,7 @@ SCHEMA = {"type": "object", "required": ["fixed", "summary"], "properties": {
     "files": {"type": "array", "items": {"type": "string"}},
     "commit": {"type": "string"}}}
 
-PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過，請找出原因並修好，修好後系統會自動重做、品管全過就照原本的排程上傳。
+PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過（或中途當掉、沒做出成品），請找出原因並修好，修好後系統會自動重做、品管全過就照原本的排程上傳。
 
 片型：{scene}
 主題：{topic}
@@ -51,7 +51,7 @@ PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過，請
 2. 文案只能寫量得到、真的有的事，不編數字。旁白每句要塞得進時段。
 3. 改完跑 `.venv/bin/python -m pytest -q` 和 `bash scripts/check-private.sh`，都要過。
 4. 只 `git add` 你改的檔案，commit 訊息開頭寫「自動修片：」，結尾加一行
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`，然後 `git push`（被拒就 `git pull --rebase` 再 push）。
+   `Co-Authored-By: Claude <noreply@anthropic.com>`，然後 `git push`（被拒就 `git pull --rebase` 再 push）。
 5. 不上傳影片、不重啟服務、不改系統設定、不碰金鑰；信箱、頻道 ID 不寫進 repo。
 6. 真的修不了（例如要使用者決定、要新素材），fixed 填 false，summary 說明原因和需要什麼。
 
@@ -72,6 +72,14 @@ def _tail(path, n=40):
             return "".join(f.readlines()[-n:])
     except (OSError, TypeError):
         return "（沒有紀錄）"
+
+
+def _last_error(j):
+    """當掉的原因：紀錄裡最後一行「某某Error: …」，沒有就用引擎記的。"""
+    for ln in reversed(_tail(j.get("log")).splitlines()):
+        if ln[:1].strip() and "Error" in ln.split(":")[0]:
+            return ln.strip()[:300]
+    return j.get("error") or "原因不明"
 
 
 def history(scene):
@@ -106,7 +114,7 @@ def ask_claude(prompt, log=print):
     if not exe:
         return {"fixed": False, "summary": "找不到 claude 指令，沒辦法自動修"}
     cmd = [exe, "-p", "--output-format", "json", "--json-schema", json.dumps(SCHEMA, ensure_ascii=False),
-           "--no-session-persistence", "--model", "opus", "--permission-mode", "acceptEdits",
+           "--no-session-persistence", "--strict-mcp-config", "--model", "opus", "--permission-mode", "acceptEdits",
            "--allowedTools", ",".join(ALLOWED)]
     try:
         r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=TIMEOUT, cwd=REPO)
@@ -128,20 +136,20 @@ def run(job_id, log=print, ask=ask_claude):
     """修一支品管沒過的片；修好就排重做（同樣的上傳設定）。回傳紀錄。"""
     from ..engine import jobs
     j = jobs.get(job_id)
-    if not j or not (j.get("result") or {}).get("path"):
-        raise SystemExit(f"找不到要修的工作或成品：{job_id}")
-    a, r = j.get("args") or {}, j["result"]
-    ep = os.path.dirname(r["path"])
+    if not j:
+        raise SystemExit(f"找不到要修的工作：{job_id}")
+    a, r = j.get("args") or {}, j.get("result") or {}
+    ep = os.path.dirname(r["path"]) if r.get("path") else ""   # 空的＝中途當掉，沒有成品
     scene = a.get("scene") or a.get("topic")
     before = history(scene)
-    bad = _bad_checks(ep)
+    bad = _bad_checks(ep) if ep else [{"check": "沒做出成品", "detail": _last_error(j)}]
     base = {"scene": scene, "topic": a.get("topic"), "job": job_id, "channel": (j.get("publish") or {}).get("channel"),
             "failed": [f"{c['check']}：{c.get('detail', '')}" for c in bad]}
     if not bad:
         return record(dict(base, fixed=False, summary="品管紀錄裡找不到沒過的項目，沒有修"))
     if len(before) >= MAX_REPAIRS:
         return record(dict(base, fixed=False, summary=f"今天已經自動修 {len(before)} 次還是沒過，停止，等人看"))
-    prompt = PROMPT.format(scene=scene, topic=a.get("topic"), ep=ep, n=len(before) + 1, max=MAX_REPAIRS,
+    prompt = PROMPT.format(scene=scene, topic=a.get("topic"), ep=ep or "（沒有成品，原因看下面的紀錄）", n=len(before) + 1, max=MAX_REPAIRS,
                            before="；".join(x.get("summary", "") for x in before) or "沒有",
                            bad="\n".join(f"- {x}" for x in base["failed"]), tail=_tail(j.get("log")))
     log(f"請 Claude 修「{scene}」：{'；'.join(base['failed'])}")
@@ -149,7 +157,7 @@ def run(job_id, log=print, ask=ask_claude):
     row = record(dict(base, fixed=bool(out.get("fixed")), summary=out.get("summary", ""),
                       files=out.get("files") or [], commit=out.get("commit") or ""))
     if row["fixed"]:
-        args = {k: v for k, v in a.items() if k not in ("day", "revoiced")}
+        args = {k: v for k, v in a.items() if k not in ("day", "revoiced", "resumed")}
         args.update(attempt=int(a.get("attempt") or 0) + 1, repair_of=job_id, note=f"自動修：{row['summary'][:60]}")
         nj = jobs.add("make", args, source=j.get("source", "cli"), notify=j.get("notify") or [], publish=j.get("publish"))
         row["remake"] = nj["id"]

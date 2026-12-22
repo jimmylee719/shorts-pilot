@@ -908,7 +908,9 @@ def episode_action(body):
 
 
 def main(open_browser=False):
-    started = Engine(log=lambda m: log("引擎：" + m)).start_thread()
+    eng = Engine(log=lambda m: log("引擎：" + m))
+    eng.busy = lambda: any(u.get("state") == "running" for u in list(_uploads.values()))
+    started = eng.start_thread()
     log("控制台啟動；" + ("引擎在控制台裡執行" if started else "引擎已經在別的程式裡執行"))
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
