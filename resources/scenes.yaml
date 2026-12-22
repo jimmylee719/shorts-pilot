@@ -4323,3 +4323,161 @@ how_differential:
   sources:
   - claim: A differential lets the driven wheels turn at different speeds; the average of the two equals the cage speed
     url: https://en.wikipedia.org/wiki/Differential_(mechanical_device)
+how_jet_engine:
+  channel: howitworks
+  menu: How It Works 3D：渦輪扇噴射引擎（20 秒循環版）
+  topic: How a Jet Engine Works
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.8
+    big: Inside a jet engine
+    note: most air skips the fire
+  - at: 3.8
+    until: 6.0
+    big: Fan
+    note: 4 parts go around, 1 part goes in
+  - at: 6.4
+    until: 9.4
+    big: Compressor
+    note: blue blades spin, gray ones stay still
+  - at: 9.9
+    until: 12.1
+    big: Combustor
+    note: fuel burns here nonstop
+  - at: 12.5
+    until: 14.2
+    big: Turbine
+    note: hot gas makes it spin
+  - at: 14.5
+    until: 16.4
+    big: One gold shaft
+    note: turbine turns the fan
+  - at: 16.7
+    until: 18.7
+    big: Turbofan
+    note: 1 part air drives the other 4
+  narration:
+  - at: 0.04
+    text: Most of this air never touches the fire.
+    zh: 這些空氣，大部分根本碰不到火。
+  - at: 3.8
+    text: The fan sends most air around the core.
+    zh: 風扇把大部分空氣送到外圈。
+  - at: 6.4
+    text: The rest gets squeezed by these blue blades.
+    zh: 剩下的被藍色葉片越擠越緊。
+  - at: 9.9
+    text: Fuel burns, and hot gas rushes out.
+    zh: 燃料燃燒，熱氣往後衝。
+  - at: 12.5
+    text: It spins the gold turbine.
+    zh: 熱氣吹轉金色渦輪。
+  - at: 14.5
+    text: One shaft turns the fan.
+    zh: 一根軸帶動前面的風扇。
+  - at: 16.7
+    text: So a little air drives all the rest.
+    zh: 所以一點點空氣，就推動了其他全部。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: jet engine turbine whine steady, close up
+    volume: 0.4
+    at:
+    - 0.0
+  - sound: soft glassy whoosh
+    volume: 0.5
+    at:
+    - 1.7
+  - sound: strong steady wind rushing through a duct
+    volume: 0.4
+    at:
+    - 3.8
+  - sound: smooth metal gears turning steadily, close up
+    volume: 0.35
+    at:
+    - 7.0
+  - sound: gas burner flame roaring steadily
+    volume: 0.5
+    at:
+    - 9.8
+  - sound: soft glassy whoosh
+    volume: 0.45
+    at:
+    - 14.2
+    - 15.4
+  - sound: heavy metal cover closing with a clunk
+    volume: 0.5
+    at:
+    - 17.8
+  - sound: jet engine turbine whine steady, close up
+    volume: 0.4
+    at:
+    - 16.8
+  cover_at: 15.1
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Why Most Air in a Jet Engine Skips the Fire 🔥
+    description: 'How does a jet engine work? In a turbofan, most of the air never touches the fire. The big fan pushes it around the
+      core, and that is where most of the thrust comes from.
+
+      The rest is squeezed by the compressor, mixed with fuel and burned. The hot gas spins a turbine at the back, and one
+      long shaft connects that turbine to the fan at the front.
+
+      The 4 to 1 split is for the modeled engine and is close to a real business jet engine (the BR725 has a bypass ratio of 4.2 to 1).
+      The blades are slowed down so you can see them, and the engine is simplified.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Turbofan
+
+      https://en.wikipedia.org/wiki/Bypass_ratio
+
+      https://en.wikipedia.org/wiki/Rolls-Royce_BR700
+
+
+      The 3D engine is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a jet engine works
+    - jet engine
+    - turbofan
+    - turbofan engine
+    - jet engine cutaway
+    - inside a jet engine
+    - compressor and turbine
+    - airplane engine
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - engineering
+    - how it works 3d
+  instagram:
+    caption: 'Most of the air in a jet engine never touches the fire. ✈️
+
+      Follow the gold shaft: the turbine at the back turns the fan at the front.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#aviation'
+    - '#blender3d'
+  sources:
+  - claim: In a high-bypass turbofan the fan and bypass air produce most of the thrust, and the low-pressure turbine drives the fan
+    url: https://en.wikipedia.org/wiki/Turbofan
+  - claim: Bypass ratio is the mass flow around the core divided by the mass flow through the core
+    url: https://en.wikipedia.org/wiki/Bypass_ratio
+  - claim: The BR725 business jet engine has a bypass ratio of 4.2 to 1 and a 24-blade fan
+    url: https://en.wikipedia.org/wiki/Rolls-Royce_BR700

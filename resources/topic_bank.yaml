@@ -44,7 +44,7 @@ howitworks:   # How It Works 3D：日常機器剖開（Blender 程式建模；�
   - {id: car_differential, idea: 汽車差速器（轉彎時兩輪不同速）, hook: "Why your car's wheels spin at different speeds", how: "斜齒輪組剖面，左右輪轉速標示", source: "維基 Differential (mechanical device)", priority: 1, status: done, scene: how_differential}
   - {id: manual_gearbox, idea: 手排變速箱換檔, hook: "What actually moves when you shift gears", how: "同步器、撥叉、三根軸剖面", source: "維基 Manual transmission", priority: 2, status: todo}
   - {id: sewing_machine, idea: 縫紉機怎麼打出鎖式線跡, hook: "How a sewing machine ties a knot 1,000 times a minute", how: "針、梭子、勾線，慢動作；同類片常破百萬", source: "維基 Lockstitch", priority: 1, status: todo}
-  - {id: jet_engine, idea: 渦輪扇噴射引擎, hook: "Inside a jet engine, stage by stage", how: "風扇、壓縮機、燃燒室、渦輪剖面，氣流顏色由冷到熱", source: "維基 Turbofan", priority: 1, status: todo}
+  - {id: jet_engine, idea: 渦輪扇噴射引擎, hook: "Inside a jet engine, stage by stage", how: "風扇、壓縮機、燃燒室、渦輪剖面，氣流顏色由冷到熱", source: "維基 Turbofan", priority: 1, status: done, scene: how_jet_engine}
   - {id: wankel, idea: 轉子引擎, hook: "The engine with no pistons", how: "三角轉子＋偏心軸，四行程對照", source: "維基 Wankel engine", priority: 2, status: todo}
   - {id: elevator_brake, idea: 電梯斷纜時的安全煞車, hook: "What stops an elevator if the cable snaps?", how: "調速機、安全鉗夾住導軌", source: "維基 Elevator（Otis safety brake）", priority: 1, status: todo}
   - {id: escalator, idea: 手扶梯的階梯怎麼變平, hook: "How escalator steps flatten out", how: "兩條軌道讓階梯前後輪高度差變化", source: "維基 Escalator", priority: 2, status: todo}
