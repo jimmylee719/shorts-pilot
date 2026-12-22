@@ -66,7 +66,7 @@ class Engine:
         self.pid = None       # 上一個引擎留下、還在跑的子程式
         self.job_id = None
         self.sigint_sent = False
-        self._kill_at = None  # 超時停掉的工作，到這個時間還沒停就強制結束
+        self._kill_at = None  # 被取消或超時的工作，到這個時間還沒停就強制結束
         self._lockf = None
         self._next_stats = 0
 
@@ -133,6 +133,7 @@ class Engine:
                 if _alive(pid):
                     os.kill(pid, signal.SIGINT)  # 跟按 Ctrl-C 一樣：流水線會收尾、放掉生成鎖
                 self.sigint_sent = True
+                self._kill_at = self._kill_at or time.time() + KILL_AFTER  # Ctrl-C 沒生效也不能一直等
             self.watchdog(job)
             if self.proc is not None:
                 code = self.proc.poll()
@@ -149,7 +150,7 @@ class Engine:
             self.start(nxt[0])
 
     def watchdog(self, job):
-        """做太久就停掉：先 Ctrl-C，KILL_AFTER 秒後還活著就強制結束。之後照一般失敗處理（會排自動修）。"""
+        """做太久就停掉：先 Ctrl-C，KILL_AFTER 秒後還活著就強制結束（被取消的也一樣）。超時的之後照一般失敗處理（會排自動修）。"""
         if not job or not job.get("started"):
             return
         pid = self.proc.pid if self.proc else self.pid

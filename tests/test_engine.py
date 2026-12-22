@@ -1,12 +1,14 @@
 """做片引擎、排程、生成閘門：不真的做片，用假的子程式代替 shorts-pilot make。"""
 import datetime as dt
 import fcntl
+import signal
 import sys
 import threading
 import time
 
 import pytest
 
+from shorts_pilot import cli
 from shorts_pilot.engine import jobs, schedule, worker
 from shorts_pilot.pipeline import gate
 
@@ -44,7 +46,39 @@ def test_engine_runs_jobs_one_by_one(monkeypatch, tmp_path):
         assert got["state"] == "done" and got["result"] == {"path": str(video), "ok": 16, "all": 16}
 
 
-def test_engine_failure_and_cancel(monkeypatch, tmp_path):
+@pytest.fixture
+def sigint():
+    """測試用 & 放背景跑時 SIGINT 會被忽略、子程式也會繼承：先設成正常的，結束後還原。"""
+    old = signal.signal(signal.SIGINT, signal.default_int_handler)
+    yield
+    signal.signal(signal.SIGINT, old)
+
+
+def test_cancel_kills_job_that_ignores_ctrl_c(monkeypatch, tmp_path, sigint):
+    """Ctrl-C 沒生效的工作：過了 KILL_AFTER 要強制結束，不能一直佔著引擎。"""
+    ready = tmp_path / "ready"
+    fake_make(monkeypatch, tmp_path, "import pathlib, signal, time\nsignal.signal(signal.SIGINT, signal.SIG_IGN)\n"
+                                     f"pathlib.Path({str(ready)!r}).touch()\ntime.sleep(30)\n")
+    monkeypatch.setattr(worker, "KILL_AFTER", 0.5)
+    j = jobs.add("make", {"topic": "stubborn"})
+    eng = worker.Engine(log=lambda m: None)
+    eng.step()
+    proc, t = eng.proc, time.time()
+    while not ready.exists() and time.time() - t < 10:
+        time.sleep(0.02)
+    assert ready.exists()
+    jobs.cancel(j["id"])
+    run_until_idle(eng)
+    assert jobs.get(j["id"])["state"] == "cancelled" and proc.returncode == -signal.SIGKILL
+
+
+def test_cli_restores_ctrl_c_when_started_in_background(sigint):
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    cli._restore_sigint()
+    assert signal.getsignal(signal.SIGINT) is signal.default_int_handler
+
+
+def test_engine_failure_and_cancel(monkeypatch, tmp_path, sigint):
     fake_make(monkeypatch, tmp_path, "import time, sys\nprint('開始', flush=True)\ntime.sleep(30)\n")
     j = jobs.add("make", {"topic": "slow"})
     eng = worker.Engine(log=lambda m: None)

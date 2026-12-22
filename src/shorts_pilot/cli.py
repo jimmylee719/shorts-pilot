@@ -1,12 +1,21 @@
 """shorts-pilot 命令列入口。"""
 import argparse
 import json
+import signal
 import sys
+import threading
 
 from . import __version__
 
 
+def _restore_sigint():
+    """shell 用 & 放到背景跑時會讓程式忽略 Ctrl-C，子程式也會繼承；引擎靠 Ctrl-C 停片，所以要恢復。"""
+    if signal.getsignal(signal.SIGINT) == signal.SIG_IGN and threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+
+
 def main(argv=None):
+    _restore_sigint()
     ap = argparse.ArgumentParser(prog="shorts-pilot", description="YouTube Shorts + IG Reels 自動經營")
     ap.add_argument("--version", action="version", version=__version__)
     sub = ap.add_subparsers(dest="cmd", required=True)
