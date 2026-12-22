@@ -39,7 +39,8 @@ description: >-
 
 - **先看以前錯在哪**：`python3 -I ~/ai-studio/tools/training/log.py brief blender-scene`。這份紀錄和 AI 工作室共用；列出來的重複落差，寫腳本時就先避開，評審時逐項問有沒有再犯。
 - 先讀 `skill/local-media-studio/references/blender.md` 的「Shorts 片型：20 秒循環版」和 `prompt-recipes.md` 的認可配方。
-- 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`，有齒輪的用 `world_how_differential.py`（`gear_solid()` 直接產生會咬合的傘齒輪）；物理片用 `world_phys_wrecking_v2.py`。
+- 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`，有齒輪的用 `world_how_differential.py`（`gear_solid()` 直接產生會咬合的傘齒輪）；
+  旋轉機械或要「切開再合起來」的用 `world_how_jet_engine.py`（`clipped()` 用著色器活切，不用布林，零件先完整亮相、講到再切開，最不容易看不懂）；物理片用 `world_phys_wrecking_v2.py`。
   共用的東西（材質、PCHIP 鏡頭、`_smooth` 60 格輸出、動態模糊）照抄，不要另寫一套。
 - 格式（使用者認可，不改）：468 格左右（約 19.5 秒）、第 1 格就在動、真實情境開場 → 剖面（切面亮橘）→ 一次講一個因果 →
   最後 2–3 秒最好看的一幕 → 最後一格的鏡位接回第 1 格。
@@ -54,6 +55,8 @@ description: >-
    列最大的 5 個落差，改最大的落差再評。**分數還在升（比上一輪多 3 分以上）就繼續修，最多 6 輪**；
    連續兩輪沒升、或 6 輪仍低於 70 才放棄（12-21 機械錶 40→50→55 還在升就停，白做了）。70 分的門檻不降。
    放棄後這一次可以再換**一個**題目做（題庫下一個，挑機構比較單純的），紀錄寫原因；兩個都沒過就結束。
+   卡住時（分數不升、機構看不懂、品管一直不過）先去查再改：看真實機器的 YouTube 影片頁與說明、維基、期刊或廠商文件怎麼畫剖面、怎麼動
+   （只看做法和原理，不下載、不抄畫面），把查到的來源寫進 `sources`（2026-12-22 使用者：要找到解法，不要停）。
    評審子代理第 2 輪起用 SendMessage 接著問同一個，只給新的渲染圖，不要每輪重開（省一半以上 token，標準也一致）。
 3. 共面閃爍：`python3 -I ~/ai-studio/tools/3d/scenes/zfight_check.py <代號>`（約半分鐘，要先登記在 `scenes.json`；結束代碼 2＝有閃爍，看標記圖修好再繼續）。
    正式渲染前 `render_scene.py` 也會自動查，有閃爍就不渲（使用者 12-19：飛機跑道閃爍「以後不要發生」）。不要加 `--allow-flicker` 跳過。
@@ -62,7 +65,7 @@ description: >-
 5. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
    沒過就照「怎麼修」修好重做；修不好就把 scenes.yaml 的 `channel:` 拿掉（不進片庫），在紀錄寫原因。
 
-進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 2 次），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
+進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 4 次，還是不過就由 `channels.guard` 換片庫另一支補，每頻道每天至少上傳 1 支），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
 
 
 ## 4. 收尾

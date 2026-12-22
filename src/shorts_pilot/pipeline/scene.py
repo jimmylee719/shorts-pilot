@@ -139,6 +139,24 @@ def check_lines(t, lines):
     return out
 
 
+def _render_resume(cmd, frames, log, run=subprocess.run, stuck_max=3, hard_max=60):
+    """Blender 5.3.1（EEVEE）長時間渲染會隨機閃退（render_read_result 讀到壞位址，2026-12-20、12-22 同一個位址）。
+    渲好的格會留著，重跑就接著渲：只要每次有多渲出格就一直接，連續 stuck_max 次沒有進度才放棄（以前固定 6 次，長片不夠用）。"""
+    def count():
+        return len([x for x in os.listdir(frames) if x.endswith(".png")]) if os.path.isdir(frames) else 0
+    stuck, have = 0, count()
+    for n in range(1, hard_max + 1):
+        r = run(cmd, capture_output=True, text=True)
+        if r.returncode == 0 or "結束代碼 -" not in (r.stderr or r.stdout):
+            break
+        now = count()
+        stuck, have = (0 if now > have else stuck + 1), now
+        log(f"畫面：Blender 閃退（第 {n} 次，已渲 {now} 格），從已渲好的格接著渲")
+        if stuck >= stuck_max:
+            break
+    return r
+
+
 def _render(sid, log, t=None):
     """請 AI 工作室渲染（或拿已經渲好的）。回傳 render.mp4 路徑。遊戲實機錄影直接用錄好的檔。"""
     if t and t.get("footage"):
@@ -161,12 +179,7 @@ def _render(sid, log, t=None):
     with studio.studio_session(log, need_comfy=False):
         if studio._comfy_up():
             studio._free_comfy(log)  # 16GB：Blender 和 ComfyUI 不同時跑
-        # Blender（EEVEE）長時間渲半透明＋動態模糊會偶爾閃退（結束代碼 -11）；渲好的格會留著，重跑就接著渲
-        for n in range(1, 7):
-            r = subprocess.run([sys.executable, "-I", TOOL, "render", base, out, *pj], capture_output=True, text=True)
-            if r.returncode == 0 or "結束代碼 -" not in (r.stderr or r.stdout):
-                break
-            log(f"畫面：Blender 閃退（第 {n} 次），從已渲好的格接著渲")
+        r = _render_resume([sys.executable, "-I", TOOL, "render", base, out, *pj], os.path.join(out, "frames"), log)
     if r.returncode != 0 or not os.path.exists(mp4):
         raise RuntimeError(f"Blender 渲染失敗：{(r.stderr or r.stdout).strip()[-400:]}（紀錄在 {out}/blender.log）")
     log(f"畫面：渲染完成，{(time.time() - t) / 60:.0f} 分鐘")

@@ -16,7 +16,7 @@ from ..paths import DATA
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 LOG = os.path.join(DATA, "repairs.jsonl")
-MAX_REPAIRS = 2
+MAX_REPAIRS = 4      # 2026-12-22 使用者：品管沒過就繼續調整，要找到解法（原本 2）；都沒過由 channels.guard 換別支補
 TIMEOUT = 40 * 60
 
 # 只開修片需要的工具：讀寫檔、跑測試、檢查個資、git、做片指令（不能上傳：upload 不在清單裡）
@@ -53,7 +53,8 @@ PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過（或
 4. 只 `git add` 你改的檔案，commit 訊息開頭寫「自動修片：」，結尾加一行
    `Co-Authored-By: Claude <noreply@anthropic.com>`，然後 `git push`（被拒就 `git pull --rebase` 再 push）。
 5. 不上傳影片、不重啟服務、不改系統設定、不碰金鑰；信箱、頻道 ID 不寫進 repo。
-6. 真的修不了（例如要使用者決定、要新素材），fixed 填 false，summary 說明原因和需要什麼。
+6. 第 3 次起不要再微調同一個地方：前面的方向錯了，換一種做法（例如整句旁白換寫法、換掉那個音效、重排時段、改流程的 bug），summary 寫明換了什麼。
+7. 真的修不了（例如要使用者決定、要新素材），fixed 填 false，summary 說明原因和需要什麼。
 
 最後只輸出 JSON：fixed、summary（繁體中文一句話）、files、commit。"""
 

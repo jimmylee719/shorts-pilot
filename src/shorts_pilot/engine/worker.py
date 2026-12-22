@@ -233,6 +233,10 @@ class Engine:
                         jobs.add("notice", source="retry", notify=["telegram"],
                                  text=(f"📤 補傳成功：{jobs.label(j)} → {pb.get('channel')}，{pb.get('url')}" if pb.get("ok")
                                        else f"⚠️ 補傳失敗：{jobs.label(j)}：{pb.get('error')}"))
+            try:
+                channels.guard(now_, log=self.log)   # 每個頻道每天至少上傳 1 支
+            except Exception as e:
+                self.log(f"保底檢查失敗：{type(e).__name__}: {e}")
             self.check_trends(now_)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()

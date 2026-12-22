@@ -205,7 +205,7 @@ def build(now=None):
     nodes.append(_node("repair", "make", "沒過就自動修", "品管沒過時馬上觸發",
                        "ok" if (rvt or rpt) else "wait", max([x for x in (rvt, rpt) if x], default=None), None,
                        f"第一層：只有配音聽錯就重配那句重做（觸發過 {len(rev)} 次）。第二層：Claude 找原因改片型或程式、跑測試、"
-                       f"commit+push、重做，照原排程上傳，每支片型每天最多 2 次（修過 {len(reps)} 次"
+                       f"commit+push、重做，照原排程上傳，每支片型每天最多 4 次（修過 {len(reps)} 次"
                        + ("，還沒遇到需要第二層的片" if not reps else "") + "）。", True, now))
 
     # ---------- 上傳 ----------

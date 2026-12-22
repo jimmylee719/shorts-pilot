@@ -64,3 +64,48 @@ def test_no_duplicate_upload_of_same_scene(tmp_path, monkeypatch):
     eng.publish(jobs.get(a["id"]))
     pb = jobs.get(a["id"])["published"]
     assert pb["ok"] is False and "不重複上傳" in pb["error"] and "配額" not in pb["error"]
+
+
+def _guard_env(monkeypatch, tmp_path, tpl, pub=()):
+    from shorts_pilot.engine import jobs
+    from shorts_pilot.pipeline import scene
+    now = dt.datetime.now()
+    monkeypatch.setattr(channels, "STATE", str(tmp_path / "st.json"))
+    channels._save(channels.STATE, {"nightly": now.date().isoformat()})
+    monkeypatch.setattr(channels, "active", lambda: ["impact"])
+    monkeypatch.setattr(channels, "published", lambda: list(pub))
+    monkeypatch.setattr(scene, "templates", lambda: tpl)
+    return jobs, now
+
+
+def test_guard_replaces_failed_with_other_scene(monkeypatch, tmp_path):
+    """2026-12-22 使用者：每個頻道每天至少上傳 1 支。失敗了換另一個場景補，做到一半的不重複排。"""
+    tpl = {"a": {"channel": "impact", "topic": "A"}, "a:x": {"channel": "impact", "topic": "AX", "base": "a"}, "b": {"channel": "impact", "topic": "B"}}
+    jobs, now = _guard_env(monkeypatch, tmp_path, tpl)
+    j = jobs.add("make", {"scene": "a"}, source="nightly:impact", publish={"channel": "impact", "slot": "auto"})
+    assert channels.guard(now, log=lambda m: None) == []              # 還在排隊：等它
+    jobs.update(j["id"], state="failed")
+    got = channels.guard(now, log=lambda m: None)
+    assert [(c, s) for c, s, _ in got] == [("impact", "b")]           # 先換不同場景
+    assert jobs.get(got[0][2])["publish"] == {"channel": "impact", "slot": "auto"}
+    assert channels.guard(now, log=lambda m: None) == []              # 補的那支還在排隊
+    jobs.update(got[0][2], state="failed")
+    got = channels.guard(now, log=lambda m: None)
+    assert got[0][1] == "a:x"                                         # 沒別的場景才用變化版
+    jobs.update(got[0][2], state="failed")
+    before = len(jobs.all_jobs())
+    assert channels.guard(now, log=lambda m: None) == [] == channels.guard(now, log=lambda m: None)
+    assert len(jobs.all_jobs()) == before + 1                         # 沒片可補：只通知一次
+
+
+def test_guard_quiet_when_uploaded_or_waiting(monkeypatch, tmp_path):
+    tpl = {"b": {"channel": "impact", "topic": "B"}}
+    today = dt.datetime.now().isoformat(timespec="seconds")
+    jobs, now = _guard_env(monkeypatch, tmp_path, tpl, [{"channel": "impact", "scene": "z", "uploaded": today}])
+    assert channels.guard(now, log=lambda m: None) == []              # 今天已經上傳過
+    monkeypatch.setattr(channels, "published", lambda: [])
+    j = jobs.add("make", {"scene": "a"}, source="nightly:impact", publish={"channel": "impact"})
+    jobs.update(j["id"], state="done", published={"ok": False, "error": "配額不夠"})
+    assert channels.guard(now, log=lambda m: None) == []              # 等補傳，不重複做
+    channels._save(channels.STATE, {})
+    assert channels.guard(now, log=lambda m: None) == []              # 今晚還沒排片

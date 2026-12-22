@@ -62,7 +62,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 1. 子代理評審（照 `.claude/skills/new-scene` 第 3 步的評審做法）≥70 分，幾輪停也照那裡的規則（還在升就繼續，最多 6 輪）。開始前先看 `python3 -I ~/ai-studio/tools/training/log.py brief game-video`。兩支標題不能太像（同一晚會一起上）。
 2. 各完整做一支不上傳：`.venv/bin/shorts-pilot make "<topic>" --motion scene --scene <片型>`，品管要全過；不過就修，修不好就拿掉那支的 `channel:`。
 
-進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 2 次），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
+進了片庫以後，每晚做片時品管沒過，引擎會自動修（`pipeline/repair.py`：Claude 改片型或流程、commit+push、重做、照原排程上傳，每支片型每天最多 4 次，還是不過就由 `channels.guard` 換片庫另一支補，每頻道每天至少上傳 1 支），結果寫在 09:00 日報。這裡進片庫前的驗收一樣要自己修到全過，不要把沒過的片型丟給夜間自動修。
 
 
 ## 5. 收尾

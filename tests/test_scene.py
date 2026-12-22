@@ -93,3 +93,24 @@ def test_game_footage_template(studio_scenes, tmp_path, monkeypatch):
     assert g["kind"] == "footage" and g["title"] == "遊戲 v0.1" and abs(g["render_seconds"] - 3) < 0.1
     path, info = scene._render("game_v01", lambda m: None, g)
     assert path == str(vid) and info["fingerprint"]
+
+
+def test_render_resume_keeps_going_while_progress(tmp_path):
+    """2026-12-22：Blender 隨機閃退時，有進度就一直接著渲；連續 3 次沒進度才放棄。"""
+    from types import SimpleNamespace as NS
+    from shorts_pilot.pipeline import scene
+    calls = []
+
+    def run(cmd, **k):
+        calls.append(1)
+        if len(calls) <= 10:
+            (tmp_path / f"f{len(calls):04d}.png").write_bytes(b"x")
+            return NS(returncode=1, stderr="Blender 結束代碼 -11", stdout="")
+        return NS(returncode=0, stderr="", stdout="")
+    assert scene._render_resume([], str(tmp_path), lambda m: None, run=run).returncode == 0 and len(calls) == 11
+    calls.clear()
+
+    def dead(cmd, **k):
+        calls.append(1)
+        return NS(returncode=1, stderr="Blender 結束代碼 -11", stdout="")
+    assert scene._render_resume([], str(tmp_path), lambda m: None, run=dead).returncode == 1 and len(calls) == 3

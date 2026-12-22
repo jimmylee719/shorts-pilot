@@ -209,3 +209,50 @@ def queue_tonight(log=print):
         lines.append("⚠️ 片庫不夠：" + "、".join(f"{channel(c).get('name', c)} 缺 {n} 支" for c, n in short.items())
                      + "（要新的片型或變化版，見 docs/三頻道經營手冊.md）")
     return added, short, "\n".join(lines)
+
+
+# ---------- 保底：每個頻道每天至少上傳 1 支 ----------
+def guard(now=None, log=print):
+    """今晚排過片以後，哪個頻道今天還沒傳成功、也沒有片在做或在修，就換片庫下一支補上（使用者 2026-12-22：
+    每天三個頻道都要至少各 1 支上傳）。等配額或斷線補傳的不算失敗，不重複做。補到上限或沒片可補才通知，一天一次。
+    回傳補排的 [(頻道, 片型, 工作編號)]。"""
+    from . import jobs
+    from ..pipeline import scene
+    now = now or dt.datetime.now()
+    today = now.date().isoformat()
+    if _load(STATE, {}).get("nightly") != today:   # 今晚的片都還沒排，先不急
+        return []
+    cfg = config()
+    need, limit = int(cfg.get("min_per_day", 1)), int(cfg.get("guard_max_tries", 3))
+    added, tpl = [], None
+    for code in active():
+        up = sum(1 for p in published() if p.get("channel") == code and (p.get("uploaded") or "").startswith(today))
+        if up >= need:
+            continue
+        mine = [j for j in jobs.work() if (j.get("publish") or {}).get("channel") == code or j.get("source") == f"nightly:{code}"]
+        if any(j["state"] in ("queued", "running") or waiting_upload(j) for j in mine):
+            continue
+        tpl = tpl or scene.templates()
+        todays = [j for j in mine if (j.get("created") or "").startswith(today)]
+        tried = {(j.get("args") or {}).get("scene") for j in todays} - {None}
+        fams = {(tpl.get(s) or {}).get("base") or s.split(":")[0] for s in tried}
+        tries = sum(1 for j in todays if (j.get("args") or {}).get("guard") and not (j.get("args") or {}).get("repair_of")
+                    and not (j.get("args") or {}).get("revoiced") and not (j.get("args") or {}).get("resumed"))
+        left = [s for s in bank(code, tpl) if s not in tried]
+        left.sort(key=lambda s: ((tpl.get(s) or {}).get("base") or s) in fams)   # 先換不同場景，同場景的變化版排後面
+        name = channel(code).get("name", code)
+        if left and tries < limit:
+            sid = left[0]
+            j = jobs.add("make", {"topic": tpl[sid]["topic"], "scene": sid, "motion": "scene", "guard": True},
+                         source=f"nightly:{code}", notify=["telegram"], publish={"channel": code, "slot": "auto"})
+            added.append((code, sid, j["id"]))
+            log(f"保底：{name} 今天還沒有片上傳，補排 {sid}")
+            continue
+        st = _load(STATE, {})
+        if (st.get("guard_note") or {}).get(code) != today:
+            st.setdefault("guard_note", {})[code] = today
+            _save(STATE, st)
+            why = f"已經換了 {tries} 支都沒成功" if left else "片庫沒有別支可以換"
+            jobs.add("notice", source="guard", notify=["telegram"],
+                     text=f"⚠️ 保底：{name} 今天還沒有片上傳，{why}。今天有新片型進片庫的話會自動再排。")
+    return added
