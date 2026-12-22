@@ -52,6 +52,18 @@ def test_due_weekly(monkeypatch):
     assert not trends.due("impact", mon)
 
 
+
+def test_due_daily(monkeypatch):
+    # 2026-12-22：trends_every_days: 1 → 每天 trends_at 之後掃一次，不限星期；只有週一傳 Telegram
+    monkeypatch.setattr(trends, "_cfg", lambda: {"trends_weekday": 0, "trends_at": "16:30", "trends_every_days": 1})
+    tue = dt.datetime(2026, 12, 22, 17, 0)
+    monkeypatch.setattr(trends, "latest", lambda c: {"date": "2026-12-21"})
+    assert trends.due("impact", tue)
+    assert not trends.due("impact", tue.replace(hour=9))
+    monkeypatch.setattr(trends, "latest", lambda c: {"date": "2026-12-22"})
+    assert not trends.due("impact", tue)
+    assert not trends.notify_today(tue) and trends.notify_today(tue - dt.timedelta(days=1))
+
 class _Resp:
     status = 200
 

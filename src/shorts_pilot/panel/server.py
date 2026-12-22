@@ -294,20 +294,26 @@ def settings_action(body):
             else "已關閉：之後任何影片都只會是私人，排程公開會被拒絕。"}
 
 
-def inspire_view():
+def inspire_view(code=None):
+    from ..engine import channels as chs
     from ..research import inspire
-    d, cfg = inspire.load(), inspire.settings()
+    codes = inspire.channels()
+    code = code if code in codes else (codes[0] if codes else None)
+    d, cfg = inspire.load(code), inspire.settings(code)
     return {**d, "settings": cfg, "running": inspire.RUN["running"], "msg": inspire.RUN["msg"],
-            "cost": inspire.estimate(len(cfg["queries"])), "quota_left": quota.remaining(), "channels": _channels()}
+            "cost": inspire.estimate(len(cfg["queries"])), "quota_left": quota.remaining(code) if code else 0,
+            "channels": _channels(), "channel": code,
+            "insp_channels": [{"code": c, "name": chs.channel(c).get("name", c)} for c in codes]}
 
 
 def inspire_action(body):
     from ..research import inspire
     act = body.get("action")
     if act == "refresh":
-        chans = _channels()
-        if not chans:
-            return {"error": "還沒綁定 YouTube 頻道，抓不到排行"}
+        codes = inspire.channels()
+        if not codes:
+            return {"error": "還沒有經營中的頻道（channels.yaml 要有 per_day 和 trends，頻道要綁定），抓不到排行"}
+        code = body.get("channel") if body.get("channel") in codes else codes[0]
         q = body.get("query")
         queries = None
         if q is not None:
@@ -315,9 +321,9 @@ def inspire_action(body):
             if not 2 <= len(q) <= 60:
                 return {"error": "關鍵字要 2–60 個字"}
             queries = [q]
-        if not inspire.run_bg(chans[0], queries, log=lambda m: log("靈感：" + m)):
+        if not inspire.run_bg(code, queries, log=lambda m: log("靈感：" + m)):
             return {"error": "已經在抓了，等一下"}
-        return {"ok": True, "msg": "開始抓了，大約 1–2 分鐘（會花一點 YouTube 配額，只讀，不會改任何影片）"}
+        return {"ok": True, "msg": f"開始抓 {inspire.settings(code)['name']} 了，大約 1–2 分鐘（花這個頻道的一點 YouTube 配額，只讀，不會改任何影片）"}
     if act == "topic":
         try:
             n = schedule.add_topic(str(body.get("topic") or "").strip(), source="inspire")
@@ -568,7 +574,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/schedule":
                 return self.send(200, schedule_view())
             if u.path == "/api/inspire":
-                return self.send(200, inspire_view())
+                return self.send(200, inspire_view(q.get("channel")))
             if u.path == "/api/health":
                 return self.send(200, health.run())
             if u.path == "/api/system":

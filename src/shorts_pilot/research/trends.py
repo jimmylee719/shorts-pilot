@@ -323,14 +323,24 @@ def telegram_text(r):
 
 
 def due(code, now=None):
-    """每週一次：trends_weekday 那天、台灣時間 trends_at 之後，這週還沒掃過。"""
+    """該掃了沒：台灣時間 trends_at 之後，距離上次掃 ≥ trends_every_days 天。
+    trends_every_days 沒寫或 ≥7 ＝每週一次，只在 trends_weekday 那天掃（舊行為）。"""
     now = now or dt.datetime.now()
     cfg = _cfg()
     hh, mm = (int(x) for x in str(cfg.get("trends_at", "16:30")).split(":"))
-    if now.weekday() != int(cfg.get("trends_weekday", 0)) or (now.hour, now.minute) < (hh, mm):
+    every = int(cfg.get("trends_every_days", 7) or 7)
+    if (now.hour, now.minute) < (hh, mm):
+        return False
+    if every >= 7 and now.weekday() != int(cfg.get("trends_weekday", 0)):
         return False
     last = latest(code)
-    return not last or (now.date() - dt.date.fromisoformat(last["date"])).days >= 6
+    return not last or (now.date() - dt.date.fromisoformat(last["date"])).days >= min(every, 7) - (1 if every >= 7 else 0)
+
+
+def notify_today(now=None):
+    """每天掃的時候，只有每週那天（trends_weekday）把結果傳 Telegram，其他天只存報告。"""
+    now = now or dt.datetime.now()
+    return now.weekday() == int(_cfg().get("trends_weekday", 0))
 
 
 def is_short(video_id, opener=None):

@@ -409,8 +409,8 @@ body.helpon #helpbar{display:block}
 
   <section class="tab" id="t-insp">
     <div class="insp-top">
-      <div><h2 class="big">現在什麼在紅</h2><div class="mute" id="i-when">還沒抓過</div></div>
-      <div class="row" style="flex:0 1 auto;gap:8px"><button class="btn" id="i-refresh" style="flex:0">現在更新</button><i class="tip" tabindex="0" data-tip="去 YouTube 抓最新的爆紅排行和熱門片，再請 Claude 想靈感。只讀，不會改任何影片；每天早上 6 點後也會自動抓一次。"></i></div>
+      <div><h2 class="big">現在什麼在紅</h2><div class="seg" id="i-chs" style="margin:6px 0"></div><div class="mute" id="i-when">還沒抓過</div></div>
+      <div class="row" style="flex:0 1 auto;gap:8px"><button class="btn" id="i-refresh" style="flex:0">現在更新</button><i class="tip" tabindex="0" data-tip="去 YouTube 抓這個頻道主題的最新爆紅排行和熱門片，再請 Claude 照這個頻道的定位想靈感。只讀，不會改任何影片；每天早上 6 點後每個頻道也會自動抓一次。關鍵字在 resources/channels.yaml 各頻道的 trends。"></i></div>
     </div>
     <div class="msg" id="i-out"></div>
     <div class="card"><h2>Claude 的靈感<i class="tip" tabindex="0" data-tip="Claude 看完下面的爆紅片，學它們為什麼紅（大家關心的問題、意外的點），想出我們頻道能做的新主題。不會抄標題。"></i><small>學爆紅片的角度，不抄</small></h2>
@@ -418,11 +418,11 @@ body.helpon #helpbar{display:block}
     <div class="grid2">
       <div class="card"><h2>爆紅排行<i class="tip" tabindex="0" data-tip="同主題的 Shorts 依「倍數」排：這支的觀看數是它自己頻道平常的幾倍。倍數高代表是題目本身紅，不是因為頻道大。"></i></h2>
         <div class="seg" id="i-qs"></div>
-        <div class="chat" style="margin-top:10px"><input type="text" id="i-q" placeholder="自己查一個關鍵字，例如 cat zoomies"><button class="btn" id="i-qgo">查</button></div>
+        <div class="chat" style="margin-top:10px"><input type="text" id="i-q" placeholder="自己查一個關鍵字，例如 hydraulic press vs"><button class="btn" id="i-qgo">查</button></div>
         <div class="hint" id="i-cost"></div>
         <ol class="rank" id="i-rank"></ol>
       </div>
-      <div class="card"><h2>寵物類熱門<i class="tip" tabindex="0" data-tip="YouTube「寵物與動物」分類現在的熱門短片（美國），看大家最近在看什麼。"></i></h2>
+      <div class="card"><h2>同分類熱門<i class="tip" tabindex="0" data-tip="這個頻道所屬的 YouTube 分類（科技、遊戲等，channels.yaml 的 category）現在的熱門短片（美國），看大家最近在看什麼。"></i></h2>
         <div class="trend" id="i-trend"></div></div>
     </div>
   </section>
@@ -432,7 +432,7 @@ body.helpon #helpbar{display:block}
     <div class="grid2">
       <div class="card"><h2>做一支片<i class="tip" tabindex="0" data-tip="填主題、選畫面做法，按「開始做片」就排進佇列。做好會出現在素材庫，也會傳到 Telegram。"></i></h2>
         <div id="m-free"><label class="f">主題<i class="tip" tabindex="0" data-tip="這支片要講什麼。英文、中文都可以，旁白會照語言設定寫。"></i></label>
-        <input type="text" id="m-topic" placeholder="例如：Why cats sleep 16 hours a day（中文也可以，系統會處理語言）"></div>
+        <input type="text" id="m-topic" placeholder="例如：How a toilet flushes（中文也可以，系統會處理語言）"></div>
         <label class="f">畫面動態<i class="tip" tabindex="0" data-tip="決定畫面怎麼動。越生動越花時間，三種都會自動品管。"></i></label>
         <div class="seg">
           <label><input type="radio" name="m-motion" value="kenburns" checked> 圖片推鏡（約 15 分鐘）</label>
@@ -442,8 +442,8 @@ body.helpon #helpbar{display:block}
         </div>
         <ul class="motion-help">
           <li><b>圖片推鏡</b>：AI 畫好每段的圖，鏡頭在靜止的圖上慢慢推近或平移，最快。</li>
-          <li><b>AI 圖生影片</b>：AI 把每張圖變成幾秒會動的影片（貓真的在走、在眨眼），最生動但最慢。</li>
-          <li><b>Blender 3D 動畫</b>：用核准過的 3D 貓模型在攝影棚裡做動作、鏡頭繞著拍，角色每段都長一樣。</li>
+          <li><b>AI 圖生影片</b>：AI 把每張圖變成幾秒會動的影片（東西真的在動），最生動但最慢。</li>
+          <li><b>Blender 3D 動畫</b>：用程式在 Blender 建模、做動作、鏡頭繞著拍，每段都長一樣。</li>
           <li><b>Blender 程式場景</b>：整個場景都是程式建模的完整短片範本（逐層搭建、3D 爆炸圖）。畫面固定，旁白可以改字；同一個範本只渲染一次，之後再做很快。</li>
         </ul>
         <div id="m-scene" style="display:none">
@@ -1299,13 +1299,16 @@ function renderDeck(s) {
 
 
 // ---------- 靈感 ----------
-let INSP = null, IQ = 0;
+let INSP = null, IQ = 0, ICH = null;
 const big = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n);
 function since(iso) { const d = (Date.now() - new Date(iso)) / 864e5; return d < 1 ? "今天" : d < 30 ? `${Math.floor(d)} 天前` : d < 365 ? `${Math.floor(d / 30)} 個月前` : `${Math.floor(d / 365)} 年前`; }
 async function loadInsp() {
-  const d = INSP = await get("/api/inspire");
+  const d = INSP = await get("/api/inspire" + (ICH ? "?channel=" + encodeURIComponent(ICH) : ""));
+  ICH = d.channel;
+  $("#i-chs").innerHTML = (d.insp_channels || []).map(c => `<label><input type="radio" name="ich" value="${esc(c.code)}" ${c.code === ICH ? "checked" : ""}> ${esc(c.name)}</label>`).join("");
+  $$("[name=ich]").forEach(x => x.onchange = () => { ICH = x.value; IQ = 0; loadInsp(); });
   $("#i-when").textContent = d.fetched_at ? `更新於 ${ago(d.fetched_at)}（${d.region === "US" ? "美國" : d.region}、最近 ${d.days} 天）` : "還沒抓過，按「現在更新」";
-  $("#i-refresh").disabled = d.running || !d.channels.length;
+  $("#i-refresh").disabled = d.running || !(d.insp_channels || []).length;
   $("#i-refresh").textContent = d.running ? "抓取中…" : "現在更新";
   $("#i-cost").textContent = `每次更新大約用 ${d.cost} 單位配額（今天還剩 ${num(d.quota_left)}，一支上傳約 2,050）；查一個關鍵字約 150。`;
   if (d.running) say($("#i-out"), "正在抓爆紅排行，再請 Claude 想靈感，大約 1–2 分鐘…", "mute");
@@ -1343,12 +1346,12 @@ function renderRank() {
     || `<div class="empty">還沒有排行，按右上角「現在更新」。</div>`;
 }
 $("#i-refresh").onclick = async () => {
-  const r = await post("/api/inspire", {action: "refresh"});
+  const r = await post("/api/inspire", {action: "refresh", channel: ICH});
   say($("#i-out"), r.msg || r.error, r.ok ? "mute" : "bad"); loadInsp();
 };
 async function searchQ() {
   const q = $("#i-q").value.trim(); if (!q) return;
-  const r = await post("/api/inspire", {action: "refresh", query: q});
+  const r = await post("/api/inspire", {action: "refresh", query: q, channel: ICH});
   say($("#i-out"), r.msg || r.error, r.ok ? "mute" : "bad"); if (r.ok) { $("#i-q").value = ""; IQ = 0; } loadInsp();
 }
 $("#i-qgo").onclick = searchQ; $("#i-q").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) searchQ(); };
@@ -1365,7 +1368,7 @@ async function loadCheck(id) {
     <h4>你覺得這支怎麼樣<i class="tip" tabindex="0" data-tip="給星星、點幾個標籤、寫一句話。AI 會把所有評分整理成做片規則，下一支片就照著改。"></i></h4>
     <div class="stars" id="ck-stars">${[1,2,3,4,5].map(n => `<button type="button" data-star="${n}" class="${n <= fb.stars ? "on" : ""}" aria-label="${n} 顆星">★</button>`).join("")}</div>
     <div class="seg tags" id="ck-tags">${d.tags.map(t => `<label><input type="checkbox" value="${esc(t)}" ${fb.tags.includes(t) ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
-    <textarea id="ck-comment" placeholder="一句話就好，例如：貓太小、夜晚不像夜晚">${esc(fb.comment || "")}</textarea>
+    <textarea id="ck-comment" placeholder="一句話就好，例如：主角太小、吊臂穿進大樓">${esc(fb.comment || "")}</textarea>
     <button class="btn go" id="ck-save" style="width:100%;margin-top:8px">送出評分</button>
     <div class="msg" id="ck-out">${fb.at ? `上次評分：${ago(fb.at)}` : ""}</div>
     <h4>每一段<span class="mute" style="font-weight:400;font-size:12px">（${esc(MOT[d.motion] || d.motion)}）</span><i class="tip" tabindex="0" data-tip="每段的畫面和做法。AI 動態的段落可以換一個種子重做；覺得動得怪的也可以改成推鏡。只會重做那一段，其他沿用。"></i></h4>

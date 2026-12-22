@@ -198,7 +198,7 @@ class Engine:
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
 
     def check_trends(self, now=None):
-        """每週一次（channels.yaml 的 trends_weekday／trends_at）各頻道掃爆款趨勢，背景跑，結果發 Telegram。"""
+        """照 channels.yaml 的 trends_every_days／trends_at 各頻道掃爆款趨勢（背景跑）；每週那天（trends_weekday）的結果發 Telegram。"""
         from . import channels
         from ..research import trends
         due = [c for c in channels.active() if trends.queries(c) and trends.due(c, now)]
@@ -211,7 +211,8 @@ class Engine:
                 for code in due:
                     try:
                         r = trends.scan(code, log=lambda m: self.log("趨勢：" + m))
-                        jobs.add("notice", source="trends", notify=["telegram"], text=trends.telegram_text(r))
+                        if trends.notify_today():
+                            jobs.add("notice", source="trends", notify=["telegram"], text=trends.telegram_text(r))
                     except Exception as e:
                         self.log(f"趨勢 {code} 沒掃成：{type(e).__name__}: {e}")
             finally:
@@ -237,18 +238,17 @@ class Engine:
             threading.Thread(target=self._refresh_stats, daemon=True).start()
 
     def check_inspire(self, now=None):
-        """每天一次（預設早上 6 點後）在背景抓爆紅排行和靈感；有綁頻道、niche.yaml 沒關掉 inspire.auto 才做。"""
+        """每天一次（預設早上 6 點後）在背景各頻道依序抓爆紅排行和靈感（關鍵字跟著 channels.yaml 各頻道的 trends）。"""
         if not self.auto_stats or time.time() < getattr(self, "_next_inspire", 0):
             return
         self._next_inspire = time.time() + 900
-        from .. import settings
         from ..research import inspire
-        chans = list(settings.load().get("youtube", {}).get("channels", {}))
         cfg = inspire.settings()
         now = now or dt.datetime.now()
-        if chans and cfg["auto"] and now.hour >= cfg["hour"] and inspire.due():
-            if inspire.run_bg(settings.default_channel(), log=lambda m: self.log("靈感：" + m)):
-                self.log("靈感：開始每天的爆紅排行更新")
+        due = [c for c in inspire.channels() if inspire.due(c)]
+        if due and cfg["auto"] and now.hour >= cfg["hour"]:
+            if inspire.run_bg(due, log=lambda m: self.log("靈感：" + m)):
+                self.log("靈感：開始每天的爆紅排行更新（" + "、".join(due) + "）")
 
     def _refresh_stats(self):
         from ..analytics import comments, stats

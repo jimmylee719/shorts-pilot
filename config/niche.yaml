@@ -2,30 +2,28 @@
 # 每支新片建腳本時，程式會從下面各挑一個「最近最少用」的，寫進 script.json 的 rotation，
 # 並在品管比對最近 history_window 支已上傳的片，太像就擋下（YouTube 對「每支都長一樣」是整個頻道處罰）。
 
-niche: "Cat behavior explained: short, science-backed, warm"
-audience: "English-speaking cat owners"
+niche: "Code-built 3D: physics simulations, how-it-works cutaways and an AI-made destruction game"
+audience: "English-speaking viewers who love satisfying physics, engineering and indie games"
 history_window: 30
 
-# 主題支柱：之後自動選題會照這個比例輪流；現在先記錄每支片屬於哪一類，給週檢討看分布
+# 主題支柱（2026-12-22 從舊的貓咪頻道改成三個頻道）：自動選題照這個比例輪流；週檢討看分布
 pillars:
-  - {id: behavior, name: "Why cats do X"}
-  - {id: body, name: "Cat body and senses"}
-  - {id: health, name: "Health signals owners should notice (no medical advice)"}
-  - {id: myth, name: "Myths owners believe"}
-  - {id: care, name: "Enrichment and care tips"}
+  - {id: impact, name: "Impact Lab: physics simulations (X vs Y, heavier and heavier, what-if collisions)"}
+  - {id: howitworks, name: "How It Works 3D: everyday machines and mechanisms cut open in 3D"}
+  - {id: aibuilds, name: "AI Builds a Game: daily devlog of the island destruction game"}
 
 # 敘事格式：同一個主題換格式講，結構就不會每支都一樣
 formats:
   - id: test-reveal
-    prompt: "Open with the surprising real reason, explain two or three mechanisms, end by reframing the behavior."
-  - id: three-reasons
-    prompt: "Hook with a question, then exactly three clearly separated reasons, end with a one-line takeaway."
+    prompt: "Open on the most surprising moment, then show what really happens step by step, end by reframing it."
+  - id: three-steps
+    prompt: "Hook with a question, then exactly three clearly separated steps or causes, end with a one-line takeaway."
   - id: myth-vs-fact
-    prompt: "State a common belief owners have, show why it is wrong, explain what is really going on, give one tip."
-  - id: cat-pov
-    prompt: "Middle beats are narrated by the cat in first person; the last beat is a one-line science note."
-  - id: owner-check
-    prompt: "Frame it as 'if your cat does this, check these things': practical, calm, specific."
+    prompt: "State a common belief, show on screen why it is wrong, explain what is really going on."
+  - id: escalation
+    prompt: "Same setup three times, each bigger or heavier than the last; the viewer guesses where it breaks."
+  - id: what-if
+    prompt: "Pose an impossible matchup or scale, show the simulated result, end by asking what to test next."
 
 # 畫風：enabled: false 的不會被選到。卡通類等測試過再打開（見設計方案「畫風」）
 styles:
@@ -57,9 +55,9 @@ similarity:
   text_warn: 0.4
   title_block: 0.85
 
-# 靈感分頁：每天自動抓同主題爆紅 Shorts 排行（官方 API，每個關鍵字約 150 單位配額，最多 4 個）
+# 靈感分頁：每個頻道各自抓爆紅排行（官方 API，每個關鍵字約 150 單位配額，最多 4 個）。
+# 關鍵字、分類、定位在 resources/channels.yaml 各頻道的 trends／category／about（2026-12-22 起，開新頻道照寫就會自動有靈感）。
 inspire:
-  queries: ["cat facts", "why do cats", "cat behavior explained"]
   region: US        # 排行和熱門看哪個地區
   lang: en          # 英文頻道只留英文標題的片
   days: 90          # 只看最近幾天發的

@@ -101,7 +101,7 @@ def main(argv=None):
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
-    p.add_argument("topic", help="主題，例如「為什麼貓咪喜歡紙箱」")
+    p.add_argument("topic", help="主題，例如「馬桶沖水怎麼運作」")
     p.add_argument("--seconds", type=int, default=40, help="目標長度（秒），預設 40")
     p.add_argument("--lang", choices=["en", "zh"], help="語言（預設看 settings.yaml 的 content.lang，沒有就是 en）")
     p.add_argument("--motion", choices=["i2v", "kenburns", "blender", "scene"],

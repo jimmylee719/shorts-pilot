@@ -14,16 +14,12 @@ The brain must follow this when writing titles, descriptions and tags for the En
 
 ## Title
 
-1. **Curiosity statement about the viewer's own pet/life, not a question by default. [data]**
-   - Patterns that over-performed: "What Your Cat's Tail Is Really Saying", "Your cat doesn't see you as a human", "Cats Knead Because of This", "Why Snakes Can't Beat Cats", "Before Getting a Maine Coon, Watch This".
-   - Evidence: 2026-12-15 research, 73 US Shorts — 9 titles were questions (2 of the top-quartile 17). Confirmed 2026-12-17: 60 US Shorts ("cat facts", "why do cats", "cat behavior explained", "cat zoomies"), 6 questions (1 of the top-quartile 13). "Why …" works as a statement without the question mark.
-2. **Use "you / your" to put the viewer in the title. [unverified]**
-   - Only about a quarter of titles use it, and 4 of the top quartile in both samples (2026-12-15: 4/17, 2026-12-17: 4/13). Use it when it fits; it is not required.
-3. **One concrete hook word:** a named breed/body part or a surprising claim ("tail", "13-hour flight"). No vague adjectives. **[unverified]**
-   - Numbers in particular are not supported: 1 of 17 and 2 of 13 top-quartile titles had a digit. Don't force a number in.
-4. **Length: 35–50 characters of title text [data]**; optionally 1 emoji (🐈 🙀 🐱) and at most 1–2 hashtags. Total ≤ 100.
-   - Evidence: median title text 36 characters (2026-12-15) and 39 (2026-12-17); top quartile 37–38. Longer gets cut off on phones; the QC lint warns above 50.
-5. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe". **[policy]**
+The old cat-channel research (2026-12-15/17) was removed on 2026-12-22: it was measured on cat Shorts and does not apply to the three channels. Per-channel rules live in "Three-channel notes" below and come from the weekly trend scans.
+
+1. **Length: 35–55 characters of title text [unverified]**; optionally 1 emoji and at most 1–2 hashtags. Total ≤ 100.
+   - Top-quartile titles in the 2026-12-20/21 scans ran 34–63 characters depending on the niche; phones cut long titles and the QC lint warns above 50.
+2. **One concrete hook:** the object, the matchup or the real measured result ("140 windows", "a toilet", "plasma blade vs plasma blade"). No vague adjectives. **[unverified]**
+3. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe". Trademarked names (Lightsaber, LEGO, Star Wars characters, game titles) never go in titles, tags or narration; describe the thing instead ("plasma sword", "toy bricks"). **[policy]**
 
 ## Shorts format [policy]
 
@@ -32,7 +28,7 @@ The brain must follow this when writing titles, descriptions and tags for the En
 
 ## Three-channel notes (Impact Lab / How It Works 3D / AI Builds a Game)
 
-Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-channel rules above were researched on cat Shorts; for these channels they are only a starting point.
+Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 - **Impact Lab [unverified]:** first scan 2026-12-21 (99 US Shorts): the top quartile used *fewer* digits (12% vs 34%) and *fewer* "vs" (29% vs 43%), more questions (38% vs 28%) and more emoji (75% vs 59%); 34–61 characters, median length 24.5 s. Our library titles are all "N kg vs N kg vs N kg". One week of other people's videos is not enough to rewrite them. Trying: the next not-yet-uploaded variant keeps its numbers but becomes a question (e.g. "…: which one tips the tower?"); uploaded videos stay as they are.
 - **How It Works 3D [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% vs 37–38% overall in both scans, a small gap), 38–63 characters; common words "how … works", "inside", "engine". Trying: our next template title ends with "?".
 - **AI Builds a Game [unverified]:** questions were clearly more common in the top quartile in both scans (19% vs 11% on 12-20, 27% vs 12% on 12-21). The number signal did not hold (52% vs 46%, then 45% vs 47%). Real numbers from the build are still fine when they are the hook; they are no longer the reason. Trying (unchanged, one variable): the next devlog title includes one real number; questions come after that test.
@@ -41,16 +37,16 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-chann
 
 ## Description
 
-1. **Line 1:** restate the title as a searchable sentence (what people type into search), e.g. "Why do cats push things off tables? Here are 3 reasons backed by science." **[unverified]**
+1. **Line 1:** restate the title as a searchable sentence (what people type into search), e.g. "How does a toilet flush without a pump? Here is the siphon, cut open in 3D." **[unverified]**
 2. **Lines 2–4:** one key point per line. **[unverified]**
 3. **Sources:** "Sources:" followed by URLs whenever the video cites research or numbers. **[policy]**
 4. **AI line (always):** "Visuals and voice in this video are AI-generated." **[policy]**
-5. **Last line:** 3–5 hashtags: topic + format + audience, e.g. `#catfacts #catbehavior #catlovers`. The first 3 show above the title. **[unverified]**
+5. **Last line:** 3–5 hashtags: topic + format + audience, e.g. `#howitworks #engineering #3danimation`. The first 3 show above the title. **[unverified]**
 
 ## Tags
 
 - Weak signal (YouTube's own guidance); 8–15 tags, for disambiguation and spelling variants. **[policy]**
-- Mix: exact topic ("cat knocking things off table"), broad ("cat behavior", "cat facts"), variants ("cats", "kitty"), audience ("cat owners"). **[unverified]**
+- Mix: exact topic ("how a toilet flushes"), broad ("how it works", "3d animation"), variants ("toilet siphon", "flush valve"), audience ("engineering"). **[unverified]**
 - No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids. **[policy]**
 
 ## IG caption (IG is paused)
@@ -79,6 +75,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`. The cat-chann
 
 ## Changelog
 
+- 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).
 - 2026-12-21: First weekly review with all three channels (Impact Lab 99, How It Works 91, AI Builds 88 US Shorts). Added Impact Lab notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
 - 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.
 - 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).

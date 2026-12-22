@@ -59,3 +59,21 @@ def test_inspire_ideas_drop_similar(monkeypatch):
         {"topic": "Why cats stare at walls at night", "pillar": "behavior", "angle": "bbbb", "why": "很紅很紅", "inspired_by": [1, 7]}]}
     out = inspire.ideas(d, ask=fake, log=lambda m: None)
     assert [i["topic"] for i in out] == ["Why cats stare at walls at night"] and len(out[0]["refs"]) == 1
+
+
+def test_inspire_follows_each_channel(monkeypatch, tmp_path):
+    # 2026-12-22 使用者：靈感照各頻道主題找；開新頻道只要在 channels.yaml 寫 trends／category／about
+    from shorts_pilot.engine import channels as chs
+    from shorts_pilot.research import inspire
+    cfg = {"channels": {"newch": {"name": "New", "per_day": 1, "trends": ["a", "b", "c", "d", "e"], "category": "20",
+                                  "about": "robots"},
+                        "off": {"name": "Off", "per_day": 0, "trends": ["x"]}}}
+    monkeypatch.setattr(chs, "config", lambda: cfg)
+    monkeypatch.setattr(chs, "active", lambda: ["newch"])
+    monkeypatch.setattr(inspire, "PATH", str(tmp_path / "inspire.json"))
+    assert inspire.channels() == ["newch"]
+    st = inspire.settings("newch")
+    assert st["queries"] == ["a", "b", "c", "d"] and st["category"] == "20" and st["about"] == "robots"
+    inspire._put("newch", {"fetched_at": "2026-12-22T06:00:00", "ranks": []})
+    assert inspire.load("newch")["ranks"] == [] and inspire.load() == inspire.load("newch")
+    assert inspire.load("other") == {}
