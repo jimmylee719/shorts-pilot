@@ -3717,6 +3717,169 @@ build_v031:
     - '#citybuilder'
   sources: []
 
+devlog_v032:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.2 開發日誌（真實單擺的破壞球＋海島，實機錄影）
+  topic: 'My Wrecking Ball Used to Cheat, Now It Really Swings'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.2/short.mp4
+    title: Wreck Sandbox 0.3.2 實機錄影
+    summary: 'Godot 遊戲 0.3.2：破壞球改成真的單擺（70 公斤、沒有假推力），吊車離大樓 1.5 公尺以上；背景是新的海島；重球、TNT 炸倒整棟（斷 761/863 條連結）再倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 3.1, big: 70 kg Ball, note: a true pendulum now}
+  - {at: 3.2, until: 5.7, big: No Fake Push, note: the crane swings it}
+  - {at: 5.8, until: 9.4, big: Heavy Balls, note: more glass on the street}
+  - {at: 9.5, until: 11.7, big: New Ocean, note: the town is an island}
+  - {at: 11.8, until: 13.7, big: One More, note: glass everywhere}
+  - {at: 13.8, until: 17.9, big: TNT, note: 1.2 s fuse}
+  - {at: 18.05, until: 18.9, big: 761 / 863, note: links broken}
+  - {at: 18.92, until: 19.5, big: Rewind, note: Ctrl+Z}
+  narration:
+  - at: 0.1
+    text: My wrecking ball used to cheat.
+    zh: 我的破壞球以前會作弊。
+  - at: 3.2
+    text: A hidden force pushed it. Now it really swings.
+    zh: 以前有隱形的力在推它，現在它是真的在擺。
+  - at: 6.9
+    text: Heavy balls add more broken glass.
+    zh: 重球再打碎更多玻璃。
+  - at: 9.4
+    text: The town has an ocean now, too.
+    zh: 小鎮現在也有海了。
+  - at: 13.8
+    text: Time for TNT.
+    zh: 該放炸藥了。
+  - at: 15.4
+    text: Down it goes! What should I blow up next?
+    zh: 倒了！下一個要炸什麼？
+  music: &devlog032_music
+    tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
+      steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.14
+  cover_at: 15.5
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: I gave my game a real 70 kg wrecking ball 💥
+    description: 'The wrecking ball in my destruction game used to be pushed by a hidden force. In version 0.3.2 it is a true pendulum: 70 kg on a rope, swung only by the crane.
+
+      The crane also keeps its boom at least 1.5 m away from every building, and the town now sits on an island.
+
+      This run: the wrecking ball, three heavy balls and TNT broke 761 of the tower''s 863 links.
+
+      Tell me what to blow up next.
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - destruction game
+    - physics game
+    - wrecking ball
+    - building collapse
+    - pendulum physics
+    - making a game with ai
+  instagram:
+    caption: 'My wrecking ball used to cheat. Not anymore 💥'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#physics'
+  sources: []
+
+build_v032:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.2 建構片（Day 6 海島：沙灘、草地、大海，實機錄影）
+  topic: 'Day 6: AI Turns My Game Town Into an Island'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.2/build.mp4
+    title: Wreck Sandbox 0.3.2 建構錄影
+    summary: 'Godot 遊戲 0.3.2：A06 海島 480 塊（沙灘先落下、草地長出來、海水一圈圈升起），全鎮 772 塊；鏡頭拉遠繞一圈、最後 1 秒倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 1.9, big: Day 6, note: building an island}
+  - {at: 2.0, until: 4.6, big: Beach, note: sand drops in first}
+  - {at: 4.7, until: 7.0, big: Grass, note: a lawn on every block}
+  - {at: 7.1, until: 13.4, big: Ocean, note: rising ring by ring}
+  - {at: 13.5, until: 18.4, big: 480 New Pieces, note: 772 in the whole town}
+  - {at: 18.5, until: 19.5, big: Rewind, note: Ctrl+Z}
+  narration:
+  - at: 0.1
+    text: Day 6. This town is getting an ocean.
+    zh: 第 6 天，這個小鎮要有海了。
+  - at: 3.4
+    text: First the sand drops in, then the grass grows.
+    zh: 先落下沙灘，再長出草地。
+  - at: 7.2
+    text: Now the sea rises, ring by ring, all the way to the horizon.
+    zh: 接著海水一圈一圈升起，一直到海平線。
+  - at: 13.0
+    text: That's 480 new pieces today.
+    zh: 今天一共加了 480 塊。
+  - at: 16.2
+    text: So, how would you wreck this island?
+    zh: 換作是你，要怎麼拆掉這座島？
+  music: *devlog032_music
+  cover_at: 14.8
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 'Day 6: AI turned my game town into an island 🏝️'
+    description: 'Day 6 of building a game island with AI in Godot, one part a day, before I wreck all of it.
+
+      Today: a sandy beach, lawns and a turquoise ocean. That is 480 new pieces, and the whole town now has 772.
+
+      How should I destroy the island in the end?
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #citybuilder'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - city builder
+    - island building
+    - ocean shader
+    - low poly
+    - destruction game
+    - making a game with ai
+  instagram:
+    caption: 'Day 6: my game town is an island now 🏝️'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#citybuilder'
+  sources: []
+
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
