@@ -44,7 +44,7 @@ HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 /quota — 今天 YouTube 配額用了多少
 /doctor — 環境檢查
 
-也可以直接打字，例如「做一支貓為什麼怕小黃瓜的片，快一點的那種」。我會先回你要做什麼，按「開始」才會動。
+也可以直接打字，例如「做一支 Blender 的電梯怎麼運作」或「為什麼昨晚的片都長一樣」。要做事的我會先回你要做什麼，按「開始」才會動；問問題就直接照實際紀錄回答。
 做好會把成品、文案和品管結果傳給你。這裡交辦的片不會自動上傳。"""
 
 
@@ -104,8 +104,53 @@ def qc_summary(ep):
             for x in items if not x["ok"]], len(items)
 
 
-def intent_prompt(text):
+def context_text(now=None):
+    """給窗口的 Claude 看的現況：經營中的頻道、各頻道片庫、最近幾晚做了什麼。全部從實際設定和紀錄算，讀不到就略過。
+    沒有這段，Claude 只能猜（以前猜成舊的貓咪頻道）。"""
+    lines = []
+    try:
+        from ..engine import channels
+        from ..pipeline import scene
+        cfg = channels.config().get("channels") or {}
+        ts = scene.templates()
+        lines.append("經營中的頻道（每晚自動做片，從各頻道的「片庫」挑片型；片庫就是 resources/scenes.yaml 裡標了 channel 的片型）：")
+        for code, c in cfg.items():
+            if not int(c.get("per_day") or 0):
+                continue
+            mine = [k for k, t in ts.items() if t.get("channel") == code]
+            fams = sorted({ts[k].get("base") or k for k in mine})
+            left = len(channels.bank(code, ts))
+            lines.append(f"- {c.get('name', code)}（{code}，每晚 {c['per_day']} 支）：片庫 {len(mine)} 個片型，"
+                         f"其中 {len(fams)} 個不同場景（{', '.join(fams) or '無'}），還沒上傳過的 {left} 個")
+            for k in mine[:10]:
+                lines.append(f"    · {k}：{ts[k].get('menu') or ts[k].get('topic', '')}")
+    except Exception as e:  # 設定讀不到時窗口照樣能用
+        lines.append(f"（頻道／片庫讀不到：{type(e).__name__}）")
+    try:
+        now = now or dt.datetime.now()
+        recent = [j for j in jobs.all_jobs() if str(j.get("source", "")).startswith("nightly:")
+                  and j.get("created", "") >= (now - dt.timedelta(days=3)).isoformat()]
+        if recent:
+            lines.append("最近 3 晚的夜間做片：")
+            for j in sorted(recent, key=lambda j: j.get("created", ""))[-12:]:
+                r = j.get("result") or {}
+                name = os.path.basename(os.path.dirname(r["path"])) if r.get("path") else "（沒做出來）"
+                pub = j.get("published") or {}
+                lines.append(f"- {j.get('created', '')[:16]} {j['source']}：{name}，品管 {r.get('ok', '?')}/{r.get('all', '?')}，"
+                             + ("已上傳" if pub.get("ok") else f"沒上傳（{str(pub.get('error') or j.get('error') or '')[:60]}）"))
+    except Exception as e:
+        lines.append(f"（工作紀錄讀不到：{type(e).__name__}）")
+    return "\n".join(lines)
+
+
+def intent_prompt(text, context=None):
+    ctx = context_text() if context is None else context
     return f"""你是 shorts-pilot（YouTube Shorts 自動製作系統）的 Telegram 窗口。把使用者的一句話轉成一個動作。
+
+現況（從實際設定和紀錄算出來的，回答問題一律以這裡為準）：
+{ctx}
+
+重要：系統早就不做貓咪頻道了（舊的貓咪設定、主題清單只是遺留）。不要提貓、不要用貓舉例，除非使用者自己問貓。
 
 可用的動作：
 - make：做一支新片。topic 寫成清楚的影片主題（使用者用中文講也照他的意思寫，系統會自己處理語言）；
@@ -126,7 +171,8 @@ def intent_prompt(text):
 - doctor：問環境、哪裡壞了、能不能跑。
 - help：問怎麼用。
 - none：其他所有事情，包括要改程式、改品管規則、改設定、上傳既有的影片、刪影片、改影片設定。這些窗口不能做，
-  reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題，reply 簡短回答。
+  reply 說明要回到電腦上的 Claude Code 處理；如果只是聊天或問問題（例如「為什麼昨晚的片都一樣」），
+  照上面的現況回答，可以到 4–5 句；現況裡沒有的不要編，就說查不到、要回電腦上問 Claude Code。
 
 reply 用繁體中文、一兩句話，說你理解要做什麼。使用者還要按確認才會做，所以不要說「已經」做了。不要承諾做不到的事。
 
@@ -224,7 +270,7 @@ class Server:
             return self.say(HELP)
         if cmd in ("make", "fast"):
             if len(arg) < 3:
-                return self.say(f"要給主題，例如：/{cmd} 為什麼貓咪喜歡紙箱")
+                return self.say(f"要給主題，例如：/{cmd} 電梯的安全煞車怎麼運作")
             return self.enqueue(Job("make", arg, "kenburns" if cmd == "fast" else None))
         if cmd == "status":
             return self.say(self.status())

@@ -3580,20 +3580,20 @@ devlog_v031:
   - {at: 18.92, until: 19.5, big: Rewind, note: Ctrl+Z}
   narration:
   - at: 0.1
-    text: This tower has 140 windows, all breakable.
-    zh: 這棟大樓有 140 片窗戶，全部打得碎。
-  - at: 3.5
-    text: Each window breaks on its own, with its own sound.
+    text: This tower has 140 windows.
+    zh: 這棟大樓有 140 片窗戶。
+  - at: 3.8
+    text: Each window breaks with its own sound.
     zh: 每一片玻璃各自碎，各有各的聲音。
   - at: 8.0
     text: Heavy balls punch through and glass rains on the street.
     zh: 重球打穿牆壁，碎玻璃像雨一樣灑到街上。
-  - at: 15.0
+  - at: 14.8
     text: Now the TNT.
     zh: 現在放炸藥。
-  - at: 16.4
-    text: 712 links gone. What should I wreck next?
-    zh: 總共斷了 712 條連結。下一個要拆什麼？
+  - at: 16.2
+    text: That's 712 links gone. What's next?
+    zh: 總共斷了 712 條連結。下一個拆什麼？
   music:
     tags: lofi chillhop, warm electric piano, soft bass, light vinyl crackle, gentle hip hop beat, playful indie game vibe,
       steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
