@@ -1,12 +1,13 @@
 ---
 name: game-daily
-description: 每天讓 Godot 破壞沙盒遊戲（~/Game/wreck-sandbox）照 ROADMAP.md 前進一格（先一塊塊蓋好小鎮，再把破壞玩法加上去）：做、測、出版本、錄「建構」和「破壞」兩支實機影片，登記成 AI Builds a Game 的兩個片型、各做一支過品管。每日排程「【每天】遊戲做一點進度＋開發日誌」用；使用者說「遊戲今天做一點」「出一版遊戲」「做開發日誌」也用。
+description: 每天讓 Godot 破壞沙盒遊戲（~/Game/wreck-sandbox）照 ROADMAP.md 前進一格（先一塊塊蓋好夏威夷風的人造島，含地下水管、電纜、瓦斯管，再把破壞玩法加上去）：做、測、出版本、錄「建構」和「破壞」兩支實機影片，登記成 AI Builds a Game 的兩個片型、各做一支過品管。每日排程「【每天】遊戲做一點進度＋開發日誌」用；使用者說「遊戲今天做一點」「出一版遊戲」「做開發日誌」也用。
 ---
 
 # 每天遊戲進度＋開發日誌
 
 使用者 2026-12-20 決定：遊戲每天自動前進一小步，同時產出 AI Builds a Game 的開發日誌片。品管全過＋評審 ≥70 分就進片庫，不用等使用者看。
 2026-12-21 使用者再決定：遊戲主題是破壞，但**先慢慢把場景（一整個小鎮）建構完成，再把破壞玩法加上去**；建構過程本身也是上傳素材。所以每天一版出兩支片：`build_v*`（今天蓋的部分一塊塊組起來）和 `devlog_v*`（破壞）。頻道每晚 2 支（`resources/channels.yaml` 的 `per_day`），剛好一天補兩支。
+2026-12-22 使用者再決定：世界改成**夏威夷風的人造島（有高樓）**，像城市建造遊戲一樣慢慢蓋，連地下水系統、電力、瓦斯管線都蓋，但主題是破壞；吊車鐵球擺動不自然、吊臂插進大樓這類「看起來假」的東西一律當 bug，先修再加新東西。世界設定和規則寫在遊戲 `ROADMAP.md` 開頭；長期方向見 shorts-pilot `docs/百萬訂閱路線圖.md`。
 
 ## 0. 開工前檢查（任何一項不過就停，回報原因）
 
@@ -28,6 +29,8 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 
 ## 2. 做、測
 
+- 每次開工先看一眼上一版的 `short.mp4`／`build.mp4` 抽格：有穿模、動作不合物理、東西浮空，就把修正排在今天的項目前面（修好也算今天的版本，CHANGELOG 寫清楚修了什麼）。
+
 - 照 `godot-*` 技能寫（GDScript、Jolt 物理）；全部程式產生，沒有外部素材檔（AI 工作室生成的除外）；不複製 GPL 程式碼。
 - 加或改 `tests/` 的測試，跑：
   `/Applications/Godot.app/Contents/MacOS/Godot --headless --path ~/Game/wreck-sandbox --script res://tests/test_structure.gd`（`test_game.gd` 同樣），全部 PASS。
@@ -45,7 +48,7 @@ ROADMAP 快做完（剩 ≤3 格沒勾）時，照同樣格式補下一批項目
 ## 4. 兩個片型：建構＋破壞
 
 在 `resources/scenes.yaml` 加兩個，都照最新一個 `devlog_v*` 的格式：
-- `build_v<版本去點>`：`footage:` 指到這版的 `build.mp4`。賣點是「AI 一天一天把整個小鎮蓋起來」：開頭一句說今天蓋什麼、第幾天，用 `release.json` 的 `build` 段數字（`part`／`title` 今天蓋的項目、`pieces_added` 今天加了幾塊、`town_pieces` 全鎮共幾塊、`loop_psnr_db`）；`part` 不是這版打勾的項目（重播舊的）就不登記；結尾邀留言「下一個要蓋什麼／最後要怎麼炸掉它」。
+- `build_v<版本去點>`：`footage:` 指到這版的 `build.mp4`。賣點是「AI 一天一天蓋一座島，最後全部炸掉」（系列標題用 "Day N"，N＝ROADMAP 這格是第幾個打勾的 A 項目，數字一定要是真的）：開頭一句說今天蓋什麼、第幾天；地下管線那幾天建構錄影要開 X 光透視，用 `release.json` 的 `build` 段數字（`part`／`title` 今天蓋的項目、`pieces_added` 今天加了幾塊、`town_pieces` 全鎮共幾塊、`loop_psnr_db`）；`part` 不是這版打勾的項目（重播舊的）就不登記；結尾邀留言「下一個要蓋什麼／最後要怎麼炸掉它」。
 - `devlog_v<版本去點>`：`footage:` 指到這版的 `short.mp4`（破壞）。
 
 兩個都要：
