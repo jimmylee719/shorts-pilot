@@ -46,7 +46,7 @@ howitworks:   # How It Works 3D：日常機器剖開（Blender 程式建模；�
   - {id: sewing_machine, idea: 縫紉機怎麼打出鎖式線跡, hook: "How a sewing machine ties a knot 1,000 times a minute", how: "針、梭子、勾線，慢動作；同類片常破百萬", source: "維基 Lockstitch", priority: 1, status: todo}
   - {id: jet_engine, idea: 渦輪扇噴射引擎, hook: "Inside a jet engine, stage by stage", how: "風扇、壓縮機、燃燒室、渦輪剖面，氣流顏色由冷到熱", source: "維基 Turbofan", priority: 1, status: done, scene: how_jet_engine}
   - {id: wankel, idea: 轉子引擎, hook: "The engine with no pistons", how: "三角轉子＋偏心軸，四行程對照", source: "維基 Wankel engine", priority: 2, status: todo}
-  - {id: elevator_brake, idea: 電梯斷纜時的安全煞車, hook: "What stops an elevator if the cable snaps?", how: "調速機、安全鉗夾住導軌", source: "維基 Elevator（Otis safety brake）", priority: 1, status: todo}
+  - {id: elevator_brake, idea: 電梯斷纜時的安全煞車, hook: "What stops an elevator if the cable snaps?", how: "調速機、安全鉗夾住導軌", source: "維基 Elevator（Otis safety brake）", priority: 1, status: done, scene: how_elevator_brake}
   - {id: escalator, idea: 手扶梯的階梯怎麼變平, hook: "How escalator steps flatten out", how: "兩條軌道讓階梯前後輪高度差變化", source: "維基 Escalator", priority: 2, status: todo}
   - {id: fridge_cycle, idea: 冰箱怎麼把熱搬走, hook: "Your fridge doesn't make cold, it moves heat", how: "壓縮機、冷凝器、膨脹閥、蒸發器循環，冷媒顏色", source: "維基 Vapor-compression refrigeration", priority: 2, status: todo}
   - {id: combo_padlock, idea: 密碼鎖怎麼知道你轉對了, hook: "How a combination lock checks your code", how: "三個號碼輪與驅動銷", source: "維基 Combination lock", priority: 2, status: todo}

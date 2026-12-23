@@ -4746,3 +4746,178 @@ phys_domino_growth:
     - '#dominoes'
     - '#blender3d'
     - '#simulation'
+how_elevator_brake:
+  channel: howitworks
+  menu: How It Works 3D：電梯斷纜煞車（20 秒循環版）
+  topic: What Stops an Elevator If the Cables Snap
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.6
+    big: Every cable snaps
+    note: the car is in free fall
+  - at: 3.8
+    until: 5.9
+    big: Speed governor
+    note: the gold rope moves with the car
+  - at: 6.1
+    until: 8.4
+    big: 15% too fast
+    note: the jaw grabs the gold rope
+  - at: 9.2
+    until: 11.0
+    big: Rope stops, car falls
+    note: the lever gets pulled up
+  - at: 11.2
+    until: 14.6
+    big: Wedge brake
+    note: falling pulls it tighter
+  - at: 15.2
+    until: 16.7
+    big: Stopped in 3.6 m
+    note: about one floor, in this model
+  - at: 16.9
+    until: 18.9
+    big: Reset
+    note: lift the car, wedges let go
+  narration:
+  - at: 0.04
+    text: What if every elevator cable snaps at once?
+    zh: 如果電梯的鋼索一次全斷，會怎樣？
+  - at: 3.8
+    text: The falling car spins this wheel.
+    zh: 往下掉的車廂，帶著這個輪子轉。
+  - at: 6.1
+    text: Too fast, and the blue weights lock it.
+    zh: 一超速，藍色飛錘就把它鎖住。
+  - at: 9.2
+    text: The rope stops. The car doesn't.
+    zh: 鋼索停了，車廂還在掉。
+  - at: 11.2
+    text: That pulls blue wedges tight against the rail.
+    zh: 這一拉，藍色楔塊就緊緊咬住導軌。
+  - at: 14.1
+    text: No power needed. The fall does the work.
+    zh: 不用電，靠下墜的力量就能煞住。
+  - at: 16.9
+    text: Lift the car, and it lets go.
+    zh: 把車廂往上抬，它就鬆開了。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: thick steel cable snapping, sharp metallic twang
+    volume: 0.55
+    at:
+    - 0.1
+    - 0.35
+    - 0.7
+  - sound: strong steady wind rushing through a duct
+    volume: 0.35
+    at:
+    - 0.9
+  - sound: fast camera whoosh
+    volume: 0.4
+    at:
+    - 2.6
+    - 8.2
+  - sound: smooth metal gears turning steadily, close up
+    volume: 0.4
+    at:
+    - 3.8
+  - sound: metal brake clamp clunk
+    volume: 0.6
+    at:
+    - 6.2
+    - 6.9
+    - 11.1
+  - sound: metal grinding on metal with sparks, long screech
+    volume: 0.45
+    at:
+    - 11.5
+    - 13.4
+  - sound: soft glassy whoosh
+    volume: 0.5
+    at:
+    - 16.9
+  cover_at: 14.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What Stops an Elevator If Every Cable Snaps? 🛗
+    description: 'What stops an elevator if every cable snaps? A speed governor and a set of wedge brakes, and neither one needs
+      power.
+
+
+      A thin governor rope moves with the car and turns a wheel at the top of the shaft. If the car goes too fast, spring-loaded
+      weights swing out, hook a toothed ring, and the rope gets grabbed.
+
+      The rope stops while the car keeps falling, so a lever on the car is pulled up. It slides wedges into a tapered block until
+      they jam against the guide rail.
+
+      To release them, the car is lifted.
+
+
+      The numbers come from this simulation, not a real event: a car rated for 4 m/s, a governor set at 115% of that speed, and
+      a brake that slows the car at 0.7 g. It falls 1.1 m before the governor trips and stops after about 3.6 m in total. Real elevators
+      hang from several cables, and one alone can hold the car. The parts are enlarged, the rail is turned to face you, and the
+      counterweight is left out.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Elevator
+
+      https://science.howstuffworks.com/transport/engines-equipment/elevator5.htm
+
+      https://www.tkelevator.com/us-en/tools/classroom-on-demand/governor-module.html
+
+      https://www.dir.ca.gov/Title8/3036.html
+
+      https://patents.google.com/patent/US7575099B2
+
+
+      The 3D elevator is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - what stops an elevator from falling
+    - elevator safety
+    - elevator brake
+    - elevator cable snaps
+    - speed governor
+    - elevator governor
+    - safety gear
+    - wedge brake
+    - how elevators work
+    - how it works
+    - 3d animation
+    - explained in 3d
+    - engineering
+  instagram:
+    caption: 'Every cable just snapped. 🛗
+
+      Watch the gold rope: it stops, the car doesn''t, and that is what sets the brakes.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#elevator'
+  sources:
+  - claim: Elevators hang from several hoist cables and each one alone can support the rated load; an independent device clamps the guide rails if the car descends too fast
+    url: https://en.wikipedia.org/wiki/Elevator
+  - claim: Governor flyweights swing outward against a spring, hook ratchets around the sheave, and a linkage then applies wedge safeties to the guide rails
+    url: https://science.howstuffworks.com/transport/engines-equipment/elevator5.htm
+  - claim: When the preset speed is reached the governor's jaw seizes the governor rope
+    url: https://www.tkelevator.com/us-en/tools/classroom-on-demand/governor-module.html
+  - claim: Governors for car safeties are set to trip at not less than 115% of rated speed
+    url: https://www.dir.ca.gov/Title8/3036.html
+  - claim: Traditional car safeties are reset by moving the car upward
+    url: https://patents.google.com/patent/US7575099B2
