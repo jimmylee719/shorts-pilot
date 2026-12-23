@@ -5224,3 +5224,149 @@ how_rice_cooker:
     url: https://en.wikipedia.org/wiki/Rice_cooker
   - claim: Above the Curie temperature a material loses its permanent magnetic properties
     url: https://en.wikipedia.org/wiki/Curie_temperature
+how_zipper:
+  channel: howitworks
+  menu: How It Works 3D：拉鍊（20 秒循環版）
+  topic: What Happens Inside a Zipper When You Pull It
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.4
+    big: No glue. No magnets.
+    note: so what holds it shut?
+  - at: 4.3
+    until: 6.9
+    big: Squeezed together
+    note: orange walls push the teeth in
+  - at: 8.4
+    until: 10.5
+    big: Bump into hollow
+    note: each tooth plugs into the next
+  - at: 11.0
+    until: 12.7
+    big: It holds
+    note: the bumps can't slide out
+  - at: 13.9
+    until: 16.0
+    big: Red wedge
+    note: splits the rows on the way down
+  - at: 17.2
+    until: 19.0
+    big: One slider, both jobs
+    note: down opens, up locks
+  narration:
+  - at: 0.04
+    text: No glue, no magnets. So what holds a zipper shut?
+    zh: 拉鍊沒有膠水，也沒有磁鐵，靠什麼扣住？
+  - at: 3.4
+    text: Inside the slider, two rows of teeth get squeezed together.
+    zh: 拉頭裡面，兩排齒被擠在一起。
+  - at: 7.3
+    text: Each tooth has a bump. It drops into the next one's hollow.
+    zh: 每顆齒都有凸點，卡進下一顆的凹槽。
+  - at: 10.9
+    text: Pull sideways, and the bumps hold.
+    zh: 往兩邊扯，凸點會頂住。
+  - at: 13.5
+    text: Go back down, and this wedge splits them.
+    zh: 往回拉，這塊楔子把它們撬開。
+  - at: 16.8
+    text: Down opens it, up locks it.
+    zh: 往下打開，往上扣住。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:
+  - sound: jacket zipper zipping up, close up
+    volume: 0.55
+    at:
+    - 0.05
+    - 17.9
+  - sound: fast camera whoosh
+    volume: 0.35
+    at:
+    - 2.7
+    - 16.0
+  - sound: soft metal click
+    volume: 0.4
+    at:
+    - 4.6
+    - 5.5
+    - 6.4
+    - 8.6
+    - 9.5
+  - sound: fabric stretch tug
+    volume: 0.45
+    at:
+    - 10.9
+    - 11.9
+  - sound: jacket zipper unzipping fast, close up
+    volume: 0.55
+    at:
+    - 16.3
+  cover_at: 5.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What Happens Inside a Zipper When You Pull It? 🧥
+    description: 'What happens inside a zipper when you pull it? No glue, no magnets: just two rows of teeth and one clever slider.
+
+
+      The slider hides a Y-shaped channel. On the way up, its walls squeeze the two rows together one tooth at a time.
+
+      Each tooth has a bump on one side and a matching hollow on the other, so every tooth plugs into its neighbor. Pull sideways
+      and the bumps hold.
+
+      On the way down, the wedge in the middle of the channel splits the rows apart again.
+
+
+      This is a 3D model, not a real product: the teeth, bumps and gaps are drawn bigger than in real life, the two rows are colored
+      gold and blue so you can tell them apart, and the sideways movement is exaggerated.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Zipper
+
+      https://patents.google.com/patent/US2312284A/en
+
+
+      The 3D zipper is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a zipper works
+    - zipper explained
+    - inside a zipper
+    - zipper slider
+    - zipper teeth
+    - everyday objects
+    - how it works
+    - 3d animation
+    - cutaway
+    - engineering
+  instagram:
+    caption: 'No glue. No magnets. So what holds a zipper shut? 🧥
+
+      Watch the bumps drop into the hollows, then see the red wedge split them again.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#zipper'
+  sources:
+  - claim: The slider contains a Y-shaped channel that meshes together or separates the opposing rows of teeth, depending on the direction of its movement
+    url: https://en.wikipedia.org/wiki/Zipper
+  - claim: Each tooth has a projection and a matching recess; when locked, the projection of one tooth sits in the recess of its neighbor and the two rows alternate
+    url: https://en.wikipedia.org/wiki/Zipper
+  - claim: The slider's front and rear plates are joined by an integral wedge or divider that forms a Y-shaped race for the interlocking elements
+    url: https://patents.google.com/patent/US2312284A/en
+  - claim: When you pull a zipper open, the triangular wedge inside the slide pushes the teeth apart one by one
+    url: https://sciencesundays.substack.com/p/how-zippers-work
