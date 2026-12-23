@@ -4921,3 +4921,161 @@ how_elevator_brake:
     url: https://www.dir.ca.gov/Title8/3036.html
   - claim: Traditional car safeties are reset by moving the car upward
     url: https://patents.google.com/patent/US7575099B2
+how_clutch:
+  channel: howitworks
+  menu: How It Works 3D：離合器（20 秒循環版）
+  topic: How a Car Clutch Works
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.6
+    big: The engine never stops
+    note: so how does the car stop?
+  - at: 3.9
+    until: 6.9
+    big: Clutch
+    note: gold = engine, blue = wheels
+  - at: 7.8
+    until: 9.3
+    big: Clutch pedal
+    note: red parts move with your foot
+  - at: 9.5
+    until: 11.1
+    big: Gap on both sides
+    note: drawn wider than real
+  - at: 13.6
+    until: 15.6
+    big: Slipping
+    note: rubbing makes heat
+  - at: 15.8
+    until: 18.9
+    big: Locked together
+    note: engine drives the wheels again
+  narration:
+  - at: 0.04
+    text: Your wheels stop at a red light. Your engine doesn't.
+    zh: 紅燈時輪子停了，引擎卻沒停。
+  - at: 3.7
+    text: Gold spins with the engine. Blue drives the wheels.
+    zh: 金色跟著引擎轉，藍色帶動車輪。
+  - at: 7.7
+    text: Press the pedal, and a spring lets go.
+    zh: 踩下踏板，彈簧就鬆開。
+  - at: 10.3
+    text: Now blue can stop, while gold keeps spinning.
+    zh: 藍色可以停下來，金色繼續轉。
+  - at: 13.3
+    text: Ease off, and the disc slips, then grips.
+    zh: 慢慢放開，圓盤先打滑，再咬緊。
+  - at: 16.4
+    text: That's how you pull away smoothly.
+    zh: 車子就這樣平順起步。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:
+  - sound: car engine idling steadily, low rumble
+    volume: 0.35
+    at:
+    - 0.0
+    - 4.1
+    - 8.2
+    - 12.3
+    - 15.2
+  - sound: fast camera whoosh
+    volume: 0.4
+    at:
+    - 1.9
+    - 16.3
+  - sound: smooth metal gears turning steadily, close up
+    volume: 0.35
+    at:
+    - 3.6
+  - sound: metal pedal pressed down, spring creak and clunk
+    volume: 0.55
+    at:
+    - 7.9
+  - sound: heavy metal latch click
+    volume: 0.5
+    at:
+    - 8.8
+  - sound: metal grinding on metal, long scrape
+    volume: 0.4
+    at:
+    - 13.6
+  - sound: metal brake clamp clunk
+    volume: 0.5
+    at:
+    - 15.0
+  cover_at: 11.8
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does a Car Stop If the Engine Never Does? 🚗
+    description: 'How does a car clutch work? It is the part that lets the wheels stop at a red light while the engine keeps
+      running.
+
+
+      The gold parts turn with the engine. The blue disc is connected to the gearbox, and from there to the wheels. A spring
+      squeezes them together, so they normally spin as one.
+
+      Press the pedal and the red linkage pushes a bearing into the center of that spring. The spring stops squeezing, a gap opens
+      on both sides of the blue disc, and it is free to stop.
+
+      Let the pedal up slowly and the disc slips against the spinning metal first, which makes heat, then grips and turns at engine
+      speed.
+
+
+      This is a 3D model, not a real car: the gap is drawn much wider than in real life, the clutch is enlarged, the speeds are
+      slowed down, and the gearbox is shown in direct drive.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Clutch
+
+      https://x-engineer.org/automotive-engineering/drivetrain/coupling-devices/how-a-clutch-works/
+
+      https://x-engineer.org/clutch/
+
+
+      The 3D car is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a clutch works
+    - car clutch explained
+    - clutch pedal
+    - manual transmission
+    - stick shift
+    - pressure plate
+    - flywheel
+    - clutch disc
+    - diaphragm spring
+    - how cars work
+    - how it works
+    - 3d animation
+    - engineering
+  instagram:
+    caption: 'Your wheels stop at a red light. Your engine doesn''t. 🚗
+
+      Watch the blue disc: it stands still while the gold keeps spinning.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#cars'
+  sources:
+  - claim: A car clutch is usually mounted on the engine flywheel, is engaged by default and disengages only while the pedal is pressed; it is allowed to slip when a vehicle accelerates from a standstill
+    url: https://en.wikipedia.org/wiki/Clutch
+  - claim: The clutch disc is connected to the gearbox input shaft; the release bearing presses the inner part of the diaphragm spring and the disc breaks away; slip generates heat absorbed by the pressure plate and flywheel
+    url: https://x-engineer.org/automotive-engineering/drivetrain/coupling-devices/how-a-clutch-works/
+  - claim: In a push-type clutch, pressing the pedal makes the release bearing push on the diaphragm spring and the pressure plate releases the friction disc
+    url: https://x-engineer.org/clutch/
