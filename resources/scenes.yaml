@@ -4481,3 +4481,103 @@ how_jet_engine:
     url: https://en.wikipedia.org/wiki/Bypass_ratio
   - claim: The BR725 business jet engine has a bypass ratio of 4.2 to 1 and a 24-blade fan
     url: https://en.wikipedia.org/wiki/Rolls-Royce_BR700
+phys_domino_growth:
+  channel: impact
+  menu: Impact Lab：骨牌放大鏈（5 公分推倒 6.5 公尺，20 秒循環版）
+  topic: Can a Tiny Domino Knock Over a Giant One?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（heights_m、first_g、last_t）
+  - {at: 0.0, until: 2.0, big: Each one is 1.5x bigger, note: 'domino 1: 5 cm, 7 grams'}
+  - {at: 2.1, until: 3.9, big: Domino 5 · 25 cm, note: bigger than a football}
+  - {at: 4.0, until: 5.9, big: Domino 8 · 85 cm, note: taller than a traffic cone}
+  - {at: 6.0, until: 9.1, big: Domino 10 · 1.9 m, note: taller than a person}
+  - {at: 9.25, until: 13.4, big: Domino 13 · 6.5 m, note: 15 tonnes}
+  - {at: 13.6, until: 15.4, big: 15 tonnes down, note: started by 7 grams}
+  - {at: 15.6, until: 19.4, big: Rewind, note: '13 dominoes, back to 5 cm'}
+  narration: []
+  music:
+    tags: minimal ambient electronica, soft plucked synth, warm sub bass, light glassy percussion, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 96
+    volume: 0.32           # 0.22 時只有撞擊聲大，整體響度拉不到 -14（品管 -15.6）
+  sfx:                        # 時間＝stats.json 的 hit_out_s／crate_out_s／land_out_s
+  - sound: single small plastic domino tile click on a table
+    volume: 0.5
+    at: [0.42, 1.0, 1.5]
+  - sound: wooden block knocking over another wooden block, dry clack
+    volume: 0.5
+    at: [2.08, 2.67, 3.33]
+  - sound: large heavy wooden board falling against another board, deep knock
+    volume: 0.5
+    at: [4.04, 4.83, 5.71]
+  - sound: huge heavy slab thudding against another slab, low boom
+    volume: 0.55
+    at: [6.67, 7.75, 9.35]
+  - sound: deep low creaking groan of a giant object tipping over
+    volume: 0.55
+    at: [9.9]
+  - sound: stack of wooden crates being crushed, wood cracking and splintering
+    volume: 0.6
+    at: [11.71]
+  - sound: hundreds of plastic balls bouncing and scattering on concrete
+    volume: 0.7
+    at: [12.3]
+  - sound: massive heavy slab slamming on concrete, deep impact boom
+    volume: 0.6
+    at: [13.62]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [15.5]
+  cover_at: 11.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Can a tiny domino knock over a giant? 💥
+    description: 'Can a tiny domino knock over a giant one? Yes, if each domino is 1.5 times bigger than the one before it.
+
+      13 dominoes, from 5 cm and 7 grams to 6.5 m and 15 tonnes. The last one lands on 24 crates full of plastic balls.
+
+      A standing domino stores energy. Every fall releases more than the push that started it, so the energy grows about 5 times at each step.
+
+      What should the giant land on next? 👇
+
+
+      This is a simulation, not a real event. The dominoes are thinner and farther apart than normal ones (thickness is 1/10
+      of the height), and the first one starts already tipping. The first ones are shown in slow motion.
+
+
+      Sources:
+
+      https://arxiv.org/abs/1301.0615
+
+      https://en.wikipedia.org/wiki/Domino_effect
+
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+
+      #physics #simulation #satisfying #dominoes #blender'
+    tags:
+    - domino effect
+    - giant domino
+    - domino chain reaction
+    - dominoes
+    - physics simulation
+    - blender simulation
+    - destruction simulation
+    - blender physics
+    - satisfying
+    - oddly satisfying
+    - small vs big
+    - 3d animation
+    - impact lab
+  instagram:
+    caption: '5 cm vs 6.5 m. Guess who wins. 💥'
+    hashtags:
+    - '#physics'
+    - '#satisfying'
+    - '#dominoes'
+    - '#blender3d'
+    - '#simulation'

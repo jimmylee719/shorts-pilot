@@ -40,7 +40,7 @@ description: >-
 - **先看以前錯在哪**：`python3 -I ~/ai-studio/tools/training/log.py brief blender-scene`。這份紀錄和 AI 工作室共用；列出來的重複落差，寫腳本時就先避開，評審時逐項問有沒有再犯。
 - 先讀 `skill/local-media-studio/references/blender.md` 的「Shorts 片型：20 秒循環版」和 `prompt-recipes.md` 的認可配方。
 - 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`，有齒輪的用 `world_how_differential.py`（`gear_solid()` 直接產生會咬合的傘齒輪）；
-  旋轉機械或要「切開再合起來」的用 `world_how_jet_engine.py`（`clipped()` 用著色器活切，不用布林，零件先完整亮相、講到再切開，最不容易看不懂）；物理片用 `world_phys_wrecking_v2.py`。
+  旋轉機械或要「切開再合起來」的用 `world_how_jet_engine.py`（`clipped()` 用著色器活切，不用布林，零件先完整亮相、講到再切開，最不容易看不懂）；物理片用 `world_phys_wrecking_v2.py`，大小差很多倍或連鎖反應（自己寫物理、倒帶循環）用 `world_phys_domino_growth.py`。
   共用的東西（材質、PCHIP 鏡頭、`_smooth` 60 格輸出、動態模糊）照抄，不要另寫一套。
 - 格式（使用者認可，不改）：468 格左右（約 19.5 秒）、第 1 格就在動、真實情境開場 → 剖面（切面亮橘）→ 一次講一個因果 →
   最後 2–3 秒最好看的一幕 → 最後一格的鏡位接回第 1 格。

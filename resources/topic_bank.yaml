@@ -24,7 +24,7 @@ impact:   # Impact Lab：物理模擬（Blender rigid body / cell fracture / clo
   - {id: hydraulic_press, idea: 油壓機壓各種東西（升級版：10 噸、100 噸、1000 噸）, hook: "Hydraulic press: 10 t vs 100 t vs 1000 t", how: "剛體疊塔／玻璃球／彈簧，壓力逐級加；趨勢關鍵字 hydraulic press vs 本來就在 channels.yaml", source: "常見油壓機噸數", priority: 1, status: todo}
   - {id: earthquake_table, idea: 地震台：有斜撐和沒斜撐的大樓, hook: "Same quake, two towers: which one survives?", how: "地面做正弦震動，兩棟積木大樓一棟有 X 形斜撐；量倒塌時間與斷掉的連結", source: "結構工程斜撐原理、地震加速度量級", priority: 1, status: todo}
   - {id: meteor_city, idea: 隕石大小三連發打進積木城市, hook: "1 m vs 10 m vs 100 m meteor on a city", how: "球體＋衝擊波（徑向力場）＋cell fracture 建築；比例縮放", source: "撞擊能量公式、車里雅賓斯克等事件", priority: 2, status: todo}
-  - {id: domino_giant, idea: 骨牌越排越大（每一塊是前一塊的 1.5 倍）, hook: "Each domino is 1.5x bigger than the last", how: "剛體骨牌鏈，最後一塊倒下砸東西；量倒下時間", source: "骨牌放大 1.5 倍可推倒（Whitehead 1983）", priority: 2, status: todo}
+  - {id: domino_giant, idea: 骨牌越排越大（每一塊是前一塊的 1.5 倍）, hook: "Each domino is 1.5x bigger than the last", how: "剛體骨牌鏈，最後一塊倒下砸東西；量倒下時間", source: "骨牌放大 1.5 倍可推倒（Whitehead 1983）", priority: 1, status: done, scene: phys_domino_growth}
   - {id: car_crash_speeds, idea: 同一台車撞牆 30／60／120 km/h, hook: "Same car, same wall: 30 vs 60 vs 120 km/h", how: "soft body／分塊車身＋擋風玻璃碎裂；動能 ∝ v²", source: "動能公式、撞擊測試速度", priority: 2, status: todo}
   - {id: bridge_overload, idea: 卡車一台台開上積木橋直到垮, hook: "How many trucks until the bridge breaks?", how: "連結強度的積木橋＋逐台加重；量斷掉時的總重", source: "簡支梁受力", priority: 2, status: todo}
   - {id: gravity_x3, idea: 同一場倒塌在月球／地球／木星重力, hook: "Same collapse on the Moon, Earth and Jupiter", how: "同場景改 g=1.62／9.81／24.79，三格並排", source: "各星球表面重力（NASA）", priority: 1, status: todo}
