@@ -156,21 +156,27 @@ def nightly_due(now=None):
 def plan_tonight(templates=None, busy=()):
     """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。
     同一個場景（同一個 base）一晚最多 1 支（2026-12-22 使用者：每晚都是同一個鐵球撞塔，看起來都一樣）：
-    寧可當晚少上一支，也不要兩支幾乎一樣的片（YouTube「不真實內容」政策也會處罰）。"""
+    寧可當晚少上一支，也不要兩支幾乎一樣的片（YouTube「不真實內容」政策也會處罰）。
+    存糧：做完今晚的，片庫要還有 reserve 支；不夠就少上，但至少上 min_per_day 支（2026-12-23：每天都要上傳，
+    How It Works 前一晚一次用光，隔天片庫就是 0）。"""
     if templates is None:
         from ..pipeline import scene
         templates = scene.templates()
+    cfg = config()
+    least, reserve = int(cfg.get("min_per_day", 1)), int(cfg.get("reserve", 0))
     picks, short = {}, {}
     for code in active():
         want = int(channel(code).get("per_day") or 0)
+        stock = bank(code, templates, busy)
+        limit = min(want, max(least, len(stock) - reserve))
         got, fams = [], set()
-        for sid in bank(code, templates, busy):
+        for sid in stock:
             fam = (templates.get(sid) or {}).get("base") or sid
             if fam in fams:
                 continue
             fams.add(fam)
             got.append(sid)
-            if len(got) == want:
+            if len(got) == limit:
                 break
         picks[code] = got
         if len(got) < want:
@@ -207,7 +213,7 @@ def queue_tonight(log=print):
     lines = [f"🌙 今晚排了 {len(added)} 支："] + [f"• {channel(c).get('name', c)}：{s}" for c, s, _ in added]
     if short:
         lines.append("⚠️ 片庫不夠：" + "、".join(f"{channel(c).get('name', c)} 缺 {n} 支" for c, n in short.items())
-                     + "（要新的片型或變化版，見 docs/三頻道經營手冊.md）")
+                     + "（片庫薄時每晚先只上 1 支，留存糧給後面幾天；見 docs/三頻道經營手冊.md）")
     return added, short, "\n".join(lines)
 
 

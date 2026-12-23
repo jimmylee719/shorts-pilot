@@ -18,6 +18,8 @@ nightly_at: "00:00"        # 台灣時間每天這時開始排進當晚所有頻
 # 也沒有片在做或在修，就換片庫下一支補上；一天最多補 guard_max_tries 支。
 min_per_day: 1
 guard_max_tries: 3
+# 存糧（2026-12-23）：每晚做完後片庫至少留幾支給後面幾天；不夠時當晚少上，但仍至少上 min_per_day 支。
+reserve: 2
 
 # 爆款趨勢掃描（research/trends.py）：每 trends_every_days 天、台灣時間 trends_at 之後各頻道各掃一次。
 # 和「靈感」（早上 6 點）共用同一天的搜尋結果，不重複花配額；Claude 建議只有 trends_weekday 那天做。

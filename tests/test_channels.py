@@ -18,11 +18,24 @@ def test_one_scene_family_per_night(monkeypatch):
     monkeypatch.setattr(channels, "published", lambda: [])
     monkeypatch.setattr(channels, "active", lambda: ["impact"])
     monkeypatch.setattr(channels, "channel", lambda c: {"per_day": 2})
+    monkeypatch.setattr(channels, "config", lambda: {"reserve": 0})
     picks, short = channels.plan_tonight(tpl)
     assert picks == {"impact": ["a", "b"]} and short == {}
     monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "b"}])
     picks, short = channels.plan_tonight(tpl)
     assert picks == {"impact": ["a"]} and short == {"impact": 1}
+
+
+def test_reserve_keeps_stock_for_next_days(monkeypatch):
+    """片庫薄時每晚只上 1 支、留存糧；夠多才照 per_day。片庫只剩 1 支也照樣上（每天至少 1 支）。"""
+    monkeypatch.setattr(channels, "published", lambda: [])
+    monkeypatch.setattr(channels, "active", lambda: ["howitworks"])
+    monkeypatch.setattr(channels, "channel", lambda c: {"per_day": 3})
+    monkeypatch.setattr(channels, "config", lambda: {"min_per_day": 1, "reserve": 2})
+    for stock, made in ((0, 0), (1, 1), (2, 1), (3, 1), (4, 2), (5, 3), (9, 3)):
+        tpl = {f"s{i}": {"channel": "howitworks"} for i in range(stock)}
+        picks, _ = channels.plan_tonight(tpl)
+        assert len(picks["howitworks"]) == made, stock
 
 
 def test_bank_skips_published(monkeypatch):
