@@ -2,12 +2,12 @@
 
 # 🎞️ shorts-pilot
 
-### Run a YouTube Shorts channel on autopilot from your own Mac
+### Run several YouTube Shorts channels on autopilot from one Mac
 
-Give it a topic → it writes the script, generates images, AI motion, voice-over and music, edits and subtitles locally → **16 automatic quality gates** → uploads to YouTube → reviews its own retention data every week
+Finds topics → builds 3D scenes → makes videos overnight → **up to 19 automatic checks, with self-repair** → schedules uploads → learns from the data
 
 ![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-16GB-black?logo=apple)
-![Local](https://img.shields.io/badge/generation-100%25%20local-2ea44f)
+![Local](https://img.shields.io/badge/media%20generation-100%25%20local-2ea44f)
 ![YouTube](https://img.shields.io/badge/YouTube-official%20API-red?logo=youtube)
 ![Models](https://img.shields.io/badge/models-Apache--2.0%20%2F%20MIT-blue)
 ![License](https://img.shields.io/badge/code-MIT-green)
@@ -19,11 +19,38 @@ Give it a topic → it writes the script, generates images, AI motion, voice-ove
 
 > The documentation is written in Traditional Chinese. Every step in it is a command you can paste into Terminal, so it can be followed with a translator. The quick start below is enough to get a first video.
 
+## What it runs today
+
+The author uses it to run three English channels, produced and uploaded every night:
+
+| Channel | Content | Where the picture comes from | Max per night |
+|---|---|---|---|
+| **Impact Lab** | Physics simulations: wrecking balls, growing dominoes | Blender physics; captions only state measured results | 2 |
+| **How It Works 3D** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
+| **AI Builds a Game** | Daily devlog of a destruction sandbox built with AI | Real gameplay from the [Godot game](https://github.com/jimmylee719/wreck-sandbox) | 2 |
+
+A day, in Taiwan time:
+
+| Time | What happens | Run by |
+|---|---|---|
+| 00:00 | Pick videos from each channel's bank, make them, check them, upload as private with a scheduled publish time | background engine |
+| On failure | Re-voice the misread line; if that is not enough, Claude finds the cause, fixes it and the video is remade | engine + Claude Code |
+| Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
+| 08:30, 15:30, 19:30 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it needs a judge score of 70+ and a full QC pass to enter the bank | Claude scheduled task |
+| 09:00 | Telegram report: last night's results, stats, bank level | engine |
+| 13:00 | Advance the game one step, release a version, record two gameplay videos | Claude scheduled task |
+| 16:30 | Scan breakout Shorts for each channel | engine |
+| Mon 18:30 | Review trends and own data, update the copy playbook | Claude scheduled task |
+
+If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml).
+
+You can also just give it a topic and get one finished video on your desktop, not uploaded.
+
 ## Why
 
-- **Everything is generated on your Mac.** Images, motion, voice and music come from local open models through [AI Studio (local-aI-generated)](https://github.com/jimmylee719/local-aI-generated). No paid cloud generation; 16GB of memory is enough.
+- **Everything is generated on your Mac.** 3D renders, images, motion, voice and music are made locally through [AI Studio (local-aI-generated)](https://github.com/jimmylee719/local-aI-generated). No paid cloud generation; 16GB of memory is enough. Scripts, scene code and repairs use Claude Code, which needs a Pro or Max plan and a connection.
 - **Stable, realistic motion.** Motion prompts follow AI Studio's repeatedly tested "perfect cat" recipe (subject frozen mid-action, small part-by-part movement, identity and light locked), every clip is colour-locked back to its start image to remove the opening colour jump, and gentle touching shots are frame-interpolated to 1.5× slow motion.
-- **Fully automatic, but it does not post junk.** Every video passes 16 automatic checks before upload: format, loudness, asset licences, AI disclosure, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload.
+- **Fully automatic, but it does not post junk.** Every video must pass 18 automatic checks (19 for Blender scenes) before upload: format, loudness, asset licences, AI disclosure, frozen or black frames, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload and starts an automatic repair, up to four per video per day, without loosening the checks.
 - **It verifies real results.** After upload it reads back YouTube's state, confirms the AI-disclosure flag from the API response and keeps a daily API-quota ledger.
 - **It learns from data.** A weekly review uses YouTube Analytics (views versus the channel median, 3-second hold, half-way and end retention) and names the one thing to fix next; the topic planner reads it.
 - **Phone and desktop.** Commission videos from Telegram and receive the result there, or use the local control panel: browse your library like a Shorts feed, upload a finished video (always private) or move it to the Trash, and filter, search or clear the job, activity and system logs.
@@ -58,24 +85,25 @@ topic
  │                or a Blender scene template (--motion scene): a whole procedurally modelled short (layer-by-layer build,
  │                3D exploded view) from AI Studio tools/3d/scenes/, rendered once and reused; narration editable per line
  ├─ 5. edit       ffmpeg: 1080×1920, burned English subtitles, mix, -14 LUFS
- ├─ 6. QC         16 checks; any failure blocks upload
+ ├─ 6. QC         18 checks (19 for scenes); any failure blocks upload
  ├─ 7. upload     official API: private or scheduled, thumbnail, zh-Hant caption track, AI disclosure
  └─ 8. review     YouTube Analytics: multiple, 3-second hold, half-way, end
 ```
 
 ## Ways to use it
 
-- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): a control room with an animated AI core, a live view of the newest generated frame and a seven-station production line showing which step the current video is on; a system tab (the default YouTube channel when several are bound, an optional switch that pauses an OpenClaw gateway while videos are generated and restarts it afterwards, a storage card that moves week-old intermediate render files to the Trash, the public-posting master switch, the health check, and a replayable first-run tour); a review view in the library (rate each video with stars, tags and per-beat notes; Claude turns all ratings into rules that go into the next video's script, image, motion and Blender prompts; redo one AI beat with a new seed or switch it to a still pan); an inspiration tab (daily viral Shorts ranking by multiple-of-channel-median, trending pet Shorts, and topic ideas Claude draws from them, one click to make); make, library, stats (including viewer comments that Claude sorts into questions, praise, suggestions, complaints and spam; viewer questions can be added to the topic list in one click and feed the weekly topic plan, and production complaints feed the rules) and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm. A **❓ Help** switch in the top bar adds a ? next to every button and field saying what it does and what it changes (or leaves alone, e.g. "only deletes the log entry; the video stays"); the same text shows on hover.
+- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): a control room with an animated AI core, a live view of the newest generated frame and a seven-station production line showing which step the current video is on; a system tab (the default YouTube channel when several are bound, an optional switch that pauses an OpenClaw gateway while videos are generated and restarts it afterwards, a storage card that moves week-old intermediate render files to the Trash, the public-posting master switch, the health check, and a replayable first-run tour); a review view in the library (rate each video with stars, tags and per-beat notes; Claude turns all ratings into rules that go into the next video's script, image, motion and Blender prompts; redo one AI beat with a new seed or switch it to a still pan); an inspiration tab (per channel: daily viral Shorts ranking by multiple-of-channel-median, trending Shorts in the same category, and topic ideas Claude draws from them, one click to make); a live map showing whether each automated step has really run; make, library, stats (including viewer comments that Claude sorts into questions, praise, suggestions, complaints and spam; viewer questions can be added to the topic list in one click and feed the weekly topic plan, and production complaints feed the rules) and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm. A **❓ Help** switch in the top bar adds a ? next to every button and field saying what it does and what it changes (or leaves alone, e.g. "only deletes the log entry; the video stays"); the same text shows on hover.
 - **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
-- **Command line:** `shorts-pilot make | youtube upload | review | research | topics | schedule | panel | bot | doctor`.
+- **Command line:** `shorts-pilot make | youtube upload | review | research | trends | scenes | topics | schedule | panel | bot | doctor`.
 
-Make it your own channel by editing [`config/niche.yaml`](config/niche.yaml): niche, audience, topic pillars, narrative formats and visual styles. Add `--lang zh` for Chinese videos.
+For nightly multi-channel production, edit [`resources/channels.yaml`](resources/channels.yaml), [`resources/scenes.yaml`](resources/scenes.yaml) and [`resources/topic_bank.yaml`](resources/topic_bank.yaml); the daily jobs are Claude skills in [`.claude/skills/`](.claude/skills), run as Claude app scheduled tasks. For topic-based videos, edit [`config/niche.yaml`](config/niche.yaml): niche, audience, topic pillars, narrative formats and visual styles. Add `--lang zh` for Chinese videos.
 
 ## Rules
 
 - Code is MIT. Models and third-party tools keep their own licences, listed in [docs/工具與技能清單.md](docs/工具與技能清單.md) and [resources/registry.yaml](resources/registry.yaml).
 - Official APIs only: YouTube Data API v3, YouTube Analytics API v2 and the Telegram Bot API. No scraping and no downloading other people's videos.
-- Claude runs with all tools and plugins disabled and may only return JSON, so instructions hidden in a topic cannot act on your computer.
+- When writing scripts, planning topics or reading Telegram messages, Claude runs with all tools and plugins disabled and may only return JSON, so instructions hidden in a topic cannot act on your computer.
+- Automatic repair and the scheduled tasks are the exception: they change code, so they can edit files, run tests, commit and push. Repair is limited to the tools listed in `pipeline/repair.py` and cannot upload videos.
 - Test on a test channel first.
 
 ## Limits
@@ -85,4 +113,5 @@ Make it your own channel by editing [`config/niche.yaml`](config/niche.yaml): ni
 - Each AI motion clip takes 10–14 minutes at 704×1280 (a full video 1.5–2 hours). Set `content: {clip_size: "544x960"}` in `config/settings.yaml` for twice the speed and less detail.
 - Painted-on effects (holograms, transparency) fade within seconds; very dark shots can look slightly grey after colour lock.
 - The quality gates catch format and obvious errors; whether a video is good still needs a human eye.
-- About 4 uploads a day fit the default YouTube API quota of 10,000 units.
+- About 4 uploads a day fit the default YouTube API quota of 10,000 units per Google Cloud project; the author uses one project per channel.
+- New scenes, game progress and the weekly review are Claude app scheduled tasks: the app must be open and the Mac awake, and they use your Claude plan's allowance. If they stop, the video bank runs dry.

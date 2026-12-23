@@ -156,7 +156,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot make "Why cats knock thin
 
 約 15 分鐘（`--motion kenburns` 是圖片推鏡，比較快；拿掉就是 AI 動態畫面，約 1.5–2 小時；`--motion blender` 是用 Blender 把 3D 貓模型做成動畫，需要先裝 Blender）。
 
-**應該看到：** 最後印出「品管 16/16 通過」，`~/Desktop/社群經營/今天日期/<主題>/final_9x16.mp4` 就是成品。
+**應該看到：** 最後印出「品管 18/18 通過」，`~/Desktop/社群經營/今天日期/<主題>/final_9x16.mp4` 就是成品。
 
 ### 3-7. 開控制台
 
@@ -337,4 +337,4 @@ cd ~/AI_Project/shorts-pilot && scripts/install-bot-service.sh uninstall; script
 
 - shorts-pilot 的程式碼是 MIT 授權。生成用的模型（透過 AI 工作室）全部是 Apache-2.0 或 MIT，成品可以商用；每支片的素材來源與授權記在該片的 `provenance.json`。
 - 只用官方 API（YouTube Data API v3、YouTube Analytics API v2、Telegram Bot API），不用非官方 API、不爬網頁、不下載別人的影片。
-- 上傳一律先經過 16 項自動品管；YouTube 的「經過修改或合成的內容」（AI 標示）會自動勾選，並從 YouTube 的回應確認。
+- 上傳一律先經過自動品管（一般片 18 項、場景片 19 項）；YouTube 的「經過修改或合成的內容」（AI 標示）會自動勾選，並從 YouTube 的回應確認。
