@@ -5079,3 +5079,148 @@ how_clutch:
     url: https://x-engineer.org/automotive-engineering/drivetrain/coupling-devices/how-a-clutch-works/
   - claim: In a push-type clutch, pressing the pedal makes the release bearing push on the diaphragm spring and the pressure plate releases the friction disc
     url: https://x-engineer.org/clutch/
+how_rice_cooker:
+  channel: howitworks
+  menu: How It Works 3D：電鍋（20 秒循環版）
+  topic: How a Rice Cooker Knows When the Rice Is Done
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.4
+    big: No computer. No timer.
+    note: so how does it know?
+  - at: 4.5
+    until: 6.8
+    big: Stuck at 100 °C
+    note: boiling water can't get hotter
+  - at: 7.3
+    until: 9.6
+    big: Magnet holds
+    note: blue + gold stick together
+  - at: 10.5
+    until: 11.9
+    big: Too hot
+    note: the blue part turns non-magnetic
+  - at: 12.2
+    until: 14.2
+    big: Click
+    note: the spring opens the switch
+  - at: 15.6
+    until: 17.6
+    big: Rice is done
+    note: heat already off
+  narration:
+  - at: 0.04
+    text: A basic rice cooker has no computer. So how does it know?
+    zh: 陽春電鍋沒有電腦，它怎麼知道飯好了？
+  - at: 4.3
+    text: While there's water, the pot stays at boiling point.
+    zh: 只要還有水，鍋子就停在沸點。
+  - at: 7.2
+    text: Below it, a magnet holds the switch on.
+    zh: 下面有塊磁鐵，把開關撐住。
+  - at: 10.0
+    text: Water's gone. It gets hotter, and the magnet lets go.
+    zh: 水沒了，溫度往上升，磁鐵就鬆開。
+  - at: 13.4
+    text: A spring flips the switch, and the heat stops.
+    zh: 彈簧扳開開關，停止加熱。
+  - at: 16.5
+    text: Just a magnet that can't take the heat.
+    zh: 靠的就是一塊怕熱的磁鐵。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 88
+    volume: 0.22
+  sfx:
+  - sound: heavy metal latch click
+    volume: 0.5
+    at:
+    - 0.4
+  - sound: fast camera whoosh
+    volume: 0.4
+    at:
+    - 1.9
+    - 13.9
+  - sound: water boiling in a pot, steady bubbling
+    volume: 0.4
+    at:
+    - 3.4
+    - 6.4
+  - sound: metal pedal pressed down, spring creak and clunk
+    volume: 0.55
+    at:
+    - 12.0
+  - sound: heavy metal latch click
+    volume: 0.55
+    at:
+    - 12.35
+  - sound: metal pot lid lifted off, light ring
+    volume: 0.4
+    at:
+    - 14.8
+  cover_at: 11.4
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does a Rice Cooker Know the Rice Is Done? 🍚
+    description: 'How does a rice cooker know when the rice is done? A basic one has no computer and no timer. It uses a magnet.
+
+
+      While there is still water in the pot, the bottom stays at boiling point, about 100 °C.
+
+      Under the pot, a magnet sticks to a temperature-sensitive magnetic part and holds the heater switch on. A stretched spring is
+      waiting to pull it off.
+
+      When the rice has soaked up the water, the bottom gets hotter. Past its Curie temperature the part stops being magnetic, the
+      magnet lets go, and the spring flips the switch.
+
+
+      This is a 3D model, not a real product: the switch travel and the rice grains are drawn bigger than in real life, the space under
+      the pot is taller, the thermometer is added to show the temperature, and the cooking time is squeezed into seconds.
+
+
+      Sources:
+
+      https://en.wikipedia.org/wiki/Rice_cooker
+
+      https://en.wikipedia.org/wiki/Curie_temperature
+
+
+      The 3D rice cooker is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+
+      #howitworks #3danimation #engineering'
+    tags:
+    - how a rice cooker works
+    - rice cooker explained
+    - rice cooker switch
+    - curie temperature
+    - magnet
+    - thermostat
+    - kitchen science
+    - how it works
+    - 3d animation
+    - cutaway
+    - engineering
+  instagram:
+    caption: 'No computer. No timer. So how does it know the rice is done? 🍚
+
+      Watch the blue part turn red: that is the moment the magnet lets go.
+
+      What should we cut open next?'
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#ricecooker'
+  sources:
+  - claim: The water reaches and stays at boiling point (100 °C); when the water has all been absorbed the temperature rises above boiling point, which trips the thermostat
+    url: https://en.wikipedia.org/wiki/Rice_cooker
+  - claim: The magnet is selected by its Curie temperature; when the bottom heats up because the water is gone it loses its magnetism and a spring pulls the lever away, turning the heater off
+    url: https://en.wikipedia.org/wiki/Rice_cooker
+  - claim: Above the Curie temperature a material loses its permanent magnetic properties
+    url: https://en.wikipedia.org/wiki/Curie_temperature
