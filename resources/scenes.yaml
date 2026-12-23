@@ -3880,6 +3880,171 @@ build_v032:
     - '#citybuilder'
   sources: []
 
+devlog_v033:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.3 開發日誌（修好打反的光線＋棕櫚樹，實機錄影）
+  topic: 'Why Did Half My Game Look Gray?'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.3/short.mp4
+    title: Wreck Sandbox 0.3.3 實機錄影
+    summary: 'Godot 遊戲 0.3.3：盒子一半的面光線打反，開頭是舊的灰光線、約 2 秒時新陽光掃過整個小鎮；背景有 57 棵棕櫚樹；破壞球、三顆重球、9 包 TNT 讓大樓一層層壓垮（斷 779/863 條連結）再倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 2.3, big: Before, note: half the faces lit backwards}
+  - {at: 2.6, until: 5.7, big: After, note: sunlight fixed}
+  - {at: 5.9, until: 8.6, big: 57 Palm Trees, note: new on the island}
+  - {at: 8.8, until: 12.3, big: Heavy Balls, note: glass on the street}
+  - {at: 12.5, until: 16.2, big: 9x TNT, note: 1.2 s fuse}
+  - {at: 17.75, until: 18.9, big: 779 / 863, note: links broken}
+  narration:
+  - at: 0.1
+    text: Half of my game was lit backwards.
+    zh: 我的遊戲有一半的光線打反了。
+  - at: 2.9
+    text: One fix, and the sun finally works.
+    zh: 修一個地方，陽光終於正常了。
+  - at: 6.0
+    text: The island has palm trees now, too.
+    zh: 島上現在也有棕櫚樹了。
+  - at: 9.0
+    text: Let's see how it all looks in ruins.
+    zh: 來看看變成廢墟是什麼樣子。
+  - at: 12.4
+    text: Time for TNT.
+    zh: 該放炸藥了。
+  - at: 14.0
+    text: Down it goes, floor by floor!
+    zh: 一層一層垮下來了！
+  - at: 16.5
+    text: What should I wreck next?
+    zh: 下一個要拆什麼？
+  music: *devlog032_music
+  cover_at: 16.4
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Why did half my game look gray? ☀️
+    description: 'Why did half of my game look gray? Half of the faces on every box were lit from the wrong side, so roofs, sidewalks and sunny walls stayed dark. Version 0.3.3 fixes it, and you can see before and after in the first seconds.
+
+      The island also has 57 palm trees now.
+
+      This run: the wrecking ball, three heavy balls and nine TNT charges broke 779 of the tower''s 863 links.
+
+      Tell me what to wreck next.
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - game lighting
+    - bug fix
+    - before and after
+    - destruction game
+    - building collapse
+    - making a game with ai
+  instagram:
+    caption: 'Half of my game was lit backwards ☀️'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#gamelighting'
+  sources: []
+
+build_v033:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.3 建構片（Day 7 海灘：棕櫚樹、木棧道、陽傘、救生塔，實機錄影）
+  topic: 'Day 7: AI Adds 57 Palm Trees to My Game Island'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.3/build.mp4
+    title: Wreck Sandbox 0.3.3 建構錄影
+    summary: 'Godot 遊戲 0.3.3：A07 海灘 1205 塊（木棧道一片片鋪、棕櫚樹一節節疊、陽傘、衝浪板、救生塔），全鎮 1977 塊；鏡頭繞海灘一圈、最後 1 秒倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 2.0, big: Day 7, note: building an island}
+  - {at: 2.2, until: 4.7, big: Boardwalk, note: plank by plank}
+  - {at: 4.9, until: 10.1, big: 57 Palm Trees, note: stacked piece by piece}
+  - {at: 10.3, until: 15.8, big: Lifeguard Tower, note: umbrellas and surfboards}
+  - {at: 16.1, until: 18.6, big: 1205 New Pieces, note: 1977 in the whole town}
+  narration:
+  - at: 0.1
+    text: Day 7. Time for palm trees.
+    zh: 第 7 天，該種棕櫚樹了。
+  - at: 2.2
+    text: First, a wooden boardwalk, plank by plank.
+    zh: 先鋪木棧道，一片一片來。
+  - at: 5.2
+    text: Then the trees stack up, piece by piece.
+    zh: 接著樹一節一節疊起來。
+  - at: 8.2
+    text: Umbrellas pop up all over the sand.
+    zh: 沙灘上到處開起陽傘。
+  - at: 10.8
+    text: Here comes the lifeguard tower.
+    zh: 救生塔也來了。
+  - at: 13.3
+    text: It looks almost too nice to wreck.
+    zh: 漂亮到有點捨不得拆。
+  - at: 15.8
+    text: What hits it first, a giant wave or TNT?
+    zh: 先來的會是巨浪，還是炸藥？
+  music: *devlog032_music
+  cover_at: 16.6
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 'Day 7: AI added 57 palm trees to my island 🌴'
+    description: 'Day 7 of building a game island with AI in Godot, one part a day, before I wreck all of it.
+
+      Today: 57 palm trees, a wooden boardwalk, umbrellas, surfboards and a lifeguard tower. That is 1205 new pieces, and the whole town now has 1977.
+
+      What should hit the beach first, a giant wave or TNT?
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #citybuilder'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - city builder
+    - island building
+    - palm trees
+    - low poly
+    - destruction game
+    - making a game with ai
+  instagram:
+    caption: 'Day 7: my game island has palm trees now 🌴'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#citybuilder'
+  sources: []
+
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
