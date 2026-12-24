@@ -314,6 +314,8 @@ def propose_prompt(sid, base, existing, n):
 
 
 def copy_prompt(sid, base, v, m):
+    from ..analytics.copylab import hint
+    learned = hint(base.get("channel"))
     rounds = "；".join(f"第 {i + 1} 輪 {r['kg']:g} kg：{OUTCOMES[r['outcome']]}" for i, r in enumerate(m["rounds"]))
     ex = {"topic": base["topic"], "title": base["youtube"]["title"], "notes": [l.get("note") for l in base.get("labels") or []]}
     return (
@@ -324,6 +326,7 @@ def copy_prompt(sid, base, v, m):
         f"請寫英文文案：topic（影片主題，60 字元內）、title（標題含 1 個 emoji，球重數字要和參數一樣）、description（2–4 段，"
         f"講清楚這次改了什麼、結果是什麼，結尾問觀眾問題，最後一行 hashtags）、tags（8–15 個）、"
         f"notes（4 個標籤小字：前 3 個是每一輪的說明，第 4 個是慢動作重播的說明，每個 30 字元內）。"
+        + (f"\n這個頻道自己的數據說（每週更新，照做，但不能違反上面的規定）：\n{learned}" if learned else "")
     )
 
 

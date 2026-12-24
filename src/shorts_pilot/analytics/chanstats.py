@@ -209,6 +209,9 @@ def daily_report():
         tip = slots.suggest(c["code"])
         if tip:
             lines.append("⏰ " + tip)
+    from . import copylab
+    if copylab.summary():
+        lines += ["", copylab.summary()]
     lines += task_alerts()
     return "\n".join(lines)
 

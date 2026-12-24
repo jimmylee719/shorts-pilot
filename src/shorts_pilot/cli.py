@@ -108,9 +108,13 @@ def main(argv=None):
     tr.add_argument("--note", default="", help="這次做了什麼（一句話）")
     tr.add_argument("--ok", choices=["yes", "no"], default="yes", help="有沒有做成")
     lf = sub.add_parser("longform", help="長片（16:9）：品管、上傳到下一個公開時段")
-    lf.add_argument("lcmd", choices=["qc", "upload"])
+    lf.add_argument("lcmd", choices=["cover", "qc", "upload"], help="cover＝照 工作檔/cover-spec.json 做封面候選")
+    lf.add_argument("--pick", type=int, help="cover 用：把第幾個候選定為 cover.jpg")
     lf.add_argument("folder", help="社群經營/日期/主題 資料夾（要有 final_16x9.mp4、cover.jpg、工作檔/longform.json、review.json）")
     lf.add_argument("--channel", default="aibuilds", help="頻道代號（預設 aibuilds＝Colossal Versus）")
+    cl = sub.add_parser("copylab", help="每週文案分析：用自己的數據比標題寫法、找觀眾搜的字詞（只讀；引擎每週一 17:30 自動跑）")
+    cl.add_argument("--only", action="append", help="只做這個頻道代號（可重複）")
+    cl.add_argument("--show", action="store_true", help="不重抓，只印出現在給寫文案用的指示")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
@@ -136,6 +140,13 @@ def main(argv=None):
     if args.cmd == "longform":
         from .pipeline import longform
         from .publish.youtube import YouTubeError
+        if args.lcmd == "cover":
+            from .pipeline import cover
+            res = cover.build(args.folder, args.pick)
+            for r in res:
+                print("✅" if not r["problems"] else "❌", r["n"], r["idea"], "；".join(r["problems"]))
+            print("比較圖：", args.folder + "/工作檔/封面/phone.jpg")
+            return 0 if all(not r["problems"] for r in res if args.pick in (None, r["n"])) else 1
         if args.lcmd == "qc":
             rows = longform.qc(args.folder)
             for r in rows:
@@ -232,6 +243,14 @@ def main(argv=None):
         except YouTubeError as e:
             print("❌", e)
             return 1
+        return 0
+    if args.cmd == "copylab":
+        from .analytics import copylab
+        from .engine import channels as _chs
+        if not args.show:
+            copylab.run(args.only)
+        for code in args.only or _chs.managed():
+            print(f"[{code}]\n{copylab.hint(code) or '（還沒有數據）'}")
         return 0
     if args.cmd == "review":
         from .analytics.review import review

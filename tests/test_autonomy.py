@@ -102,7 +102,7 @@ def test_upload_is_recorded_even_if_followup_fails(tmp_path, monkeypatch):
     monkeypatch.setattr(yt, "_client", lambda c: Client())
     monkeypatch.setattr(yt, "bound", lambda c: {"channel_id": "C"})
     monkeypatch.setattr(yt, "whoami", lambda c: {"id": "C", "title": "t"})
-    monkeypatch.setattr(yt, "_body", lambda pub, at: {"snippet": {"title": "t"}, "status": {"containsSyntheticMedia": True}})
+    monkeypatch.setattr(yt, "_body", lambda pub, at, channel=None: {"snippet": {"title": "t"}, "status": {"containsSyntheticMedia": True}})
     monkeypatch.setattr(yt.quota, "remaining", lambda c: 10000)
     monkeypatch.setattr(yt.quota, "reserved_for_others", lambda c: 0)
     monkeypatch.setattr(yt.quota, "spend", lambda *a, **k: None)

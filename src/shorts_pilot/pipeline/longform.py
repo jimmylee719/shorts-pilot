@@ -5,7 +5,7 @@
 
 longform.json：id（場景代號）、title、description、tags、subjects（每位選手 {name, value, kind, source}）、
               narration（每段 {start, end, text, heard}；heard＝成片混音聽寫出來的字）
-review.json：scores（評審各項 0–100，至少有 SCORES 那幾項）、user_approved（使用者看過說可以才寫 true）、note
+review.json：scores（評審各項 0–100，至少有 SCORES 那幾項）、cover（封面縮成手機大小的分數，見 cover.py）、user_approved（使用者看過說可以才寫 true）、note
 
 「越來越好」是程式擋的：評審分數要到門檻，而且模型、動作兩項都要高於上一支上架的長片。
 """
@@ -139,6 +139,9 @@ def qc(ep):
     add("說明有來源", 0 < len(d) <= 5000 and "sources" in d.lower() and "<" not in d + t and ">" not in d + t, f"{len(d)} 字")
     c = (_probe(cover).get("streams") or [{}])[0] if os.path.exists(cover) else {}
     add("封面", (c.get("width"), c.get("height")) == (1280, 720) and os.path.getsize(cover) < 2_000_000 if c else False, f"{c.get('width')}×{c.get('height')}")
+    from .cover import gate
+    bad = gate(work, review)
+    add("封面在手機上看得清楚", not bad, "；".join(bad) or f"評審 {review.get('cover')}")
     from .qc import _srt_end
     srt = os.path.join(work, "subs.zh-Hant.srt")
     end = _srt_end(srt) if os.path.exists(srt) else None
@@ -183,3 +186,33 @@ def upload(ep, channel, log=print):
     jobs.add("notice", source="longform", notify=["telegram"],
              text=f"🎬 長片上傳好了：{meta['title']}\n{channels.channel(channel).get('name', channel)}，美東 {slot} 公開\n{rec['url']}")
     return rec
+
+
+def retry_covers(days=14, log=print, client=None):
+    """封面因為頻道沒做手機驗證被拒（403）的長片：之後再試，使用者驗證完就會自己換上。回傳換好的標題。"""
+    import glob
+    from googleapiclient.http import MediaFileUpload
+    from ..analytics import quota
+    from ..engine import channels
+    from ..paths import SOCIAL_HOME
+    from ..publish import youtube as yt
+    done, since = [], (dt.date.today() - dt.timedelta(days=days)).isoformat()
+    for path in glob.glob(os.path.join(SOCIAL_HOME, "20*", "*", "工作檔", "youtube.json")):
+        ep, rec = os.path.dirname(os.path.dirname(path)), _load(path, {})
+        if (os.path.basename(os.path.dirname(ep)) < since or not str(rec.get("thumbnail") or "").startswith("失敗：HTTP 403")
+                or not os.path.exists(os.path.join(ep, "final_16x9.mp4"))):
+            continue
+        code = next((p["channel"] for p in channels.published() if p.get("video_id") == rec.get("id")), None)
+        if not code or quota.remaining(code) < quota.upload_cost() * 2:
+            continue
+        try:
+            quota.spend("thumbnails.set", channel=code)
+            (client or yt._client)(code).thumbnails().set(videoId=rec["id"], media_body=MediaFileUpload(
+                os.path.join(ep, "cover.jpg"), mimetype="image/jpeg")).execute()
+        except Exception as e:
+            http = getattr(getattr(e, "resp", None), "status", None)
+            log("封面補設還不行：頻道還沒做手機驗證（403）" if str(http) == "403" else f"封面補設失敗：{type(e).__name__}: {str(e)[:120]}")
+            continue
+        _save(path, {**rec, "thumbnail": "已設定"})
+        done.append(rec.get("title") or os.path.basename(ep))
+    return done

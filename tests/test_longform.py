@@ -33,11 +33,34 @@ def test_long_channel_never_in_nightly_plan(monkeypatch):
     assert channels.channel("aibuilds")["slots"] and channels.channel("aibuilds")["per_day"] == 0
 
 
-def test_three_fixed_days_a_week(monkeypatch):
-    """每週固定 3 支：只排美東二、四、六 14:00，排滿就往後，不會擠到別天。"""
+def test_two_fixed_days_a_week(monkeypatch):
+    """每週固定 2 支：只排美東二、六 14:00，排滿就往後，不會擠到別天。"""
     import datetime as dt
     monkeypatch.setattr(channels, "taken", lambda code: {"2026-12-24T19:00:00Z"})
     now, got = dt.datetime(2026, 12, 24, 17, 0, tzinfo=dt.timezone.utc), []
     for _ in range(5):
         got.append(channels.next_slot("aibuilds", now, exclude=got)[0])
-    assert got == [f"{d}T19:00:00Z" for d in ("2026-12-26", "2026-12-29", "2026-12-31", "2027-01-02", "2027-01-05")]
+    assert got == [f"{d}T19:00:00Z" for d in ("2026-12-26", "2026-12-29", "2027-01-02", "2027-01-05", "2027-01-09")]
+
+
+def test_cover_retry_until_channel_is_verified(monkeypatch, tmp_path):
+    import datetime as dt
+    import json
+    from unittest.mock import MagicMock
+    from shorts_pilot import paths
+    from shorts_pilot.analytics import quota
+    ep = tmp_path / dt.date.today().isoformat() / "film"
+    (ep / "工作檔").mkdir(parents=True)
+    for f in ("final_16x9.mp4", "cover.jpg"):
+        (ep / f).write_bytes(b"x")
+    rec = ep / "工作檔" / "youtube.json"
+    rec.write_text(json.dumps({"id": "v1", "title": "T", "thumbnail": "失敗：HTTP 403 …"}))
+    monkeypatch.setattr(paths, "SOCIAL_HOME", str(tmp_path))
+    monkeypatch.setattr(channels, "published", lambda: [{"video_id": "v1", "channel": "aibuilds"}])
+    monkeypatch.setattr(quota, "remaining", lambda c: 9999)
+    monkeypatch.setattr(quota, "spend", lambda *a, **k: None)
+    no, yes = MagicMock(side_effect=RuntimeError("403")), MagicMock()
+    assert longform.retry_covers(log=lambda m: None, client=no) == []
+    assert longform.retry_covers(log=lambda m: None, client=yes) == ["T"]
+    assert json.loads(rec.read_text())["thumbnail"] == "已設定"
+    assert longform.retry_covers(log=lambda m: None, client=yes) == []       # 換好了不再試

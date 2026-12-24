@@ -129,7 +129,7 @@ def whoami(channel=None):
     return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]}
 
 
-def _body(pub, publish_at=None):
+def _body(pub, publish_at=None, channel=None):
     y = pub["youtube"]
     title = y["title"].strip()
     if not 0 < len(title) <= 100:
@@ -137,7 +137,8 @@ def _body(pub, publish_at=None):
     if len(y["description"]) > 5000:
         raise YouTubeError("說明超過 5000 字")
     tags, total = [], 0
-    for t in y.get("tags", []):
+    from ..analytics.copylab import tags_for   # 去重複、去蹭流量的字、補上觀眾真的搜過的（每週更新）
+    for t in tags_for(channel, y.get("tags") or [], title):
         total += len(t) + (2 if " " in t else 0) + 1
         if total > 480:
             break
@@ -198,7 +199,7 @@ def upload(ep, publish_at=None, channel=None, log=print):
     if quota.remaining(channel) - need < keep:
         raise YouTubeError(f"這個頻道和正式頻道共用配額：今天要先留 {keep} 單位給正式頻道上傳，"
                            f"剩 {quota.remaining(channel)} 不夠再傳一支測試片；明天（太平洋時間午夜後）再傳")
-    body = _body(pub, publish_at)
+    body = _body(pub, publish_at, channel)
     log(f"上傳到「{me['title']}」：{body['snippet']['title']}（私人{'，排程 ' + publish_at if publish_at else ''}）")
     req = yt.videos().insert(part=",".join(body), body=body,
                              media_body=MediaFileUpload(video, mimetype="video/mp4", chunksize=8 * 1024 * 1024,

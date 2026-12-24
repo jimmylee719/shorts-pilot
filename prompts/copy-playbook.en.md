@@ -21,6 +21,8 @@ The old cat-channel research (2026-12-15/17) was removed on 2026-12-22: it was m
 2. **One concrete hook:** the object, the matchup or the real measured result ("140 windows", "a toilet", "plasma blade vs plasma blade"). No vague adjectives. **[unverified]**
 3. **Never:** clickbait the video doesn't deliver, ALL CAPS words, numbers not in the video, "shocking", "you won't believe". Trademarked names (Lightsaber, LEGO, Star Wars characters, game titles) never go in titles, tags or narration; describe the thing instead ("plasma sword", "toy bricks"). **[policy]**
 
+4. **Our own data decides [policy]** (owner, 2026-12-24): every Monday `shorts-pilot copylab` compares our own videos (views in the first 3 days) per channel. Before writing any title, description or tags, run `shorts-pilot copylab --show` and follow it: proven patterns are mandatory, and each channel tests exactly one title pattern at a time until it is decided (6+ videos on each side, 25%+ gap, unlikely to be luck).
+
 ## Shorts format [policy]
 
 - YouTube makes a video a Short by format, not by hashtag: uploaded after 2024-10-15, vertical or square, up to 3 minutes (YouTube Help answer/15424877, checked 2026-12-20). Our videos are 1080×1920 and 15–60 s; QC blocks anything else. After a video goes public, `chanstats` checks that `/shorts/<id>` is not redirected to `/watch`, and the daily report warns if it is.
@@ -48,6 +50,8 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 - Weak signal (YouTube's own guidance); 8–15 tags, for disambiguation and spelling variants. **[policy]**
 - Mix: exact topic ("how a toilet flushes"), broad ("how it works", "3d animation"), variants ("toilet siphon", "flush valve"), audience ("engineering"). **[unverified]**
+- Clean-up is automatic at upload (`copylab.tune_tags`): duplicates and spam tags (viral, fyp, shorts…) are dropped, and phrases viewers really searched are added only when every content word fits the video. **[policy]**
+- **[data]** 2026-12-24, last 28 days: about 97% of Impact Lab and How It Works 3D views came from the Shorts feed and about 2% from search, and most search phrases had nothing to do with us. Spend the effort on the title and the first second, not on tags.
 - No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids. **[policy]**
 
 ## IG caption (IG is paused)
@@ -76,6 +80,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 ## Changelog
 
+- 2026-12-24: Weekly copy lab added for all three channels (one title test at a time, own data decides, automatic tag clean-up). First run had no video old enough to compare.
 - 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).
 - 2026-12-21: First weekly review with all three channels (Impact Lab 99, How It Works 91, AI Builds 88 US Shorts). Added Impact Lab notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
 - 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.

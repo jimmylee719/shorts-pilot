@@ -742,7 +742,7 @@ async function loadMap() {
     `<div class="lane"><h3>${esc(l.title)}</h3>${d.nodes.filter(n => n.lane === l.id).map(nodeHtml).join("")}</div>`).join("");
   $("#map-off").innerHTML = d.nodes.filter(n => n.lane === "off").map(nodeHtml).join("");
   $("#map-ch").innerHTML = d.channels.map(c => `<div class="nd s-${c.bank >= c.per_day ? "ok" : "warn"}"><b>${esc(c.name)}</b>
-    <div class="t">${c.longform ? "長片，每週固定 3 支（二、四、六）" : "每晚 " + c.per_day + " 支"}・美東 ${esc(c.slots.join("、"))}</div>
+    <div class="t">${c.longform ? "長片，每週固定 2 支（二、六）" : "每晚 " + c.per_day + " 支"}・美東 ${esc(c.slots.join("、"))}</div>
     <p>${c.longform ? "" : "片庫 " + c.bank + " 支" + (c.bank < c.per_day ? "（不夠今晚用：等新片型或變化版補）" : "") + "・"}已上傳 ${c.uploaded} 支</p>
     <p>排好要公開：${c.upcoming.length ? c.upcoming.map(etLocal).join("、") + "（你的電腦時間）" : "沒有"}</p></div>`).join("");
   $("#map-ctl").innerHTML = `<tr><th>想做的事</th><th>Telegram</th><th>控制台</th><th>跟 Claude 講</th></tr>` +

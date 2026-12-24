@@ -81,7 +81,7 @@ description: >-
 3. 共面閃爍：`python3 -I ~/ai-studio/tools/3d/scenes/zfight_check.py <代號>`（約半分鐘，要先登記在 `scenes.json`；結束代碼 2＝有閃爍，看標記圖修好再繼續）。
    正式渲染前 `render_scene.py` 也會自動查，有閃爍就不渲（使用者 12-19：飛機跑道閃爍「以後不要發生」）。不要加 `--allow-flicker` 跳過。
 4. 在 `resources/scenes.yaml` 加片型（`channel:` 設好；旁白每句要符合 `scene.check_lines` 的字數；數字只能用模擬或出處裡有的；
-   標題照 `prompts/copy-playbook.en.md` 和這週趨勢），在 AI 工作室 `scenes.json` 登記同名一段並標 `trial`。
+   標題照 `prompts/copy-playbook.en.md`、這週趨勢，以及 `.venv/bin/shorts-pilot copylab --show --only <頻道>` 的指示：有數據的一定照做，這週的測試只改那一項；標籤 8–15 個，全部和內容有關），在 AI 工作室 `scenes.json` 登記同名一段並標 `trial`。
 5. 完整做一支不上傳：`.venv/bin/shorts-pilot make "<主題>" --motion scene --scene <代號>`。品管要全部通過（現在 19 項），
    沒過就照「怎麼修」修好重做；修不好就把 scenes.yaml 的 `channel:` 拿掉（不進片庫），在紀錄寫原因。
    品管全過後還要抽成片畫面自己看一次：旁白說的方向、動作要和那一秒的畫面一致（12-24 拉鍊「往上」配到往下的畫面，品管查不到）。

@@ -238,8 +238,41 @@ class Engine:
             except Exception as e:
                 self.log(f"保底檢查失敗：{type(e).__name__}: {e}")
             self.check_trends(now_)
+            self.check_copylab(now_)
+            self.check_covers()
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
+
+    def check_covers(self):
+        """每小時補設一次被 403 擋下的長片封面（頻道做完手機驗證就會成功）。"""
+        if time.time() < getattr(self, "_next_covers", 0):
+            return
+        self._next_covers = time.time() + 3600
+        from ..pipeline import longform
+
+        def go():
+            try:
+                for t in longform.retry_covers(log=self.log):
+                    jobs.add("notice", source="longform", notify=["telegram"], text=f"🖼️ 長片封面換上了：{t}")
+            except Exception as e:
+                self.log(f"封面補設失敗：{type(e).__name__}: {e}")
+        threading.Thread(target=go, daemon=True).start()
+
+    def check_copylab(self, now=None):
+        """每週一 17:30 後做一次文案分析（18:30 的週檢討和之後寫的每支文案都讀它的結果）。"""
+        from ..analytics import copylab
+        if getattr(self, "_copylab_running", False) or not copylab.due(now):
+            return
+        self._copylab_running = True
+
+        def go():
+            try:
+                copylab.run(log=lambda m: self.log(m))
+            except Exception as e:
+                self.log(f"文案分析失敗：{type(e).__name__}: {e}")
+            finally:
+                self._copylab_running = False
+        threading.Thread(target=go, daemon=True).start()
 
     def check_trends(self, now=None):
         """照 channels.yaml 的 trends_every_days／trends_at 各頻道掃爆款趨勢（背景跑）；每週那天（trends_weekday）的結果發 Telegram。"""
