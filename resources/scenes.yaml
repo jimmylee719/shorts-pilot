@@ -3004,6 +3004,7 @@ devlog_day2_v2:
 
 how_pin_lock_v2:
   channel: howitworks          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
+  judge: {score: null, date: '2026-12-20'}
   menu: How It Works 3D：彈子鎖新版（第二輪樣片）
   topic: Why the Wrong Key Won't Turn
   label_style: callout
@@ -3141,6 +3142,7 @@ how_pin_lock_v2:
 
 phys_wrecking_v2:
   channel: impact          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
+  judge: {score: null, date: '2026-12-20'}
   variant_measure: wrecking   # 量測器：stats.json → 每一輪 stands／chips／topple／smash（pipeline/variants.py）
   variant_max_params: 1       # 一支變化版只改一個條件（三輪之間永遠只差球重）
   variant_defaults: {masses: [10, 20, 1000], layers: 45, ball_r: 0.4, fric: 0.9, rest: 0.04}
@@ -4202,6 +4204,7 @@ build_v034:
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
+  judge: {score: null, date: '2026-12-20'}
   menu: How It Works 3D：四行程引擎（20 秒循環版）
   topic: How a 4-Stroke Engine Works
   label_style: callout
@@ -4491,6 +4494,7 @@ how_watch_escapement:
 
 how_differential:
   channel: howitworks
+  judge: {score: 77, date: '2026-12-22'}
   menu: How It Works 3D：汽車差速器（20 秒循環版）
   topic: How a Car Differential Works
   label_style: callout
@@ -4644,6 +4648,7 @@ how_differential:
     url: https://en.wikipedia.org/wiki/Differential_(mechanical_device)
 how_jet_engine:
   channel: howitworks
+  judge: {score: 77, date: '2026-12-22'}
   menu: How It Works 3D：渦輪扇噴射引擎（20 秒循環版）
   topic: How a Jet Engine Works
   label_style: callout
@@ -4802,6 +4807,7 @@ how_jet_engine:
     url: https://en.wikipedia.org/wiki/Rolls-Royce_BR700
 phys_domino_growth:
   channel: impact
+  judge: {score: 80, date: '2026-12-23'}
   menu: Impact Lab：骨牌放大鏈（5 公分推倒 6.5 公尺，20 秒循環版）
   topic: Can a Tiny Domino Knock Over a Giant One?
   label_style: callout
@@ -4902,6 +4908,7 @@ phys_domino_growth:
     - '#simulation'
 how_elevator_brake:
   channel: howitworks
+  judge: {score: 83, date: '2026-12-23'}
   menu: How It Works 3D：電梯斷纜煞車（20 秒循環版）
   topic: What Stops an Elevator If the Cables Snap
   label_style: callout
@@ -5077,6 +5084,7 @@ how_elevator_brake:
     url: https://patents.google.com/patent/US7575099B2
 how_clutch:
   channel: howitworks
+  judge: {score: 79, date: '2026-12-23'}
   menu: How It Works 3D：離合器（20 秒循環版）
   topic: How a Car Clutch Works
   label_style: callout
@@ -5235,6 +5243,7 @@ how_clutch:
     url: https://x-engineer.org/clutch/
 how_rice_cooker:
   channel: howitworks
+  judge: {score: 80, date: '2026-12-24'}
   menu: How It Works 3D：電鍋（20 秒循環版）
   topic: How a Rice Cooker Knows When the Rice Is Done
   label_style: callout
@@ -5380,6 +5389,7 @@ how_rice_cooker:
     url: https://en.wikipedia.org/wiki/Curie_temperature
 how_zipper:
   channel: howitworks
+  judge: {score: 82, date: '2026-12-24'}
   menu: How It Works 3D：拉鍊（20 秒循環版）
   topic: What Happens Inside a Zipper When You Pull It
   label_style: callout
@@ -5526,6 +5536,7 @@ how_zipper:
     url: https://sciencesundays.substack.com/p/how-zippers-work
 how_llm:
   channel: howitworks
+  judge: {score: 83, date: '2026-12-24'}
   menu: How It Works 3D：AI 怎麼一次接一塊字寫答案（20 秒循環版）
   topic: How Does AI Write Its Answer to You
   label_style: callout
@@ -5670,6 +5681,7 @@ how_llm:
     url: https://en.wikipedia.org/wiki/Top-p_sampling
 phys_balloon_cabin:
   channel: impact
+  judge: {score: 84, date: '2026-12-24'}
   menu: Impact Lab：派對氣球吊起 1 公噸小木屋（20 秒循環版）
   topic: Can Party Balloons Really Lift a Cabin?
   label_style: callout
@@ -5742,6 +5754,7 @@ phys_balloon_cabin:
     url: https://en.wikipedia.org/wiki/Cluster_ballooning
 phys_quake_braces:
   channel: impact
+  judge: {score: 82, date: '2026-12-24'}
   menu: Impact Lab：同一場地震，有斜撐和沒斜撐的塔（20 秒循環版）
   topic: Can 15 kg of Steel Save This Tower?
   label_style: callout

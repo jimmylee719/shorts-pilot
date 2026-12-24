@@ -8,6 +8,7 @@ API 不會告訴你今天用了多少，所以每次呼叫自己記在 DATA/quot
 Analytics API 是另一套配額，不算在這裡。
 """
 import datetime as dt
+import fcntl
 import json
 import os
 from zoneinfo import ZoneInfo
@@ -27,26 +28,32 @@ def _today():
 
 
 def _load():
-    if os.path.exists(PATH):
+    """壞掉或空的紀錄當成沒有：記帳檔壞了不能讓當晚的片全部傳不上去（真的超過配額 YouTube 會拒絕，引擎會補傳）。"""
+    try:
         with open(PATH, encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def spend(call, n=1, channel=None):
     if not channel:
         from .. import settings
         channel = settings.default_channel()
-    d = _load()
-    day = d.setdefault(_today(), {"units": 0, "calls": {}})
-    day["units"] += COST[call] * n
-    key = f"{channel}:{call}"
-    day["calls"][key] = day["calls"].get(key, 0) + n
-    for old in sorted(d)[:-30]:  # 只留 30 天
-        d.pop(old)
     os.makedirs(DATA, exist_ok=True)
-    with open(PATH, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=2, sort_keys=True)
+    with open(PATH + ".lock", "w") as lock:      # 控制台、窗口、指令會同時記帳：排隊寫，不互相蓋掉
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        d = _load()
+        day = d.setdefault(_today(), {"units": 0, "calls": {}})
+        day["units"] += COST[call] * n
+        key = f"{channel}:{call}"
+        day["calls"][key] = day["calls"].get(key, 0) + n
+        for old in sorted(d)[:-30]:  # 只留 30 天
+            d.pop(old)
+        with open(PATH + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f, ensure_ascii=False, indent=2, sort_keys=True)
+        os.replace(PATH + ".tmp", PATH)          # 寫好才換上：中途被打斷也不會留下空檔（2026-12-24 發生過）
 
 
 def _projects():

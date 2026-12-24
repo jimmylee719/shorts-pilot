@@ -109,3 +109,14 @@ def test_private_videos_skipped(monkeypatch):
     ok, msg = comments.refresh(items=ITEMS, client=lambda ch: yt, ask=fake_ask([]), distill_off=True)
     assert ok and yt.asked == [] and "私人影片" in msg
     assert comments.load()["videos"]["v1"]["note"] == "私人影片"
+
+
+def test_own_first_comment_is_not_viewer_feedback():
+    def item(cid, author):
+        return {"id": cid, "snippet": {"channelId": "me", "totalReplyCount": 0, "topLevelComment": {"snippet": {
+            "textDisplay": cid, "authorChannelId": {"value": author}}}}}
+
+    class YT:
+        commentThreads = list = lambda self, **kw: self
+        execute = lambda self: {"items": [item("mine", "me"), item("viewer", "you")]}
+    assert [c["id"] for c in comments._fetch(YT(), "v")[0]] == ["viewer"]

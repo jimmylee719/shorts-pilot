@@ -255,3 +255,19 @@ def test_context_text_lists_channels_and_survives_errors(monkeypatch):
     assert "經營中的頻道" in txt or "讀不到" in txt
     monkeypatch.setattr(server.jobs, "all_jobs", lambda: (_ for _ in ()).throw(OSError("x")))
     assert "工作紀錄讀不到" in server.context_text()
+
+
+def test_notice_lost_to_a_dropped_connection_is_resent():
+    s = make_server()
+    jobs.add("notice", source="report", notify=["telegram"], text="日報")
+    ok = s.bot.send
+
+    def down(*a, **k):
+        raise server.TelegramError("ConnectionError")
+    s.bot.send = down
+    s.sync()
+    assert s.bot.sent == []
+    s.bot.send = ok
+    s.sync()
+    s.sync()
+    assert [m[1] for m in s.bot.sent] == ["日報"]

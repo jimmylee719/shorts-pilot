@@ -4,7 +4,7 @@
 # 怎麼用（new-scene 第 1 步）：
 # - 先看最新趨勢報告和觀眾留言；有更紅、做得出來的題目就先做那個，並把它補進這裡（source: trend）。
 # - 否則從這裡挑 status: todo、priority 最高（數字小）的一個，做完把 status 改成 done 並寫上片型代號。
-# - 試過但評審沒過的改 status: tried，在 note 寫原因（下次可以再試）。
+# - 還沒過關的改 status: fixing，note 寫「場景代號、每輪分數、卡在哪、下一步」，下一場接著修（不能沒過就結束）。
 # - 剩下的 todo 少於 15 個時，new-scene 照同樣格式再補 10 個（看趨勢、留言、同類爆紅片的「角度」，不抄標題）。
 # - 每一個都要：能用程式建模、機構或物理能照真實算（或「what-if」片清楚標示是假設）、有可查的出處、一支 20 秒循環講得完。
 #
@@ -79,7 +79,7 @@ howitworks:   # How It Works 3D：機器剖開＋看不見的系統（Blender �
   - {id: fridge_cycle, idea: 冰箱怎麼把熱搬走, hook: "Your fridge doesn't make cold, it moves heat", how: "壓縮機、冷凝器、膨脹閥、蒸發器循環，冷媒顏色", source: "維基 Vapor-compression refrigeration", priority: 2, status: todo}
   - {id: combo_padlock, idea: 密碼鎖怎麼知道你轉對了, hook: "How a combination lock checks your code", how: "三個號碼輪與驅動銷", source: "維基 Combination lock", priority: 2, status: todo}
   - {id: disc_brake_abs, idea: 碟煞與 ABS, hook: "How ABS stops your car from skidding", how: "卡鉗、碟盤、輪速感測，ABS 每秒放開夾緊", source: "維基 Anti-lock braking system", priority: 2, status: todo}
-  - {id: mech_watch_retry, idea: 機械錶擒縱機構（重試）, hook: "The tiny part that makes a watch tick", how: "沿用 how_watch_escapement 腳本，修評審列的 5 個落差", source: "維基 Lever escapement", priority: 2, status: tried, note: "12-21 評審 55 分"}
+  - {id: mech_watch_retry, idea: 機械錶擒縱機構（重試）, hook: "The tiny part that makes a watch tick", how: "沿用 how_watch_escapement 腳本，修評審列的 5 個落差", source: "維基 Lever escapement", priority: 2, status: fixing, note: "how_watch_escapement；12-21 評審 40→50→55，還在升；下一步：修評審列的 5 個落差"}
   - {id: crossbow, idea: 十字弓的扳機怎麼扣住弦, hook: "How a crossbow holds 100 kg of tension", how: "扳機槓桿、勾弦爪", source: "維基 Crossbow", priority: 3, status: todo}
   - {id: bike_freewheel, idea: 腳踏車飛輪棘輪（滑行時喀喀聲）, hook: "Why your bike clicks when you coast", how: "棘爪＋棘輪剖面", source: "維基 Freewheel", priority: 2, status: todo}
   - {id: car_jack, idea: 千斤頂怎麼用一隻手舉起一台車, hook: "How one hand lifts a 1-ton car", how: "螺桿或油壓 Pascal 原理", source: "維基 Jack (device)", priority: 3, status: todo}

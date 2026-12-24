@@ -248,4 +248,8 @@ def task_alerts(now=None):
             out.append(f"⚠️ 「{zh}」上次跑完是 {r['at'][5:16].replace('T', ' ')}，超過一天了：確認 Claude App 開著")
         elif not r.get("ok"):
             out.append(f"⚠️ 「{zh}」上次沒做成：{(r.get('note') or '看 Claude App 該任務')[:100]}")
+    for task in ("shorts-weekly-trend-review", "ai-studio-weekly-upgrade-scan"):   # 每週一；12-28 是第一次會留紀錄
+        r = runs.get(task)
+        if now >= dt.datetime(2026, 12, 29) and (not r or now - dt.datetime.fromisoformat(r["at"]) > dt.timedelta(days=8)):
+            out.append(f"⚠️ 「{automap.TASK_ZH[task]}」這週沒有跑完的紀錄：確認 Claude App 開著")
     return ["\n🤖 排程"] + out if out else []

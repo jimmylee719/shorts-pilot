@@ -53,8 +53,8 @@ channels:
     name: How It Works 3D
     about: "How anything works, in 3D, no field off limits: machines and mechanisms cut open (locks, engines, zippers, gearboxes) and invisible systems you can fly into (AI models, the internet, encryption, the immune system, the brain), modelled in code from real public sources, one cause per beat."
     category: "28"
-    per_day: 3                 # 2026-12-22 使用者：3D 原理會熱門，要多一點；片庫不夠時當晚只做有的
-    slots: ["11:00", "15:00", "20:00"]
+    per_day: 2                 # 2026-12-24 使用者：短片每天 1～2 支（之前 3 支，片庫每晚都不夠）
+    slots: ["15:00", "20:00"]
     first_comment: "What should we open up next: a machine, your body, or something invisible like AI? Most-liked answer gets built 👇"
     keyword_reply:
       words: [prompt, code, blender, software, tutorial, recipe]

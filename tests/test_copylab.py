@@ -45,7 +45,7 @@ def test_hint_and_run_survive_one_bad_channel(monkeypatch, tmp_path):
         if code == "howitworks":
             raise RuntimeError("no")
         return good
-    d = cl.run(["impact", "howitworks"], log=lambda m: None, collect=fake)
+    d = cl.run(["impact", "howitworks"], log=lambda m: None, collect=fake, content=lambda code: [])
     c = d["channels"]["impact"]
     assert c["terms"] == ["steel tower"] and c["search_share"] == .1 and "howitworks" not in d["channels"]
     assert "statement" in cl.hint("impact")          # 已經有 1 支問句，下一支寫直述句

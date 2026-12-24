@@ -112,9 +112,11 @@ def main(argv=None):
     lf.add_argument("--pick", type=int, help="cover 用：把第幾個候選定為 cover.jpg")
     lf.add_argument("folder", help="社群經營/日期/主題 資料夾（要有 final_16x9.mp4、cover.jpg、工作檔/longform.json、review.json）")
     lf.add_argument("--channel", default="aibuilds", help="頻道代號（預設 aibuilds＝Colossal Versus）")
-    cl = sub.add_parser("copylab", help="每週文案分析：用自己的數據比標題寫法、找觀眾搜的字詞（只讀；引擎每週一 17:30 自動跑）")
+    cl = sub.add_parser("copylab", help="每週文案與內容分析：標題寫法、題材、畫面、聲音照真實數據怎麼改（只讀；引擎每週一 17:30 自動跑）")
     cl.add_argument("--only", action="append", help="只做這個頻道代號（可重複）")
     cl.add_argument("--show", action="store_true", help="不重抓，只印出現在給寫文案用的指示")
+    sb = sub.add_parser("scene-bar", help="新場景的評審門檻：這個頻道以前最高幾分、哪一支（給評審當同一把尺）")
+    sb.add_argument("channel", help="頻道代號，例如 impact")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
@@ -135,7 +137,10 @@ def main(argv=None):
 
     if args.cmd == "taskrun":
         from .panel import automap
-        automap.record_task(args.task, args.note, args.ok == "yes")
+        r = automap.record_task(args.task, args.note, args.ok == "yes")
+        from .engine import jobs            # 排程做了什麼也要到 Telegram（使用者 2026-12-24）
+        jobs.add("notice", source="task", notify=["telegram"],
+                 text=f"{'🤖' if r['ok'] else '⚠️'} {automap.TASK_ZH.get(args.task, args.task)}{'' if r['ok'] else '沒做成'}：{r['note'] or '沒有寫說明'}")
         return 0
     if args.cmd == "longform":
         from .pipeline import longform
@@ -251,6 +256,14 @@ def main(argv=None):
             copylab.run(args.only)
         for code in args.only or _chs.managed():
             print(f"[{code}]\n{copylab.hint(code) or '（還沒有數據）'}")
+            if copylab.content_hint(code):
+                print("內容（題材、畫面、節奏、聲音）：\n" + copylab.content_hint(code))
+        return 0
+    if args.cmd == "scene-bar":
+        from .pipeline import quality, scene
+        need, who = quality.bar(args.channel, scene.load_yaml())
+        print(f"{args.channel}：新場景評審要 {need:g} 分以上（只能更高或相等；到 {quality.CAP} 分以後維持就好）")
+        print(f"最高分的是 {who}，成片：{quality.reference(who) or '找不到，改渲它的關鍵格'}" if who else "還沒有打過分的場景")
         return 0
     if args.cmd == "review":
         from .analytics.review import review

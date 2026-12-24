@@ -249,6 +249,7 @@ class Server:
         try:
             return self.bot.send(self.chat, text, buttons)
         except TelegramError as e:
+            self._lost = True       # sync 看到就不記成「已通知」，下一輪補發
             log(f"傳訊息失敗：{e}")
 
     def handle(self, u):
@@ -477,7 +478,10 @@ class Server:
                 jobs.update(j["id"], delivered={**sent, "telegram_start": True})
             elif j["state"] in jobs.FINISHED and not sent.get("telegram"):
                 if now - dt.datetime.fromisoformat(j["finished"]) < FRESH:
+                    self._lost = False
                     self.deliver_job(j)
+                    if self._lost:          # 斷線沒傳出去：留著，10 秒後再傳（以前會直接漏掉）
+                        return
                 jobs.update(j["id"], delivered={**sent, "telegram": True, "telegram_start": True})
 
     def deliver_job(self, j):

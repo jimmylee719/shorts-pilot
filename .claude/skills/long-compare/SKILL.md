@@ -9,16 +9,17 @@ description: >-
 # 3D 比較長片（每週固定 2 支）
 
 使用者 2026-12-24 看過第 1 支「繞地球一圈」：「這種方向完全可以！！只是一些模型可以再精細一點，動作可以再流暢一點……下一支要越來越好」「Blender 建模功力要越來越強，要自己參考 YT 教學和免費素材」。
-所以兩條底線：**每一支的模型和動作分數都要高過上一支**（`pipeline/longform.py` 會擋），**每一支都要學會一樣新東西**。
+所以兩條底線：**模型和動作分數要高過以前最高的，光、構圖、看得懂不能比以前最高的低**（`pipeline/longform.py` 會擋），**每一支都要學會一樣新東西**。
 
 ## 0. 開工（每次都做）
 
 1. 讀 `CLAUDE.md`、AI 工作室 `skill/local-media-studio/references/blender.md` 的「精細與流暢」，跑 `python3 -I ~/ai-studio/tools/training/log.py brief 3d-model` 和 `brief blender-scene`。
-2. 讀進度 `DATA/longform-current.json`（DATA 路徑：`.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"`）。沒有就是要開新的一支。
+2. 看自己的真實數據：`.venv/bin/shorts-pilot copylab --show --only aibuilds`（上一支幾秒走掉最多人、當時講到哪位選手；公開滿 3 天、觀看 100 次才有）。那種段落這支要縮短或換鏡位。
+3. 讀進度 `DATA/longform-current.json`（DATA 路徑：`.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"`）。沒有就是要開新的一支。
    格式：`{"id","title","stage","folder","done":[…],"next":"下一步一句話","scores":{},"started","updated"}`。**每做完一小步就存**，中斷了下次才接得上。
-3. 工作檔放 `~/Desktop/社群經營/長片製作/<id>/`（不要放暫存資料夾，會被清掉）；成品資料夾在上架那天建 `~/Desktop/社群經營/<日期>/<主題>/`。
-4. **同一時間只能有一個人做長片**：開工先看進度檔旁邊的 `DATA/longform-lock.json`（`{"until": "ISO 時間"}`），還沒過期就記一筆 taskrun 後結束；沒有或過期就寫入現在＋3 小時，做超過就往後延，收尾時刪掉。
-5. 引擎在做片（`curl -s http://127.0.0.1:8791/api/status` 的 `running` 不是空的）或別的 Blender 在渲染時，先做不吃資源的事（查證、寫腳本、建模試片），不要搶。08:30、15:30、19:30 是新場景排程、00:00 是每晚做片：長時間渲染要避開，最好在 04:00 或 21:00 那次跑。
+4. 工作檔放 `~/Desktop/社群經營/長片製作/<id>/`（不要放暫存資料夾，會被清掉）；成品資料夾在上架那天建 `~/Desktop/社群經營/<日期>/<主題>/`。
+5. **同一時間只能有一個人做長片**：開工先看進度檔旁邊的 `DATA/longform-lock.json`（`{"until": "ISO 時間"}`），還沒過期就記一筆 taskrun 後結束；沒有或過期就寫入現在＋3 小時，做超過就往後延，收尾時刪掉。
+6. 引擎在做片（`curl -s http://127.0.0.1:8791/api/status` 的 `running` 不是空的）或別的 Blender 在渲染時，先做不吃資源的事（查證、寫腳本、建模試片），不要搶。08:30、15:30、19:30 是新場景排程、00:00 是每晚做片：長時間渲染要避開，最好在 04:00 或 21:00 那次跑。
 
 ## 1. 階段（stage）
 
@@ -81,9 +82,9 @@ description: >-
 
 - 圖：每位選手一格近景拼一張；3–5 位會動的各取連續 9 格拼一張；全片每 10 秒一格拼一張。
 - 開一個子代理當評審，**先給 `~/Desktop/社群經營/Colossal_Versus_評審基準/` 的圖和分數當同一把尺**，再給新片。五項：model、motion、light、framing、clarity。不告訴它要幾分才過。
-- 過關（`longform.review_problems`）：平均 ≥ 70，而且 model、motion 都高過上一支；某項到 85 分以後，只要不掉到 85 以下。
+- 過關（`longform.review_problems`）：平均 ≥ 70；model、motion 都高過以前最高分，light、framing、clarity 不低於以前最高分；某項到 85 分以後，只要不掉到 85 以下。
 - 沒過就修評審排第一的落差再評，同一位評審接著問，最多 6 輪。連兩輪沒升就換做法（先看教學或換模型建法）。**不可以自己改分數、改門檻、把 `user_approved` 寫成 true**；那一欄只有使用者親口說可以才能寫。
-- 6 輪還沒過：不上傳，進度留著，隔天換方法接著修，不要重來。
+- 6 輪還沒過：不上傳，但也不能就結束：進度留著、`next` 寫下一步要換什麼做法，下一場接著修到過，不要重來。
 
 ## 6. 上架（全自動）
 

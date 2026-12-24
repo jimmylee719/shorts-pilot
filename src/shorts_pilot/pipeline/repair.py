@@ -3,7 +3,8 @@ Telegram 日報要說清楚改了什麼、上傳結果）。
 
 第一層（程式內建，worker.auto_revoice）：只差配音聽寫比對 → 重配那句、同資料夾重做一次。
 第二層（這個檔）：還是沒過、或是別的項目沒過 → 請 Claude Code 在 repo 裡找出原因、修片型或流程、跑測試、commit+push，
-再排同一支重做（同樣的上傳設定）。每支片最多修 MAX_REPAIRS 次，修不好就停，寫進日報。
+再排同一支重做（同樣的上傳設定）。這次沒修好就換做法接著修，每支片每天最多 MAX_REPAIRS 次；當天還是不過，
+片留在片庫，隔天晚上再排、帶著以前試過的紀錄接著修（使用者 2026-12-24：不能沒過就結束）。每次都寫進日報。
 每次修的紀錄寫在 DATA/repairs.jsonl（日報讀這份）。
 """
 import datetime as dt
@@ -28,6 +29,7 @@ ALLOWED = ["Read", "Edit", "Write", "Glob", "Grep",
 
 SCHEMA = {"type": "object", "required": ["fixed", "summary"], "properties": {
     "fixed": {"type": "boolean", "description": "找到原因而且改好了（重做應該會過）"},
+    "needs_user": {"type": "boolean", "description": "只有使用者能解決（金鑰、付費、下載新素材）才填 true；其他都填 false，系統會換做法再修"},
     "summary": {"type": "string", "description": "給使用者看的一句話：哪一項沒過、原因、改了什麼"},
     "files": {"type": "array", "items": {"type": "string"}},
     "commit": {"type": "string"}}}
@@ -37,7 +39,7 @@ PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過（或
 片型：{scene}
 主題：{topic}
 成品資料夾：{ep}
-這是第 {n} 次自動修（最多 {max} 次）。之前修過：{before}
+這是第 {n} 次自動修（一天最多 {max} 次）。以前修過（含前幾天，不要重複沒用的做法）：{before}
 
 沒過的品管項目：
 {bad}
@@ -54,9 +56,10 @@ PROMPT = """你是 shorts-pilot 的自動修片員。這支片品管沒過（或
    `Co-Authored-By: Claude <noreply@anthropic.com>`，然後 `git push`（被拒就 `git pull --rebase` 再 push）。
 5. 不上傳影片、不重啟服務、不改系統設定、不碰金鑰；信箱、頻道 ID 不寫進 repo。
 6. 第 3 次起不要再微調同一個地方：前面的方向錯了，換一種做法（例如整句旁白換寫法、換掉那個音效、重排時段、改流程的 bug），summary 寫明換了什麼。
-7. 真的修不了（例如要使用者決定、要新素材），fixed 填 false，summary 說明原因和需要什麼。
+7. 這次沒修好：fixed 填 false，summary 寫試了什麼、卡在哪、下一次該換什麼做法（系統會接著再修）。
+   只有使用者才能解決的（金鑰、付費、下載新素材）才把 needs_user 填 true，summary 寫清楚需要什麼。
 
-最後只輸出 JSON：fixed、summary（繁體中文一句話）、files、commit。"""
+最後只輸出 JSON：fixed、needs_user、summary（繁體中文一句話）、files、commit。"""
 
 
 def _bad_checks(ep):
@@ -83,14 +86,14 @@ def _last_error(j):
     return j.get("error") or "原因不明"
 
 
-def history(scene):
-    """這支片型今天（台灣時間）修過的紀錄。"""
+def history(scene, days=1):
+    """這支片型今天（台灣時間）修過的紀錄；days 大於 1 就連前幾天一起。"""
     if not os.path.exists(LOG):
         return []
-    today = dt.date.today().isoformat()
+    since = (dt.date.today() - dt.timedelta(days=days - 1)).isoformat()
     with open(LOG, encoding="utf-8") as f:
         rows = [json.loads(x) for x in f if x.strip()]
-    return [r for r in rows if r.get("scene") == scene and r.get("at", "").startswith(today)]
+    return [r for r in rows if r.get("scene") == scene and r.get("at", "") >= since]
 
 
 def record(row):
@@ -113,7 +116,7 @@ def recent(hours=24):
 def ask_claude(prompt, log=print):
     exe = shutil.which("claude")
     if not exe:
-        return {"fixed": False, "summary": "找不到 claude 指令，沒辦法自動修"}
+        return {"fixed": False, "needs_user": True, "summary": "找不到 claude 指令，沒辦法自動修"}
     cmd = [exe, "-p", "--output-format", "json", "--json-schema", json.dumps(SCHEMA, ensure_ascii=False),
            "--no-session-persistence", "--strict-mcp-config", "--model", "opus", "--permission-mode", "acceptEdits",
            "--allowedTools", ",".join(ALLOWED)]
@@ -126,7 +129,7 @@ def ask_claude(prompt, log=print):
     except json.JSONDecodeError:
         return {"fixed": False, "summary": f"Claude 沒有正常結束（代碼 {r.returncode}）：{(r.stderr or r.stdout).strip()[:200]}"}
     if "Not logged in" in str(env.get("result")):
-        return {"fixed": False, "summary": "Claude Code 還沒登入：在終端機執行 claude，輸入 /login"}
+        return {"fixed": False, "needs_user": True, "summary": "Claude Code 還沒登入：在終端機執行 claude，輸入 /login"}
     out = env.get("structured_output")
     if not isinstance(out, dict):
         return {"fixed": False, "summary": f"Claude 沒有回報結果：{str(env.get('result'))[:200]}"}
@@ -149,9 +152,9 @@ def run(job_id, log=print, ask=ask_claude):
     if not bad:
         return record(dict(base, fixed=False, summary="品管紀錄裡找不到沒過的項目，沒有修"))
     if len(before) >= MAX_REPAIRS:
-        return record(dict(base, fixed=False, summary=f"今天已經自動修 {len(before)} 次還是沒過，停止，等人看"))
+        return record(dict(base, fixed=False, summary=f"今天已經自動修 {len(before)} 次還是沒過；片留在片庫，明晚換做法接著修"))
     prompt = PROMPT.format(scene=scene, topic=a.get("topic"), ep=ep or "（沒有成品，原因看下面的紀錄）", n=len(before) + 1, max=MAX_REPAIRS,
-                           before="；".join(x.get("summary", "") for x in before) or "沒有",
+                           before="；".join(x.get("summary", "") for x in history(scene, days=14)[-8:]) or "沒有",
                            bad="\n".join(f"- {x}" for x in base["failed"]), tail=_tail(j.get("log")))
     log(f"請 Claude 修「{scene}」：{'；'.join(base['failed'])}")
     out = ask(prompt, log=log)
@@ -165,5 +168,9 @@ def run(job_id, log=print, ask=ask_claude):
         log(f"修好了，重做 → {nj['id']}")
     else:
         log(f"沒修好：{row['summary']}")
+        if not out.get("needs_user") and len(before) + 1 < MAX_REPAIRS:   # 沒修好不能就停：帶著這次的紀錄換做法再修
+            nj = jobs.add("repair", {"job": job_id, "scene": a.get("scene"), "topic": a.get("topic")}, source=j.get("source", "cli"))
+            row["retry"] = nj["id"]
+            log(f"換做法再修 → {nj['id']}")
     print(json.dumps({"repair": row}, ensure_ascii=False))
     return row

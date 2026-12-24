@@ -7,7 +7,7 @@ longform.json：id（場景代號）、title、description、tags、subjects（�
               narration（每段 {start, end, text, heard}；heard＝成片混音聽寫出來的字）
 review.json：scores（評審各項 0–100，至少有 SCORES 那幾項）、cover（封面縮成手機大小的分數，見 cover.py）、user_approved（使用者看過說可以才寫 true）、note
 
-「越來越好」是程式擋的：評審分數要到門檻，而且模型、動作兩項都要高於上一支上架的長片。
+「越來越好」是程式擋的：評審分數要到門檻，模型、動作要高過以前最高分，其他項目不能比以前最高分低。
 """
 import datetime as dt
 import json
@@ -20,7 +20,7 @@ from ..paths import DATA
 HISTORY = os.path.join(DATA, "longform.json")     # 上架過的長片和評審分數
 CURRENT = os.path.join(DATA, "longform-current.json")   # 製作中的那一支做到哪一步（排程每天接著做）
 SCORES = {"model": "模型精細度", "motion": "動作流暢", "light": "材質與光", "framing": "構圖", "clarity": "看得懂"}
-BETTER = ("model", "motion")                      # 這兩項每一支都要比上一支高（使用者 2026-12-24）
+BETTER = ("model", "motion")                      # 這兩項每一支都要更高（使用者 2026-12-24）；其他項不能退步
 MIN_AVG, CAP = 70, 85                             # 平均門檻（和新場景一樣 70）；上一支已經到 85 分的項目，只要維持 85 以上
 KINDS = {"REAL", "FICTION", "VIRTUAL", "INSIDE YOU", "SIMULATION"}
 
@@ -44,8 +44,14 @@ def history():
     return _load(HISTORY, [])
 
 
+def best_scores(films):
+    """以前上架的長片，每一項的最高分（使用者 2026-12-24：分數只能更高或相等）。"""
+    return {"scores": {k: max(v) for k in SCORES
+                       if (v := [f["scores"][k] for f in films if isinstance((f.get("scores") or {}).get(k), (int, float))])}}
+
+
 def review_problems(review, last=None):
-    """評審關卡：回傳沒過的原因（空＝過）。使用者親自看過認可的直接過。"""
+    """評審關卡：last＝best_scores(以前的長片)。回傳沒過的原因（空＝過）。使用者親自看過認可的直接過。"""
     if review.get("user_approved") is True:
         return []
     s = review.get("scores") or {}
@@ -55,10 +61,14 @@ def review_problems(review, last=None):
     out, avg = [], sum(s[k] for k in SCORES) / len(SCORES)
     if avg < MIN_AVG:
         out.append(f"評審平均 {avg:.0f}，要 {MIN_AVG} 以上")
-    for k in BETTER:
+    for k in SCORES:
         old = ((last or {}).get("scores") or {}).get(k)
-        if old is not None and not (s[k] > old or (old >= CAP and s[k] >= CAP)):
-            out.append(f"{SCORES[k]} {s[k]}，沒有比上一支（{old}）好")
+        if old is None or (old >= CAP and s[k] >= CAP):
+            continue
+        if k in BETTER and s[k] <= old:
+            out.append(f"{SCORES[k]} {s[k]}，沒有比以前最高（{old}）好")
+        elif s[k] < old:
+            out.append(f"{SCORES[k]} {s[k]}，比以前最高（{old}）低")
     return out
 
 
@@ -147,7 +157,7 @@ def qc(ep):
     end = _srt_end(srt) if os.path.exists(srt) else None
     add("繁中字幕", end is not None and sec - 20 <= end <= sec + 0.1, f"最後一句到 {end}")
     past = [x for x in history() if x.get("id") != meta.get("id")]
-    bad = review_problems(review, past[-1] if past else None)
+    bad = review_problems(review, best_scores(past))
     add("評審（要比上一支好）", not bad, "；".join(bad) or ("使用者看過認可" if review.get("user_approved") is True else str(review.get("scores"))))
     os.makedirs(work, exist_ok=True)
     _save(os.path.join(work, "qc.json"), rows)

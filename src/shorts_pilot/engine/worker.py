@@ -268,6 +268,7 @@ class Engine:
         def go():
             try:
                 copylab.run(log=lambda m: self.log(m))
+                jobs.add("notice", source="copylab", notify=["telegram"], text=copylab.telegram())
             except Exception as e:
                 self.log(f"文案分析失敗：{type(e).__name__}: {e}")
             finally:

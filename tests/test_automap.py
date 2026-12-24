@@ -17,6 +17,6 @@ def test_build_has_lanes_and_channels(tmp_path, monkeypatch):
     monkeypatch.setattr(automap, "TASK_LOG", str(tmp_path / "task-runs.jsonl"))
     d = automap.build()
     lanes = {n["lane"] for n in d["nodes"]}
-    assert {"idea", "make", "pub", "data", "off"} <= lanes
+    assert {"idea", "make", "pub", "data"} <= lanes
     assert all(n["status"] in ("run", "ok", "wait", "warn", "off") for n in d["nodes"])
     assert {c["code"] for c in d["channels"]} == {"impact", "howitworks", "aibuilds"}

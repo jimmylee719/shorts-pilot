@@ -14,6 +14,9 @@ def test_review_must_beat_last_film():
     top = {"scores": dict(OK, model=90, motion=70)}
     assert longform.review_problems({"scores": dict(OK, model=86)}, top) == []                        # 85 以上不用一直往上
     assert longform.review_problems({"scores": dict(OK, model=84)}, top)
+    assert any("構圖" in p for p in longform.review_problems({"scores": dict(OK, framing=74)}, last))         # 其他項不能退步
+    films = [{"scores": dict(OK, light=80)}, {"scores": dict(OK, light=60, model=75)}]
+    assert longform.best_scores(films)["scores"] == dict(OK, light=80, model=75) and longform.best_scores([]) == {"scores": {}}
     assert longform.review_problems({"user_approved": "yes"}, None)                                   # 只認 true
 
 

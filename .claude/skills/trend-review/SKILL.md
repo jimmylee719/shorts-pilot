@@ -16,13 +16,13 @@ description: >-
 1. **讀資料**（只讀）：
    - 趨勢報告：`~/Desktop/社群經營/趨勢/<日期>-<頻道>.md`（這週的）與 `DATA/trends/history.json`（歷次摘要）。
      DATA 路徑用 `.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"` 查。
-   - 週檢討（留存、哪種格式好）：每個經營中的頻道先跑一次 `.venv/bin/shorts-pilot review --days 7 --channel <代號>`
-     （沒有別的地方會自動跑），有足夠資料才拿來改守則。
    - 自己的成績：`DATA/channel-stats.json`（`best` 是各頻道歷來觀看最高的片、`recent` 的 `is_short`）。
    - 這週掃描沒成功（配額不夠）的頻道：手動跑 `.venv/bin/shorts-pilot trends --only <代號>`，
      先確認 `quota.remaining(代號)` 夠留 2 次上傳（掃描會自己檢查）。
-   - **文案分析**：`~/Desktop/社群經營/週檢討/<今天>-文案.md`（引擎週一 17:30 做好；沒有就跑 `.venv/bin/shorts-pilot copylab`）。
-     看每個頻道哪種標題寫法有數據、這週在試哪一個、觀眾搜了什麼。
+   - **文案與內容分析**：`~/Desktop/社群經營/週檢討/<今天>-文案.md`（引擎週一 17:30 做好；沒有就跑 `.venv/bin/shorts-pilot copylab`）。
+     看每個頻道哪種標題寫法有數據、這週在試哪一個、觀眾搜了什麼；「內容」段看停下來看的比例、
+     平均看完幾 %、第幾秒走掉最多人和當時的畫面（留存都在這裡，不用另外跑 `review`）。
+   - **AI 工作室週報**：`~/Desktop/AI素材/_weekly/` 最新一份（每週一 10:10 做好）：教學做法、CC0 素材、提示詞技巧。
 2. **判斷**（照 `prompts/copy-playbook.en.md` 的證據分級）：
    - 別人的爆款只能標【unverified】；連續 3 週同方向、而且兩個以上頻道都一樣，才可以寫成
      「趨勢觀察（多週一致）」，仍然是 unverified。
@@ -31,6 +31,8 @@ description: >-
 3. **寫回唯一正確的地方**：
    - 標題、說明、hashtag、長度的規則 → `prompts/copy-playbook.en.md`（各頻道一節）＋最下面變更紀錄。
    - 每週摘要、最佳紀錄（名人堂）、試過有效／沒效的改法 → `docs/爆款趨勢與最佳紀錄.md`（新的寫最上面）。
+   - **內容**：每個頻道寫一行「觀眾在哪種畫面走掉、下週新場景怎麼改」。做法有了結論（報告寫「有數據」）→ 改 `new-scene`（短片）或 `long-compare`（長片）技能那一條，
+     標 [data] 和支數；推翻舊規則就刪舊的。樣本不夠只寫觀察。
    - 畫面、節奏、題目方向的建議 → 同一份紀錄的「給 AI 工作室」段；被使用者認可後才寫進 AI 工作室配方。
    - **三個頻道每週都要動手改文案**（使用者 2026-12-24：根據每週分析優化文案，包含標籤）：把片庫裡還沒上傳的片型
      （`resources/scenes.yaml`、DATA/scene-variants.json 只改 youtube 欄）逐支看過，照 `copylab --show` 改標題、說明第一行、標籤；
@@ -59,4 +61,4 @@ description: >-
 - 每週跑一次 `python3 -I ~/ai-studio/tools/training/log.py brief blender-scene` 和 `brief game-video`：看哪些落差一再出現、首輪分數有沒有進步，寫一行進這週的「給 AI 工作室」段。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
 - **Colossal Versus（長片）**：看 `DATA/longform.json`（每支評審分數）和 `DATA/channel-stats.json` 的 `aibuilds`。每週寫一行：這週上架幾支（目標 2 支，少了要寫原因）、模型和動作分數有沒有比上一支高、觀看和留言。觀眾留言點名的比較題補進 `resources/long_topics.yaml`（`source: 留言`、`priority: 1`）；題庫剩不到 6 題（3 週份）就補到 12 題。
-- **建模功力**：`log.py brief 3d-model` 看哪種落差一再出現，挑最常被扣的一項寫成「本週練習題」，放進 `long-compare` 技能第 3 節「還欠的練習」；已經過關的刪掉。
+- **建模功力**：`log.py brief 3d-model` 看哪種落差一再出現，加上 AI 工作室週報「Blender 本週練習題」的教學做法，挑一項寫成「本週練習題」（做法一句話＋來源網址），放進 `long-compare` 技能第 3 節「還欠的練習」；已經過關的刪掉。

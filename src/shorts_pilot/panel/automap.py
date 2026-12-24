@@ -28,6 +28,10 @@ TASKS = {
 }
 
 
+TASK_ZH = {"shorts-daily-new-scene": "做新場景", "shorts-daily-long-compare": "做長片", "howitworks-reserve": "半夜備用片",
+           "shorts-weekly-trend-review": "每週檢討", "ai-studio-weekly-upgrade-scan": "AI 工作室每週調查"}
+
+
 def record_task(task, note="", ok=True):
     """Claude App 排程任務跑完時記一筆（任務提示詞最後一步呼叫 shorts-pilot taskrun）。"""
     os.makedirs(DATA, exist_ok=True)
@@ -144,14 +148,14 @@ def build(now=None):
     nxt = min((x for x in (_next_daily(now, h) for h in [ns["at"], *ns.get("more", [])]) if x), default=None)
     nodes.append(_node("newscene", "idea", "每天找熱門題材、做新場景", "每天 08:30、15:30、19:30（Claude App 排程）",
                        stt, t, nxt,
-                       "不同場景最少的頻道：從爆款趨勢、靈感、留言或題庫（resources/topic_bank.yaml）挑題材，寫 Blender 場景、評審 ≥70、品管全過才進片庫。" + note
+                       "不同場景最少的頻道：從爆款趨勢、靈感、留言或題庫（resources/topic_bank.yaml）挑題材，寫 Blender 場景；評審分數要不低於這個頻道以前最高分、品管全過才進片庫。" + note
                        + (f" 片庫最近一次變動：{subj[:50]}…" if subj else ""), True, now))
 
     lst, lt, lnote = _task_status("shorts-daily-long-compare", now)
     from ..analytics.chanstats import longform_line
     nodes.append(_node("longform", "idea", "Colossal Versus 長片", "每天 04:00、13:00、21:00（Claude App 排程）",
                        lst, lt, min(_next_daily(now, h) for h in ("04:00", "13:00", "21:00")),
-                       "每週固定 2 支（美東週二、六 14:00 公開），一支約 3 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審要比上一支好、品管全過 → 排程公開。"
+                       "每週固定 2 支（美東週二、六 14:00 公開），一支約 3 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審不能低於以前最高分、品管全過 → 排程公開。"
                        + longform_line() + "。" + lnote, True, now))
 
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])
@@ -175,7 +179,7 @@ def build(now=None):
     nl = dt.datetime.fromisoformat(nd) if nd else None
     nodes.append(_node("nightly", "make", "每晚排片", "每天 00:00（引擎）",
                        "ok" if nl and (now.date() - nl.date()).days <= 1 else "warn", nl, _next_daily(now, "00:00"),
-                       "三個頻道各從片庫拿 2 支排進工作清單（沙盒頻道不做）。", False, now))
+                       "兩個短片頻道每晚各 1～2 支（片庫薄就先各上 1 支）；長片頻道另外排，每週 2 支。", False, now))
     running = next((j for j in all_jobs if j.get("state") == "running"), None)
     makes = [j for j in all_jobs if j.get("kind") == "make" and j.get("finished")]
     lm = max((dt.datetime.fromisoformat(j["finished"]) for j in makes), default=None)
@@ -198,7 +202,7 @@ def build(now=None):
     nodes.append(_node("repair", "make", "沒過就自動修", "品管沒過時馬上觸發",
                        "ok" if (rvt or rpt) else "wait", max([x for x in (rvt, rpt) if x], default=None), None,
                        f"第一層：只有配音聽錯就重配那句重做（觸發過 {len(rev)} 次）。第二層：Claude 找原因改片型或程式、跑測試、"
-                       f"commit+push、重做，照原排程上傳，每支片型每天最多 4 次（修過 {len(reps)} 次"
+                       f"commit+push、重做，照原排程上傳，每支片型每天最多 4 次，隔天接著修（修過 {len(reps)} 次"
                        + ("，還沒遇到需要第二層的片" if not reps else "") + "）。", True, now))
 
     # ---------- 上傳 ----------
@@ -231,22 +235,20 @@ def build(now=None):
     nodes.append(_node("tg", "data", "Telegram 預覽片", "每支片做完", "ok" if lm else "wait", lm, None,
                        "傳約 5 MB 的 720p 預覽版到手機，原檔留在 Mac mini。", False, now))
 
-    # ---------- 沒在運作的（只有設定或關著）----------
-    p = schedule.planner()
-    rules = [r for r in schedule.rules() if r.get("enabled")]
     it = _mtime(os.path.join(DATA, "inspire.json"))
-    from .. import settings
-    off = [
-        _node("planner", "off", "每週選題＋週檢討", f"每週{schedule.DAYS_ZH[p['day']]} {p['time']}",
-              "ok" if p["enabled"] else "off", None, None,
-              "舊流程（主題清單→做推鏡片）。三頻道改用片庫，所以沒開。" if not p["enabled"] else "", True, now),
-        _node("rules", "off", "主題清單排程", "自訂", "ok" if rules else "off", None, None,
-              "舊流程，沒有任何啟用的規則；三頻道每晚做片走上面的「每晚排片」。" if not rules else "", False, now),
-        _node("inspire", "off", "每天爆紅排行（靈感分頁）", "每天 06:00 後", "warn" if it else "off", it, None,
-              f"還在跑，但只看預設頻道「{settings.default_channel()}」的舊關鍵字，對三頻道沒幫助；三頻道的題材走週一趨勢掃描和每天新片型。",
-              True, now),
-    ]
-    nodes += off
+    nodes.append(_node("inspire", "idea", "每天爆紅排行與靈感", "每天 06:00 後（引擎）",
+                       "ok" if it and (now - it).days < 2 else "wait", it, _next_daily(now, "06:00"),
+                       "每個頻道照自己的關鍵字找爆紅片，Claude 提能做的題目，給每天做新場景挑。和趨勢掃描共用搜尋，不重複花配額。", True, now))
+    cl = _mtime(os.path.join(DATA, "copy-hints.json"))
+    nodes.append(_node("copylab", "data", "文案與內容分析", "每週一 17:30（引擎）",
+                       "ok" if cl and (now - cl).days <= 8 else "wait", cl, _next_daily(now, "17:30", 0),
+                       "用 YouTube 真實數據看標題、題材、畫面、節奏、聲音哪種有效，下一批新場景和文案照著改。", False, now))
+    # 舊流程（主題清單→推鏡片）只有打開時才顯示
+    p, rules = schedule.planner(), [r for r in schedule.rules() if r.get("enabled")]
+    if p["enabled"]:
+        nodes.append(_node("planner", "off", "每週選題", f"每週{schedule.DAYS_ZH[p['day']]} {p['time']}", "ok", None, None, "", True, now))
+    if rules:
+        nodes.append(_node("rules", "off", "主題清單排程", "自訂", "ok", None, None, "", False, now))
 
     # ---------- 三個頻道 ----------
     chans = []
@@ -263,7 +265,7 @@ def build(now=None):
     return {"now": now.isoformat(timespec="seconds"), "nodes": nodes, "channels": chans,
             "lanes": [{"id": "idea", "title": "① 想題材、做片型"}, {"id": "make", "title": "② 每晚做片、品管、自動修"},
                       {"id": "pub", "title": "③ 上傳與互動"}, {"id": "data", "title": "④ 數據與回報"},
-                      {"id": "off", "title": "沒在運作／對三頻道沒幫助"}],
+                      {"id": "off", "title": "其他（主題清單流程）"}],
             "control": CONTROL}
 
 

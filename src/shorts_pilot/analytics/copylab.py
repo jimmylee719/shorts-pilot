@@ -68,17 +68,23 @@ def _p(a, b, n=2000):
 
 
 def compare(rows):
-    """rows：[{title, multiple}] → 每個寫法的結論。verdict：yes／no（有數據）、same（分不出差別）、open（樣本不夠）。"""
+    """rows：[{title, multiple}] → 每個標題寫法的結論。"""
+    return verdicts([(features(r["title"]), r["multiple"]) for r in rows], FEATURES, RATIO)
+
+
+def verdicts(rows, keys, need):
+    """rows：[(有沒有這樣做 {代號: 真假}, 成績)] → 每一項的結論（文案和內容 contentlab 共用）。
+    verdict：yes／no（有數據）、same（分不出差別）、open（樣本不夠）。need＝中位數要差幾倍。"""
     out = {}
-    for k in FEATURES:
-        a = [r["multiple"] for r in rows if features(r["title"])[k]]
-        b = [r["multiple"] for r in rows if not features(r["title"])[k]]
+    for k in keys:
+        a = [x for f, x in rows if f[k]]
+        b = [x for f, x in rows if not f[k]]
         d = {"with": len(a), "without": len(b), "verdict": "open"}
         if a and b:
             d["ratio"] = round((statistics.median(a) + .05) / (statistics.median(b) + .05), 2)
         if min(len(a), len(b)) >= MIN_N:
             d["p"] = round(_p(a, b), 3)
-            if d["p"] <= P and (d["ratio"] >= RATIO or d["ratio"] <= 1 / RATIO):
+            if d["p"] <= P and (d["ratio"] >= need or d["ratio"] <= 1 / need):
                 d["verdict"] = "yes" if d["ratio"] > 1 else "no"
             elif min(len(a), len(b)) >= MAX_N:
                 d["verdict"] = "same"
@@ -90,7 +96,7 @@ def pick_experiment(result, old=None):
     """這週試哪一個：上週的還沒有結論就繼續，不要每週換。"""
     if old in result and result[old]["verdict"] == "open":
         return old
-    return next((k for k in FEATURES if result[k]["verdict"] == "open"), None)
+    return next((k for k in result if result[k]["verdict"] == "open"), None)
 
 
 # ---------- 標籤 ----------
@@ -164,8 +170,10 @@ def analyse(code, got, old=None, longform=False):
             "best": [{k: r[k] for k in ("title", "views", "multiple", "engaged", "watched")} for r in sorted(rows, key=lambda r: -r["views"])[:3]]}
 
 
-def run(codes=None, log=print, collect=collect):
+def run(codes=None, log=print, collect=collect, content=None):
     from ..engine import channels
+    from . import contentlab
+    content = content or contentlab.collect
     d = _load()
     d.setdefault("channels", {})
     bad = []
@@ -176,7 +184,11 @@ def run(codes=None, log=print, collect=collect):
         except Exception as e:                       # 沒開 Reporting API 也照樣分析文案
             log(f"封面點閱資料 {code} 沒收到：{type(e).__name__}: {str(e)[:150]}")
         try:
-            d["channels"][code] = analyse(code, collect(code), d["channels"].get(code), code in channels.longform())
+            old = d["channels"].get(code) or {}
+            new = analyse(code, collect(code), old, code in channels.longform())
+            new["content"] = contentlab.analyse(content(code), old.get("content"),
+                                                {} if code in channels.longform() else contentlab.FEATURES)
+            d["channels"][code] = new
         except Exception as e:                       # 一個頻道抓不到，其他照做；舊的建議留著
             bad.append(code)
             log(f"文案分析 {code} 沒做成：{type(e).__name__}: {str(e)[:150]}")
@@ -221,10 +233,17 @@ def hint(code):
     return "\n".join(out)
 
 
+def content_hint(code):
+    """做新場景用：題材、畫面、節奏、聲音照數據怎麼做（英文）。"""
+    from . import contentlab
+    return contentlab.hint(((_load().get("channels") or {}).get(code) or {}).get("content"))
+
+
 def report(d):
     from ..engine import channels
+    from . import contentlab
     zh = {"yes": "✅ 有數據：要這樣寫", "no": "✅ 有數據：不要這樣寫", "same": "沒有差別，不用管", "open": "還沒有結論"}
-    L = [f"# 每週文案分析 {dt.date.today()}", "", "比的是每支片頭 3 天的觀看；兩邊各至少 6 支、差 25% 以上而且不像運氣，才算有數據。"]
+    L = [f"# 每週文案與內容分析 {dt.date.today()}", "", "比的是每支片頭 3 天的觀看；兩邊各至少 6 支、差 25% 以上而且不像運氣，才算有數據。"]
     for code, c in d["channels"].items():
         L += ["", f"## {channels.channel(code).get('name', code)}", "",
               f"- 可以比的片 {c['n']} 支，頭 3 天觀看中位數 {c['median_3d']:.0f}；最近 28 天來自搜尋的觀看 {c['search_share'] or 0:.0%}",
@@ -233,6 +252,7 @@ def report(d):
         L += [f"| {FEATURES[k][0]} | {f['with']} 支 | {f['without']} 支 | {f.get('ratio', '—')} | {zh[f['verdict']]} |" for k, f in c["features"].items()]
         L += [""] + [f"- 前段班：{b['title']}（頭 3 天 {b['views']} 次、{b['multiple']}×）" for b in c["best"]]
         L += [f"- 封面點閱率 {v['ctr']}%（曝光 {v['impressions']} 次）：{v['title']}" for v in c.get("covers", [])]
+        L += contentlab.report(c.get("content"))
     return "\n".join(L) + "\n"
 
 
@@ -241,4 +261,19 @@ def summary():
     from ..engine import channels
     d = _load()
     rows = [f"{channels.channel(k).get('name', k)}試「{FEATURES[c['experiment']][0]}」" for k, c in (d.get("channels") or {}).items() if c.get("experiment")]
-    return "✍️ 這週文案：" + "、".join(rows) if rows else ""
+    from . import contentlab
+    more = [f"{channels.channel(k).get('name', k)}試「{contentlab.FEATURES[c['content']['experiment']][0]}」"
+            for k, c in (d.get("channels") or {}).items() if (c.get("content") or {}).get("experiment")]
+    return "\n".join((["✍️ 這週文案：" + "、".join(rows)] if rows else []) + (["🎞️ 這週內容：" + "、".join(more)] if more else []))
+
+
+def telegram():
+    """每週分析做完傳一則：每個頻道最多人看的片、哪裡走掉最多人、這週試什麼。"""
+    from ..engine import channels
+    L = ["📈 每週數據分析好了"]
+    for code, c in (_load().get("channels") or {}).items():
+        for v in ((c.get("content") or {}).get("videos") or [])[:1]:
+            d = v.get("drop")
+            L.append(f"• {channels.channel(code).get('name', code)}：最多人看「{v['title']}」{v['views']} 次，{v['stay']:.0%} 停下來看"
+                     + (f"；{d['at']}–{d['until']} 秒走掉最多人" if d else ""))
+    return "\n".join(L + [summary()])

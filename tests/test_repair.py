@@ -41,14 +41,15 @@ def test_repair_stops_after_max(tmp_path, monkeypatch):
     for _ in range(repair.MAX_REPAIRS):
         repair.record({"scene": "how_y", "fixed": True, "summary": "x"})
     row = repair.run(j["id"], log=lambda m: None, ask=lambda p, log=None: 1 / 0)
-    assert not row["fixed"] and "停止" in row["summary"]
+    assert not row["fixed"] and "明晚" in row["summary"]
     assert not [x for x in jobs.work() if x["kind"] == "make" and (x.get("args") or {}).get("repair_of")]
 
 
 def test_not_fixed_does_not_requeue(tmp_path, monkeypatch):
     monkeypatch.setattr(repair, "LOG", str(tmp_path / "repairs.jsonl"))
     j = _failed_job(tmp_path, scene="how_z")
-    row = repair.run(j["id"], log=lambda m: None, ask=lambda p, log=None: {"fixed": False, "summary": "要新素材"})
+    row = repair.run(j["id"], log=lambda m: None, ask=lambda p, log=None: {"fixed": False, "needs_user": True, "summary": "要新素材"})
+    assert "retry" not in row
     assert not row["fixed"] and "remake" not in row
     with open(repair.LOG, encoding="utf-8") as f:
         assert json.loads(f.readlines()[-1])["summary"] == "要新素材"
@@ -68,3 +69,22 @@ def test_engine_queues_repair_when_qc_fails(tmp_path, monkeypatch):
     rep = [x for x in jobs.work() if x["kind"] == "repair"]
     assert len(rep) == 1 and rep[0]["args"]["job"] == j["id"]
     assert "自動修" in jobs.get(j["id"])["published"]["error"]
+
+
+def test_failed_repair_tries_again_with_what_was_learned(tmp_path, monkeypatch):
+    """使用者 2026-12-24：沒過不能就結束；換做法接著修，也看得到前幾天試過什麼。"""
+    monkeypatch.setattr(repair, "LOG", str(tmp_path / "repairs.jsonl"))
+    old = (repair.dt.datetime.now() - repair.dt.timedelta(days=1)).isoformat(timespec="seconds")
+    with open(repair.LOG, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"scene": "how_x", "at": old, "summary": "昨天換過旁白沒用"}, ensure_ascii=False) + "\n")
+    j = _failed_job(tmp_path)
+    seen = []
+
+    def ask(p, log=None):
+        seen.append(p)
+        return {"fixed": False, "summary": "改了時段還是不行"}
+    for _ in range(repair.MAX_REPAIRS):
+        row = repair.run(j["id"], log=lambda m: None, ask=ask)
+    assert "昨天換過旁白沒用" in seen[0] and "改了時段還是不行" in seen[1]
+    assert "retry" not in row                                       # 今天的次數用完；昨天的不算在內
+    assert len([x for x in jobs.work() if x["kind"] == "repair"]) == repair.MAX_REPAIRS - 1

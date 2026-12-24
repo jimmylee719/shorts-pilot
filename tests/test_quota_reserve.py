@@ -12,3 +12,13 @@ def test_sandbox_reserves_for_production(monkeypatch, tmp_path):
     assert quota.reserved_for_others("test") == 2 * quota.upload_cost()  # aibuilds 是別的專案，不算
     quota.spend("videos.insert", channel="impact")
     assert quota.reserved_for_others("test") == quota.upload_cost()
+
+
+def test_damaged_log_does_not_block_uploads(monkeypatch, tmp_path):
+    p = tmp_path / "quota.json"
+    monkeypatch.setattr(quota, "PATH", str(p))
+    monkeypatch.setattr(quota, "DATA", str(tmp_path))
+    p.write_text("")
+    assert quota.remaining("impact") == quota.DAILY
+    quota.spend("videos.insert", channel="impact")
+    assert quota.used_today("impact")["units"] == 1600

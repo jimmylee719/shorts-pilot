@@ -54,6 +54,8 @@ def _fetch(yt, vid):
     out = []
     for it in r.get("items", []):
         top = it["snippet"]["topLevelComment"]["snippet"]
+        if (top.get("authorChannelId") or {}).get("value") == it["snippet"].get("channelId", "?"):
+            continue        # 頻道自己留的第一則留言不是觀眾意見（2026-12-24：16 則全是自己的，還被整理成做片規則）
         out.append({"id": it["id"], "text": (top.get("textDisplay") or "")[:1000], "likes": top.get("likeCount", 0),
                     "published_at": top.get("publishedAt"), "replies": it["snippet"].get("totalReplyCount", 0)})
     return out, None
