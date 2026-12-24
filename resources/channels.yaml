@@ -49,13 +49,13 @@ channels:
         It's 100% code: Blender's physics engine plus a Python script, no keyframes and no AI video.
         The full build recipe is in the description. Comment what we should test next!
   howitworks:
-    trends: [how it works 3d animation, how a lock works, inside engine animation, how does it work]
+    trends: [how it works 3d animation, how ai works animation, inside the human body 3d, inside engine animation]
     name: How It Works 3D
-    about: "Everyday machines and mechanisms cut open in 3D (toilets, locks, engines, guns' firing cycle, zippers, gearboxes), modelled in code from real public sources, one cause per beat."
+    about: "How anything works, in 3D, no field off limits: machines and mechanisms cut open (locks, engines, zippers, gearboxes) and invisible systems you can fly into (AI models, the internet, encryption, the immune system, the brain), modelled in code from real public sources, one cause per beat."
     category: "28"
     per_day: 3                 # 2026-12-22 使用者：3D 原理會熱門，要多一點；片庫不夠時當晚只做有的
     slots: ["11:00", "15:00", "20:00"]
-    first_comment: "Which everyday object should we cut open next? Most-liked answer gets built 👇"
+    first_comment: "What should we open up next: a machine, your body, or something invisible like AI? Most-liked answer gets built 👇"
     keyword_reply:
       words: [prompt, code, blender, software, tutorial, recipe]
       reply: >-
@@ -63,7 +63,7 @@ channels:
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
     # 2026-12-24 使用者：遊戲改成獨立專案（wreck-sandbox），這個頻道不再放遊戲，要換成以長片為主、能營利的新主題，討論中。
-    # 主題定案前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
+    # 方向已選「3D 比較」（真實＋公版故事＋虛擬對決），頻道名稱和試片等使用者確認。確認前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
     name: AI Builds a Game
     about: "Paused: new long-form theme to be decided."
     category: "20"
