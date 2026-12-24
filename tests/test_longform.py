@@ -31,3 +31,13 @@ def test_long_channel_never_in_nightly_plan(monkeypatch):
     assert "aibuilds" not in channels.active()
     assert channels.longform() == ["aibuilds"] and channels.managed()[-1] == "aibuilds"
     assert channels.channel("aibuilds")["slots"] and channels.channel("aibuilds")["per_day"] == 0
+
+
+def test_three_fixed_days_a_week(monkeypatch):
+    """每週固定 3 支：只排美東二、四、六 14:00，排滿就往後，不會擠到別天。"""
+    import datetime as dt
+    monkeypatch.setattr(channels, "taken", lambda code: {"2026-12-24T19:00:00Z"})
+    now, got = dt.datetime(2026, 12, 24, 17, 0, tzinfo=dt.timezone.utc), []
+    for _ in range(5):
+        got.append(channels.next_slot("aibuilds", now, exclude=got)[0])
+    assert got == [f"{d}T19:00:00Z" for d in ("2026-12-26", "2026-12-29", "2026-12-31", "2027-01-02", "2027-01-05")]

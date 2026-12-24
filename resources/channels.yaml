@@ -70,6 +70,7 @@ channels:
     category: "28"
     per_day: 0
     slots: ["14:00"]           # 長片最穩的時段是美東 14–16
+    slot_days: [tue, thu, sat] # 每週固定 3 支（2026-12-24 使用者）：只在美東這幾天公開；台灣是週三、五、日 03:00（夏令 02:00）
     first_comment: "Who should race next: something real, something from a classic novel, or something virtual? Most-liked answer gets built 👇"
     keyword_reply:
       words: [blender, software, tutorial, code]

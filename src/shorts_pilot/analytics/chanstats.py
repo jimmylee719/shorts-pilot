@@ -213,11 +213,22 @@ def daily_report():
     return "\n".join(lines)
 
 
-def longform_line():
-    """日報的長片進度：上一支分數、現在做到哪一步。"""
+def longform_line(now=None):
+    """日報的長片進度：上一支、下一個空的公開時段（不到一天還沒片就警告）、現在做到哪一步。"""
+    import datetime as dt
     from ..pipeline import longform
     h, cur = longform.history(), longform._load(longform.CURRENT) or {}
     last = f"已上架 {len(h)} 支長片，最近一支「{h[-1]['title'][:40]}」" if h else "還沒有上架的長片"
+    from ..engine import channels
+    for code in channels.longform():
+        n = len(channels.channel(code).get("slot_days") or [])
+        at, _ = channels.next_slot(code)
+        if n and at:
+            left = dt.datetime.fromisoformat(at.replace("Z", "+00:00")) - (now or dt.datetime.now().astimezone())
+            when = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone().strftime("%m-%d %H:%M")
+            last += f"；每週固定 {n} 支，下一個空的公開時段是台灣 {when}（剩 {left.total_seconds() / 3600:.0f} 小時）"
+            if left < dt.timedelta(hours=24):
+                last += "⚠️ 可能趕不上"
     return last + (f"；製作中：{cur.get('title') or cur.get('id')}（{cur.get('stage', '?')}）" if cur else "；下一支還沒開始")
 
 

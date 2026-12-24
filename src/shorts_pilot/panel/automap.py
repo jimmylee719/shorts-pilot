@@ -23,7 +23,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 # Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
 TASKS = {
     "shorts-daily-new-scene": {"at": "08:30", "more": ["15:30", "19:30"], "days": "每天 3 次"},
-    "shorts-daily-long-compare": {"at": "13:00", "days": "每天"},
+    "shorts-daily-long-compare": {"at": "04:00", "more": ["13:00", "21:00"], "days": "每天 3 次"},
     "shorts-weekly-trend-review": {"at": "18:30", "days": "每週一"},
 }
 
@@ -149,9 +149,9 @@ def build(now=None):
 
     lst, lt, lnote = _task_status("shorts-daily-long-compare", now)
     from ..analytics.chanstats import longform_line
-    nodes.append(_node("longform", "idea", "Colossal Versus 長片", "每天 13:00 接著做（Claude App 排程）",
-                       lst, lt, _next_daily(now, "13:00"),
-                       "一支長片分幾天做：題目與查證 → 模型 → 動作 → 渲染合成 → 評審要比上一支好、品管全過 → 排程公開。"
+    nodes.append(_node("longform", "idea", "Colossal Versus 長片", "每天 04:00、13:00、21:00（Claude App 排程）",
+                       lst, lt, min(_next_daily(now, h) for h in ("04:00", "13:00", "21:00")),
+                       "每週固定 3 支（美東週二、四、六 14:00 公開），一支約 2 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審要比上一支好、品管全過 → 排程公開。"
                        + longform_line() + "。" + lnote, True, now))
 
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])

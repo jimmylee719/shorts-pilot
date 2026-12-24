@@ -20,6 +20,7 @@ PUBLISHED = os.path.join(DATA, "published.json")
 STATE = os.path.join(DATA, "channels-state.json")
 ET = ZoneInfo("America/New_York")
 LEAD = dt.timedelta(minutes=30)
+WEEK = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
 def _load(path, default):
@@ -112,11 +113,13 @@ def bank(code, templates=None, busy=()):
 
 # ---------- 公開時段 ----------
 def slot_times(code, now=None, days=8):
-    """接下來幾天這個頻道的每個時段（帶時區的 datetime，美東）。"""
+    """接下來幾天這個頻道的每個時段（帶時區的 datetime，美東）。有設 slot_days 的頻道只算那幾天（星期看美東）。"""
     now = (now or dt.datetime.now().astimezone()).astimezone(ET)
-    out = []
+    out, only = [], channel(code).get("slot_days")
     for add in range(days):
         day = now.date() + dt.timedelta(days=add)
+        if only and WEEK[day.weekday()] not in only:
+            continue
         for s in channel(code).get("slots") or []:
             h, m = map(int, s.split(":"))
             out.append((dt.datetime.combine(day, dt.time(h, m), tzinfo=ET), s))
@@ -138,7 +141,7 @@ def next_slot(code, now=None, exclude=()):
     """下一個空的公開時段（至少 30 分鐘後）。回傳 (UTC ISO, 時段字串)；沒設時段回傳 (None, None)。"""
     now = now or dt.datetime.now().astimezone()
     busy = taken(code) | set(exclude)
-    for t, s in slot_times(code, now):
+    for t, s in slot_times(code, now, days=22 if channel(code).get("slot_days") else 8):
         iso = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if t >= now + LEAD and iso not in busy:
             return iso, s
