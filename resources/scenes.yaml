@@ -5838,3 +5838,146 @@ phys_quake_braces:
     url: https://en.wikipedia.org/wiki/Soft_story_building
   - claim: Shake tables test structural models by moving the platform they are fixed to with simulated ground motion
     url: https://en.wikipedia.org/wiki/Earthquake_shaking_table
+
+how_click_pen:
+  channel: howitworks
+  judge: {score: 86, date: '2026-12-25'}
+  menu: Slicepedia：按壓原子筆（20 秒循環版）
+  topic: How Does Your Pen Remember to Click In or Out
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.4
+    big: Same push, twice
+    note: 'out, then back in. How?'
+  - at: 3.9
+    until: 6.0
+    big: Straight slot
+    note: the green cam can only slide down
+  - at: 6.2
+    until: 7.7
+    big: Slanted teeth
+    note: they turn the green cam
+  - at: 8.4
+    until: 9.7
+    big: The ledge
+    note: the cam can't slide back up
+  - at: 14.1
+    until: 15.9
+    big: Next slot
+    note: nothing holds it down now
+  - at: 16.4
+    until: 18.8
+    big: 1 click = 1/6 turn
+    note: 'slot, ledge, slot, ledge'
+  narration:
+  - at: 0.04
+    text: Same button, same push. So how does your pen remember?
+    zh: 同一個按鈕、同樣一按，筆怎麼記得要伸出還是縮回？
+  - at: 3.6
+    text: Push, and the green cam leaves its slot.
+    zh: 按下去，綠色凸輪滑出直槽。
+  - at: 6.1
+    text: Gold teeth turn it.
+    zh: 金色斜齒把它轉一下。
+  - at: 7.75
+    text: Let go, and a ledge catches it.
+    zh: 一放手，台階就接住它。
+  - at: 10.15
+    text: The spring pushes back, but the ledge holds.
+    zh: 彈簧往回頂，但台階撐住了。
+  - at: 12.6
+    text: Push again. One more twist, and it finds the next slot.
+    zh: 再按一次，再轉一格，就對到下一條直槽。
+  - at: 16.2
+    text: That pattern is your pen's memory.
+    zh: 這個順序，就是筆的記憶。
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:
+  - sound: ballpoint pen click, close up
+    volume: 0.6
+    at:
+    - 0.2
+    - 0.6
+    - 1.3
+    - 1.75
+  - sound: fast camera whoosh
+    volume: 0.35
+    at:
+    - 2.5
+    - 9.1
+    - 11.0
+  - sound: soft metal click
+    volume: 0.45
+    at:
+    - 6.4
+    - 8.45
+    - 13.45
+    - 15.1
+  - sound: small metal spring squeeze
+    volume: 0.35
+    at:
+    - 4.8
+    - 12.2
+  - sound: soft whoosh transition
+    volume: 0.4
+    at:
+    - 16.0
+    - 17.9
+  cover_at: 8.95
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does Your Pen Remember to Click In or Out? 🖊️
+    description: |-
+      How does your pen remember to click in or out? You press the same button the same way, and it does two different things.
+
+      Inside, a small cam (green) rides in straight slots cut into a fixed sleeve (blue). When you push, the button (gold) slides the cam down until it clears the slot, and slanted teeth twist it.
+      Let go, and the spring pushes the cam up onto a ledge instead of back into the slot, so the tip stays out.
+      Push again, and it twists on to the next slot. Now nothing holds it down, and the spring pushes the tip back in.
+
+      This is a simplified 3D model, not a real product: the pen is drawn shorter and thicker, and the teeth and slots are bigger than in real life. It uses six teeth and three slots, like the 1964 patent below. Other pens use different cam shapes.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Retractable_pen
+      https://patents.google.com/patent/US3120837A/en
+      https://patents.google.com/patent/US3205863A/en
+
+      The 3D pen is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #3danimation #engineering
+    tags:
+    - how a click pen works
+    - retractable pen
+    - click pen mechanism
+    - ballpoint pen
+    - inside a pen
+    - cam mechanism
+    - everyday objects
+    - how it works
+    - 3d animation
+    - cutaway
+    - engineering
+  instagram:
+    caption: |-
+      Same button, same push. So how does your pen remember? 🖊️
+      Watch the green cam: slot, ledge, slot, ledge.
+      What should we cut open next?
+    hashtags:
+    - '#howitworks'
+    - '#3danimation'
+    - '#engineering'
+    - '#pen'
+  sources:
+  - claim: A click pen has a thruster, cams, a guide pin in the frame, a spring and the cartridge; the cams give two stable positions, so each press switches between extended and retracted
+    url: https://en.wikipedia.org/wiki/Retractable_pen
+  - claim: A push member with six ratchet-like teeth pushes a part with three lugs; the lugs slide on inclined flanks and rotate, then either seat on stop flanks (point out) or enter one of three longitudinal grooves (point in)
+    url: https://patents.google.com/patent/US3120837A/en
+  - claim: Pressing moves the cam body forward until its stop surfaces clear the stop members; on release the return spring turns the body to its next seat
+    url: https://patents.google.com/patent/US3205863A/en

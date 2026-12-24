@@ -66,7 +66,7 @@ howitworks:   # Slicepedia：機器剖開＋看不見的系統（Blender 程式�
   - {id: cartridge_fire, idea: 一顆子彈發射的 0.002 秒（底火→火藥→彈頭）, hook: "The 2 milliseconds inside a firing cartridge", how: "剖面慢動作：撞針、底火、燃氣壓力推彈頭、膛線讓它旋轉", source: "維基 Cartridge (firearms)、Rifling", priority: 2, status: todo, note: "槍規定：一週最多 1 支"}
   - {id: zipper, idea: 拉鍊怎麼咬合, hook: "How a zipper locks hundreds of teeth", how: "拉頭的 Y 形通道把左右齒嵌合", source: "維基 Zipper", priority: 1, status: done, scene: how_zipper}
   - {id: airbag, idea: 安全氣囊 0.03 秒怎麼鼓起來, hook: "How does an airbag beat your head to the wheel?", how: "碰撞感測器→點火→充氣→袋子展開→從背面排氣孔洩氣；物理時間函數做慢動作（範本 world_how_elevator_brake.py），袋子用程式鼓起的曲面，碰撞測試假人", source: "trend（2026-12-23 掃描：airbag 1182 倍、347 萬觀看）；維基 Airbag", priority: 1, status: todo, note: "布料和假人碰撞較難，挑時間充裕的那次做"}
-  - {id: click_pen, idea: 按壓原子筆怎麼一按出來一按回去, hook: "How does a click pen remember?", how: "旋轉凸輪＋彈簧，透明筆身", source: "專利 US 3205863 類原理說明", priority: 1, status: todo}
+  - {id: click_pen, idea: 按壓原子筆怎麼一按出來一按回去, hook: "How does a click pen remember?", how: "旋轉凸輪＋彈簧，透明筆身", source: "維基 Retractable pen；專利 US3120837（六齒三槽）、US3205863", priority: 1, status: done, scene: how_click_pen}
   - {id: car_differential, idea: 汽車差速器（轉彎時兩輪不同速）, hook: "Why your car's wheels spin at different speeds", how: "斜齒輪組剖面，左右輪轉速標示", source: "維基 Differential (mechanical device)", priority: 1, status: done, scene: how_differential}
   - {id: manual_gearbox, idea: 手排變速箱換檔, hook: "What actually moves when you shift gears", how: "同步器、撥叉、三根軸剖面", source: "維基 Manual transmission", priority: 2, status: todo}
   - {id: sewing_machine, idea: 縫紉機怎麼打出鎖式線跡, hook: "How a sewing machine ties a knot 1,000 times a minute", how: "針、梭子、勾線，慢動作；同類片常破百萬", source: "維基 Lockstitch", priority: 1, status: todo}
