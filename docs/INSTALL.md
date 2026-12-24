@@ -177,7 +177,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot panel --open
 | 步驟 | 做什麼 | 詳細步驟 |
 |---|---|---|
 | 4-1 | 開一個測試頻道（先在測試頻道試，確定沒問題才換正式頻道） | [B1](安裝與設定教學.md#b1-開一個測試頻道) |
-| 4-2 | 建 Google Cloud 專案、打開 YouTube Data API v3 和 YouTube Analytics API；設定同意畫面並發布（要一個隱私權政策網頁，用 `docs/site-template/` 放到 GitHub Pages） | [B2](安裝與設定教學.md#b2-建-google-cloud-專案打開-youtube-api)、[B3](安裝與設定教學.md#b3-設定同意畫面並發布成正式版) |
+| 4-2 | 建 Google Cloud 專案、打開 YouTube Data API v3、YouTube Analytics API 和 YouTube Reporting API（封面點閱率）；設定同意畫面並發布（要一個隱私權政策網頁，用 `docs/site-template/` 放到 GitHub Pages） | [B2](安裝與設定教學.md#b2-建-google-cloud-專案打開-youtube-api)、[B3](安裝與設定教學.md#b3-設定同意畫面並發布成正式版) |
 | 4-3 | 下載「電腦版應用程式」的 OAuth 用戶端 JSON，授權給系統 | [B4](安裝與設定教學.md#b4-下載用戶端檔案)、[B5](安裝與設定教學.md#b5-授權系統使用你的測試頻道) |
 
 4-3 的授權指令（把路徑換成你下載的 JSON 檔）：
@@ -336,5 +336,5 @@ cd ~/AI_Project/shorts-pilot && scripts/install-bot-service.sh uninstall; script
 ## 11. 授權與規則摘要
 
 - shorts-pilot 的程式碼是 MIT 授權。生成用的模型（透過 AI 工作室）全部是 Apache-2.0 或 MIT，成品可以商用；每支片的素材來源與授權記在該片的 `provenance.json`。
-- 只用官方 API（YouTube Data API v3、YouTube Analytics API v2、Telegram Bot API），不用非官方 API、不爬網頁、不下載別人的影片。
+- 只用官方 API（YouTube Data API v3、YouTube Analytics API v2、YouTube Reporting API v1、Telegram Bot API），不用非官方 API、不爬網頁、不下載別人的影片。
 - 上傳一律先經過自動品管（一般片 18 項、場景片 19 項）；YouTube 的「經過修改或合成的內容」（AI 標示）會自動勾選，並從 YouTube 的回應確認。

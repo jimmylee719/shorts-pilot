@@ -36,6 +36,7 @@ def test_tags_stay_on_topic():
 def test_hint_and_run_survive_one_bad_channel(monkeypatch, tmp_path):
     monkeypatch.setattr(cl, "HINTS", str(tmp_path / "h.json"))
     monkeypatch.setattr(cl, "SOCIAL_HOME", str(tmp_path))
+    monkeypatch.setattr("shorts_pilot.analytics.reach.update", lambda code: 0)   # 測試不連 YouTube
     assert cl.hint("impact") == "" and cl.due()
     good = {"rows": [{"title": "Can steel save this tower?", "tags": ["steel tower"], "day": "2026-12-20", "views": 100, "engaged": .4, "watched": 80, "long": False}],
             "traffic": {"SHORTS": 90, "YT_SEARCH": 10}, "search": ["steel tower", "milli", "حمام"]}

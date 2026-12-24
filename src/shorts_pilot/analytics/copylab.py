@@ -128,8 +128,12 @@ def collect(code, today=None):
     from ..publish import youtube as yt
     from .review import _uploads, ytmod_duration
     today = today or dt.date.today()
-    ya, rows = yt.analytics_client(code), []
+    from . import reach
+    ya, rows, covers, seen = yt.analytics_client(code), [], [], reach.by_video(code)
     for v in _uploads(yt._client(code), code):
+        if seen.get(v["id"], {}).get("impressions", 0) >= reach.MIN_IMPRESSIONS:
+            covers.append({"title": v["snippet"]["title"], **seen[v["id"]],
+                           "long": (ytmod_duration(v["contentDetails"]["duration"]) or 0) > 180})
         day = v["snippet"]["publishedAt"][:10]
         if v["status"]["privacyStatus"] != "public" or (today - dt.date.fromisoformat(day)).days < FIRST_DAYS + LAG:
             continue
@@ -142,7 +146,7 @@ def collect(code, today=None):
     traffic = ya.reports().query(dimensions="insightTrafficSourceType", **q).execute().get("rows") or []
     search = ya.reports().query(dimensions="insightTrafficSourceDetail", filters="insightTrafficSourceType==YT_SEARCH",
                                 maxResults=25, **q).execute().get("rows") or []
-    return {"rows": rows, "traffic": dict(traffic), "search": [s[0] for s in search]}
+    return {"rows": rows, "traffic": dict(traffic), "search": [s[0] for s in search], "covers": covers}
 
 
 def analyse(code, got, old=None, longform=False):
@@ -155,6 +159,7 @@ def analyse(code, got, old=None, longform=False):
     terms = [t for t in got["search"] if t.isascii() and len(t.split()) >= 2 and _words(t) and _words(t) <= ours]
     total = sum(got["traffic"].values())
     return {"n": len(rows), "median_3d": med, "features": res, "experiment": pick_experiment(res, (old or {}).get("experiment")),
+            "covers": sorted((c for c in got.get("covers", []) if c["long"] == longform), key=lambda c: -c["ctr"])[:10],
             "terms": terms, "search_share": round(got["traffic"].get("YT_SEARCH", 0) / total, 3) if total else None,
             "best": [{k: r[k] for k in ("title", "views", "multiple", "engaged", "watched")} for r in sorted(rows, key=lambda r: -r["views"])[:3]]}
 
@@ -165,6 +170,11 @@ def run(codes=None, log=print, collect=collect):
     d.setdefault("channels", {})
     bad = []
     for code in codes or channels.managed():
+        try:
+            from . import reach
+            log(f"封面點閱資料 {code}：新收 {reach.update(code)} 天")
+        except Exception as e:                       # 沒開 Reporting API 也照樣分析文案
+            log(f"封面點閱資料 {code} 沒收到：{type(e).__name__}: {str(e)[:150]}")
         try:
             d["channels"][code] = analyse(code, collect(code), d["channels"].get(code), code in channels.longform())
         except Exception as e:                       # 一個頻道抓不到，其他照做；舊的建議留著
@@ -222,6 +232,7 @@ def report(d):
               f"- 觀眾搜過、和我們有關的字詞：{'、'.join(c['terms'][:10]) or '還沒有'}", "", "| 寫法 | 有 | 沒有 | 倍數比 | 結論 |", "|---|---|---|---|---|"]
         L += [f"| {FEATURES[k][0]} | {f['with']} 支 | {f['without']} 支 | {f.get('ratio', '—')} | {zh[f['verdict']]} |" for k, f in c["features"].items()]
         L += [""] + [f"- 前段班：{b['title']}（頭 3 天 {b['views']} 次、{b['multiple']}×）" for b in c["best"]]
+        L += [f"- 封面點閱率 {v['ctr']}%（曝光 {v['impressions']} 次）：{v['title']}" for v in c.get("covers", [])]
     return "\n".join(L) + "\n"
 
 
