@@ -63,10 +63,10 @@ channels:
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
     # 2026-12-24 使用者：遊戲改成獨立專案（wreck-sandbox），這個頻道不再放遊戲，要換成以長片為主、能營利的新主題，討論中。
-    # 方向已選「3D 比較」（真實＋公版故事＋虛擬對決），頻道名稱和試片等使用者確認。確認前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
-    name: AI Builds a Game
-    about: "Paused: new long-form theme to be decided."
-    category: "20"
+    # 方向已選「3D 比較」（真實＋公版故事＋虛擬對決），頻道已改名 Colossal Versus（代號仍是 aibuilds），試片等使用者確認。確認前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
+    name: Colossal Versus
+    about: "Epic 3D comparisons: real, legendary (public-domain fiction) and virtual things measured with one ruler in one continuous journey; every real number sourced, fiction and simulations labeled."
+    category: "28"
     per_day: 0
     slots: []
   test:
