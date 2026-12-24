@@ -7,24 +7,22 @@
 - warn：有在跑，但結果有問題或對三頻道沒幫助
 - off：沒開（只有設定、沒在運作）
 
-Claude App 的排程任務（每天新片型、每天遊戲進度、每週趨勢檢討）不在這台引擎裡，App 沒有把執行紀錄寫到檔案，
-所以看它們留下的成果（git commit、遊戲版本）判斷；時間表寫在 TASKS，改排程時要一起改。
+Claude App 的排程任務（每天新片型、每週趨勢檢討）不在這台引擎裡，App 沒有把執行紀錄寫到檔案，
+所以看它們留下的成果（git commit）判斷；時間表寫在 TASKS，改排程時要一起改。
 """
 import datetime as dt
 import json
 import os
 import subprocess
 
-from ..paths import DATA, HOME
+from ..paths import DATA
 
 TASK_LOG = os.path.join(DATA, "task-runs.jsonl")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-GAME = os.path.join(HOME, "Game", "wreck-sandbox")
 
 # Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
 TASKS = {
     "shorts-daily-new-scene": {"at": "08:30", "more": ["15:30", "19:30"], "days": "每天 3 次"},
-    "shorts-daily-game-devlog": {"at": "13:00", "days": "每天"},
     "shorts-weekly-trend-review": {"at": "18:30", "days": "每週一"},
 }
 
@@ -148,19 +146,6 @@ def build(now=None):
                        "不同場景最少的頻道：從爆款趨勢、靈感、留言或題庫（resources/topic_bank.yaml）挑題材，寫 Blender 場景、評審 ≥70、品管全過才進片庫。" + note
                        + (f" 片庫最近一次變動：{subj[:50]}…" if subj else ""), True, now))
 
-    gstt, gt, gnote = _task_status("shorts-daily-game-devlog", now)
-    tag = _git(GAME, "describe", "--tags", "--abbrev=0")
-    nxt_item = ""
-    try:
-        with open(os.path.join(GAME, "ROADMAP.md"), encoding="utf-8") as f:
-            nxt_item = next((ln.strip()[6:] for ln in f if ln.strip().startswith("- [ ]")), "")
-    except OSError:
-        pass
-    nodes.append(_node("game", "idea", "每天遊戲做一點進度", "每天 13:00（Claude App 排程）＋隨時叫遊戲子任務",
-                       gstt, gt, _next_daily(now, TASKS["shorts-daily-game-devlog"]["at"]),
-                       gnote + f" 目前版本 {tag or '—'}；下一格：{nxt_item or 'ROADMAP 全做完'}。做完錄「建構」「破壞」兩支，登記成 AI Builds a Game 的片型。",
-                       True, now))
-
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])
     tt = max((dt.datetime.fromisoformat(h["date"]) for h in hist if h.get("date")), default=None)
     nodes.append(_node("trends", "idea", "爆款趨勢掃描", "每天 16:30（引擎）",
@@ -279,6 +264,5 @@ CONTROL = [
     {"what": "暫停／恢復某個頻道、改每天幾支、改公開時段", "telegram": "沒有", "panel": "沒有", "claude": "有（改 channels.yaml）"},
     {"what": "新增頻道", "telegram": "沒有", "panel": "沒有", "claude": "有（要你登入 Google、按允許）"},
     {"what": "刪除／停用頻道", "telegram": "沒有", "panel": "沒有", "claude": "有（per_day 設 0 或移除）"},
-    {"what": "遊戲加功能、改 ROADMAP 順序", "telegram": "沒有", "panel": "沒有", "claude": "有（Wreck Sandbox 子任務）"},
     {"what": "刪影片、改已上架影片", "telegram": "沒有", "panel": "沒有", "claude": "有（每次先問你）"},
 ]

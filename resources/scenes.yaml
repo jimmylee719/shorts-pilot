@@ -2836,7 +2836,6 @@ phys_ragdoll:
 
 # 2026-12-19 第二輪樣片（研究版）：動作在第一格、20 秒內、最後一格接回第一格（不放鉤子重播、不放片尾，才能無縫循環）
 devlog_day2_v2:
-  channel: aibuilds          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   menu: AI Builds a Game：Day 2 新版（第二輪樣片）
   topic: 'Day 2: Breakable Links Made My Buildings Collapse for Real'
   label_style: callout
@@ -3483,11 +3482,10 @@ phys_wrecking_v2:
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
         oddly satisfying, toy bricks, 1kg vs 100kg, 3d animation, impact lab, asmr]
 devlog_v020:
-  channel: aibuilds          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   menu: AI Builds a Game：遊戲 0.2.0 開發日誌（手感＋音效，實機錄影）
   topic: 'My Destruction Game Finally Has Sound and Weight'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.2.0/short.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.2.0/short.mp4
     title: Wreck Sandbox 0.2.0 實機錄影
     summary: 'Godot 遊戲 0.2.0：鏡頭震動、停格、碎屑、20 個音效；最後 TNT 炸倒整棟再倒帶循環'
     native_audio: 0.8
@@ -3565,7 +3563,7 @@ devlog_v031:
   menu: AI Builds a Game：遊戲 0.3.1 開發日誌（可打破的玻璃窗，實機錄影）
   topic: 'My Destruction Game Now Has 140 Breakable Windows'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.1/short.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.1/short.mp4
     title: Wreck Sandbox 0.3.1 實機錄影
     summary: 'Godot 遊戲 0.3.1：140 片玻璃窗可打碎、碎玻璃灑到街上；重球、TNT 炸倒整棟（斷 712/863 條連結）再倒帶循環'
     native_audio: 0.8
@@ -3643,11 +3641,10 @@ devlog_v031:
   sources: []
 
 build_v031:
-  channel: aibuilds          # 2026-12-21 使用者破例同意：建構錄影重播 v0.3.0 打勾的 A02，但這是第一支建構片，照樣登記
   menu: AI Builds a Game：遊戲 0.3.1 建構片（玻璃塔一塊塊蓋起來，實機錄影）
   topic: 'AI Built This 266-Block Tower So I Can Wreck It'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.1/build.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.1/build.mp4
     title: Wreck Sandbox 0.3.1 建構錄影
     summary: 'Godot 遊戲 0.3.1：A02 玻璃塔 266 塊從空草地一層層落下組起來，全鎮 292 塊；鏡頭繞一圈、最後 1 秒倒帶循環'
     native_audio: 0.8
@@ -3718,11 +3715,10 @@ build_v031:
   sources: []
 
 devlog_v032:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.2 開發日誌（真實單擺的破壞球＋海島，實機錄影）
   topic: 'My Wrecking Ball Used to Cheat, Now It Really Swings'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.2/short.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.2/short.mp4
     title: Wreck Sandbox 0.3.2 實機錄影
     summary: 'Godot 遊戲 0.3.2：破壞球改成真的單擺（70 公斤、沒有假推力），吊車離大樓 1.5 公尺以上；背景是新的海島；重球、TNT 炸倒整棟（斷 761/863 條連結）再倒帶循環'
     native_audio: 0.8
@@ -3805,11 +3801,10 @@ devlog_v032:
   sources: []
 
 build_v032:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.2 建構片（Day 6 海島：沙灘、草地、大海，實機錄影）
   topic: 'Day 6: AI Turns My Game Town Into an Island'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.2/build.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.2/build.mp4
     title: Wreck Sandbox 0.3.2 建構錄影
     summary: 'Godot 遊戲 0.3.2：A06 海島 480 塊（沙灘先落下、草地長出來、海水一圈圈升起），全鎮 772 塊；鏡頭拉遠繞一圈、最後 1 秒倒帶循環'
     native_audio: 0.8
@@ -3881,11 +3876,10 @@ build_v032:
   sources: []
 
 devlog_v033:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.3 開發日誌（修好打反的光線＋棕櫚樹，實機錄影）
   topic: 'Why Did Half My Game Look Gray?'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.3/short.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.3/short.mp4
     title: Wreck Sandbox 0.3.3 實機錄影
     summary: 'Godot 遊戲 0.3.3：盒子一半的面光線打反，開頭是舊的灰光線、約 2 秒時新陽光掃過整個小鎮；背景有 57 棵棕櫚樹；破壞球、三顆重球、9 包 TNT 讓大樓一層層壓垮（斷 779/863 條連結）再倒帶循環'
     native_audio: 0.8
@@ -3965,11 +3959,10 @@ devlog_v033:
   sources: []
 
 build_v033:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.3 建構片（Day 7 海灘：棕櫚樹、木棧道、陽傘、救生塔，實機錄影）
   topic: 'Day 7: AI Adds 57 Palm Trees to My Game Island'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.3/build.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.3/build.mp4
     title: Wreck Sandbox 0.3.3 建構錄影
     summary: 'Godot 遊戲 0.3.3：A07 海灘 1205 塊（木棧道一片片鋪、棕櫚樹一節節疊、陽傘、衝浪板、救生塔），全鎮 1977 塊；鏡頭繞海灘一圈、最後 1 秒倒帶循環'
     native_audio: 0.8
@@ -4046,11 +4039,10 @@ build_v033:
   sources: []
 
 devlog_v034:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.4 開發日誌（第一次入夜：路燈、窗戶亮燈，夜間拆樓，實機錄影）
   topic: 'What If I Blew Up My Game Tower at Night?'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.4/short.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.4/short.mp4
     title: Wreck Sandbox 0.3.4 實機錄影
     summary: 'Godot 遊戲 0.3.4：開頭白天，約 0.5–2.6 秒入夜，路燈一盞盞亮、大樓三分之二的窗戶亮燈；破壞球、三顆重球、9 包 TNT 在夜裡拆樓（斷 853/863 條連結），火球照亮街道，再倒帶回白天循環'
     native_audio: 0.8
@@ -4128,11 +4120,10 @@ devlog_v034:
   sources: []
 
 build_v034:
-  channel: aibuilds
   menu: AI Builds a Game：遊戲 0.3.4 建構片（Day 8 環島公路、路燈、紅綠燈、入夜亮燈，實機錄影）
   topic: 'Day 8: AI Builds a Road Around My Whole Game Island'
   footage:
-    path: ~/Game/wreck-sandbox/media/releases/0.3.4/build.mp4
+    path: ~/AI_Project/wreck-sandbox/media/releases/0.3.4/build.mp4
     title: Wreck Sandbox 0.3.4 建構錄影
     summary: 'Godot 遊戲 0.3.4：A08 環島公路 954 塊（路面、路緣、人行道一塊塊鋪，56 盞路燈、7 組紅綠燈），全鎮 2931 塊；鏡頭跟著鋪路隊繞島，約 10 秒兩端接上，太陽下山、路燈一盞盞亮；最後 1 秒倒帶循環'
     native_audio: 0.8

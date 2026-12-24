@@ -104,7 +104,7 @@ def main(argv=None):
     vp.add_argument("--count", type=int, default=1, help="--refill 要補幾支")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     tr = sub.add_parser("taskrun", help="Claude App 排程任務跑完時記一筆（控制台「運作圖」用來判斷有沒有真的跑）")
-    tr.add_argument("task", help="排程任務代號，例如 shorts-daily-game-devlog")
+    tr.add_argument("task", help="排程任務代號，例如 shorts-daily-new-scene")
     tr.add_argument("--note", default="", help="這次做了什麼（一句話）")
     tr.add_argument("--ok", choices=["yes", "no"], default="yes", help="有沒有做成")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")

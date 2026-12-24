@@ -1,4 +1,4 @@
-# 三頻道正式經營設定（2026-12-20 使用者：每晚做、每頻道每天 2 支、直接公開、目標百萬訂閱）
+# 三頻道正式經營設定（第三個頻道 2026-12-24 起暫停換主題；2026-12-20 使用者：每晚做、每頻道每天 2 支、直接公開、目標百萬訂閱）
 # 這裡不放頻道 ID（個人資料在 config/settings.yaml，不進 repo）；代號要和 settings.yaml 的 youtube.channels 一致。
 #
 # per_day：每晚幾支（0＝不自動做）。片庫（scenes.yaml 裡 channel 是這個代號、還沒上傳過的片型）不夠時只做有的，
@@ -62,18 +62,13 @@ channels:
         Every part is modeled in code in Blender (Python), then animated from the real mechanism.
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
-    trends: [indie game devlog, godot devlog, made a game with ai, physics destruction game]
+    # 2026-12-24 使用者：遊戲改成獨立專案（wreck-sandbox），這個頻道不再放遊戲，要換成以長片為主、能營利的新主題，討論中。
+    # 主題定案前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
     name: AI Builds a Game
-    about: "Daily devlog of an island destruction sandbox game built with AI in Godot: the town gets built piece by piece, then wrecked; real gameplay only."
+    about: "Paused: new long-form theme to be decided."
     category: "20"
-    per_day: 2
-    slots: ["16:00", "21:00"]
-    first_comment: "Vote for the next feature: more weapons, bigger buildings, or multiplayer? 👇"
-    keyword_reply:
-      words: [prompt, code, godot, steam, wishlist, engine]
-      reply: >-
-        The game is built in Godot with an AI coding assistant; every sound and model is made locally by AI tools.
-        Devlog notes are in the description. Steam page coming soon, vote for the next feature!
+    per_day: 0
+    slots: []
   test:
     name: shorts-pilot 測試
     category: "27"

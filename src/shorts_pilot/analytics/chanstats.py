@@ -210,11 +210,11 @@ def daily_report():
 
 
 def task_alerts(now=None):
-    """Claude App 的每日排程任務（做新場景、遊戲）超過 26 小時沒有跑完的紀錄：片庫會斷，日報要講。"""
+    """Claude App 的每日排程任務（做新場景）超過 26 小時沒有跑完的紀錄：片庫會斷，日報要講。"""
     import datetime as dt
     from ..panel import automap
     now, out, runs = now or dt.datetime.now(), [], automap.task_runs()
-    for task, zh in (("shorts-daily-new-scene", "做新場景"), ("shorts-daily-game-devlog", "遊戲進度")):
+    for task, zh in (("shorts-daily-new-scene", "做新場景"),):
         r = runs.get(task)
         if not r:
             out.append(f"⚠️ 「{zh}」還沒有跑完的紀錄：Claude App 要開著它才會跑")

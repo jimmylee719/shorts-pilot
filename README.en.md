@@ -21,13 +21,12 @@ Finds topics → builds 3D scenes → makes videos overnight → **up to 19 auto
 
 ## What it runs today
 
-The author uses it to run three English channels, produced and uploaded every night:
+The author uses it to run English channels, produced and uploaded every night (a third channel is paused while it moves to a long-form theme):
 
 | Channel | Content | Where the picture comes from | Max per night |
 |---|---|---|---|
 | **Impact Lab** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin | Blender physics; captions only state measured results | 2 |
 | **How It Works 3D** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
-| **AI Builds a Game** | Daily devlog of a destruction sandbox built with AI | Real gameplay from the [Godot game](https://github.com/jimmylee719/wreck-sandbox) | 2 |
 
 A day, in Taiwan time:
 
@@ -38,7 +37,6 @@ A day, in Taiwan time:
 | Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
 | 08:30, 15:30, 19:30 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it needs a judge score of 70+ and a full QC pass to enter the bank | Claude scheduled task |
 | 09:00 | Telegram report: last night's results, stats, bank level | engine |
-| 13:00 | Advance the game one step, release a version, record two gameplay videos | Claude scheduled task |
 | 16:30 | Scan breakout Shorts for each channel | engine |
 | Mon 18:30 | Review trends and own data, update the copy playbook | Claude scheduled task |
 
@@ -114,4 +112,4 @@ For nightly multi-channel production, edit [`resources/channels.yaml`](resources
 - Painted-on effects (holograms, transparency) fade within seconds; very dark shots can look slightly grey after colour lock.
 - The quality gates catch format and obvious errors; whether a video is good still needs a human eye.
 - About 4 uploads a day fit the default YouTube API quota of 10,000 units per Google Cloud project; the author uses one project per channel.
-- New scenes, game progress and the weekly review are Claude app scheduled tasks: the app must be open and the Mac awake, and they use your Claude plan's allowance. If they stop, the video bank runs dry.
+- New scenes and the weekly review are Claude app scheduled tasks: the app must be open and the Mac awake, and they use your Claude plan's allowance. If they stop, the video bank runs dry.

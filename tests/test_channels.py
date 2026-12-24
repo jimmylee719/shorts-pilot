@@ -6,7 +6,7 @@ from shorts_pilot.engine import channels
 
 def test_config_has_three_channels():
     c = channels.config()["channels"]
-    for code in ("impact", "howitworks", "aibuilds"):
+    for code in ("impact", "howitworks"):   # aibuilds 2026-12-24 起暫停換主題
         assert c[code]["per_day"] >= 2 and len(c[code]["slots"]) == c[code]["per_day"] and c[code]["category"] in ("20", "28")
         assert c[code].get("trends") and c[code].get("about")
 

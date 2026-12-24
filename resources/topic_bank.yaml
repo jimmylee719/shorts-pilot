@@ -65,6 +65,3 @@ howitworks:   # How It Works 3D：日常機器剖開（Blender 程式建模；�
   - {id: fire_extinguisher, idea: 滅火器壓下去發生什麼, hook: "What happens when you squeeze a fire extinguisher", how: "壓力罐、虹吸管、閥門", source: "維基 Fire extinguisher", priority: 3, status: todo}
   - {id: door_latch, idea: 門把轉一下門閂怎麼縮回去, hook: "What's inside a door handle", how: "斜面門閂＋彈簧＋方軸", source: "維基 Latch", priority: 3, status: todo}
   - {id: vending_coin, idea: 自動販賣機怎麼分辨硬幣, hook: "How a vending machine knows your coin is real", how: "尺寸、重量、磁性（渦流）檢測軌道", source: "維基 Coin acceptor", priority: 3, status: todo}
-
-aibuilds:   # AI Builds a Game：題目來自遊戲 ROADMAP（~/Game/wreck-sandbox/ROADMAP.md），由 game-daily 每天做一格；這裡只收觀眾點名、還沒排進 ROADMAP 的點子
-  - {id: viewer_requests, idea: 觀眾留言點名要炸／要蓋的東西, hook: "You voted, I built it, then I wrecked it", how: "game-daily 第 1 步：留言點名的先寫進 ROADMAP", source: 留言, priority: 1, status: todo}

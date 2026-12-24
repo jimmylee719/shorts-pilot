@@ -2,15 +2,14 @@
 # 每支新片建腳本時，程式會從下面各挑一個「最近最少用」的，寫進 script.json 的 rotation，
 # 並在品管比對最近 history_window 支已上傳的片，太像就擋下（YouTube 對「每支都長一樣」是整個頻道處罰）。
 
-niche: "Code-built 3D: physics simulations, how-it-works cutaways and an AI-made destruction game"
-audience: "English-speaking viewers who love satisfying physics, engineering and indie games"
+niche: "Code-built 3D: physics simulations and how-it-works cutaways"
+audience: "English-speaking viewers who love satisfying physics and engineering"
 history_window: 30
 
 # 主題支柱（2026-12-22 從舊的貓咪頻道改成三個頻道）：自動選題照這個比例輪流；週檢討看分布
 pillars:
   - {id: impact, name: "Impact Lab: physics simulations (X vs Y, heavier and heavier, what-if collisions)"}
   - {id: howitworks, name: "How It Works 3D: everyday machines and mechanisms cut open in 3D"}
-  - {id: aibuilds, name: "AI Builds a Game: daily devlog of the island destruction game"}
 
 # 敘事格式：同一個主題換格式講，結構就不會每支都一樣
 formats:

@@ -19,4 +19,4 @@ def test_build_has_lanes_and_channels(tmp_path, monkeypatch):
     lanes = {n["lane"] for n in d["nodes"]}
     assert {"idea", "make", "pub", "data", "off"} <= lanes
     assert all(n["status"] in ("run", "ok", "wait", "warn", "off") for n in d["nodes"])
-    assert {c["code"] for c in d["channels"]} == {"impact", "howitworks", "aibuilds"}
+    assert {c["code"] for c in d["channels"]} == {"impact", "howitworks"}
