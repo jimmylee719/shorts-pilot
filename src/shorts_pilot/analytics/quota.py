@@ -17,7 +17,8 @@ from ..paths import DATA
 DAILY = 10_000
 COST = {"videos.insert": 1600, "captions.insert": 400, "thumbnails.set": 50, "videos.update": 50,
         "videos.delete": 50, "search.list": 100, "videos.list": 1, "channels.list": 1, "playlistItems.list": 1,
-        "commentThreads.list": 1, "commentThreads.insert": 50, "comments.insert": 50}
+        "commentThreads.list": 1, "commentThreads.insert": 50, "comments.insert": 50,
+        "channelBanners.insert": 50, "channels.update": 50}
 PATH = os.path.join(DATA, "quota.json")
 
 
