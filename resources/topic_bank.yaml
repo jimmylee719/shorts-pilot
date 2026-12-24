@@ -49,7 +49,7 @@ impact:   # Impact Lab：物理模擬（Blender rigid body / cell fracture / clo
 
 howitworks:   # How It Works 3D：機器剖開＋看不見的系統（Blender 程式建模；照公開資料）
   # 虛擬／看不見的（2026-12-24 使用者：不限領域；規定見 .claude/skills/new-scene/SKILL.md 第 1 步）
-  - {id: llm_next_token, kind: virtual, idea: AI 模型怎麼回答你（一次猜一個字）, hook: "How does an AI actually write an answer?", how: "手機送出問題→句子切成 token 方塊→每個方塊變成一串數字→注意力光束連到相關的字→一整排候選字的機率長條→挑一個接上去→再來一次", source: "維基 Large language model、Transformer (deep learning)；論文 Attention Is All You Need (arXiv 1706.03762)", priority: 1, status: todo, note: "不擬人；機率長條標 example"}
+  - {id: llm_next_token, kind: virtual, idea: AI 模型怎麼回答你（一次猜一個字）, hook: "How does an AI actually write an answer?", how: "手機送出問題→句子切成 token 方塊→每個方塊變成一串數字→注意力光束連到相關的字→一整排候選字的機率長條→挑一個接上去→再來一次", source: "維基 Large language model、Transformer (deep learning)；論文 Attention Is All You Need (arXiv 1706.03762)", priority: 1, status: done, scene: how_llm, note: "不擬人；機率長條標 example"}
   - {id: internet_packets, kind: virtual, idea: 一則訊息怎麼跨過海洋（封包）, hook: "What happens in the second after you press send?", how: "訊息拆成封包車廂→路由器像交流道各走各的→海底光纜→到了照編號重組，掉一節就重送", source: "維基 Packet switching、TCP、Submarine communications cable", priority: 1, status: todo}
   - {id: immune_attack, kind: virtual, idea: 手指被刺到，免疫系統怎麼反應, hook: "What happens inside your finger after a splinter?", how: "細菌從傷口進來→巨噬細胞吞噬並發出訊號→血管變寬、嗜中性球擠出血管→抗體貼上標記→記憶細胞留下", source: "維基 Innate immune system、Neutrophil、Antibody、Immunological memory", priority: 1, status: todo, note: "只講機制，不給醫療建議"}
   - {id: encryption_lock, kind: virtual, idea: 網址列的小鎖頭在做什麼（公鑰加密）, hook: "How can two strangers share a secret in public?", how: "顏料混色比喻的金鑰交換做成 3D 液體：公開的顏色誰都看得到，混好的秘密色分不回去", source: "維基 Diffie–Hellman key exchange、HTTPS", priority: 1, status: todo, note: "旁白要說這是比喻"}

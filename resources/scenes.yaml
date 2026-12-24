@@ -5524,6 +5524,150 @@ how_zipper:
     url: https://patents.google.com/patent/US2312284A/en
   - claim: When you pull a zipper open, the triangular wedge inside the slide pushes the teeth apart one by one
     url: https://sciencesundays.substack.com/p/how-zippers-work
+how_llm:
+  channel: howitworks
+  menu: How It Works 3D：AI 怎麼一次接一塊字寫答案（20 秒循環版）
+  topic: How Does AI Write Its Answer to You
+  label_style: callout
+  captions: punch
+  labels:
+  - at: 0.04
+    until: 2.5
+    big: One piece at a time
+    note: each tile is one token
+  - at: 3.9
+    until: 6.2
+    big: Words become numbers
+    note: real lists are far longer
+  - at: 7.0
+    until: 9.6
+    big: Attention
+    note: thicker line, stronger clue
+  - at: 10.2
+    until: 12.4
+    big: Layer after layer
+    note: the numbers change every time
+  - at: 13.0
+    until: 15.2
+    big: A score for each option
+    note: example scores
+  - at: 15.6
+    until: 17.0
+    big: Pick one, add it
+    note: then run it all again
+  - at: 17.6
+    until: 19.3
+    big: Same question again?
+    note: the pick can change
+  narration:
+  - at: 0.04
+    text: How does AI write its answer? One piece at a time.
+    zh: AI 怎麼寫出答案？一次一塊。
+  - at: 3.6
+    text: First, each piece becomes a list of numbers.
+    zh: 首先，每一塊都變成一串數字。
+  - at: 6.8
+    text: Then earlier words send clues to the last one.
+    zh: 接著，前面的字把線索送到最後一個字。
+  - at: 9.9
+    text: Layer after layer, those numbers keep changing.
+    zh: 一層又一層，數字一直在改。
+  - at: 12.75
+    text: Every next option gets a score.
+    zh: 每個候選的下一塊都有分數。
+  - at: 14.95
+    text: One gets picked, then it runs again.
+    zh: 抽中一塊，然後整個再跑一次。
+  - at: 17.05
+    text: Ask again, and the answer may change.
+    zh: 再問一次，答案可能不一樣。
+  music:
+    tags: lofi chillhop, soft synth pads, warm electric piano, round muted bass, light brushed drums, curious futuristic mood, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 94
+    volume: 0.22
+  sfx:
+  - sound: soft interface pop
+    volume: 0.45
+    at: [0.3, 0.6, 0.9, 1.2]
+  - sound: digital glitch whoosh
+    volume: 0.4
+    at: [2.5, 17.2]
+  - sound: mechanical counter wheels rolling
+    volume: 0.45
+    at: [3.8, 7.7, 16.0]
+  - sound: soft electric hum rising
+    volume: 0.35
+    at: [6.7]
+  - sound: fast camera whoosh
+    volume: 0.35
+    at: [10.4, 16.3]
+  - sound: soft metal click
+    volume: 0.4
+    at: [14.3, 15.3, 16.1, 18.35]
+  - sound: message sent swoosh
+    volume: 0.4
+    at: [18.8]
+  cover_at: 8.6
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does AI Write Its Answer to You? 🤖
+    description: |-
+      How does AI write its answer to you? One small piece at a time, and every piece is a pick from a list of scores.
+      Simplified 3D model, not to scale.
+
+      Each metal tile is one token: a word, or a piece of a word. The model turns every token into a list of numbers.
+      The orange lines are attention: earlier tokens pass information to the last one. A thicker line means a bigger weight.
+      Each frame of the tunnel is one layer. The numbers are updated in every layer.
+      At the end, every possible next token gets a probability. One is picked, added to the text, and the whole thing runs again.
+
+      What is simplified: real lists hold hundreds or thousands of numbers, real models use many attention heads at once, and the model also reads your question, not only its own answer. The numbers, line widths and bar lengths here are made-up examples, not output from a real model.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Large_language_model
+      https://en.wikipedia.org/wiki/Transformer_(deep_learning)
+      https://en.wikipedia.org/wiki/Top-p_sampling
+      https://arxiv.org/abs/1706.03762
+
+      The 3D model is built and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #ai #3danimation
+    tags:
+    - how ai works
+    - how chatbots work
+    - large language model
+    - llm explained
+    - next token prediction
+    - attention mechanism
+    - transformer model
+    - ai explained simply
+    - how it works
+    - 3d animation
+  instagram:
+    caption: |-
+      How does AI write its answer to you? One piece at a time. 🤖
+      Each word becomes numbers, every option gets a score, and one gets picked.
+      What should we open up next?
+    hashtags:
+    - '#howitworks'
+    - '#ai'
+    - '#3danimation'
+    - '#machinelearning'
+  sources:
+  - claim: Input is converted to numerical representations called tokens, and each token is converted into a vector through an embedding layer (a lookup table)
+    url: https://en.wikipedia.org/wiki/Transformer_(deep_learning)
+  - claim: In self-attention each token's representation mixes information from other tokens; a causal mask limits it to earlier tokens
+    url: https://en.wikipedia.org/wiki/Transformer_(deep_learning)
+  - claim: Models consist of stacked layers that process the tokens one layer after another
+    url: https://arxiv.org/abs/1706.03762
+  - claim: The un-embedding layer turns a vector into a probability distribution over tokens
+    url: https://en.wikipedia.org/wiki/Transformer_(deep_learning)
+  - claim: Autoregressive models predict each token from the preceding context, append it, and repeat
+    url: https://en.wikipedia.org/wiki/Transformer_(deep_learning)
+  - claim: Top-p sampling is a stochastic way to pick the next token from the model's probabilities, so repeated runs can differ
+    url: https://en.wikipedia.org/wiki/Top-p_sampling
 phys_balloon_cabin:
   channel: impact
   menu: Impact Lab：派對氣球吊起 1 公噸小木屋（20 秒循環版）
