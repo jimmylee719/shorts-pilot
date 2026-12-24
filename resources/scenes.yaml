@@ -5596,3 +5596,88 @@ phys_balloon_cabin:
     url: https://en.wikipedia.org/wiki/Lifting_gas
   - claim: Cluster ballooning lifts a person with many helium-filled rubber balloons tied to a harness
     url: https://en.wikipedia.org/wiki/Cluster_ballooning
+phys_quake_braces:
+  channel: impact
+  menu: Impact Lab：同一場地震，有斜撐和沒斜撐的塔（20 秒循環版）
+  topic: Can 15 kg of Steel Save This Tower?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（tower_kg、brace_kg、sway_*、peak_g）
+  - {at: 0.0, until: 2.2, big: Same tower twice, note: one has X-braces}
+  - {at: 2.6, until: 5.2, big: 'X-braces: 15 kg', note: triangles hold their shape}
+  - {at: 5.7, until: 8.7, big: No braces, note: squares fold sideways}
+  - {at: 9.0, until: 11.4, big: Ground floor gives way, note: 'shaking at 0.6 g'}
+  - {at: 11.6, until: 14.2, big: '2,000 kg coming down', note: floor by floor in slow motion}
+  - {at: 14.4, until: 16.2, big: Still standing, note: same quake}
+  - {at: 16.4, until: 19.4, big: Rewind, note: 'which one would you live in?'}
+  narration: []
+  music:
+    tags: tense minimal electronica, muted pulsing synth bass, soft ticking percussion, warm low pads, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 100
+    volume: 0.36
+  sfx:                        # 時間＝stats.json 的 t_h_out、imp_out
+  - sound: deep rumble
+    volume: 0.5
+    at: [0.0, 5.4]
+  - sound: soft airy whoosh
+    volume: 0.4
+    at: [1.9, 5.0, 8.7]
+  - sound: metal chain creak and rattle
+    volume: 0.45
+    at: [2.8, 6.4]
+  - sound: concrete creak
+    volume: 0.5
+    at: [8.2]
+  - sound: massive heavy slab slamming on concrete, deep impact boom
+    volume: 0.55
+    at: [10.28]
+  - sound: cascading concrete cracks and snaps rubble
+    volume: 0.55
+    at: [11.6]
+  - sound: heavy concrete floor slam low rumble
+    volume: 0.55
+    at: [12.46, 13.3]
+  - sound: crumbling concrete debris
+    volume: 0.5
+    at: [14.3]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [16.2]
+  cover_at: 11.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Can 15 kg of steel save this tower? 🏗️
+    description: |-
+      Can 15 kg of steel save a 2,000 kg tower from an earthquake? In this simulation, yes.
+
+      Both towers have the same floors, the same columns and the same quake. The only difference is the X-braces on the right one.
+      In weak shaking the plain tower sways 16 cm at the top. The braced one moves about 3 mm, and 1 cm at the worst moment of the strong shaking.
+      At 0.6 g the plain tower's ground floor folds sideways and the floors above come down on it. A square frame can lean into a diamond. A triangle can't, unless one side changes length.
+
+      What should we shake next? 👇
+
+      This is a simulation, not a real event. One computer-made quake, not a recording. Assumed: 8 floors of 250 kg, 60 cm apart, slim steel columns, 8 mm steel rods as braces, everything bolted to the table. The collapse is shown in slow motion. This is not building advice.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Cross_bracing
+      https://en.wikipedia.org/wiki/Soft_story_building
+      https://en.wikipedia.org/wiki/Earthquake_shaking_table
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #earthquake #engineering #blender
+    tags: [earthquake, earthquake simulation, shake table, x bracing, cross bracing, building collapse, tower collapse, structural engineering,
+           physics simulation, blender simulation, oddly satisfying, 3d animation, impact lab]
+  instagram:
+    caption: 'Same tower. Same quake. 15 kg of steel makes the difference. 🏗️'
+    hashtags: ['#physics', '#engineering', '#earthquake', '#blender3d', '#simulation']
+  sources:
+  - claim: X-shaped diagonal supports brace a frame against sideways forces such as wind and earthquakes, one diagonal in tension while the other is in compression
+    url: https://en.wikipedia.org/wiki/Cross_bracing
+  - claim: A weak ground floor takes a disproportionate share of the sideways drift in an earthquake and can fail, bringing down the building
+    url: https://en.wikipedia.org/wiki/Soft_story_building
+  - claim: Shake tables test structural models by moving the platform they are fixed to with simulated ground motion
+    url: https://en.wikipedia.org/wiki/Earthquake_shaking_table
