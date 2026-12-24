@@ -23,6 +23,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 # Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
 TASKS = {
     "shorts-daily-new-scene": {"at": "08:30", "more": ["15:30", "19:30"], "days": "每天 3 次"},
+    "shorts-daily-long-compare": {"at": "13:00", "days": "每天"},
     "shorts-weekly-trend-review": {"at": "18:30", "days": "每週一"},
 }
 
@@ -146,6 +147,13 @@ def build(now=None):
                        "不同場景最少的頻道：從爆款趨勢、靈感、留言或題庫（resources/topic_bank.yaml）挑題材，寫 Blender 場景、評審 ≥70、品管全過才進片庫。" + note
                        + (f" 片庫最近一次變動：{subj[:50]}…" if subj else ""), True, now))
 
+    lst, lt, lnote = _task_status("shorts-daily-long-compare", now)
+    from ..analytics.chanstats import longform_line
+    nodes.append(_node("longform", "idea", "Colossal Versus 長片", "每天 13:00 接著做（Claude App 排程）",
+                       lst, lt, _next_daily(now, "13:00"),
+                       "一支長片分幾天做：題目與查證 → 模型 → 動作 → 渲染合成 → 評審要比上一支好、品管全過 → 排程公開。"
+                       + longform_line() + "。" + lnote, True, now))
+
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])
     tt = max((dt.datetime.fromisoformat(h["date"]) for h in hist if h.get("date")), default=None)
     nodes.append(_node("trends", "idea", "爆款趨勢掃描", "每天 16:30（引擎）",
@@ -242,13 +250,14 @@ def build(now=None):
 
     # ---------- 三個頻道 ----------
     chans = []
-    for code in channels.active():
+    for code in channels.managed():
         c = channels.channel(code)
         mine = [x for x in pubs if x.get("channel") == code]
         nowz = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         upcoming = sorted(x["publish_at"] for x in mine if (x.get("publish_at") or "") > nowz)
         chans.append({"code": code, "name": c.get("name", code), "per_day": c.get("per_day", 0),
-                      "slots": c.get("slots") or [], "bank": len(channels.bank(code)),
+                      "slots": c.get("slots") or [], "longform": bool((c.get("longform") or {}).get("enabled")),
+                      "bank": 0 if c.get("longform") else len(channels.bank(code)),
                       "uploaded": len(mine), "upcoming": upcoming[:4]})
 
     return {"now": now.isoformat(timespec="seconds"), "nodes": nodes, "channels": chans,

@@ -51,3 +51,5 @@ description: >-
 
 - 每週跑一次 `python3 -I ~/ai-studio/tools/training/log.py brief blender-scene` 和 `brief game-video`：看哪些落差一再出現、首輪分數有沒有進步，寫一行進這週的「給 AI 工作室」段。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
+- **Colossal Versus（長片）**：看 `DATA/longform.json`（每支評審分數）和 `DATA/channel-stats.json` 的 `aibuilds`。每週寫一行：這週有沒有上架、模型和動作分數有沒有比上一支高、觀看和留言。觀眾留言點名的比較題補進 `resources/long_topics.yaml`（`source: 留言`、`priority: 1`）；題庫剩不到 6 題就補 5 題。
+- **建模功力**：`log.py brief 3d-model` 看哪種落差一再出現，挑最常被扣的一項寫成「本週練習題」，放進 `long-compare` 技能第 3 節「還欠的練習」；已經過關的刪掉。

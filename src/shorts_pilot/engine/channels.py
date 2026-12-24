@@ -58,6 +58,19 @@ def active():
     return [c for c, v in (config().get("channels") or {}).items() if int(v.get("per_day") or 0) > 0 and c in bound]
 
 
+def longform():
+    """做長片的頻道（longform.enabled、已綁定）。每晚排片和保底不管它們：長片由 Claude App 排程做（pipeline/longform.py）。"""
+    from .. import settings
+    bound = (settings.load().get("youtube") or {}).get("channels") or {}
+    return [c for c, v in (config().get("channels") or {}).items() if (v.get("longform") or {}).get("enabled") and c in bound]
+
+
+def managed():
+    """要看數據、要顯示的頻道：每晚做 Shorts 的＋做長片的。"""
+    act = active()
+    return act + [c for c in longform() if c not in act]
+
+
 # ---------- 上架紀錄 ----------
 def published():
     return _load(PUBLISHED, [])

@@ -50,7 +50,7 @@ def refresh(log=print):
     from ..publish import youtube
     d = load()
     pubs = channels.published()
-    for code in channels.active():
+    for code in channels.managed():
         try:
             yt = youtube._client(code)
             quota.spend("channels.list", channel=code)
@@ -112,14 +112,15 @@ def view():
     cfg = channels.config().get("channels") or {}
     busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running")}
     out = []
-    for code in channels.active():
+    for code in channels.managed():
         info = d["channels"].get(code) or {}
         nxt = [t.isoformat(timespec="minutes") for t, _ in channels.slot_times(code)[:4]]
         queued = [{"scene": (j.get("args") or {}).get("scene"), "state": j["state"], "id": j["id"]} for j in jobs.work()
                   if (j.get("publish") or {}).get("channel") == code and j["state"] in ("queued", "running")]
-        out.append({"code": code, "name": cfg[code].get("name", code), "per_day": cfg[code].get("per_day"),
+        lf = bool((cfg[code].get("longform") or {}).get("enabled"))
+        out.append({"code": code, "name": cfg[code].get("name", code), "per_day": cfg[code].get("per_day"), "longform": lf,
                     "slots_et": cfg[code].get("slots"), "next_slots": nxt, "stats": info,
-                    "ypp": ypp_progress(info), "bank": channels.bank(code, busy=busy), "queued": queued,
+                    "ypp": ypp_progress(info), "bank": [] if lf else channels.bank(code, busy=busy), "queued": queued,
                     "published": [p for p in channels.published() if p["channel"] == code][-10:],
                     "best": (d.get("best") or {}).get(code, []), "trends": _trend_view(code)})
     return {"updated": d.get("updated"), "channels": out, "ypp": YPP, "new_rules_from": NEW_RULES_FROM}
@@ -197,10 +198,13 @@ def daily_report():
         for r in (s.get("recent") or [])[:3]:
             lines.append(f"• {r['title'][:40]}：{r['views']} 觀看／{r['likes']} 讚／{r['comments']} 留言")
         for r in s.get("recent") or []:
-            if r.get("is_short") is False:
+            if r.get("is_short") is False and not c["longform"]:
                 lines.append(f"⚠️ 「{r['title'][:40]}」沒有被當成 Shorts（檢查是不是直式、3 分鐘內）")
         fams = len({b.split(":")[0] for b in c["bank"]})   # 同一個場景一晚只排 1 支，看的是不同場景數
-        lines.append(f"{'⚠️ ' if fams < c['per_day'] else ''}片庫剩 {fams} 個不同場景（每晚要 {c['per_day']} 支）")
+        if c["longform"]:
+            lines.append("🎬 " + longform_line())
+        else:
+            lines.append(f"{'⚠️ ' if fams < c['per_day'] else ''}片庫剩 {fams} 個不同場景（每晚要 {c['per_day']} 支）")
         from . import slots
         tip = slots.suggest(c["code"])
         if tip:
@@ -209,12 +213,20 @@ def daily_report():
     return "\n".join(lines)
 
 
+def longform_line():
+    """日報的長片進度：上一支分數、現在做到哪一步。"""
+    from ..pipeline import longform
+    h, cur = longform.history(), longform._load(longform.CURRENT) or {}
+    last = f"已上架 {len(h)} 支長片，最近一支「{h[-1]['title'][:40]}」" if h else "還沒有上架的長片"
+    return last + (f"；製作中：{cur.get('title') or cur.get('id')}（{cur.get('stage', '?')}）" if cur else "；下一支還沒開始")
+
+
 def task_alerts(now=None):
     """Claude App 的每日排程任務（做新場景）超過 26 小時沒有跑完的紀錄：片庫會斷，日報要講。"""
     import datetime as dt
     from ..panel import automap
     now, out, runs = now or dt.datetime.now(), [], automap.task_runs()
-    for task, zh in (("shorts-daily-new-scene", "做新場景"),):
+    for task, zh in (("shorts-daily-new-scene", "做新場景"), ("shorts-daily-long-compare", "做長片")):
         r = runs.get(task)
         if not r:
             out.append(f"⚠️ 「{zh}」還沒有跑完的紀錄：Claude App 要開著它才會跑")

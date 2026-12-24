@@ -175,7 +175,8 @@ def upload(ep, publish_at=None, channel=None, log=print):
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     work = os.path.join(ep, "工作檔")
-    video, cover = os.path.join(ep, "final_9x16.mp4"), os.path.join(ep, "cover.jpg")
+    wide = os.path.join(ep, "final_16x9.mp4")   # 長片（pipeline/longform.py）
+    video, cover = (wide if os.path.exists(wide) else os.path.join(ep, "final_9x16.mp4")), os.path.join(ep, "cover.jpg")
     with open(os.path.join(work, "publish.json"), encoding="utf-8") as f:
         pub = json.load(f)
     with open(os.path.join(work, "qc.json"), encoding="utf-8") as f:
@@ -229,7 +230,7 @@ def upload(ep, publish_at=None, channel=None, log=print):
     vid = resp["id"]
     quota.spend("videos.insert", channel=channel)
     log(f"  影片 ID：{vid}")
-    base = {"id": vid, "channel": me, "channel_code": channel, "url": f"https://youtube.com/shorts/{vid}",
+    base = {"id": vid, "channel": me, "channel_code": channel, "url": f"https://youtube.com/{'watch?v=' if video == wide else 'shorts/'}{vid}",
             "uploaded_at": dt.datetime.now().isoformat(timespec="seconds")}
     with open(done, "w", encoding="utf-8") as f:   # 影片已經在 YouTube 上：馬上記，後面的步驟出錯也不會再傳一次
         json.dump(base, f, ensure_ascii=False, indent=2)

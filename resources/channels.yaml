@@ -1,4 +1,4 @@
-# 三頻道正式經營設定（第三個頻道 2026-12-24 起暫停換主題；2026-12-20 使用者：每晚做、每頻道每天 2 支、直接公開、目標百萬訂閱）
+# 三頻道正式經營設定（第三個頻道 2026-12-24 起改做長片，走 longform；2026-12-20 使用者：每晚做、每頻道每天 2 支、直接公開、目標百萬訂閱）
 # 這裡不放頻道 ID（個人資料在 config/settings.yaml，不進 repo）；代號要和 settings.yaml 的 youtube.channels 一致。
 #
 # per_day：每晚幾支（0＝不自動做）。片庫（scenes.yaml 裡 channel 是這個代號、還沒上傳過的片型）不夠時只做有的，
@@ -62,13 +62,20 @@ channels:
         Every part is modeled in code in Blender (Python), then animated from the real mechanism.
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
-    # 2026-12-24 使用者：遊戲改成獨立專案（wreck-sandbox），這個頻道不再放遊戲，要換成以長片為主、能營利的新主題，討論中。
-    # 方向已選「3D 比較」（真實＋公版故事＋虛擬對決），頻道已改名 Colossal Versus（代號仍是 aibuilds），試片等使用者確認。確認前 per_day 0＝不做片、不上傳、不掃趨勢；定案後改 name、about、category、trends、slots、per_day。
+    # 2026-12-24 使用者看過「繞地球一圈」試片：「這種方向完全可以」→ 正式改做 3D 比較長片（真實＋公版故事＋虛擬對決）。代號仍是 aibuilds。
+    # per_day 一定要維持 0：每晚排片會去拿片庫裡沒上傳過的舊遊戲片。長片走 longform（排程 shorts-daily-long-compare，見 .claude/skills/long-compare）。
+    longform: {enabled: true}
     name: Colossal Versus
     about: "Epic 3D comparisons: real, legendary (public-domain fiction) and virtual things measured with one ruler in one continuous journey; every real number sourced, fiction and simulations labeled."
     category: "28"
     per_day: 0
-    slots: []
+    slots: ["14:00"]           # 長片最穩的時段是美東 14–16
+    first_comment: "Who should race next: something real, something from a classic novel, or something virtual? Most-liked answer gets built 👇"
+    keyword_reply:
+      words: [blender, software, tutorial, code]
+      reply: >-
+        Every model is built in code in Blender (Python), no AI video. Sources for every number are in the description.
+        Tell us what to compare next!
   test:
     name: shorts-pilot 測試
     category: "27"

@@ -107,6 +107,10 @@ def main(argv=None):
     tr.add_argument("task", help="排程任務代號，例如 shorts-daily-new-scene")
     tr.add_argument("--note", default="", help="這次做了什麼（一句話）")
     tr.add_argument("--ok", choices=["yes", "no"], default="yes", help="有沒有做成")
+    lf = sub.add_parser("longform", help="長片（16:9）：品管、上傳到下一個公開時段")
+    lf.add_argument("lcmd", choices=["qc", "upload"])
+    lf.add_argument("folder", help="社群經營/日期/主題 資料夾（要有 final_16x9.mp4、cover.jpg、工作檔/longform.json、review.json）")
+    lf.add_argument("--channel", default="aibuilds", help="頻道代號（預設 aibuilds＝Colossal Versus）")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
@@ -128,6 +132,20 @@ def main(argv=None):
     if args.cmd == "taskrun":
         from .panel import automap
         automap.record_task(args.task, args.note, args.ok == "yes")
+        return 0
+    if args.cmd == "longform":
+        from .pipeline import longform
+        from .publish.youtube import YouTubeError
+        if args.lcmd == "qc":
+            rows = longform.qc(args.folder)
+            for r in rows:
+                print("✅" if r["ok"] else "❌", r["check"], r["detail"])
+            return 0 if all(r["ok"] for r in rows) else 1
+        try:
+            print(longform.upload(args.folder, args.channel))
+        except YouTubeError as e:
+            print("❌", e)
+            return 1
         return 0
     if args.cmd == "repair":
         from .pipeline import repair
