@@ -3,7 +3,7 @@
 topics:
   - {id: cmp_speed_lap, idea: 繞地球一圈要多久, ruler: 時間, status: done}
   - {id: cmp_to_the_moon, idea: 開到月球要多久（走路、磁浮、阿波羅、凡爾納砲彈、光）, ruler: 時間, twist: 1865 年小說的行程和真實任務非常接近, priority: 1, status: todo}
-  - {id: cmp_ocean_dive, idea: 潛到海底最深處（自由潛水、抹香鯨、潛艇、鸚鵡螺號、最深的潛水器）, ruler: 深度, twist: 小說的潛艇宣稱潛得比海溝還深, priority: 1, status: todo}
+  - {id: cmp_ocean_dive, idea: 潛到海底最深處（自由潛水、抹香鯨、潛艇、鸚鵡螺號、最深的潛水器）, ruler: 深度, twist: 小說的潛艇宣稱潛得比海溝還深, priority: 1, status: doing}
   - {id: cmp_giants, idea: 巨人和巨獸有多大（藍鯨、泰坦巨龍、神話巨人、火星人三腳機、最高的樓）, ruler: 高度, priority: 1, status: todo}
   - {id: cmp_ai_build_world, idea: 一個遊戲世界要做多久（一個人、一個團隊、100 台電腦的 AI 試算）, ruler: 時間, note: 標 SIMULATION，假設寫在畫面；不宣布哪家 AI 贏, priority: 1, status: todo}
   - {id: cmp_ship_sizes, idea: 船有多大（獨木舟、維京船、鐵達尼號、航空母艦、諾亞方舟、最大貨櫃船）, ruler: 長度, note: 鐵達尼號只講尺寸，不演沉船, priority: 2, status: todo}
