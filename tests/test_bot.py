@@ -244,8 +244,8 @@ def test_make_preview_is_small(tmp_path):
 
 def test_intent_prompt_has_live_context_and_no_cat_examples(monkeypatch):
     # 窗口的 Claude 要看得到經營中的頻道和片庫，不然會照舊的貓咪設定亂答（2026-12-22）
-    p = server.intent_prompt("為什麼昨晚的片都一樣", context="- Impact Lab（impact）：片庫 8 個片型")
-    assert "Impact Lab" in p and "為什麼昨晚的片都一樣" in p
+    p = server.intent_prompt("為什麼昨晚的片都一樣", context="- Wrecktonic（impact）：片庫 8 個片型")
+    assert "Wrecktonic" in p and "為什麼昨晚的片都一樣" in p
     assert "不做貓咪頻道" in p
     assert "貓" not in server.HELP
 

@@ -37,7 +37,7 @@ variant_refill:
 channels:
   impact:
     trends: [satisfying destruction simulation, wrecking ball physics, hydraulic press vs, physics simulation]
-    name: Impact Lab
+    name: Wrecktonic
     about: "Code-built Blender physics simulations: escalating X vs Y tests, impossible what-if matchups and collisions, every result simulated, never keyframed."
     category: "28"
     per_day: 2
@@ -50,7 +50,7 @@ channels:
         The full build recipe is in the description. Comment what we should test next!
   howitworks:
     trends: [how it works 3d animation, how ai works animation, inside the human body 3d, inside engine animation]
-    name: How It Works 3D
+    name: Slicepedia
     about: "How anything works, in 3D, no field off limits: machines and mechanisms cut open (locks, engines, zippers, gearboxes) and invisible systems you can fly into (AI models, the internet, encryption, the immune system, the brain), modelled in code from real public sources, one cause per beat."
     category: "28"
     per_day: 2                 # 2026-12-24 使用者：短片每天 1～2 支（之前 3 支，片庫每晚都不夠）

@@ -319,7 +319,7 @@ def copy_prompt(sid, base, v, m):
     rounds = "；".join(f"第 {i + 1} 輪 {r['kg']:g} kg：{OUTCOMES[r['outcome']]}" for i, r in enumerate(m["rounds"]))
     ex = {"topic": base["topic"], "title": base["youtube"]["title"], "notes": [l.get("note") for l in base.get("labels") or []]}
     return (
-        f"YouTube Shorts 物理模擬頻道 Impact Lab，片型 {sid}。這支的條件（和原片的差別）：{json.dumps(v['params'])}，"
+        f"YouTube Shorts 物理模擬頻道 Wrecktonic，片型 {sid}。這支的條件（和原片的差別）：{json.dumps(v['params'])}，"
         f"原片預設：{json.dumps(base.get('variant_defaults') or {})}。\n"
         f"Blender 模擬實際量到的結果（只能寫這些，不能誇大或寫沒發生的事）：{rounds}。\n"
         f"原片文案當參考：{json.dumps(ex, ensure_ascii=False)}\n"

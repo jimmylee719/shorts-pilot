@@ -1755,7 +1755,7 @@ steam_train:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_wrecking:
-  menu: Impact Lab：破壞球 vs 積木塔（樣片）
+  menu: Wrecktonic：破壞球 vs 積木塔（樣片）
   topic: 'Wrecking Ball vs Toy Brick Tower: 10 kg vs 500 kg vs 20,000 kg'
   hook:
     seconds: 2.0
@@ -1856,7 +1856,7 @@ phys_wrecking:
     - 1kg vs 1000kg
     - toy bricks
     - 3d animation
-    - impact lab
+    - wrecktonic
   instagram:
     caption: '10 kg vs 500 kg vs 20,000 kg 💥
 
@@ -1871,7 +1871,7 @@ phys_wrecking:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_pin_lock:
-  menu: How It Works 3D：彈子鎖（樣片）
+  menu: Slicepedia：彈子鎖（樣片）
   topic: How a Pin Tumbler Lock Works
   hook:
     seconds: 2.0
@@ -2055,7 +2055,7 @@ how_pin_lock:
     - mechanical engineering
     - mechanism animation
     - cutaway
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'What your key really does inside the lock 🔑
 
@@ -2074,7 +2074,7 @@ how_pin_lock:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 how_4stroke:
-  menu: How It Works 3D：四行程引擎（樣片）
+  menu: Slicepedia：四行程引擎（樣片）
   topic: How a 4-Stroke Engine Works
   hook:
     seconds: 2.0
@@ -2267,7 +2267,7 @@ how_4stroke:
     - car mechanics
     - piston
     - camshaft
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'Inside an engine at 800 RPM 🔥
 
@@ -2709,7 +2709,7 @@ devlog_day2:
 
 # 2026-12-19 三頻道樣片（待使用者評估）
 phys_ragdoll:
-  menu: Impact Lab：假人摔樓梯（樣片）
+  menu: Wrecktonic：假人摔樓梯（樣片）
   topic: 'Crash Test Dummies vs 30 Stairs: 1 vs 10 vs 50'
   hook:
     seconds: 2.0
@@ -2821,7 +2821,7 @@ phys_ragdoll:
     - 1 vs 10 vs 50
     - 3d animation
     - asmr
-    - impact lab
+    - wrecktonic
   instagram:
     caption: '1 vs 10 vs 50 dummies 😵
 
@@ -3005,7 +3005,7 @@ devlog_day2_v2:
 how_pin_lock_v2:
   channel: howitworks          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   judge: {score: null, date: '2026-12-20'}
-  menu: How It Works 3D：彈子鎖新版（第二輪樣片）
+  menu: Slicepedia：彈子鎖新版（第二輪樣片）
   topic: Why the Wrong Key Won't Turn
   label_style: callout
   captions: punch
@@ -3126,7 +3126,7 @@ how_pin_lock_v2:
     - engineering explained
     - mechanism animation
     - cutaway
-    - how it works 3d
+    - slicepedia
     - wrong key
   instagram:
     caption: 'Why only your key turns 🔑'
@@ -3152,7 +3152,7 @@ phys_wrecking_v2:
     ball_r: {min: 0.25, max: 0.6}             # 球半徑（m，12.5 倍尺度）：質量不變，只改大小
     fric: {min: 0.2, max: 1.0}                # 積木摩擦（0.9＝塑膠積木互卡；0.3 像打蠟）
     rest: {min: 0.0, max: 0.6}                # 積木彈性（0.04＝塑膠；0.5 會彈）
-  menu: Impact Lab：破壞球新版（第二輪樣片）
+  menu: Wrecktonic：破壞球新版（第二輪樣片）
   topic: '10 kg vs 20 kg vs 1 Ton: Same Hit, Heavier Ball'
   label_style: callout
   captions: punch
@@ -3264,7 +3264,7 @@ phys_wrecking_v2:
     - 10kg vs 1000kg
     - toy bricks
     - 3d animation
-    - impact lab
+    - wrecktonic
   instagram:
     caption: 'Same hit. Heavier ball. 💥'
     hashtags:
@@ -3280,7 +3280,7 @@ phys_wrecking_v2:
     params: {masses: [12, 15, 18]}
     expect: [stands, topple, topple]
     note: 實測 12 kg 最多 6 塊在動；15 kg 撞後約 4.0 秒倒；18 kg 撞後約 3.0 秒倒（原片 20 kg 約 2.5 秒）
-    menu: Impact Lab：破壞球・找臨界點 12／15／18 kg
+    menu: Wrecktonic：破壞球・找臨界點 12／15／18 kg
     topic: '12 kg vs 15 kg vs 18 kg: Where Does the Tower Tip?'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 12 kg', note: 'where is the tipping point?'}
@@ -3304,12 +3304,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, tipping point, blender simulation, destruction simulation, rigid body simulation,
-        satisfying, oddly satisfying, toy bricks, 3d animation, impact lab, 12kg vs 18kg]
+        satisfying, oddly satisfying, toy bricks, 3d animation, wrecktonic, 12kg vs 18kg]
   - id: heavy_ladder
     params: {masses: [100, 300, 1000]}
     expect: [smash, smash, smash]
     note: 實測三輪都在撞擊後 0.12 秒內打穿；同時在動的積木最多 1,079／1,065／1,077 塊
-    menu: Impact Lab：破壞球・100／300／1,000 kg
+    menu: Wrecktonic：破壞球・100／300／1,000 kg
     topic: '100 kg vs 300 kg vs 1,000 kg: Does Heavier Still Matter?'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 100 kg', note: 'same swing, same spot'}
@@ -3334,12 +3334,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, 100kg vs 1000kg, toy bricks, 3d animation, impact lab, asmr]
+        oddly satisfying, 100kg vs 1000kg, toy bricks, 3d animation, wrecktonic, asmr]
   - id: short_tower
     params: {layers: 30}
     expect: [stands, stands, smash]
     note: 實測 30 層（每座 985 塊、3.6 m）：10 kg、20 kg 都沒倒（最多 5／10 塊在動）；1,000 kg 撞擊瞬間打穿
-    menu: Impact Lab：破壞球・矮塔 30 層
+    menu: Wrecktonic：破壞球・矮塔 30 層
     topic: 'Shorter Tower: 10 kg vs 20 kg vs 1 Ton'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'tower cut to 30 layers'}
@@ -3363,12 +3363,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, tower height, 3d animation, impact lab, 10kg vs 1000kg]
+        oddly satisfying, toy bricks, tower height, 3d animation, wrecktonic, 10kg vs 1000kg]
   - id: tall_tower
     params: {layers: 52}
     expect: [topple, topple, smash]
     note: 實測 52 層（每座 1,710 塊、6.2 m）：10 kg 撞後約 3.5 秒倒；20 kg 約 1.8 秒倒；1,000 kg 撞擊瞬間打穿
-    menu: Impact Lab：破壞球・高塔 52 層
+    menu: Wrecktonic：破壞球・高塔 52 層
     topic: 'Taller Tower: Even 10 kg Brings It Down'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'tower raised to 52 layers'}
@@ -3393,12 +3393,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, tower height, 3d animation, impact lab, tall tower]
+        oddly satisfying, toy bricks, tower height, 3d animation, wrecktonic, tall tower]
   - id: big_ball
     params: {ball_r: 0.6}
     expect: [stands, topple, smash]
     note: 實測半徑 0.6（原片 0.4，同質量）：結果和原片同一類；20 kg 撞後約 2.6 秒倒（原片 2.5 秒）
-    menu: Impact Lab：破壞球・大顆球（同重量）
+    menu: Wrecktonic：破壞球・大顆球（同重量）
     topic: 'Bigger Ball, Same Weight: Does Size Matter?'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 10 kg', note: 'ball 1.5x wider'}
@@ -3423,12 +3423,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, mass vs size, 3d animation, impact lab, 10kg vs 1000kg]
+        oddly satisfying, toy bricks, mass vs size, 3d animation, wrecktonic, 10kg vs 1000kg]
   - id: falls_faster
     params: {masses: [20, 25, 30]}
     expect: [topple, topple, topple]
     note: 實測三輪都慢慢倒：20 kg 撞後約 2.6 秒、25 kg 約 1.8 秒、30 kg 約 1.1 秒開始大量倒塌
-    menu: Impact Lab：破壞球・20／25／30 kg 倒得多快
+    menu: Wrecktonic：破壞球・20／25／30 kg 倒得多快
     topic: '20 kg vs 25 kg vs 30 kg: How Fast Does It Fall?'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 20 kg', note: 'watch the delay'}
@@ -3452,12 +3452,12 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, 20kg vs 30kg, 3d animation, impact lab, slow collapse]
+        oddly satisfying, toy bricks, 20kg vs 30kg, 3d animation, wrecktonic, slow collapse]
   - id: times_ten
     params: {masses: [1, 10, 100]}
     expect: [stands, stands, smash]
     note: 實測 1 kg 沒有積木在動；10 kg 最多 4 塊；100 kg 撞擊瞬間打穿（最多 1,078 塊在動）
-    menu: Impact Lab：破壞球・1／10／100 kg
+    menu: Wrecktonic：破壞球・1／10／100 kg
     topic: '1 kg vs 10 kg vs 100 kg: Ten Times Heavier Each Round'
     labels:
     - {at: 0.0, until: 4.46, big: 'Round 1 · 1 kg', note: 'same swing, same spot'}
@@ -3482,7 +3482,7 @@ phys_wrecking_v2:
 
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, 1kg vs 100kg, 3d animation, impact lab, asmr]
+        oddly satisfying, toy bricks, 1kg vs 100kg, 3d animation, wrecktonic, asmr]
 devlog_v020:
   menu: AI Builds a Game：遊戲 0.2.0 開發日誌（手感＋音效，實機錄影）
   topic: 'My Destruction Game Finally Has Sound and Weight'
@@ -4205,7 +4205,7 @@ build_v034:
 how_4stroke_v2:
   channel: howitworks
   judge: {score: null, date: '2026-12-20'}
-  menu: How It Works 3D：四行程引擎（20 秒循環版）
+  menu: Slicepedia：四行程引擎（20 秒循環版）
   topic: How a 4-Stroke Engine Works
   label_style: callout
   captions: punch
@@ -4343,7 +4343,7 @@ how_4stroke_v2:
     - engine explained
     - piston
     - spark plug
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'How does one spark drive a whole engine? 🔧
 
@@ -4362,7 +4362,7 @@ how_4stroke_v2:
 
 how_watch_escapement:
   # 2026-12-21 new-scene：評審 3 輪 40→50→55 分，沒到 70，不進片庫（沒有 channel:）。缺點見 docs/爆款趨勢與最佳紀錄.md
-  menu: How It Works 3D：機械錶擒縱機構（20 秒循環版）
+  menu: Slicepedia：機械錶擒縱機構（20 秒循環版）
   topic: How a Mechanical Watch Ticks
   label_style: callout
   captions: punch
@@ -4473,7 +4473,7 @@ how_watch_escapement:
     - how it works
     - 3d animation
     - explained in 3d
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'What actually makes a watch tick? ⌚
 
@@ -4495,7 +4495,7 @@ how_watch_escapement:
 how_differential:
   channel: howitworks
   judge: {score: 77, date: '2026-12-22'}
-  menu: How It Works 3D：汽車差速器（20 秒循環版）
+  menu: Slicepedia：汽車差速器（20 秒循環版）
   topic: How a Car Differential Works
   label_style: callout
   captions: punch
@@ -4630,7 +4630,7 @@ how_differential:
     - 3d animation
     - explained in 3d
     - engineering
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'How do two wheels on one engine turn at different speeds? 🚗
 
@@ -4649,7 +4649,7 @@ how_differential:
 how_jet_engine:
   channel: howitworks
   judge: {score: 77, date: '2026-12-22'}
-  menu: How It Works 3D：渦輪扇噴射引擎（20 秒循環版）
+  menu: Slicepedia：渦輪扇噴射引擎（20 秒循環版）
   topic: How a Jet Engine Works
   label_style: callout
   captions: punch
@@ -4785,7 +4785,7 @@ how_jet_engine:
     - 3d animation
     - explained in 3d
     - engineering
-    - how it works 3d
+    - slicepedia
   instagram:
     caption: 'Most of the air in a jet engine never touches the fire. ✈️
 
@@ -4808,7 +4808,7 @@ how_jet_engine:
 phys_domino_growth:
   channel: impact
   judge: {score: 80, date: '2026-12-23'}
-  menu: Impact Lab：骨牌放大鏈（5 公分推倒 6.5 公尺，20 秒循環版）
+  menu: Wrecktonic：骨牌放大鏈（5 公分推倒 6.5 公尺，20 秒循環版）
   topic: Can a Tiny Domino Knock Over a Giant One?
   label_style: callout
   captions: punch
@@ -4897,7 +4897,7 @@ phys_domino_growth:
     - oddly satisfying
     - small vs big
     - 3d animation
-    - impact lab
+    - wrecktonic
   instagram:
     caption: '5 cm vs 6.5 m. Guess who wins. 💥'
     hashtags:
@@ -4909,7 +4909,7 @@ phys_domino_growth:
 how_elevator_brake:
   channel: howitworks
   judge: {score: 83, date: '2026-12-23'}
-  menu: How It Works 3D：電梯斷纜煞車（20 秒循環版）
+  menu: Slicepedia：電梯斷纜煞車（20 秒循環版）
   topic: What Stops an Elevator If the Cables Snap
   label_style: callout
   captions: punch
@@ -5085,7 +5085,7 @@ how_elevator_brake:
 how_clutch:
   channel: howitworks
   judge: {score: 79, date: '2026-12-23'}
-  menu: How It Works 3D：離合器（20 秒循環版）
+  menu: Slicepedia：離合器（20 秒循環版）
   topic: How a Car Clutch Works
   label_style: callout
   captions: punch
@@ -5244,7 +5244,7 @@ how_clutch:
 how_rice_cooker:
   channel: howitworks
   judge: {score: 80, date: '2026-12-24'}
-  menu: How It Works 3D：電鍋（20 秒循環版）
+  menu: Slicepedia：電鍋（20 秒循環版）
   topic: How a Rice Cooker Knows When the Rice Is Done
   label_style: callout
   captions: punch
@@ -5390,7 +5390,7 @@ how_rice_cooker:
 how_zipper:
   channel: howitworks
   judge: {score: 82, date: '2026-12-24'}
-  menu: How It Works 3D：拉鍊（20 秒循環版）
+  menu: Slicepedia：拉鍊（20 秒循環版）
   topic: What Happens Inside a Zipper When You Pull It
   label_style: callout
   captions: punch
@@ -5537,7 +5537,7 @@ how_zipper:
 how_llm:
   channel: howitworks
   judge: {score: 83, date: '2026-12-24'}
-  menu: How It Works 3D：AI 怎麼一次接一塊字寫答案（20 秒循環版）
+  menu: Slicepedia：AI 怎麼一次接一塊字寫答案（20 秒循環版）
   topic: How Does AI Write Its Answer to You
   label_style: callout
   captions: punch
@@ -5682,7 +5682,7 @@ how_llm:
 phys_balloon_cabin:
   channel: impact
   judge: {score: 84, date: '2026-12-24'}
-  menu: Impact Lab：派對氣球吊起 1 公噸小木屋（20 秒循環版）
+  menu: Wrecktonic：派對氣球吊起 1 公噸小木屋（20 秒循環版）
   topic: Can Party Balloons Really Lift a Cabin?
   label_style: callout
   captions: punch
@@ -5743,7 +5743,7 @@ phys_balloon_cabin:
 
       #physics #simulation #satisfying #balloons #blender
     tags: [balloons, helium balloons, balloon house, flying house, party balloons, how many balloons, physics simulation, blender simulation,
-           oddly satisfying, satisfying, what if, 3d animation, impact lab]
+           oddly satisfying, satisfying, what if, 3d animation, wrecktonic]
   instagram:
     caption: '1,000 vs 10,000 vs 100,000 party balloons. One cabin. 🎈'
     hashtags: ['#physics', '#satisfying', '#balloons', '#blender3d', '#simulation']
@@ -5755,7 +5755,7 @@ phys_balloon_cabin:
 phys_quake_braces:
   channel: impact
   judge: {score: 82, date: '2026-12-24'}
-  menu: Impact Lab：同一場地震，有斜撐和沒斜撐的塔（20 秒循環版）
+  menu: Wrecktonic：同一場地震，有斜撐和沒斜撐的塔（20 秒循環版）
   topic: Can 15 kg of Steel Save This Tower?
   label_style: callout
   captions: punch
@@ -5827,7 +5827,7 @@ phys_quake_braces:
 
       #physics #simulation #earthquake #engineering #blender
     tags: [earthquake, earthquake simulation, shake table, x bracing, cross bracing, building collapse, tower collapse, structural engineering,
-           physics simulation, blender simulation, oddly satisfying, 3d animation, impact lab]
+           physics simulation, blender simulation, oddly satisfying, 3d animation, wrecktonic]
   instagram:
     caption: 'Same tower. Same quake. 15 kg of steel makes the difference. 🏗️'
     hashtags: ['#physics', '#engineering', '#earthquake', '#blender3d', '#simulation']

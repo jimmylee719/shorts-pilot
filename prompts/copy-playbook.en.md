@@ -28,12 +28,12 @@ The old cat-channel research (2026-12-15/17) was removed on 2026-12-22: it was m
 - YouTube makes a video a Short by format, not by hashtag: uploaded after 2024-10-15, vertical or square, up to 3 minutes (YouTube Help answer/15424877, checked 2026-12-20). Our videos are 1080×1920 and 15–60 s; QC blocks anything else. After a video goes public, `chanstats` checks that `/shorts/<id>` is not redirected to `/watch`, and the daily report warns if it is.
 - `#shorts` is optional. **[data]** 2026-12-20 trend scan: top-quartile use was 73% vs 54% overall for 3D how-it-works, but 19% vs 38% for game devlogs. No consistent effect. It may go in the description hashtags; never sell it as a growth trick.
 
-## Three-channel notes (Impact Lab / How It Works 3D / Colossal Versus)
+## Three-channel notes (Wrecktonic / Slicepedia / Colossal Versus)
 
 Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
-- **Impact Lab [unverified]:** first scan 2026-12-21 (99 US Shorts): the top quartile used *fewer* digits (12% vs 34%) and *fewer* "vs" (29% vs 43%), more questions (38% vs 28%) and more emoji (75% vs 59%); 34–61 characters, median length 24.5 s. Our library titles are all "N kg vs N kg vs N kg". One week of other people's videos is not enough to rewrite them. Trying: the next not-yet-uploaded variant keeps its numbers but becomes a question (e.g. "…: which one tips the tower?"); uploaded videos stay as they are.
-- **How It Works 3D [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% vs 37–38% overall in both scans, a small gap), 38–63 characters; common words "how … works", "inside", "engine". Trying: our next template title ends with "?".
-- **How It Works 3D, invisible systems [policy]:** AI, internet, body topics are simplified models. Line 2 of the description says `Simplified 3D model, not to scale.`; never say an AI "understands" or "wants"; body topics explain the mechanism only, no health advice.
+- **Wrecktonic [unverified]:** first scan 2026-12-21 (99 US Shorts): the top quartile used *fewer* digits (12% vs 34%) and *fewer* "vs" (29% vs 43%), more questions (38% vs 28%) and more emoji (75% vs 59%); 34–61 characters, median length 24.5 s. Our library titles are all "N kg vs N kg vs N kg". One week of other people's videos is not enough to rewrite them. Trying: the next not-yet-uploaded variant keeps its numbers but becomes a question (e.g. "…: which one tips the tower?"); uploaded videos stay as they are.
+- **Slicepedia [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% vs 37–38% overall in both scans, a small gap), 38–63 characters; common words "how … works", "inside", "engine". Trying: our next template title ends with "?".
+- **Slicepedia, invisible systems [policy]:** AI, internet, body topics are simplified models. Line 2 of the description says `Simplified 3D model, not to scale.`; never say an AI "understands" or "wants"; body topics explain the mechanism only, no health advice.
 - **Colossal Versus [policy]:** real numbers need a source in the description; label fiction as fiction and simulations as simulations (with the assumptions); no trademarked characters, no tragedies, never invent the winner of an AI-vs-AI matchup.
 - **All three [unverified], week 1 of 3:** questions were more common in the top quartile in all three niches on 2026-12-21. Becomes a multi-week trend observation only after three weeks in the same direction; still not [data] until our own videos show it.
 - **All three [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
@@ -51,7 +51,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 - Weak signal (YouTube's own guidance); 8–15 tags, for disambiguation and spelling variants. **[policy]**
 - Mix: exact topic ("how a toilet flushes"), broad ("how it works", "3d animation"), variants ("toilet siphon", "flush valve"), audience ("engineering"). **[unverified]**
 - Clean-up is automatic at upload (`copylab.tune_tags`): duplicates and spam tags (viral, fyp, shorts…) are dropped, and phrases viewers really searched are added only when every content word fits the video. **[policy]**
-- **[data]** 2026-12-24, last 28 days: about 97% of Impact Lab and How It Works 3D views came from the Shorts feed and about 2% from search, and most search phrases had nothing to do with us. Spend the effort on the title and the first second, not on tags.
+- **[data]** 2026-12-24, last 28 days: about 97% of Wrecktonic and Slicepedia views came from the Shorts feed and about 2% from search, and most search phrases had nothing to do with us. Spend the effort on the title and the first second, not on tags.
 - No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids. **[policy]**
 
 ## IG caption (IG is paused)
@@ -82,7 +82,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 - 2026-12-24: Weekly copy lab added for all three channels (one title test at a time, own data decides, automatic tag clean-up). First run had no video old enough to compare.
 - 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).
-- 2026-12-21: First weekly review with all three channels (Impact Lab 99, How It Works 91, AI Builds 88 US Shorts). Added Impact Lab notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
+- 2026-12-21: First weekly review with all three channels (Wrecktonic 99, Slicepedia 91, AI Builds 88 US Shorts). Added Wrecktonic notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
 - 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.
 - 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).
 - 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).

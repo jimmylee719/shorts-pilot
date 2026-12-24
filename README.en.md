@@ -25,8 +25,8 @@ The author uses it to run English channels, produced and uploaded every night (a
 
 | Channel | Content | Where the picture comes from | Max per night |
 |---|---|---|---|
-| **Impact Lab** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin | Blender physics; captions only state measured results | 2 |
-| **How It Works 3D** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
+| **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin | Blender physics; captions only state measured results | 2 |
+| **Slicepedia** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
 
 A day, in Taiwan time:
 

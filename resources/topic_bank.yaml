@@ -17,7 +17,7 @@
 # 欄位：id（英文短代號）、idea（中文）、hook（英文鉤子，標題的方向，不是定稿）、
 #       how（怎麼做得出來）、source（出處方向）、priority（1 最先）、status（todo / doing / done / tried）、scene（做完的片型代號）
 
-impact:   # Impact Lab：物理模擬（Blender rigid body / cell fracture / cloth / particles）
+impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / cloth / particles）
   - {id: bullet_vs_bullet, idea: 兩顆子彈正面對撞, hook: "Two bullets collide head-on in mid-air", how: "兩顆鉛彈 rigid＋自製變形（撞擊後 shape key 壓扁、互相嵌住），超慢動作 1000x；量相對速度與動能", source: "美國南北戰爭出土的「互嵌子彈」(interlocked bullets)；彈速資料", priority: 1, status: todo}
   - {id: plasma_swords, idea: 兩把電漿劍互砍（光劍，不能用這個名字）, hook: "What if two plasma swords clashed?", how: "發光圓柱＋bloom、接觸點粒子火花與熔融滴落；what-if 片，數字只寫模擬設定（溫度假設、火花數）", source: "電漿溫度、金屬熔點資料當假設依據", priority: 1, status: todo, note: "標明 what-if"}
   - {id: robot_punch_trex, idea: 機器拳擊手正拳打在暴龍腳上, hook: "Giant robot punch vs a T-rex foot", how: "低多邊形機器人＋暴龍（程式建模），腳骨 cell fracture，量衝擊力；誇張比例的 what-if", source: "暴龍體重與腿骨資料（維基）", priority: 2, status: todo, note: "標明 what-if，不血腥"}
@@ -47,7 +47,7 @@ impact:   # Impact Lab：物理模擬（Blender rigid body / cell fracture / clo
   - {id: chimney_ball, idea: 不同軟硬的球擠過煙囪, hook: "Which ball squeezes down the chimney?", how: "軟球用自寫質點彈簧（二維切面旋轉成立體），硬球卡住；量通過時間", source: "trend（12-23：每天 37 萬觀看）；維基 Elasticity (physics)", priority: 3, status: todo}
   - {id: tuned_mass_damper, idea: 高樓頂的大鋼球怎麼讓大樓少晃, hook: "Why do skyscrapers hide a giant steel ball?", how: "沿用 world_phys_quake_braces.py：兩座一樣的塔，一座頂樓掛調諧質量阻尼器，比塔頂晃幅", source: "維基 Tuned mass damper、Taipei 101", priority: 1, status: todo, note: "和地震台隔幾天再做"}
 
-howitworks:   # How It Works 3D：機器剖開＋看不見的系統（Blender 程式建模；照公開資料）
+howitworks:   # Slicepedia：機器剖開＋看不見的系統（Blender 程式建模；照公開資料）
   # 虛擬／看不見的（2026-12-24 使用者：不限領域；規定見 .claude/skills/new-scene/SKILL.md 第 1 步）
   - {id: llm_next_token, kind: virtual, idea: AI 模型怎麼回答你（一次猜一個字）, hook: "How does an AI actually write an answer?", how: "手機送出問題→句子切成 token 方塊→每個方塊變成一串數字→注意力光束連到相關的字→一整排候選字的機率長條→挑一個接上去→再來一次", source: "維基 Large language model、Transformer (deep learning)；論文 Attention Is All You Need (arXiv 1706.03762)", priority: 1, status: done, scene: how_llm, note: "不擬人；機率長條標 example"}
   - {id: internet_packets, kind: virtual, idea: 一則訊息怎麼跨過海洋（封包）, hook: "What happens in the second after you press send?", how: "訊息拆成封包車廂→路由器像交流道各走各的→海底光纜→到了照編號重組，掉一節就重送", source: "維基 Packet switching、TCP、Submarine communications cable", priority: 1, status: todo}

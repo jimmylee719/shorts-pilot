@@ -8,8 +8,8 @@ history_window: 30
 
 # 主題支柱（2026-12-22 從舊的貓咪頻道改成三個頻道）：自動選題照這個比例輪流；週檢討看分布
 pillars:
-  - {id: impact, name: "Impact Lab: physics simulations (X vs Y, heavier and heavier, what-if collisions)"}
-  - {id: howitworks, name: "How It Works 3D: machines cut open, plus invisible systems made visible (AI, internet, encryption, body, immune system)"}
+  - {id: impact, name: "Wrecktonic: physics simulations (X vs Y, heavier and heavier, what-if collisions)"}
+  - {id: howitworks, name: "Slicepedia: machines cut open, plus invisible systems made visible (AI, internet, encryption, body, immune system)"}
 
 # 敘事格式：同一個主題換格式講，結構就不會每支都一樣
 formats:

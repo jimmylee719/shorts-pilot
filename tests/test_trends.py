@@ -88,7 +88,7 @@ def test_is_short():
 def test_scan_writes_report_history(tmp_path, monkeypatch):
     monkeypatch.setattr(trends, "queries", lambda c: ["q1"])
     monkeypatch.setattr(trends, "our_titles", lambda c: {"phys_x": {"title": "Ball vs bricks 💥", "state": "片庫"}})
-    monkeypatch.setattr(trends, "_cfg", lambda: {"channels": {"impact": {"name": "Impact Lab"}}})
+    monkeypatch.setattr(trends, "_cfg", lambda: {"channels": {"impact": {"name": "Wrecktonic"}}})
     path = tmp_path / "q1.json"
     path.write_text(json.dumps({"videos": ROWS}), encoding="utf-8")
     adv = {"summary": "比較型最紅。", "title_tips": ["加 vs"], "visual_tips": ["同一擊中點"],
@@ -98,5 +98,5 @@ def test_scan_writes_report_history(tmp_path, monkeypatch):
     assert trends.latest("impact")["date"] == "2026-12-21"
     assert trends.history()[-1]["channel"] == "impact"
     txt = trends.telegram_text(r)
-    assert "Impact Lab" in txt and "比較型最紅" in txt
+    assert "Wrecktonic" in txt and "比較型最紅" in txt
     assert "Claude 建議" in trends.report_md(r)

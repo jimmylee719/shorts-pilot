@@ -51,7 +51,7 @@ description: >-
 - **Shorts 怎麼判定：** 2024-10-15 以後上傳、直式或正方形、3 分鐘以內就自動是 Shorts，
   不靠 #shorts（YouTube 說明 answer/15424877）。我們的片 1080×1920、15–60 秒，品管會擋。
   公開後 `chanstats` 會用 `/shorts/<id>` 有沒有被轉去 `/watch` 再確認一次，日報會警告。
-- **#shorts 標籤：** 2026-12-20 兩個頻道的前 1/4 方向相反（How It Works 73% vs 全部 54%；
+- **#shorts 標籤：** 2026-12-20 兩個頻道的前 1/4 方向相反（Slicepedia 73% vs 全部 54%；
   AI Builds a Game 19% vs 38%），沒有一致關係。可以放在說明欄的 hashtag 裡，不當成爆紅手段。
 
 ## 收尾：記一筆

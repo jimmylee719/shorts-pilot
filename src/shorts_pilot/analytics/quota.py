@@ -84,7 +84,7 @@ def upload_cost(n_captions=1):
 
 def reserved_for_others(channel):
     """沙盒（不在每晚自動經營名單的頻道，例如 test）和正式頻道共用 Cloud 專案時，要先留給正式頻道當天的上傳量。
-    2026-12-20 test 頻道 4 支私人測試片吃掉共用專案的配額，Impact Lab 當晚 2 支都傳不上去。"""
+    2026-12-20 test 頻道 4 支私人測試片吃掉共用專案的配額，Wrecktonic 當晚 2 支都傳不上去。"""
     from ..engine import channels
     act = channels.active()
     if channel in act:
