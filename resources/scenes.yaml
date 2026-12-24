@@ -4045,6 +4045,169 @@ build_v033:
     - '#citybuilder'
   sources: []
 
+devlog_v034:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.4 開發日誌（第一次入夜：路燈、窗戶亮燈，夜間拆樓，實機錄影）
+  topic: 'What If I Blew Up My Game Tower at Night?'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.4/short.mp4
+    title: Wreck Sandbox 0.3.4 實機錄影
+    summary: 'Godot 遊戲 0.3.4：開頭白天，約 0.5–2.6 秒入夜，路燈一盞盞亮、大樓三分之二的窗戶亮燈；破壞球、三顆重球、9 包 TNT 在夜裡拆樓（斷 853/863 條連結），火球照亮街道，再倒帶回白天循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 1.7, big: Sunset, note: first one in this game}
+  - {at: 2.3, until: 4.3, big: Lights On, note: streets and windows}
+  - {at: 4.6, until: 8.4, big: Heavy Balls, note: glass on the street}
+  - {at: 9.7, until: 12.1, big: One More, note: third heavy ball}
+  - {at: 12.5, until: 16.2, big: 9x TNT, note: 1.2 s fuse}
+  - {at: 18.0, until: 18.9, big: Over 90% Broken, note: of 863 links}
+  narration:
+  - at: 0.1
+    text: My game never had a night.
+    zh: 我的遊戲從來沒有晚上。
+  - at: 2.4
+    text: Now it does. Lights on!
+    zh: 現在有了，開燈！
+  - at: 4.7
+    text: Perfect time to throw some heavy balls.
+    zh: 正好來丟幾顆重球。
+  - at: 8.9
+    text: One more throw. Then, the explosives.
+    zh: 再丟一顆，然後上炸藥。
+  - at: 12.0
+    text: Time for TNT.
+    zh: 該放炸藥了。
+  - at: 13.6
+    text: It lights up the whole street!
+    zh: 整條街都被照亮了！
+  - at: 16.5
+    text: What should I wreck next?
+    zh: 下一個要拆什麼？
+  music: *devlog032_music
+  cover_at: 13.8
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What if I blew up my game tower at night? 🌙
+    description: 'What does a demolition look like at night? Version 0.3.4 of my destruction game has its first sunset: 56 street lamps flicker on one after another, and two out of three tower windows light up.
+
+      This run: the wrecking ball, three heavy balls and nine TNT charges broke 853 of the tower''s 863 links, from sunset into the night.
+
+      Tell me what to wreck next.
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #devlog'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - day night cycle
+    - game lighting
+    - night scene
+    - destruction game
+    - building collapse
+    - making a game with ai
+  instagram:
+    caption: 'First night in my game. So I blew up the tower 🌙'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#gamelighting'
+  sources: []
+
+build_v034:
+  channel: aibuilds
+  menu: AI Builds a Game：遊戲 0.3.4 建構片（Day 8 環島公路、路燈、紅綠燈、入夜亮燈，實機錄影）
+  topic: 'Day 8: AI Builds a Road Around My Whole Game Island'
+  footage:
+    path: ~/Game/wreck-sandbox/media/releases/0.3.4/build.mp4
+    title: Wreck Sandbox 0.3.4 建構錄影
+    summary: 'Godot 遊戲 0.3.4：A08 環島公路 954 塊（路面、路緣、人行道一塊塊鋪，56 盞路燈、7 組紅綠燈），全鎮 2931 塊；鏡頭跟著鋪路隊繞島，約 10 秒兩端接上，太陽下山、路燈一盞盞亮；最後 1 秒倒帶循環'
+    native_audio: 0.8
+  label_style: callout
+  captions: punch
+  labels:
+  - {at: 0.0, until: 2.2, big: Day 8, note: a road around it all}
+  - {at: 2.5, until: 9.3, big: Coast Road, note: slab by slab}
+  - {at: 9.9, until: 11.3, big: Full Circle, note: both ends meet}
+  - {at: 11.6, until: 14.0, big: 56 Street Lamps, note: one after another}
+  - {at: 14.9, until: 18.4, big: 954 New Pieces, note: 2931 in the whole town}
+  narration:
+  - at: 0.1
+    text: Day 8. This island needs a road.
+    zh: 第 8 天，這座島需要一條路。
+  - at: 2.6
+    text: Slab by slab, all the way around.
+    zh: 一塊一塊，繞島鋪一整圈。
+  - at: 5.3
+    text: Street lamps go up right behind it.
+    zh: 路燈緊跟在後面立起來。
+  - at: 8.9
+    text: And the two ends finally meet.
+    zh: 兩端終於接上了。
+  - at: 11.2
+    text: Sunset. The lamps come on, one by one.
+    zh: 太陽下山，路燈一盞一盞亮起來。
+  - at: 14.2
+    text: Now it is a real town.
+    zh: 現在真的像個小鎮了。
+  - at: 16.2
+    text: What should I build before I wreck it?
+    zh: 拆掉之前，還要蓋什麼？
+  music: *devlog032_music
+  cover_at: 7.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: 'Day 8: AI built a road around my whole island 🛣️'
+    description: 'Day 8 of building a game island with AI in Godot, one part a day, before I wreck all of it.
+
+      Today: a road around the whole coast, 56 street lamps and traffic lights at the crossings. That is 954 new pieces, and the whole town now has 2931. When the two ends meet, the sun goes down and the lamps come on.
+
+      What should I build before I wreck it?
+
+
+      Real gameplay recorded in Godot. Code and sounds are AI-generated, the voice is AI-generated.
+
+
+      #gamedev #indiedev #citybuilder'
+    tags:
+    - gamedev
+    - devlog
+    - indie game
+    - indiedev
+    - godot
+    - godot engine
+    - game development
+    - city builder
+    - road building
+    - day night cycle
+    - low poly
+    - destruction game
+    - making a game with ai
+  instagram:
+    caption: 'Day 8: a road around the whole island 🛣️'
+    hashtags:
+    - '#gamedev'
+    - '#indiedev'
+    - '#devlog'
+    - '#godot'
+    - '#citybuilder'
+  sources: []
+
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
   channel: howitworks
