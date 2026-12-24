@@ -25,7 +25,7 @@
 
 | 頻道 | 內容 | 畫面怎麼來 | 每晚最多 |
 |---|---|---|---|
-| **Impact Lab** | 物理模擬：破壞球撞塔、骨牌放大鏈 | Blender 物理模擬，文案只寫量到的結果 | 2 支 |
+| **Impact Lab** | 物理模擬：破壞球撞塔、骨牌放大鏈、氣球吊木屋 | Blender 物理模擬，文案只寫量到的結果 | 2 支 |
 | **How It Works 3D** | 把日常機械剖開：鎖、引擎、差速器、噴射引擎 | Blender 程式建模，照公開資料的真實機構 | 3 支 |
 | **AI Builds a Game** | 用 AI 做一款破壞沙盒遊戲的每日日誌 | [Godot 遊戲](https://github.com/jimmylee719/wreck-sandbox)實機錄影 | 2 支 |
 

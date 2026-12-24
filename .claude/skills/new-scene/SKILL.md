@@ -41,6 +41,7 @@ description: >-
 - 先讀 `skill/local-media-studio/references/blender.md` 的「Shorts 片型：20 秒循環版」和 `prompt-recipes.md` 的認可配方。
 - 範本：原理片用 `world_how_pin_lock_v2.py`、`world_how_4stroke_v2.py`，有齒輪的用 `world_how_differential.py`（`gear_solid()` 直接產生會咬合的傘齒輪）；
   旋轉機械或要「切開再合起來」的用 `world_how_jet_engine.py`（`clipped()` 用著色器活切，不用布林，零件先完整亮相、講到再切開，最不容易看不懂）；物理片用 `world_phys_wrecking_v2.py`，大小差很多倍或連鎖反應（自己寫物理、倒帶循環）用 `world_phys_domino_growth.py`。
+  成千上萬個小物件、數量 ×10 比較、離地升空（自己寫兩質點力學、不用倒帶的循環）用 `world_phys_balloon_cabin.py`；看不見的力做成大磅秤指針。
   一瞬間的連鎖動作（煞車、扳機、氣囊）用 `world_how_elevator_brake.py`：零件位置全寫成物理時間的函數，慢動作和倒帶循環直接有；講「A 停了、B 還在動」時鏡頭固定在 A 的世界裡，不要跟著 B（「看不懂」最常見的原因）。
   同一根軸「有的轉、有的停」（離合器、煞車、變速箱）或需要整台裸底盤車＋街景的用 `world_how_clutch.py`：切掉四分之一的活切、一個踏板量帶動整串零件。
   靠溫度、磁力觸發的家電，或容器裡有水和食物的用 `world_how_rice_cooker.py`：看不見的溫度做成錶針加變色；內容物先切好再切容器，送評審的格子要包含切開到一半的過程。
@@ -54,7 +55,7 @@ description: >-
 
 ## 3. 自己檢查（代替人工審核的關卡）
 
-1. 渲關鍵格（第 1 格、每段中間、最後一格）拼成一張圖看；最後一格和第 1 格的平均差距要 < 5（灰階 0–255）。
+1. 渲關鍵格（第 1 格、每段中間、最後一格）拼成一張圖看；最後一格和第 1 格的平均差距要 < 5（灰階 0–255）；滿畫面小物件在動的片，改成不大於任意相鄰兩格的差。
    在 `scenes.json` 寫 `framing`（主體至少占畫面多寬、不能出畫），跑 `python3 -I ~/ai-studio/tools/3d/scenes/framing_check.py <代號>`（約 10–30 秒，同時查過曝）通過再送評審。
 2. 開一個子代理當評審：只給目標圖和渲染圖，分項打分（構圖、機構看不看得懂、材質、光、有沒有穿模或出畫），
    列最大的 5 個落差，改最大的落差再評。**分數還在升（比上一輪多 3 分以上）就繼續修，最多 6 輪**；

@@ -25,7 +25,7 @@ The author uses it to run three English channels, produced and uploaded every ni
 
 | Channel | Content | Where the picture comes from | Max per night |
 |---|---|---|---|
-| **Impact Lab** | Physics simulations: wrecking balls, growing dominoes | Blender physics; captions only state measured results | 2 |
+| **Impact Lab** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin | Blender physics; captions only state measured results | 2 |
 | **How It Works 3D** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
 | **AI Builds a Game** | Daily devlog of a destruction sandbox built with AI | Real gameplay from the [Godot game](https://github.com/jimmylee719/wreck-sandbox) | 2 |
 
