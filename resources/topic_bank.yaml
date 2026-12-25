@@ -45,6 +45,7 @@ impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / clo
   - {id: moon_scale_drop, idea: 不同大小的月球落到同一座積木城, hook: "How big can the moon be before the city is gone?", how: "球徑 1／5／25 公尺的縮尺球，積木城剛體；鏡位照自相似縮放", source: "trend（12-23：大小月亮 261 倍、922 萬觀看）；動能公式", priority: 2, status: todo, note: "標明 what-if、縮尺模型"}
   - {id: stair_wheels, idea: 哪種輪子爬樓梯不會灑出來（圓、三角、三連輪）, hook: "Which wheel climbs stairs without spilling?", how: "輪子接觸點照幾何滾動算高度曲線，量車台上下起伏和杯中液面傾角", source: "trend（12-23：每天 29 萬觀看）；維基 Tri-star (wheel arrangement)", priority: 2, status: todo}
   - {id: chimney_ball, idea: 不同軟硬的球擠過煙囪, hook: "Which ball squeezes down the chimney?", how: "軟球用自寫質點彈簧（二維切面旋轉成立體），硬球卡住；量通過時間", source: "trend（12-23：每天 37 萬觀看）；維基 Elasticity (physics)", priority: 3, status: todo}
+  - {id: tube_drop, idea: 三角、方、圓鋼管一樣重，各被 1 公噸重錘砸一次，誰先擋下來, hook: "Same steel, three shapes: which one stops a 1-ton drop?", how: "平均壓潰力照薄壁管公式算，皺褶用切線角曲線（總長不變）一褶一褶摺；鋼板拉長的地方發亮；切開看皺褶", source: "Abramowicz & Jones 壓潰公式（LAJSS 2008、Skill-Lync 整理）；維基 Crumple zone", priority: 1, status: done, scene: phys_tube_drop}
   - {id: tuned_mass_damper, idea: 高樓頂的大鋼球怎麼讓大樓少晃, hook: "Why do skyscrapers hide a giant steel ball?", how: "沿用 world_phys_quake_braces.py：兩座一樣的塔，一座頂樓掛調諧質量阻尼器，比塔頂晃幅", source: "維基 Tuned mass damper、Taipei 101", priority: 1, status: todo, note: "和地震台隔幾天再做"}
 
 howitworks:   # Slicepedia：機器剖開＋看不見的系統（Blender 程式建模；照公開資料）
