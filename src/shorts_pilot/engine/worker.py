@@ -86,6 +86,11 @@ class Engine:
     def start_thread(self):
         if not self.claim():
             return False
+        try:
+            from ..publish import youtube
+            youtube.preload()
+        except ImportError as e:  # 沒裝 Google 套件也能做片，只是不能上傳
+            self.log(f"Google 套件載不了：{e}")
         threading.Thread(target=self.loop, daemon=True, name="shorts-pilot-engine").start()
         return True
 

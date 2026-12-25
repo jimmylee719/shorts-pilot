@@ -107,6 +107,15 @@ def _creds(channel=None):
     return creds
 
 
+def preload():
+    """先在一條執行緒把 Google 套件載好。引擎一啟動就有好幾條背景執行緒（補封面、讀留言）同時第一次載入，
+    會互相等到 _DeadlockError（2026-12-25 換新版後補封面就這樣失敗）。"""
+    import google.auth.transport.requests  # noqa: F401
+    import google.oauth2.credentials  # noqa: F401
+    import googleapiclient.discovery  # noqa: F401
+    import googleapiclient.http  # noqa: F401
+
+
 def _client(channel=None):
     channel = channel or settings.default_channel()
     from googleapiclient.discovery import build

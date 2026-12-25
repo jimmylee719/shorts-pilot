@@ -242,3 +242,16 @@ def test_fix_hint_for_every_known_check():
     for name in ("響度 -14 ±1.5 LUFS", "配音逐段聽寫比對（抓唸錯字）", "畫面不卡（沒有停住 ≥1.2 秒、停住總長 ≤10%）",
                  "沒有黑畫面（≥0.2 秒）", "場景片 60 格原生輸出", "跟最近作品不雷同（頻道整體處罰風險）"):
         assert qc.fix_hint(name), name
+
+
+def test_google_loaded_before_engine_threads(monkeypatch):
+    """2026-12-25：補封面和讀留言兩條執行緒同時第一次載入 Google 套件，_DeadlockError。要先載好才開執行緒。"""
+    from shorts_pilot.engine import worker
+    from shorts_pilot.publish import youtube
+    order = []
+    monkeypatch.setattr(youtube, "preload", lambda: order.append("preload"))
+    monkeypatch.setattr(worker.Engine, "claim", lambda self: True)
+    monkeypatch.setattr(worker.threading, "Thread",
+                        lambda **k: type("T", (), {"start": lambda self: order.append("thread")})())
+    assert worker.Engine(log=lambda m: None).start_thread()
+    assert order == ["preload", "thread"]
