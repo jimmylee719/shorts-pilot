@@ -52,6 +52,8 @@ def main(argv=None):
     d.add_argument("video_id")
     tr = sub.add_parser("trends", help="爆款趨勢：各頻道同類 Shorts 現在什麼紅、什麼在起來，幫我們的標題打熱門度分數")
     tr.add_argument("--only", action="append", help="只掃這個頻道代號（可重複）；不寫就掃全部在經營的頻道")
+    au = sub.add_parser("audience", help="留言題材：讀同類爆紅 Shorts 的熱門留言，挑觀眾在問、做得成 3D 的題目（引擎每週自動跑）")
+    au.add_argument("--only", action="append", help="只做這個頻道代號（可重複）")
     r = sub.add_parser("research", help="調查：同主題爆紅 Shorts（官方 API，倍數＝贏過自己頻道中位數幾倍）")
     r.add_argument("query", nargs="+", help="關鍵字，可以給多個")
     r.add_argument("--days", type=int, default=365, help="只看最近幾天發佈的，預設 365")
@@ -246,6 +248,16 @@ def main(argv=None):
         for code in args.only or _chs.active():
             try:
                 print(trends.telegram_text(trends.scan(code)))
+            except Exception as e:
+                ok = False
+                print(f"❌ {code}：{type(e).__name__}: {e}")
+        return 0 if ok else 1
+    if args.cmd == "audience":
+        from .research import audience
+        ok = True
+        for code in args.only or audience.codes():
+            try:
+                print(audience.report_md(code, audience.scan(code)))
             except Exception as e:
                 ok = False
                 print(f"❌ {code}：{type(e).__name__}: {e}")

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "從同類爆紅片的觀眾留言挑出的題材",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ideas"],
+  "properties": {
+    "ideas": {
+      "type": "array", "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["hook", "idea_zh", "asked_zh", "how_zh", "from_ids"],
+        "properties": {
+          "hook": {"type": "string", "minLength": 8, "maxLength": 100},
+          "idea_zh": {"type": "string", "minLength": 4, "maxLength": 80},
+          "asked_zh": {"type": "string", "minLength": 4, "maxLength": 120},
+          "how_zh": {"type": "string", "minLength": 6, "maxLength": 160},
+          "from_ids": {"type": "array", "minItems": 1, "maxItems": 15, "items": {"type": "string", "maxLength": 80}}
+        }
+      }
+    }
+  }
+}

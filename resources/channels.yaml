@@ -65,6 +65,7 @@ channels:
     # 2026-12-24 使用者看過「繞地球一圈」試片：「這種方向完全可以」→ 正式改做 3D 比較長片（真實＋公版故事＋虛擬對決）。代號仍是 aibuilds。
     # per_day 一定要維持 0：每晚排片會去拿片庫裡沒上傳過的舊遊戲片。長片走 longform（排程 shorts-daily-long-compare，見 .claude/skills/long-compare）。
     longform: {enabled: true}
+    audience_queries: [3d size comparison, speed comparison 3d]   # 每週讀這類爆紅片的留言找比較題（research/audience.py）；短片頻道直接用趨勢結果
     name: Colossal Versus
     about: "Epic 3D comparisons: real, legendary (public-domain fiction) and virtual things measured with one ruler in one continuous journey; every real number sourced, fiction and simulations labeled."
     category: "28"

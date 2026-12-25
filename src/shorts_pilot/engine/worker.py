@@ -278,9 +278,11 @@ class Engine:
     def check_trends(self, now=None):
         """照 channels.yaml 的 trends_every_days／trends_at 各頻道掃爆款趨勢（背景跑）；每週那天（trends_weekday）的結果發 Telegram。"""
         from . import channels
-        from ..research import trends
+        from ..research import audience, trends
         due = [c for c in channels.active() if trends.queries(c) and trends.due(c, now)]
-        if not due or getattr(self, "_trends_running", False):
+        # 每週一次：掃完趨勢接著讀爆紅片的留言找題材；沒做成 6 小時後再試
+        talk = [c for c in audience.codes() if audience.due(c, now)] if time.time() >= getattr(self, "_next_audience", 0) else []
+        if not (due or talk) or getattr(self, "_trends_running", False):
             return
         self._trends_running = True
 
@@ -293,6 +295,15 @@ class Engine:
                             jobs.add("notice", source="trends", notify=["telegram"], text=trends.telegram_text(r))
                     except Exception as e:
                         self.log(f"趨勢 {code} 沒掃成：{type(e).__name__}: {e}")
+                found = {}
+                for code in talk:
+                    try:
+                        found[code] = audience.scan(code, log=lambda m: self.log("趨勢：" + m))
+                    except Exception as e:
+                        self._next_audience = time.time() + 6 * 3600
+                        self.log(f"留言題材 {code} 沒做成：{type(e).__name__}: {e}")
+                if found:
+                    jobs.add("notice", source="trends", notify=["telegram"], text=audience.telegram_text(found))
             finally:
                 self._trends_running = False
         threading.Thread(target=go, daemon=True).start()

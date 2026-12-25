@@ -23,6 +23,9 @@ description: >-
      看每個頻道哪種標題寫法有數據、這週在試哪一個、觀眾搜了什麼；「內容」段看停下來看的比例、
      平均看完幾 %、第幾秒走掉最多人和當時的畫面（留存都在這裡，不用另外跑 `review`）。
    - **AI 工作室週報**：`~/Desktop/AI素材/_weekly/` 最新一份（每週一 10:10 做好）：教學做法、CC0 素材、提示詞技巧。
+   - **留言題材**：`DATA/audience.json`（引擎週一掃完趨勢接著做；報告 `趨勢/<日期>-<頻道>-留言題材.md`；沒有就跑 `.venv/bin/shorts-pilot audience`）。
+     逐題判斷：做得成 3D、有可查的出處、沒重複、沒商標角色的，補進題庫（短片 `resources/topic_bank.yaml`、長片 `resources/long_topics.yaml`，
+     `source: 爆紅片留言 <日期>`，`priority` 最多給 2，讚數特別高才給 1）；不合適的跳過。不抄留言原文、不寫別人的頻道。
 2. **判斷**（照 `prompts/copy-playbook.en.md` 的證據分級）：
    - 別人的爆款只能標【unverified】；連續 3 週同方向、而且兩個以上頻道都一樣，才可以寫成
      「趨勢觀察（多週一致）」，仍然是 unverified。

@@ -33,7 +33,8 @@ description: >-
 - 題材來源，依序：
   1. 最新趨勢報告 `~/Desktop/社群經營/趨勢/<日期>-<頻道>.md`（現在每天掃）的「現在最紅」「正在起來」「新題目」，
      和控制台「靈感」分頁這個頻道的靈感（`DATA/inspire.json` 的 `channels.<頻道>.ideas`）；
-  2. 控制台「數據」的觀眾留言點子（`DATA/comments.json`）；
+  2. 觀眾留言：自己片子的（`DATA/comments.json` 的 `insights.topic_ideas`），和**同類爆紅片的留言題材**
+     （`DATA/audience.json` 這個頻道的 `ideas`，每週更新：觀眾在問什麼、怎麼做成 3D、幾個讚；只是題目方向，數字和原理照樣要查證）；
   3. **題庫 `resources/topic_bank.yaml`**：這個頻道 `status: todo`、`priority` 最小的一個。
   第 1、2 項有更紅、做得出來的題目就做那個，並照格式補進題庫（`source: trend` 或 `source: 留言`）；否則照題庫做。
   做的時候把那一項改 `status: doing`，進片庫後改 `done` 並寫 `scene:`；還沒過的改 `fixing`，下一場接著修。

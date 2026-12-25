@@ -74,7 +74,7 @@
 | 📱 | Telegram 窗口：手機交辦、查進度、收成品與文案 | `/make`、`/status`、`/stats`、直接打字 |
 | 🖥️ | 本機控制台：做片、素材庫（手動私人上傳、移到垃圾桶）、觀看數據、兩週排程週曆、工作／操作／系統紀錄（可篩選、搜尋、清除） | 點 Dock 上的 Shorts Pilot |
 | 📊 | 觀看數據與每週檢討：倍數、3 秒留存、看一半、看到最後 | 控制台「數據」、Telegram `/stats`、`/review` |
-| 🔍 | 調查同主題爆紅 Shorts、每天掃各頻道的爆款趨勢 | `shorts-pilot research "關鍵字"`、`shorts-pilot trends` |
+| 🔍 | 調查同主題爆紅 Shorts、每天掃各頻道的爆款趨勢、每週從爆紅片的留言找題材 | `shorts-pilot research "關鍵字"`、`shorts-pilot trends`、`shorts-pilot audience` |
 
 ---
 
