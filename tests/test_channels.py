@@ -61,6 +61,39 @@ def test_keyword_match_whole_word():
     assert not engage.matches("", ["code"])
 
 
+def test_deleted_video_is_read_only_once(tmp_path, monkeypatch):
+    """2026-12-25：刪掉的片每 30 分鐘還在讀留言。確認不在才記下；只是讀不到（403、查得到片）要繼續試。"""
+    from types import SimpleNamespace as NS
+
+    class Err(Exception):
+        def __init__(self, status, reason):
+            self.resp, self.error_details = NS(status=status), [{"reason": reason}]
+
+    errs = {"DEL": Err(404, "videoNotFound"), "ODD": Err(404, "videoNotFound"), "PRIV": Err(403, "forbidden")}
+    read = []
+
+    def comments(**k):
+        read.append(k["videoId"])
+        def execute():
+            raise errs[k["videoId"]]
+        return NS(execute=execute)
+
+    yt = NS(commentThreads=lambda: NS(list=comments),
+            videos=lambda: NS(list=lambda **k: NS(execute=lambda: {"items": [] if k["id"] == "DEL" else [{"id": k["id"]}]})))
+    monkeypatch.setattr(engage, "DATA", str(tmp_path))
+    monkeypatch.setattr(engage, "PATH", str(tmp_path / "engage.json"))
+    monkeypatch.setattr(engage.quota, "spend", lambda *a, **k: None)
+    monkeypatch.setattr(engage.quota, "remaining", lambda code: 9999)
+    monkeypatch.setattr(channels, "channel", lambda c: {"keyword_reply": {"words": ["code"], "reply": "hi"}})
+    monkeypatch.setattr(channels, "published", lambda: [
+        {"channel": "aibuilds", "video_id": v, "publish_at": "2026-12-20T00:00:00Z"} for v in errs])
+    engage.run(log=lambda m: None, client=lambda c: yt)
+    assert sorted(read) == ["DEL", "ODD", "PRIV"] and list(engage._load()["gone"]) == ["DEL"]
+    read.clear()
+    engage.run(log=lambda m: None, client=lambda c: yt)
+    assert sorted(read) == ["ODD", "PRIV"]
+
+
 def test_no_duplicate_upload_of_same_scene(tmp_path, monkeypatch):
     """2026-12-21：等配額補傳的片，隔晚又被排了同一個片型，兩支都傳上去。現在兩道關：排片跳過、上傳前再擋。"""
     from shorts_pilot.engine import jobs, worker

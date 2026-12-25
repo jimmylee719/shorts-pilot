@@ -7,6 +7,7 @@
    - 回覆文字是固定的，不拿留言內容去生成，所以陌生人的留言不會變成指令。
    - 每則留言只回一次（DATA/engage.json 記著），每個頻道每天最多 MAX_PER_DAY 則（每則 50 單位配額）。
    - 只看 DATA/published.json 裡的影片（每晚排片上架的），每支最新 50 則。
+   - 影片已從 YouTube 刪除（兩個 API 都查無此片）就記進 engage.json 的 gone，以後不再讀。
 """
 import datetime as dt
 import json
@@ -44,6 +45,18 @@ def matches(text, words):
     return any(re.search(r"\b" + re.escape(w.lower()) + r"\b", t) for w in words or [])
 
 
+def _deleted(yt, code, vid, e):
+    """讀留言回 404 videoNotFound 時，再用 videos.list 確認影片真的不在了（私人、排程中、留言關閉都不算）。"""
+    if getattr(getattr(e, "resp", None), "status", None) != 404 or "videoNotFound" not in str(getattr(e, "error_details", "")):
+        return False
+    try:
+        r = yt.videos().list(part="id", id=vid).execute()
+    except Exception:
+        return False  # 沒辦法確認就下次再查
+    quota.spend("videos.list", channel=code)
+    return not r.get("items")
+
+
 def first_comment(code, vid, yt=None, log=print):
     """頻道在自己的影片下留第一則留言（每支只留一次）。"""
     from ..engine import channels
@@ -77,7 +90,8 @@ def run(log=print, client=None, today=None):
         d = _load()
         day = d["days"].setdefault(today, {})
         out = {}
-        pubs = channels.published()
+        gone = d.get("gone") or {}
+        pubs = [p for p in channels.published() if p.get("video_id") not in gone]  # 刪掉的片不再讀
         now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         for p in pubs:  # 已經到公開時間、還沒留第一則留言的
             if p.get("video_id") and p["video_id"] not in d["first"] and (p.get("publish_at") or "") <= now:
@@ -102,6 +116,10 @@ def run(log=print, client=None, today=None):
                     r = yt.commentThreads().list(part="snippet", videoId=vid, maxResults=50, order="time",
                                                  textFormat="plainText").execute()
                 except Exception as e:  # 影片還沒公開、留言關閉：跳過
+                    if _deleted(yt, code, vid, e):
+                        d.setdefault("gone", {})[vid] = today
+                        log(f"{code} {vid} 已從 YouTube 刪除，以後不再讀它的留言")
+                        continue
                     log(f"{code} {vid} 讀不到留言（{type(e).__name__}）")
                     continue
                 quota.spend("commentThreads.list", channel=code)
