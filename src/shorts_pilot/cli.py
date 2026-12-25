@@ -107,6 +107,10 @@ def main(argv=None):
     tr.add_argument("task", help="排程任務代號，例如 shorts-daily-new-scene")
     tr.add_argument("--note", default="", help="這次做了什麼（一句話）")
     tr.add_argument("--ok", choices=["yes", "no"], default="yes", help="有沒有做成")
+    tu = sub.add_parser("turn", help="Claude App 排程開工前領號碼牌：一次只准一個在做（重開機後一起補跑也不會撞）；taskrun 會還掉")
+    tu.add_argument("task", help="排程任務代號")
+    tu.add_argument("--wait", type=float, default=0, help="別人在做時最多等幾分鐘")
+    tu.add_argument("--extend", action="store_true", help="自己做超過 3 小時：再延 3 小時")
     lf = sub.add_parser("longform", help="長片（16:9）：品管、上傳到下一個公開時段")
     lf.add_argument("lcmd", choices=["cover", "qc", "upload"], help="cover＝照 工作檔/cover-spec.json 做封面候選")
     lf.add_argument("--pick", type=int, help="cover 用：把第幾個候選定為 cover.jpg")
@@ -135,8 +139,15 @@ def main(argv=None):
         from . import settings
         args.channel = settings.default_channel()
 
+    if args.cmd == "turn":
+        from .engine import turn
+        busy = turn.wait(args.task, args.wait, args.extend)
+        print(f"還沒輪到：{busy['task']} 從 {busy['at'][11:16]} 開始在做" if busy else "輪到你了，開工（收尾跑 taskrun 就會還號碼牌）")
+        return 3 if busy else 0
     if args.cmd == "taskrun":
+        from .engine import turn
         from .panel import automap
+        turn.give_back(args.task)
         r = automap.record_task(args.task, args.note, args.ok == "yes")
         from .engine import jobs            # 排程做了什麼也要到 Telegram（使用者 2026-12-24）
         jobs.add("notice", source="task", notify=["telegram"],

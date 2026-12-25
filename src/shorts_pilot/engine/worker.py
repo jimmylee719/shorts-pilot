@@ -259,7 +259,7 @@ class Engine:
         threading.Thread(target=go, daemon=True).start()
 
     def check_copylab(self, now=None):
-        """每週一 17:30 後做一次文案分析（18:30 的週檢討和之後寫的每支文案都讀它的結果）。"""
+        """每週一 17:30 後做一次文案分析（18:00 的週檢討和之後寫的每支文案都讀它的結果）。"""
         from ..analytics import copylab
         if getattr(self, "_copylab_running", False) or not copylab.due(now):
             return

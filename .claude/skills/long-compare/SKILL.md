@@ -18,8 +18,11 @@ description: >-
 3. 讀進度 `DATA/longform-current.json`（DATA 路徑：`.venv/bin/python -c "from shorts_pilot.paths import DATA; print(DATA)"`）。沒有就是要開新的一支。
    格式：`{"id","title","stage","folder","done":[…],"next":"下一步一句話","scores":{},"started","updated"}`。**每做完一小步就存**，中斷了下次才接得上。
 4. 工作檔放 `~/Desktop/社群經營/長片製作/<id>/`（不要放暫存資料夾，會被清掉）；成品資料夾在上架那天建 `~/Desktop/社群經營/<日期>/<主題>/`。
-5. **同一時間只能有一個人做長片**：開工先看進度檔旁邊的 `DATA/longform-lock.json`（`{"until": "ISO 時間"}`），還沒過期就記一筆 taskrun 後結束；沒有或過期就寫入現在＋3 小時，做超過就往後延，收尾時刪掉。
-6. 引擎在做片（`curl -s http://127.0.0.1:8791/api/status` 的 `running` 不是空的）或別的 Blender 在渲染時，先做不吃資源的事（查證、寫腳本、建模試片），不要搶。08:30、15:30、19:30 是新場景排程、00:00 是每晚做片：長時間渲染要避開，最好在 04:00 或 21:00 那次跑。
+5. **先領號碼牌**：`.venv/bin/shorts-pilot turn shorts-daily-long-compare --wait 9`。印「輪到你了」才開工；「還沒輪到」就再跑同一行，最多 8 次（約 70 分鐘），還是輪不到就直接結束，不用記 taskrun。
+   重開機後漏掉的排程會一起補跑，2026-12-25 因此當機，所以這一步不能跳過。做超過 3 小時跑 `turn shorts-daily-long-compare --extend`；收尾的 taskrun 會自動還號碼牌。
+6. 背景 Blender 一律用 `~/ai-studio/tools/3d/blender -b …`（用法和 Blender 一樣，會自動排隊，全機一次只跑一個），不直接叫 `/Applications/Blender.app`，也不要用 `&`、`xargs -P` 同時開兩個。
+   它印「[排隊]」就是別人在用，可以等，或先做查證、寫腳本；要等很久的放背景執行。
+7. 引擎在做片（`curl -s http://127.0.0.1:8791/api/status` 的 `running` 不是空的）或別的 Blender 在渲染時，先做不吃資源的事（查證、寫腳本、建模試片），不要搶。08:00、16:00、19:00 是新場景排程、00:00 是每晚做片：長時間渲染要避開，最好在 04:00 或 21:00 那次跑。
 
 ## 1. 階段（stage）
 

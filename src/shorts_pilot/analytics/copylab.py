@@ -234,7 +234,7 @@ def run(codes=None, log=print, collect=collect, content=None):
 
 
 def due(now=None):
-    """每週一 17:30 後做一次（18:30 的週檢討會用）；從來沒做過、或超過 8 天也做。失敗的隔 6 小時再試。"""
+    """每週一 17:30 後做一次（18:00 的週檢討會用）；從來沒做過、或超過 8 天也做。失敗的隔 6 小時再試。"""
     now, d = now or dt.datetime.now(), _load()
     age = lambda k: now - dt.datetime.fromisoformat(d[k]) if d.get(k) else dt.timedelta(days=999)
     if age("tried") < dt.timedelta(hours=6):

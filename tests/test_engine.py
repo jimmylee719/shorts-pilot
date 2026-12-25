@@ -1,6 +1,7 @@
 """做片引擎、排程、生成閘門：不真的做片，用假的子程式代替 shorts-pilot make。"""
 import datetime as dt
 import fcntl
+import os
 import signal
 import sys
 import threading
@@ -163,13 +164,28 @@ def test_gate_waits_for_lock_and_console(tmp_path):
     t = threading.Thread(target=go)
     t.start()
     time.sleep(0.3)
-    assert not entered and "另一個 shorts-pilot" in msgs[0]
+    assert not entered and "另一個工作正在算圖" in msgs[0] and os.path.getmtime(f"{lock}.next") > time.time() - 5
     fcntl.flock(holder, fcntl.LOCK_UN)
     time.sleep(0.3)
     assert not entered and "AI 工作室控制台" in msgs[-1]
     busy["v"] = False
     t.join(3)
     assert entered and "輪到我們了" in msgs[-1]
+    assert os.path.getmtime(f"{lock}.next") == 0 and "STUDIO_LOCK_HELD" not in os.environ
+
+
+def test_one_scheduled_task_at_a_time(tmp_path, monkeypatch):
+    from shorts_pilot.engine import turn
+    monkeypatch.setattr(turn, "PATH", str(tmp_path / "turn.json"))
+    monkeypatch.setattr(turn, "booted", lambda: dt.datetime.min)
+    assert turn.take("a") is None and turn.take("b")["task"] == "a" and turn.take("a")["task"] == "a"   # 同一個排程的另一次也要等
+    assert turn.take("a", extend=True) is None
+    turn.give_back("b")
+    assert turn.wait("b", minutes=.005)["task"] == "a"
+    turn.give_back("a")
+    assert turn.take("b") is None
+    monkeypatch.setattr(turn, "booted", lambda: dt.datetime.now() + dt.timedelta(minutes=1))   # 重開機過：舊號碼牌作廢
+    assert turn.take("a") is None
 
 
 def test_console_busy_reads_history(tmp_path, monkeypatch):
