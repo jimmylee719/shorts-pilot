@@ -26,6 +26,25 @@ def test_one_experiment_until_decided():
     assert cl.pick_experiment(r, "emoji") == "question"
 
 
+def test_channels_test_different_things_and_sides_alternate(monkeypatch, tmp_path):
+    r = cl.compare([])
+    assert cl.pick_experiment(r, "question", taken={"question"}) == "short"      # 別的頻道在試的先讓開
+    assert cl.pick_experiment(r, made={"digit": (5, 4)}) == "digit"              # 最快有結論的先試
+    assert cl.pick_experiment({"question": {"verdict": "open"}}, taken={"question"}) == "question"   # 沒別的可選就一樣
+    assert cl.wants("digit", {"digit": (2, 2)}) and not cl.wants("digit", {"digit": (3, 2)})
+    monkeypatch.setattr(cl, "HINTS", str(tmp_path / "h.json"))
+    monkeypatch.setattr(cl, "SOCIAL_HOME", str(tmp_path))
+    monkeypatch.setattr("shorts_pilot.analytics.reach.update", lambda code: 0)
+    monkeypatch.setattr(cl, "made", lambda code: ({}, {}))
+    empty = {"rows": [], "traffic": {}, "search": []}
+    cl._save({"channels": {k: {"experiment": "question", "content": {"experiment": "fewlabels"}} for k in ("impact", "howitworks")}})
+    d = cl.run(["impact", "howitworks"], log=lambda m: None, collect=lambda c: empty, content=lambda c: [])["channels"]
+    assert d["impact"]["experiment"] == "question" and d["howitworks"]["experiment"] != "question"   # 舊的撞題會自己分開
+    assert d["impact"]["content"]["experiment"] != d["howitworks"]["content"]["experiment"]
+    monkeypatch.setattr(cl, "made", lambda code: ({"question": (3, 1)}, {}))     # 還沒有數據，也照已做好的片輪流
+    assert "statement" in cl.hint("impact") and "不要" in cl.summary()
+
+
 def test_tags_stay_on_topic():
     out = cl.tune_tags(["4 stroke engine", "4 Stroke Engine", "#viral", "piston"], "How a 4 Stroke Engine Works",
                        ["4 stroke engine works", "pc fan", "jet engine", "christmas tree"])
@@ -37,6 +56,7 @@ def test_hint_and_run_survive_one_bad_channel(monkeypatch, tmp_path):
     monkeypatch.setattr(cl, "HINTS", str(tmp_path / "h.json"))
     monkeypatch.setattr(cl, "SOCIAL_HOME", str(tmp_path))
     monkeypatch.setattr("shorts_pilot.analytics.reach.update", lambda code: 0)   # 測試不連 YouTube
+    monkeypatch.setattr(cl, "made", lambda code: (cl.tally([cl.features("Can steel save this tower?")], cl.FEATURES), {}))
     assert cl.hint("impact") == "" and cl.due()
     good = {"rows": [{"title": "Can steel save this tower?", "tags": ["steel tower"], "day": "2026-12-20", "views": 100, "engaged": .4, "watched": 80, "long": False}],
             "traffic": {"SHORTS": 90, "YT_SEARCH": 10}, "search": ["steel tower", "milli", "حمام"]}

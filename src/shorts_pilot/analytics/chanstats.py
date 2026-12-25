@@ -42,7 +42,7 @@ def _shorts_views_90d(code, today=None):
     r = ya.reports().query(ids="channel==MINE", startDate=(today - dt.timedelta(days=90)).isoformat(),
                            endDate=today.isoformat(), metrics="views", dimensions="creatorContentType").execute()
     rows = {row[0]: row[1] for row in r.get("rows") or []}
-    return int(rows.get("SHORTS", 0)), int(sum(rows.values()))
+    return int(sum(v for k, v in rows.items() if k.upper() == "SHORTS")), int(sum(rows.values()))   # API 回小寫 shorts
 
 
 def refresh(log=print):

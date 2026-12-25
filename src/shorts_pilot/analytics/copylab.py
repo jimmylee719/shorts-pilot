@@ -4,6 +4,7 @@
 - 怎麼下結論：同一個寫法「有」和「沒有」各至少 6 支、差 25% 以上、隨機打散檢定 p ≤ 0.05 才算有數據；
   各 12 支還分不出來就當沒差別，換下一個。樣本不夠只寫「還差幾支」，不猜。
 - 每週只試一個寫法：DATA/copy-hints.json 記著每個頻道現在的實驗，寫文案的地方（變化版、做新場景、長片）都讀它，輪流寫「有」和「沒有」。
+  挑「再做最少支就能有結論」的那一項，而且各頻道試不同的；輪到哪一邊看已經做好的全部片（不等 6 天後的數據，不然會一直寫同一邊）。
 - 標籤：YouTube 說標籤作用很小，所以只做乾淨、貼題：去重複、去蹭流量的字，補上觀眾真的搜過而且和這支片有關的字詞。
 只讀 YouTube 資料，不改任何已上架的影片。
 """
@@ -92,11 +93,36 @@ def verdicts(rows, keys, need):
     return out
 
 
-def pick_experiment(result, old=None):
-    """這週試哪一個：上週的還沒有結論就繼續，不要每週換。"""
-    if old in result and result[old]["verdict"] == "open":
+def pick_experiment(result, old=None, made=None, taken=()):
+    """這週試哪一個：上週的還沒有結論就繼續，不要每週換；別的頻道正在試的（taken）先不挑，才不會三個頻道都試同一項。
+    其他的挑「再做最少支，兩邊就都夠 MIN_N 支」的；一樣就照清單順序。"""
+    left = [k for k in result if result[k]["verdict"] == "open"]
+    if old in left and old not in taken:
         return old
-    return next((k for k in result if result[k]["verdict"] == "open"), None)
+    need = lambda k: sum(max(0, MIN_N - n) for n in (made or {}).get(k, (0, 0)))
+    return min([k for k in left if k not in taken] or left, key=need, default=None)
+
+
+def tally(rows, keys):
+    """rows：[{代號: 真假}] → {代號: (有幾支, 沒有幾支)}"""
+    return {k: (sum(bool(f.get(k)) for f in rows), sum(not f.get(k) for f in rows)) for k in keys}
+
+
+def made(code):
+    """這個頻道已經做好的全部片（含還沒公開、還沒有數據的）各寫法有幾支 → (標題, 內容)。只讀本機檔案。"""
+    from ..engine import channels
+    from ..pipeline import scene
+    from . import contentlab
+    long = code in channels.longform()
+    ts = list(contentlab.films().values()) if long else [t for t in scene.templates().values() if t.get("channel") == code]
+    return (tally([features(t["youtube"]["title"]) for t in ts], FEATURES),
+            {} if long else tally([contentlab.features(t) for t in ts], contentlab.FEATURES))
+
+
+def wants(k, counts):
+    """下一支輪到哪一邊：做得比較少的那一邊（True＝要這樣做）。"""
+    yes, no = counts.get(k, (0, 0))
+    return yes <= no
 
 
 # ---------- 標籤 ----------
@@ -155,7 +181,7 @@ def collect(code, today=None):
     return {"rows": rows, "traffic": dict(traffic), "search": [s[0] for s in search], "covers": covers}
 
 
-def analyse(code, got, old=None, longform=False):
+def analyse(code, got, old=None, longform=False, made=None, taken=()):
     rows = [r for r in got["rows"] if r["long"] == longform]
     med = statistics.median([r["views"] for r in rows]) if rows else 0
     for r in rows:
@@ -164,7 +190,7 @@ def analyse(code, got, old=None, longform=False):
     ours = _words(" ".join(r["title"] + " " + " ".join(r["tags"]) for r in got["rows"]))
     terms = [t for t in got["search"] if t.isascii() and len(t.split()) >= 2 and _words(t) and _words(t) <= ours]
     total = sum(got["traffic"].values())
-    return {"n": len(rows), "median_3d": med, "features": res, "experiment": pick_experiment(res, (old or {}).get("experiment")),
+    return {"n": len(rows), "median_3d": med, "features": res, "experiment": pick_experiment(res, (old or {}).get("experiment"), made, taken),
             "covers": sorted((c for c in got.get("covers", []) if c["long"] == longform), key=lambda c: -c["ctr"])[:10],
             "terms": terms, "search_share": round(got["traffic"].get("YT_SEARCH", 0) / total, 3) if total else None,
             "best": [{k: r[k] for k in ("title", "views", "multiple", "engaged", "watched")} for r in sorted(rows, key=lambda r: -r["views"])[:3]]}
@@ -176,8 +202,8 @@ def run(codes=None, log=print, collect=collect, content=None):
     content = content or contentlab.collect
     d = _load()
     d.setdefault("channels", {})
-    bad = []
-    for code in codes or channels.managed():
+    bad, ok, todo = [], [], list(codes or channels.managed())
+    for code in todo:
         try:
             from . import reach
             log(f"封面點閱資料 {code}：新收 {reach.update(code)} 天")
@@ -185,10 +211,15 @@ def run(codes=None, log=print, collect=collect, content=None):
             log(f"封面點閱資料 {code} 沒收到：{type(e).__name__}: {str(e)[:150]}")
         try:
             old = d["channels"].get(code) or {}
-            new = analyse(code, collect(code), old, code in channels.longform())
+            titles, films = made(code)
+            # 這次已經分析過的、這次不分析的頻道正在試的，都先讓開
+            rest = [c for k, c in d["channels"].items() if k != code and (k in ok or k not in todo)]
+            new = analyse(code, collect(code), old, code in channels.longform(), titles, {c.get("experiment") for c in rest})
             new["content"] = contentlab.analyse(content(code), old.get("content"),
-                                                {} if code in channels.longform() else contentlab.FEATURES)
+                                                {} if code in channels.longform() else contentlab.FEATURES,
+                                                films, {(c.get("content") or {}).get("experiment") for c in rest})
             d["channels"][code] = new
+            ok.append(code)
         except Exception as e:                       # 一個頻道抓不到，其他照做；舊的建議留著
             bad.append(code)
             log(f"文案分析 {code} 沒做成：{type(e).__name__}: {str(e)[:150]}")
@@ -225,8 +256,7 @@ def hint(code):
             out.append(f"- Proven on this channel: {yes if v == 'yes' else no}.")
     k = c.get("experiment")
     if k:
-        f = c["features"][k]
-        arm = FEATURES[k][1] if f["with"] <= f["without"] else FEATURES[k][2]
+        arm = FEATURES[k][1 if wants(k, made(code)[0]) else 2]
         out.append(f"- This week's single title test: {arm}. Change nothing else on purpose; skip it if it would make the title untrue or awkward.")
     if c.get("terms"):
         out.append("- Real search phrases viewers used (use one in line 1 or the tags only if it truly fits this video): " + "; ".join(c["terms"][:8]) + ".")
@@ -236,7 +266,8 @@ def hint(code):
 def content_hint(code):
     """做新場景用：題材、畫面、節奏、聲音照數據怎麼做（英文）。"""
     from . import contentlab
-    return contentlab.hint(((_load().get("channels") or {}).get(code) or {}).get("content"))
+    c = ((_load().get("channels") or {}).get(code) or {}).get("content")
+    return contentlab.hint(c, made(code)[1] if c else None)
 
 
 def report(d):
@@ -257,14 +288,20 @@ def report(d):
 
 
 def summary():
-    """日報一行：每個頻道這週在試什麼。"""
+    """日報：每個頻道這週各在試哪一項、下一支輪到哪一邊。"""
     from ..engine import channels
-    d = _load()
-    rows = [f"{channels.channel(k).get('name', k)}試「{FEATURES[c['experiment']][0]}」" for k, c in (d.get("channels") or {}).items() if c.get("experiment")]
     from . import contentlab
-    more = [f"{channels.channel(k).get('name', k)}試「{contentlab.FEATURES[c['content']['experiment']][0]}」"
-            for k, c in (d.get("channels") or {}).items() if (c.get("content") or {}).get("experiment")]
-    return "\n".join((["✍️ 這週文案：" + "、".join(rows)] if rows else []) + (["🎞️ 這週內容：" + "、".join(more)] if more else []))
+    L = []
+    for code, c in (_load().get("channels") or {}).items():
+        a, b = c.get("experiment"), (c.get("content") or {}).get("experiment")
+        if not (a or b):
+            continue
+        titles, films = made(code)
+        side = lambda k, n: f"下一支{'要' if wants(k, n) else '不要'}"
+        L.append(f"• {channels.channel(code).get('name', code)}："
+                 + "；".join(([f"試「{FEATURES[a][0]}」（{side(a, titles)}）"] if a else [])
+                            + ([f"影片內容試「{contentlab.FEATURES[b][0]}」（{side(b, films)}）"] if b else [])))
+    return "\n".join(["🧪 這週測試（每頻道一次只改一項，新片輪流「要／不要」，看哪邊觀眾比較愛看）"] + L) if L else ""
 
 
 def telegram():

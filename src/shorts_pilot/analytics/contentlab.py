@@ -108,16 +108,17 @@ def collect(code, today=None):
     return rows
 
 
-def analyse(rows, old=None, keys=FEATURES):
+def analyse(rows, old=None, keys=FEATURES, made=None, taken=()):
     from .copylab import pick_experiment, verdicts
     med = lambda k: statistics.median(r[k] for r in rows) if rows else None
     res = verdicts([(r["features"], r["watched"]) for r in rows], keys, RATIO)
     return {"n": len(rows), "stay": med("stay"), "watched": med("watched"), "features": res,
-            "experiment": pick_experiment(res, (old or {}).get("experiment")), "videos": sorted(rows, key=lambda r: -r["views"])}
+            "experiment": pick_experiment(res, (old or {}).get("experiment"), made, taken), "videos": sorted(rows, key=lambda r: -r["views"])}
 
 
-def hint(c):
-    """英文指示，接在文案指示後面，給做新場景的人看。"""
+def hint(c, made=None):
+    """英文指示，接在文案指示後面，給做新場景的人看。made＝已經做好的全部片各做法有幾支（copylab.made）。"""
+    from .copylab import wants
     if not c:
         return ""
     out = []
@@ -128,7 +129,7 @@ def hint(c):
     k = c.get("experiment")
     if k:
         f = c["features"][k]
-        out.append(f"- This week's single content test: {FEATURES[k][1] if f['with'] <= f['without'] else FEATURES[k][2]}. "
+        out.append(f"- This week's single content test: {FEATURES[k][1 if wants(k, made or {k: (f['with'], f['without'])}) else 2]}. "
                    "Skip it if it would hurt this video.")
     vids = c.get("videos") or []
     if vids:
