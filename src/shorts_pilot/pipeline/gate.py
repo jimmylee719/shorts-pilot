@@ -4,7 +4,8 @@
   和其他專案的背景 Blender（AI 工作室 tools/heavy.py）共用同一把。
   拿不到就排隊等，不再直接失敗：夜間排程碰到你白天留下的工作，會等它做完再開始。
 - AI 工作室控制台（127.0.0.1:8790）目前還不拿這把鎖，所以另外讀它的工作紀錄 history.json（只讀，
-  不呼叫它的網址，免得讓它以為瀏覽器還開著而不自動關閉）：有「排隊中／執行中／取消中」的工作就先等它。
+  不呼叫它的網址，免得讓它以為瀏覽器還開著而不自動關閉）：有「排隊中／執行中／取消中」的工作就先等它；
+  但那個工作若已經在 heavy.py 排隊等這把鎖（它的紀錄最後一行是「[排隊]」），就不算忙——它拿不到鎖就不會吃記憶體。
 """
 import contextlib
 import fcntl
@@ -28,9 +29,24 @@ def console_busy(history=STUDIO_CONSOLE_HISTORY):
         return False
     try:
         with open(history, encoding="utf-8") as f:
-            return any(j.get("status") in BUSY for j in json.load(f))
+            return any(j.get("status") in BUSY and not _waiting_for_lock(j.get("log")) for j in json.load(f))
     except (OSError, ValueError):
         return False
+
+
+def _waiting_for_lock(log_path):
+    """控制台的工作已經交給 heavy.py、正在等同一把生成鎖（紀錄最後一行是「[排隊]」）：它沒在吃記憶體，不算忙。
+    不然它讓「每晚做片」先、做片又讓它先，兩邊互讓，鎖一直被第三個 Blender 拿走（12-26 拉鍊片等了 2 小時被停掉）。"""
+    if not log_path:
+        return False
+    try:
+        with open(log_path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 4096))
+            lines = [x for x in f.read().decode("utf-8", "replace").splitlines() if x.strip()]
+    except OSError:
+        return False
+    return bool(lines) and lines[-1].lstrip().startswith("[排隊]")
 
 
 def _mark(path, waiting):

@@ -200,6 +200,20 @@ def test_console_busy_reads_history(tmp_path, monkeypatch):
     assert not gate.console_busy(str(h))  # 控制台沒在跑，舊紀錄不算
 
 
+def test_console_job_waiting_for_lock_is_not_busy(tmp_path, monkeypatch):
+    """控制台工作卡在 heavy.py 排隊（等同一把鎖）時不算忙，免得做片和它互讓到被第三者插隊。"""
+    import json
+    monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
+    log, h = tmp_path / "job.log", tmp_path / "history.json"
+    h.write_text(json.dumps([{"status": "排隊中", "log": str(log)}]), encoding="utf-8")
+    log.write_text("[指揮台 00:25] 開始：python -I gen-voice-vox.py\n[排隊] 每晚做片在排隊，讓它先\n", encoding="utf-8")
+    assert not gate.console_busy(str(h))
+    log.write_text("[排隊] 每晚做片在排隊，讓它先\n[指揮台 00:30] 生成中 50%\n", encoding="utf-8")
+    assert gate.console_busy(str(h))  # 真的在跑
+    log.unlink()
+    assert gate.console_busy(str(h))  # 還沒開始（沒有紀錄）照舊算忙
+
+
 def test_topic_cannot_inject_options():
     from shorts_pilot import cli
     argv = jobs.argv({"kind": "make", "args": {"topic": "--day 2020-01-01", "motion": "kenburns", "seconds": 30}})
