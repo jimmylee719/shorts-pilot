@@ -6153,3 +6153,81 @@ phys_stair_wheels:
     url: https://en.wikipedia.org/wiki/Tri-star_(wheel_arrangement)
   - claim: Slosh is the movement of liquid inside another object that is usually moving too
     url: https://en.wikipedia.org/wiki/Slosh_dynamics
+phys_rice_doubling:
+  channel: impact
+  judge: {score: 86, date: '2026-12-26'}
+  menu: Wrecktonic：一粒米一直加倍，第 39 次埋掉一棟房子（20 秒循環版）
+  topic: When Does Doubled Rice Bury a House?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（bury、at_39）；畫面下方另有計數板
+  - {at: 0.0, until: 1.75, big: This started as 1 grain, note: we just kept doubling it}
+  - {at: 2.0, until: 3.7, big: 1 grain of rice, note: double it. And again.}
+  - {at: 4.35, until: 5.35, big: After 10, note: 'still just 1,024 grains'}
+  - {at: 6.2, until: 7.2, big: Bowl, note: gone after 20}
+  - {at: 7.5, until: 8.5, big: Soccer ball, note: gone after 25}
+  - {at: 8.7, until: 9.7, big: Garden gnome, note: gone after 27}
+  - {at: 10.6, until: 11.8, big: Camper van, note: gone after 34}
+  - {at: 13.55, until: 14.55, big: '38 doublings', note: the roof still shows}
+  - {at: 14.75, until: 17.1, big: 'Doubling 39', note: '11,000 metric tons. House gone.'}
+  - {at: 17.4, until: 19.4, big: Rewind, note: 'what should we bury next?'}
+  narration: []
+  music:
+    tags: playful building funk instrumental, bouncy plucky bass, muted guitar chops, crisp dry drums, light marimba, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 114
+    volume: 0.34
+  sfx:                        # 剪接 1.83；一粒一粒掉 2.6–4；米流 4.5 起；第 39 次 14.6；倒帶 17.2
+  - sound: dry rice grains tapping onto a hard floor
+    volume: 0.6
+    at: [2.6]
+  - sound: steady stream of dry rice pouring onto a pile
+    volume: 0.5
+    at: [0.1, 4.4, 8.4, 12.2]
+  - sound: heavy avalanche of grain sliding down, deep rumble
+    volume: 0.6
+    at: [14.7]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [17.2]
+  cover_at: 13.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: When does doubled rice bury a whole house? 🍚
+    description: |-
+      How many times must you double one grain of rice to bury a two-story house? In this simulation, 39.
+
+      One grain. Then 2, 4, 8, 16. Ten doublings is still just 1,024 grains.
+      Doubling 20 covers the bowl, 25 the soccer ball, 27 the gnome, 34 the camper van.
+      After 38 the roof still shows. Doubling 39 adds as much rice as everything before it, and the house is gone.
+      That last pile is about 550 billion grains: 11,000 metric tons, 16 meters high.
+
+      What should we bury next? 👇
+
+      This is a simulation, not a real event. The size of the pile is calculated: 20 mg per grain, 800 kg of rice per cubic meter, and a cone with 30 degree sides. Real rice varies, and we ignore the space the house takes up. The first 512 grains fall with rigid body physics. After that the pile follows the formula and the moving grains are drawn on its surface, bigger than life in the wide shots so you can see them.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem
+      https://pmc.ncbi.nlm.nih.gov/articles/PMC6145214/
+      https://pdfs.semanticscholar.org/f716/88fa0cadb10c638082a4961aed084f3ce91e.pdf
+      https://www.bioinfopublication.org/include/download.php?id=BIA0003329
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #satisfying #math #blender
+    tags: [exponential growth, doubling rice, rice and chessboard, wheat and chessboard problem, grain of rice, powers of two, big numbers, math visualized,
+           physics simulation, blender simulation, oddly satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: 'One grain of rice, doubled 39 times. The house did not make it. 🍚🏠'
+    hashtags: ['#physics', '#satisfying', '#math', '#blender3d', '#simulation']
+  sources:
+  - claim: Doubling one grain on each chessboard square gives 18,446,744,073,709,551,615 grains over 64 squares
+    url: https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem
+  - claim: Milled rice weighs about 19.8 g per 1,000 grains (we use 20 mg per grain)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6145214/
+  - claim: Raw long white rice has a bulk density of about 800 to 860 kg per cubic meter and grains about 7 mm long and 2 mm wide
+    url: https://pdfs.semanticscholar.org/f716/88fa0cadb10c638082a4961aed084f3ce91e.pdf
+  - claim: Whole milled rice has an angle of repose of about 30 degrees
+    url: https://www.bioinfopublication.org/include/download.php?id=BIA0003329
