@@ -672,7 +672,7 @@ function renderChips(s) {
   const rows = [
     [s.comfy ? "on" : "", "生圖引擎", s.comfy ? "開著" : "關著，要用時自動開"],
     [mem == null ? "" : low ? "off" : mem < 35 ? "warn" : "on", "記憶體", mem == null ? "讀不到" : `剩 ${mem}%`],
-    [s.console_busy ? "warn" : "on", "AI 工作室", s.console_busy ? "有工作在做，我們會等它" : "空閒"],
+    [s.console_busy ? "warn" : "on", "AI 工作室", s.console_busy ? "有工作在做，和我們輪流" : "空閒"],
     [s.quota.uploads_left > 0 ? "on" : "off", "YouTube 配額", `用了 ${num(s.quota.used)}／${num(s.quota.daily)}，預設頻道還能傳 ${s.quota.uploads_left} 支`],
     [s.public_allowed ? "on" : "warn", "公開發文", s.public_allowed ? "打開" : "關閉，一律私人"],
     [s.telegram ? "on" : "", "Telegram", s.telegram ? "通知開著" : "沒設定"]];

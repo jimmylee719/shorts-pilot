@@ -150,15 +150,15 @@ def test_publish_only_when_qc_passes(monkeypatch, tmp_path):
     assert jobs.get(j["id"])["published"]["ok"] is False
 
 
-def test_gate_waits_for_lock_and_console(tmp_path):
+def test_gate_waits_only_for_the_lock(tmp_path, monkeypatch):
+    monkeypatch.setattr(gate, "console_busy", lambda *a: True)   # 控制台有工作排隊也不讓：大家排同一把鎖
     lock = tmp_path / "studio.lock"
     msgs, entered = [], []
     holder = open(lock, "w")
     fcntl.flock(holder, fcntl.LOCK_EX)
-    busy = {"v": True}
 
     def go():
-        with gate.hold(msgs.append, poll=0.05, lock_path=str(lock), busy=lambda: busy["v"]):
+        with gate.hold(msgs.append, poll=0.05, lock_path=str(lock)):
             entered.append(time.time())
 
     t = threading.Thread(target=go)
@@ -166,9 +166,6 @@ def test_gate_waits_for_lock_and_console(tmp_path):
     time.sleep(0.3)
     assert not entered and "另一個工作正在算圖" in msgs[0] and os.path.getmtime(f"{lock}.next") > time.time() - 5
     fcntl.flock(holder, fcntl.LOCK_UN)
-    time.sleep(0.3)
-    assert not entered and "AI 工作室控制台" in msgs[-1]
-    busy["v"] = False
     t.join(3)
     assert entered and "輪到我們了" in msgs[-1]
     assert os.path.getmtime(f"{lock}.next") == 0 and "STUDIO_LOCK_HELD" not in os.environ
@@ -201,7 +198,7 @@ def test_console_busy_reads_history(tmp_path, monkeypatch):
 
 
 def test_console_job_waiting_for_lock_is_not_busy(tmp_path, monkeypatch):
-    """控制台工作卡在 heavy.py 排隊（等同一把鎖）時不算忙，免得做片和它互讓到被第三者插隊。"""
+    """控制台工作卡在 heavy.py 排隊（等同一把鎖）時不算忙（控制台首頁顯示用）。"""
     import json
     monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: type("R", (), {"returncode": 0})())
     log, h = tmp_path / "job.log", tmp_path / "history.json"
