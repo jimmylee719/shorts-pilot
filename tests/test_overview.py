@@ -51,6 +51,15 @@ def test_views_answer_without_errors(srv, bound, path, keys):  # noqa: F811
     assert code == 200 and keys <= set(d) and d["errors"] == []
 
 
+def test_channels_page_lists_only_future_slots(srv, bound):  # noqa: F811
+    import datetime as dt
+    d = json.loads(call(srv + "/api/channels")[1])
+    assert [c["code"] for c in d["channels"]] == ["impact", "howitworks", "aibuilds"]
+    now = dt.datetime.now().astimezone()
+    for c in d["channels"]:
+        assert len(c["next_slots"]) >= 2 and all(dt.datetime.fromisoformat(t) > now for t in c["next_slots"])
+
+
 def test_day_track_clips_stay_inside_the_day(srv, bound):  # noqa: F811
     d = json.loads(call(srv + "/api/overview")[1])["day"]
     assert 0 <= d["now"] <= 100

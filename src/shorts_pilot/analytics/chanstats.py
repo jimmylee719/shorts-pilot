@@ -10,6 +10,7 @@
 import datetime as dt
 import json
 import os
+import time
 
 from ..paths import DATA
 from . import quota
@@ -114,7 +115,7 @@ def view():
     out = []
     for code in channels.managed():
         info = d["channels"].get(code) or {}
-        nxt = [t.isoformat(timespec="minutes") for t, _ in channels.slot_times(code)[:4]]
+        nxt = [t.isoformat(timespec="minutes") for t, _ in channels.slot_times(code) if t.timestamp() > time.time()][:4]
         queued = [{"scene": (j.get("args") or {}).get("scene"), "state": j["state"], "id": j["id"]} for j in jobs.work()
                   if (j.get("publish") or {}).get("channel") == code and j["state"] in ("queued", "running")]
         lf = bool((cfg[code].get("longform") or {}).get("enabled"))

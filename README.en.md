@@ -13,7 +13,9 @@ Finds topics → builds 3D scenes → makes videos overnight → **up to 19 auto
 ![License](https://img.shields.io/badge/code-MIT-green)
 ![Claude Code](https://img.shields.io/badge/brain-Claude%20Code-d97757)
 
-**[中文](README.md)** ・ **[Install guide (Chinese)](docs/INSTALL.md)** ・ **[Detailed setup (Chinese)](docs/安裝與設定教學.md)**
+**[中文](README.md)** ・ **[Install guide (Chinese)](docs/INSTALL.md)** ・ **[Detailed setup (Chinese)](docs/安裝與設定教學.md)** ・ **[Panel manual (Chinese)](docs/控制台使用手冊.md)**
+
+![Control panel home](docs/img/panel-home.png)
 
 </div>
 
@@ -21,12 +23,13 @@ Finds topics → builds 3D scenes → makes videos overnight → **up to 19 auto
 
 ## What it runs today
 
-The author uses it to run English channels, produced and uploaded every night (a third channel is paused while it moves to a long-form theme):
+The author uses it to run English channels, produced and uploaded every night:
 
 | Channel | Content | Where the picture comes from | Max per night |
 |---|---|---|---|
-| **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin | Blender physics; captions only state measured results | 2 |
-| **Slicepedia** | Everyday machines cut open: locks, engines, differentials, jet engines | Blender models built in code from public sources | 3 |
+| **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin (music and effects only) | Blender physics; captions only state measured results | 2 |
+| **Slicepedia** | Machines cut open (locks, engines, zippers) and invisible systems such as AI models | Blender models built in code from public sources, one fixed male narrator | 2 |
+| **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | long films, 2 per week |
 
 A day, in Taiwan time:
 
@@ -35,12 +38,14 @@ A day, in Taiwan time:
 | 00:00 | Pick videos from each channel's bank, make them, check them, upload as private with a scheduled publish time | background engine |
 | On failure | Re-voice the misread line; if that is not enough, Claude finds the cause, fixes it and the video is remade | engine + Claude Code |
 | Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
-| 08:30, 15:30, 19:30 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it needs a judge score of 70+ and a full QC pass to enter the bank | Claude scheduled task |
+| 08:00, 16:00, 19:00 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it must score at least as high as the channel's best so far and pass every check to enter the bank | Claude scheduled task |
+| 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores | Claude scheduled task |
 | 09:00 | Telegram report: last night's results, stats, bank level | engine |
 | 16:30 | Scan breakout Shorts for each channel | engine |
-| Mon 18:30 | Review trends and own data, update the copy playbook | Claude scheduled task |
+| Mon 17:30 | Compare title styles and film traits on real YouTube data; test one title change and one film change per channel each week | engine |
+| Mon 18:00 | Review trends and own data, update the copy playbook | Claude scheduled task |
 
-If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml).
+If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml); pausing a channel or choosing 1 or 2 videos per night is a button in the control panel.
 
 You can also just give it a topic and get one finished video on your desktop, not uploaded.
 
@@ -63,12 +68,12 @@ You need an Apple Silicon Mac with 16GB or more, about 80GB of free disk, [Homeb
 git clone https://github.com/jimmylee719/shorts-pilot.git ~/AI_Project/shorts-pilot
 cd ~/AI_Project/shorts-pilot
 zsh scripts/install.sh --check       # what this Mac is missing
-zsh scripts/install.sh --studio      # installs AI Studio (~55GB, asks first) and shorts-pilot, then runs the health check
+zsh scripts/install.sh --studio      # installs AI Studio (~60GB, asks first) and shorts-pilot, then runs the health check
 .venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns   # first test video, not uploaded (~15 min)
 .venv/bin/shorts-pilot panel --open  # control panel at http://127.0.0.1:8791
 ```
 
-Next steps: connect YouTube (Google Cloud project, OAuth client, `shorts-pilot auth youtube`), Telegram (`shorts-pilot auth telegram`), background services (`scripts/install-bot-service.sh`, `scripts/install-panel-service.sh`), a Dock button (`scripts/make-app.sh`) and a daily schedule (`shorts-pilot schedule set`). See [docs/INSTALL.md](docs/INSTALL.md) sections 4–7.
+Next steps: connect YouTube (Google Cloud project, OAuth client, `shorts-pilot auth youtube`), Telegram (`shorts-pilot auth telegram`), background services (`scripts/install-bot-service.sh`, `scripts/install-panel-service.sh`), a Dock button (`scripts/make-app.sh`) and a daily schedule (`shorts-pilot schedule set`). For several channels on full autopilot, set up `resources/channels.yaml` and three Claude app scheduled tasks. See [docs/INSTALL.md](docs/INSTALL.md) sections 4–8.
 
 ## How a video is made
 
@@ -90,7 +95,18 @@ topic
 
 ## Ways to use it
 
-- **Control panel** (`http://127.0.0.1:8791`, or the Dock button): a control room with an animated AI core, a live view of the newest generated frame and a seven-station production line showing which step the current video is on; a system tab (the default YouTube channel when several are bound, an optional switch that pauses an OpenClaw gateway while videos are generated and restarts it afterwards, a storage card that moves week-old intermediate render files to the Trash, the public-posting master switch, the health check, and a replayable first-run tour); a review view in the library (rate each video with stars, tags and per-beat notes; Claude turns all ratings into rules that go into the next video's script, image, motion and Blender prompts; redo one AI beat with a new seed or switch it to a still pan); an inspiration tab (per channel: daily viral Shorts ranking by multiple-of-channel-median, trending Shorts in the same category, and topic ideas Claude draws from them, one click to make); a live map showing whether each automated step has really run; make, library, stats (including viewer comments that Claude sorts into questions, praise, suggestions, complaints and spam; viewer questions can be added to the topic list in one click and feed the weekly topic plan, and production complaints feed the rules) and weekly review, a two-week schedule calendar, job log, and a chat box where Claude can only choose from a fixed set of actions that you confirm. A **❓ Help** switch in the top bar adds a ? next to every button and field saying what it does and what it changes (or leaves alone, e.g. "only deletes the log entry; the video stays"); the same text shows on hover.
+- **Control panel** (`http://127.0.0.1:8791`, or the Dock button). A left-hand menu follows the order of the work, one colour per stage:
+
+  | Stage | Pages | What they show |
+  |---|---|---|
+  | | Home | the current video and its step, things that need attention, a 24-hour timeline of every automated job, each channel's progress, and a chat box where Claude can only choose from fixed actions that you confirm |
+  | Topics | Inspiration, Bank | breakout Shorts ranked by multiple of channel median, topic ideas, finished scenes waiting to be published, open topics, what viewers ask in comments |
+  | Production | Make, Long films, Library | start an extra video, the eight stages of the current long film and its judge scores, browse and rate videos, redo one AI beat |
+  | Publishing | Channels, Schedule | subscribers, views, monetisation progress, pause a channel or set 1 or 2 videos per night, a two-week calendar |
+  | Learning | Stats, Lessons | views and multiples, sorted viewer comments, weekly reviews, title and film experiments, score history, automatic repairs |
+  | Checks | Live map, Logs, System | whether each step has really run, full job logs, the public-posting master switch, health check |
+
+  The interface is in Traditional Chinese. Screenshots of every page: [panel manual](docs/控制台使用手冊.md).
 - **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
 - **Command line:** `shorts-pilot make | youtube upload | review | research | trends | scenes | topics | schedule | panel | bot | doctor`.
 

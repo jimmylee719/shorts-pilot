@@ -3,7 +3,7 @@
 #
 #   zsh scripts/install.sh --check   只檢查這台 Mac，不安裝任何東西
 #   zsh scripts/install.sh           安裝 shorts-pilot（Homebrew 套件、Python 環境、字型、資料夾），最後跑環境檢查
-#   zsh scripts/install.sh --studio  連 AI 工作室一起裝（下載約 55GB，會先問你）
+#   zsh scripts/install.sh --studio  連 AI 工作室一起裝（下載約 60GB，會先問你）
 #
 # 不需要 sudo，不會改系統設定。Homebrew 和 Claude Code 的登入要你自己做（見 docs/INSTALL.md 第 1 步）。
 set -u
@@ -66,14 +66,14 @@ check() {
 install_studio() {
   say "AI 工作室"
   if [[ ! -f "$STUDIO/scripts/gen-batch.py" ]]; then
-    print "要下載 AI 工作室到 $STUDIO：軟體約 8GB、模型約 47GB，網路慢要好幾個小時（中斷了重跑會接著下載）。"
+    print "要下載 AI 工作室到 $STUDIO：軟體約 8GB、模型約 51GB，網路慢要好幾個小時（中斷了重跑會接著下載）。"
     read -q "?現在下載嗎？[y/N] " || { print "\n  略過。之後執行 zsh scripts/install.sh --studio"; return; }
     print
     git clone "$STUDIO_REPO" "$STUDIO" || { bad "下載 AI 工作室失敗"; return; }
   fi
   (cd "$STUDIO" && zsh setup/install.sh) || { bad "AI 工作室的軟體環境沒裝好，看上面的錯誤，修好後重跑"; return; }
   (cd "$STUDIO" && python3 -I setup/download_models.py --list)
-  read -q "?下載上面全部的模型嗎（約 47GB）？[y/N] " || { print "\n  略過模型。之後：cd ~/ai-studio && python3 -I setup/download_models.py"; return; }
+  read -q "?下載上面全部的模型嗎（約 51GB）？[y/N] " || { print "\n  略過模型。之後：cd ~/ai-studio && python3 -I setup/download_models.py"; return; }
   print
   (cd "$STUDIO" && python3 -I setup/download_models.py) || bad "模型下載沒完成：重跑 cd ~/ai-studio && python3 -I setup/download_models.py 會接著下載"
 }

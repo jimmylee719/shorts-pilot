@@ -8,11 +8,11 @@
 
 1. Homebrew（要輸入密碼）、Claude Code 的 `/login`、Google 授權頁按「允許」、Telegram 機器人權杖，只能請使用者自己做；不要代輸密碼或權杖、不要用 sudo、不要改系統設定。
 2. 已經在這個 repo 裡就不用再 clone。先跑 `zsh scripts/install.sh --check`，把結果用白話告訴使用者。
-3. AI 工作室（`~/ai-studio`）還沒裝：說明要下載約 55GB（軟體 8GB＋模型 47GB），**使用者同意後**才裝。照 https://github.com/jimmylee719/local-aI-generated 的 `docs/INSTALL.md` 第 3 部分做（`git clone` → `zsh setup/install.sh` → `python3 -I setup/download_models.py`），模型下載時間長，用背景執行。
+3. AI 工作室（`~/ai-studio`）還沒裝：說明要下載約 60GB（軟體 8GB＋模型 51GB），**使用者同意後**才裝。照 https://github.com/jimmylee719/local-aI-generated 的 `docs/INSTALL.md` 第 3 部分做（`git clone` → `zsh setup/install.sh` → `python3 -I setup/download_models.py`），模型下載時間長，用背景執行。
 4. `zsh scripts/install.sh`：Homebrew 套件、Python 環境、字型、資料夾，最後環境檢查要 `30/30 項通過`。有 ❌ 照那一行的修法處理後重跑。
 5. 問使用者頻道要做什麼主題，幫他改 `config/niche.yaml`（預設是英文貓咪知識頻道）。
 6. 做一支不上傳的測試片：`.venv/bin/shorts-pilot make "<主題>" --motion kenburns`（約 15 分鐘，用背景執行），完成後告訴他成品位置。
-7. YouTube、Telegram、背景服務、Dock 按鈕、排程：照 `docs/INSTALL.md` 第 4–7 步，一次給一步指令讓使用者自己貼，你負責驗證結果。Google Cloud 的畫面怎麼點在 `docs/安裝與設定教學.md` B 部分。
+7. YouTube、Telegram、背景服務、Dock 按鈕、排程：照 `docs/INSTALL.md` 第 4–7 步（多頻道全自動是第 8 步），一次給一步指令讓使用者自己貼，你負責驗證結果。Google Cloud 的畫面怎麼點在 `docs/安裝與設定教學.md` B 部分。
 
 ---
 
@@ -33,6 +33,7 @@
 
 ## 架構重點
 
+- 控制台（`panel/`）：單一 HTML 頁，每頁的標題、說明、導覽、使用說明都來自 `index.html` 的 `PAGES`，加頁先改那裡；首頁、題庫、長片、學到的事的資料在 `panel/overview.py`（只讀，讀不到的部分列進 `errors`，不能讓整頁空白）。每個按鈕要在 `HELP` 有說明（有測試）。改了畫面要更新 `docs/控制台使用手冊.md` 和 `docs/img/` 的截圖，截圖不能有私人資料。頻道暫停和每晚支數存 `DATA/channel-control.json`，由 `engine/channels.py` 的 `config()` 併入，排片一律用 `active()`。
 - 流水線每一步的輸入輸出都是 JSON，格式在 `src/shorts_pilot/schemas/`。AI 只填 JSON，程式負責驗證與執行。
 - 使用者說「用 Blender 做動畫／3D」：用 `--motion blender`（控制台、排程、Telegram 都有），照 AI 工作室 `local-media-studio` 的 Blender 配方（SKILL.md §7c-2、references/blender.md）。新 3D 模型先找現成的 CC0，下載前列檔名、大小、授權給使用者核准，再加進 `resources/blender_models.yaml`。AI 工作室持續訓練的模型用 `*_v*.glb` 登記、標 `trained: true`，自動用最新版；每支 Blender 片檢討後，把教訓寫進 `prompts/blender_shots.md` 的 Lessons。
 - 片庫靠「變化版」（`scenes.yaml` 的 `variants`，代號「片型:變化版」，見 `pipeline/variants.py`）：只能改 `variant_knobs` 列的參數，一次一個；物理片先 `render_scene.py --sim-only` 量 `stats.json`，量到的結果＝`expect` 才進片庫，文案只寫量到的事。

@@ -13,11 +13,13 @@
 ![License](https://img.shields.io/badge/%E7%A8%8B%E5%BC%8F%E7%A2%BC-MIT-green)
 ![Claude Code](https://img.shields.io/badge/%E5%A4%A7%E8%85%A6-Claude%20Code-d97757)
 
-**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[詳細設定教學](docs/安裝與設定教學.md)** ・ **[工具與授權](docs/工具與技能清單.md)** ・ **[經營手冊](docs/三頻道經營手冊.md)** ・ **[整體流程](docs/整體流程與邏輯.md)**
+**[English](README.en.md)** ・ **[安裝教學](docs/INSTALL.md)** ・ **[控制台使用手冊](docs/控制台使用手冊.md)** ・ **[詳細設定教學](docs/安裝與設定教學.md)** ・ **[工具與授權](docs/工具與技能清單.md)** ・ **[經營手冊](docs/三頻道經營手冊.md)** ・ **[整體流程](docs/整體流程與邏輯.md)**
+
+![控制台首頁](docs/img/panel-home.png)
 
 </div>
 
-> Local-first autopilot that runs several YouTube Shorts channels from one 16GB Apple Silicon Mac: it picks topics, writes Blender and game-footage scenes, renders and voices them overnight, runs up to 19 quality checks, repairs failures, schedules uploads through the official API and learns from the results.
+> Local-first autopilot that runs several YouTube Shorts channels from one 16GB Apple Silicon Mac: it picks topics, writes Blender scenes, renders and voices them overnight, runs up to 19 quality checks, repairs failures, schedules uploads through the official API and learns from the results.
 
 ## 現在實際在跑的
 
@@ -25,8 +27,8 @@
 
 | 頻道 | 內容 | 畫面怎麼來 | 每晚最多 |
 |---|---|---|---|
-| **Wrecktonic** | 物理模擬：破壞球撞塔、骨牌放大鏈、氣球吊木屋 | Blender 物理模擬，文案只寫量到的結果 | 2 支 |
-| **Slicepedia** | 機械剖開（鎖、引擎、差速器），加上看不見的系統（AI 模型、網路、免疫系統），不限領域 | Blender 程式建模，照公開資料的真實機構 | 3 支 |
+| **Wrecktonic** | 物理模擬：破壞球撞塔、骨牌放大鏈、氣球吊木屋（沒有旁白，只有配樂和音效） | Blender 物理模擬，文案只寫量到的結果 | 2 支 |
+| **Slicepedia** | 機械剖開（鎖、引擎、差速器），加上看不見的系統（AI 模型、網路、免疫系統），不限領域 | Blender 程式建模，照公開資料的真實機構，固定男聲旁白 | 2 支 |
 | **Colossal Versus** | 史詩 3D 比較長片：真實、公版故事、虛擬用同一把尺量（繞地球一圈要多久） | Blender 程式建模，16:9、1080p60 | 長片，每週 2 支 |
 
 **一天的流程**（台灣時間）：
@@ -45,7 +47,7 @@
 
 - **每天至少上傳 1 支**：某個頻道今天還沒上傳成功，就自動換片庫裡的另一支補上。
 - **存糧**：每晚做完，片庫至少留 2 支給後面幾天；不夠就少上。片庫空了那天就會沒有片，系統會通知你，不拿不合格的湊數。
-- 頻道、支數、時段、存糧都在 [`resources/channels.yaml`](resources/channels.yaml)。
+- 頻道、支數、時段、存糧都在 [`resources/channels.yaml`](resources/channels.yaml)；想暫停一個頻道或改每晚 1／2 支，在控制台「頻道」按一下就好。
 
 只想偶爾做一支片也可以：給一個主題，它會寫腳本、生圖、配音、配樂、上字幕，做好放在桌面，不上傳。
 
@@ -57,7 +59,7 @@
 - **沒過會自己修**：每支片型每天最多自動修 4 次，還不過隔天換做法接著修，不准放寬品管標準；日報會寫清楚改了什麼。當掉、卡住、斷線、被重開打斷，也會自己接著做或補傳。
 - **每一步都查實際結果**：上傳後讀回 YouTube 的實際狀態；AI 標示從 YouTube 的回應確認；每天記帳 API 配額，不夠就不送。
 - **會從數據學**：每天掃同類爆紅 Shorts，每週用自己的觀看、留存數據更新文案和做片方式；做場景學到的教訓記在和 AI 工作室共用的訓練紀錄，下次開工先看。
-- **手機、電腦都能操作**：Telegram 打一句話就能交辦做片、收成品；Mac 上有本機控制台，像滑 Shorts 一樣看素材庫，「運作圖」看每一步是不是真的有在跑。
+- **手機、電腦都能操作**：Telegram 打一句話就能交辦做片、收成品；Mac 上有本機控制台，打開就看到今天 24 小時的節目表和每個頻道的進度，像滑 Shorts 一樣看素材庫，「運作圖」看每一步是不是真的有在跑。
 - **可以商用、可以稽核**：只用 Apache-2.0／MIT 模型；每支片寫 `provenance.json` 記下每個素材的模型、授權、提示詞。
 - **金鑰不落地**：所有授權存 macOS 鑰匙圈，不寫進任何檔案；控制台只開在本機，別人連不進來。
 
@@ -72,7 +74,7 @@
 | 📤 | 上傳 YouTube：私人或排程公開、封面、繁中字幕軌、AI 標示 | `shorts-pilot youtube upload`，或排程自動上傳 |
 | ⏰ | 單一頻道的簡單排程：每天幾點做幾支＋主題清單，Claude 可以幫忙想主題 | Telegram 打字設定、控制台「排程」 |
 | 📱 | Telegram 窗口：手機交辦、查進度、收成品與文案 | `/make`、`/status`、`/stats`、直接打字 |
-| 🖥️ | 本機控制台：做片、素材庫（手動私人上傳、移到垃圾桶）、觀看數據、兩週排程週曆、工作／操作／系統紀錄（可篩選、搜尋、清除） | 點 Dock 上的 Shorts Pilot |
+| 🖥️ | 本機控制台 13 頁：今天的節目表、題庫、長片進度、素材庫、頻道暫停開關、兩週週曆、數據、學到的事、紀錄 | 點 Dock 上的 Shorts Pilot |
 | 📊 | 觀看數據與每週檢討：倍數、3 秒留存、看一半、看到最後 | 控制台「數據」、Telegram `/stats`、`/review` |
 | 🔍 | 調查同主題爆紅 Shorts、每天掃各頻道的爆款趨勢、每週從爆紅片的留言找題材 | `shorts-pilot research "關鍵字"`、`shorts-pilot trends`、`shorts-pilot audience` |
 
@@ -97,12 +99,21 @@
 git clone https://github.com/jimmylee719/shorts-pilot.git ~/AI_Project/shorts-pilot
 cd ~/AI_Project/shorts-pilot
 zsh scripts/install.sh --check       # 檢查這台 Mac 缺什麼
-zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先問你）＋ shorts-pilot，最後跑環境檢查
+zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 60GB，會先問你）＋ shorts-pilot，最後跑環境檢查
 .venv/bin/shorts-pilot make "Why cats knock things off tables" --motion kenburns   # 第一支測試片（不上傳，約 15 分鐘）
 .venv/bin/shorts-pilot panel --open  # 開控制台 http://127.0.0.1:8791
 ```
 
-接 YouTube、Telegram、開機自動啟動、Dock 按鈕、每天自動做片：照 [安裝教學](docs/INSTALL.md) 第 4–7 步。
+裝好之後，照 [安裝教學](docs/INSTALL.md) 往下做，需要哪個做哪個：
+
+| 步驟 | 做完可以 | 大約多久 |
+|---|---|---|
+| 第 1–3 步 | 在自己的 Mac 做出短片 | 軟體 15–30 分鐘＋下載模型 |
+| 第 4 步 接 YouTube | 品管全過就自動上傳 | 30 分鐘 |
+| 第 5 步 接 Telegram | 手機交辦、收成品和日報 | 5 分鐘 |
+| 第 6 步 控制台 | 開機自動跑、Dock 一鍵打開 | 2 分鐘 |
+| 第 7 步 每天自動做片 | 單一頻道照主題清單每天做一支 | 5 分鐘 |
+| 第 8 步 多頻道全自動 | 每晚自動排片、自己補新場景、每週檢討 | 每個頻道約 30 分鐘 |
 
 ---
 
@@ -111,7 +122,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 **每晚自動做的場景片**
 
 ```
-題材（趨勢／留言／題庫）→ Claude 寫 Blender 場景或錄遊戲 → 評審不低於最高分 → 品管全過 → 片庫
+題材（趨勢／留言／題庫）→ Claude 寫 Blender 場景 → 評審不低於最高分 → 品管全過 → 片庫
                                                                                       │ 每晚 00:00
         ┌─────────────────────────────────────────────────────────────────────────────┘
         └→ 渲染（有快取就直接用）→ 配音、配樂、音效 → 合成、字幕 → 品管 19 項 ─┬→ 全過 → 上傳、排程公開 → 留言互動、數據
@@ -158,22 +169,31 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 
 點 Dock 上的 **Shorts Pilot**（或打開 `http://127.0.0.1:8791`），只有這台 Mac 打得開：
 
-右上角 **❓ 說明** 會在每個按鈕和欄位旁加上說明：按下去做什麼、會影響什麼。
+左邊選單照做片順序分組，每組一個顏色：
 
+| 組 | 分頁 | 做什麼 |
+|---|---|---|
+| | **首頁** | 正在做的片做到哪一步、要注意的事、今天 24 小時的節目表、三個頻道的進度、跟 AI 說 |
+| 找題材 | **靈感** | 各頻道同類的爆紅 Shorts（依倍數排）、Claude 想的題目，一鍵做片 |
+| | **題庫** | 做好等上架的場景、還沒做的題目、觀眾在留言裡問的 |
+| 製作 | **做片** | 自己加做一支：Blender 程式場景、圖片推鏡、3D 動畫、AI 圖生影片；可以試聽旁白的聲音 |
+| | **長片** | 3D 比較長片做到八個階段的哪一個、每支的評審分數 |
+| | **素材庫** | 像滑 Shorts 一樣看片，評分、重做某一段、每一項品管結果 |
+| 上架 | **頻道** | 訂閱、觀看、營利進度；暫停頻道、改每晚 1 或 2 支 |
+| | **排程** | 接下來兩週哪支片幾點公開、哪些時段還沒有片 |
+| 學習 | **數據** | 每支片的觀看和倍數、觀眾留言分類、每週檢討 |
+| | **學到的事** | 做片規則、數據實驗、評審分數變化、自動修過的問題 |
+| 查看 | **運作圖、紀錄、系統** | 每個環節真的有沒有在跑、工作經過、公開發文總開關、健康檢查 |
 
-| 分頁 | 做什麼 |
+| 題庫 | 長片 |
 |---|---|
-| 控制室 | 正中央的 AI 核心動畫（待命時慢慢呼吸、做片時加速，顏色跟著做到第幾步改變）；旁邊即時顯示 AI 最新畫好的畫面；下面 7 站生產線（構思 → 畫面 → 聲音 → 動起來 → 剪輯 → 品管 → 完成）亮到目前那一站，「動起來」會顯示做了幾段；一句白話說明現在在做什麼、可以停；排隊中、跟 AI 說、最近的作品。每個按鈕和設定旁邊的 ? 滑過去有一句說明 |
-| 運作圖 | 整套自動化每一步「真的有沒有在跑」：分四段（想題材做片型 → 每晚做片品管自動修 → 上傳與互動 → 數據與回報），每格標上次、下次、狀態（正在跑／照時間跑過／還沒輪到／要注意／沒在運作），用 Claude 判斷的格子標 🧠。狀態從實際紀錄算（工作清單、上架紀錄、資料檔時間、`DATA/task-runs.jsonl`），不看設定。下面是三個頻道的每晚支數、時段、片庫、已排好的公開時間；「沒在運作的」；你可以從哪裡指揮什麼 |
-| 靈感 | 每個經營中的頻道各一份，上方可切換頻道（2026-12-22 起）。每天早上 6 點後每個頻道自動抓一次（也可以按「現在更新」抓目前選的頻道）：這個頻道主題的爆紅 Shorts 排行（依「倍數」＝這支的觀看數是它自己頻道平常的幾倍，可切換關鍵字，也可以自己查一個關鍵字）、同分類熱門短片（科技、遊戲等）、Claude 照這個頻道的定位看完排行後提的 6 個靈感（附理由和啟發它的那幾支片）。只用 YouTube 官方 API，用各頻道自己的配額，剩下的配額不夠留 2 次上傳就不抓；縮圖由控制台代抓存在本機。關鍵字、分類、定位在 `resources/channels.yaml` 各頻道的 `trends`（前 4 個）、`category`、`about`：開新頻道照寫，靈感就會照那個頻道找 |
-| 做片 | 主題、畫面動態（推鏡／AI 圖生影片／Blender 3D 動畫／Blender 程式場景範本：逐層搭建、3D 爆炸圖，旁白可改字），每個選項旁有一句說明）、長度、語言；可選私人上傳或排程公開 |
-| 素材庫 | 封面牆；點開像滑 Shorts 一樣上下切換，旁邊有平台、觀看數、品管、文案。**看片檢查**：影片右邊可以給 1–5 顆星、點標籤（主角太小、動作不自然…）、寫一句話，也可以替每一段寫意見；AI 會把所有評分整理成做片規則，顯示在素材庫最上面的「AI 從你的評分學到的事」（不同意可以刪，刪掉就不會再加回來），下一支片的腳本、畫面、動作和 3D 鏡頭提示詞都會照著寫。每一段都看得到圖、做法、AI 動態還像原圖幾 %；覺得哪段不好，AI 動態的段落可以按「重做這段」（換種子，約 15–20 分鐘），也可以「改成推鏡」（約 5 分鐘），只重做那一段，舊的留在 `素材/_舊版`。每一項品管都列出 |
-| 數據 | 每支片的觀看、倍數、讚、留言、實際公開狀態；觀眾留言分類（觀眾想看的主題一鍵加進清單、反映的問題變成做片規則的參考）；每週檢討 |
-| 排程 | 兩週週曆、每天幾點做幾支、主題清單、請 Claude 想主題 |
-| 紀錄 | 所有工作與完整紀錄 |
-| 系統 | **YouTube 頻道**（綁了多個頻道時選預設頻道）、**做片時暫停 Argus**（裝了 OpenClaw 才有，預設關閉；做片前暫停、做完開回來）、**素材空間**（看作品佔多少，一鍵把超過 7 天的剪接中間檔和重做舊版移到垃圾桶）、**公開發文總開關**（關閉時所有影片一律私人上傳，做片和排程都選不了「排程公開」；打開要在確認框輸入「公開」，已經上傳的私人影片不會自動變公開）、**健康檢查**（就是 `shorts-pilot doctor`，有問題的項目和修法列在最上面，修法可以直接複製）、**重看導覽**。第一次打開控制台會自動跑一次導覽，一頁一頁介紹每個分頁 |
+| ![題庫](docs/img/panel-bank.png) | ![長片](docs/img/panel-long.png) |
+| **素材庫** | **頻道** |
+| ![素材庫](docs/img/panel-library.png) | ![頻道](docs/img/panel-channels.png) |
 
-「跟大腦說」的打字框：例如「做一支 Blender 的電梯怎麼運作」，Claude 只能從固定動作裡選，按確認才做；問問題（例如「為什麼昨晚的片都長一樣」）它會看三個頻道的片庫和最近幾晚的做片紀錄照實回答。
+每一頁怎麼用、每個開關會影響什麼：看 [控制台使用手冊](docs/控制台使用手冊.md)。
+
+「跟 AI 說」的打字框：例如「做一支 Blender 的電梯怎麼運作」，Claude 只能從固定動作裡選，按確認才做；問問題（例如「為什麼昨晚的片都長一樣」）它會看三個頻道的片庫和最近幾晚的做片紀錄照實回答。
 
 ### 📱 Telegram
 
@@ -212,7 +232,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 
 ## 改成你自己的頻道
 
-**多頻道每晚自動做**：在 [`resources/channels.yaml`](resources/channels.yaml) 設每個頻道的定位、每晚支數、公開時段；場景片在 [`resources/scenes.yaml`](resources/scenes.yaml)，題目在 [`resources/topic_bank.yaml`](resources/topic_bank.yaml)。每天寫新場景、做遊戲、週檢討的步驟寫成 Claude 技能，放在 [`.claude/skills/`](.claude/skills)，用 Claude App 的排程任務執行。
+**多頻道每晚自動做**：在 [`resources/channels.yaml`](resources/channels.yaml) 設每個頻道的定位、每晚支數、公開時段；場景片在 [`resources/scenes.yaml`](resources/scenes.yaml)，題目在 [`resources/topic_bank.yaml`](resources/topic_bank.yaml)。每天寫新場景、做長片、週檢討的步驟寫成 Claude 技能，放在 [`.claude/skills/`](.claude/skills)，用 Claude App 的排程任務執行。怎麼設定看 [安裝教學第 8 步](docs/INSTALL.md#8-多頻道全自動選用)。
 
 **給一個主題做一支**：預設是英文貓咪知識頻道。改 [`config/niche.yaml`](config/niche.yaml) 就好，不用改程式：頻道定位、觀眾、主題分類、敘事格式、畫風、開頭禁用句、相似度門檻。做中文片加 `--lang zh`，或在 `config/settings.yaml` 設 `content: {lang: zh}`。
 
@@ -254,8 +274,8 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
 | `prompts/` | 腳本提示詞、文案守則 |
 | `config/niche.yaml` | 給主題做片時的頻道定位 |
 | `resources/channels.yaml`、`scenes.yaml`、`topic_bank.yaml` | 多頻道設定、場景片、題庫 |
-| `.claude/skills/` | 每天補新場景、週檢討的 Claude 技能 |
+| `.claude/skills/` | 每天補新場景、做長片、週檢討的 Claude 技能 |
 | `resources/registry.yaml` | 素材授權白名單 |
-| `docs/` | 安裝教學、詳細設定教學、經營手冊、整體流程、工具清單、設計方案、隱私權政策網頁範本 |
+| `docs/` | 安裝教學、控制台使用手冊、詳細設定教學、經營手冊、整體流程、工具清單、設計方案、隱私權政策網頁範本 |
 
 安裝後才會出現、不進 git 的：`.venv/`、`config/settings.yaml`（頻道綁定）、`~/Library/Application Support/shorts-pilot/`（工作紀錄、排程、數據）、`~/Desktop/社群經營/`（成品）。

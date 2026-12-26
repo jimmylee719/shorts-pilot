@@ -455,7 +455,7 @@
       <div class="legend">
         <span><i class="led s-run"></i>正在跑</span><span><i class="led s-ok"></i>照時間跑過</span>
         <span><i class="led s-wait"></i>已接上、還沒輪到第一次</span><span><i class="led s-warn"></i>有問題／沒幫助</span>
-        <span><i class="led s-off"></i>沒在運作</span><span><i class="brain">🧠 Claude</i>這一步用 Claude 判斷或寫東西</span>
+        <span><i class="led s-off"></i>沒在運作</span><span><i class="brain">Claude</i>這一步用 Claude 判斷或寫東西</span>
       </div>
       <div class="flow" id="map-flow"></div>
     </div>
@@ -579,6 +579,7 @@ function pct(x) { return Math.round((x || 0) * 1000) / 10 + "%"; }
 function etLocal(iso) { const d = new Date(iso); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; }
 async function loadChan() {
   const d = await get("/api/channels");
+  if (d.error) { say($("#chan-out"), "頻道資料讀不到：" + d.error, "bad"); return; }
   $("#ch-when").textContent = d.updated ? `更新於 ${ago(d.updated)}` : "還沒抓過頻道數據";
   $("#ch-list").innerHTML = d.channels.map(c => {
     const s = c.stats || {}, f = c.ypp.full, e = c.ypp.entry;

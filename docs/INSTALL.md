@@ -19,7 +19,7 @@
 | 電腦 | Apple Silicon Mac（M1 以後），**16GB 記憶體以上** |
 | 硬碟 | 至少 **80GB** 可用（AI 工作室的軟體和模型約 65GB，其餘放成品） |
 | 系統 | macOS 14 以後 |
-| 網路 | 安裝時下載約 55GB（大多是模型）；做片時要連網給 Claude 寫腳本、上傳 YouTube |
+| 網路 | 安裝時下載約 60GB（大多是模型）；做片時要連網給 Claude 寫腳本、上傳 YouTube |
 | 帳號 | Claude Pro 或 Max（寫腳本的大腦）；Google 帳號（YouTube 頻道與 Google Cloud，免費）；GitHub 帳號（放隱私權政策網頁，免費）；Telegram（選用，在手機交辦做片） |
 | 時間 | 軟體 15–30 分鐘；模型下載看網速（100Mbps 約 1–1.5 小時）；YouTube 設定約 30 分鐘 |
 
@@ -85,7 +85,7 @@ YouTube 和 Telegram 的授權一次給我一步，我自己貼。
 | 步驟 | 內容 | 你要做的事 |
 |---|---|---|
 | 檢查 | `zsh scripts/install.sh --check`：晶片、記憶體、硬碟、缺什麼 | 缺 Homebrew 或 Claude 登入時回到第 1 步 |
-| AI 工作室 | 下載程式、裝軟體環境、列出模型（約 47GB） | **確認後回答「同意」** |
+| AI 工作室 | 下載程式、裝軟體環境、列出模型（約 51GB） | **確認後回答「同意」** |
 | shorts-pilot | `zsh scripts/install.sh`：Homebrew 套件、Python 環境、字型、資料夾、環境檢查 | 等就好 |
 | 測試片 | 做一支推鏡版的測試片（約 15 分鐘，不會上傳） | 看看成品 |
 | YouTube、Telegram、控制台 | 一次給你一步指令 | 自己貼、自己在 Google 頁面按「允許」 |
@@ -116,7 +116,7 @@ cd ~/AI_Project/shorts-pilot && zsh scripts/install.sh --check
 cd ~/AI_Project/shorts-pilot && zsh scripts/install.sh --studio
 ```
 
-它會下載 AI 工作室到 `~/ai-studio`、裝軟體環境（約 8GB），列出模型清單後**問你要不要下載**（約 47GB，回答 `y`）。下載可以中斷，重跑同一行會接著下載，下載完會逐檔驗證。
+它會下載 AI 工作室到 `~/ai-studio`、裝軟體環境（約 8GB），列出模型清單後**問你要不要下載**（約 51GB，回答 `y`）。下載可以中斷，重跑同一行會接著下載，下載完會逐檔驗證。
 
 > 想自己一步一步裝：照 [AI 工作室的安裝教學](https://github.com/jimmylee719/local-aI-generated/blob/main/docs/INSTALL.md) 第 3 部分做，裝在 `~/ai-studio`。
 
@@ -165,6 +165,8 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot panel --open
 ```
 
 **應該看到：** 瀏覽器打開 `http://127.0.0.1:8791`，素材庫裡有剛做好的片。在終端機按 Ctrl-C 關掉。要讓它開機自動跑、放到 Dock，見第 6 步。
+
+每一頁怎麼用，看 [控制台使用手冊](控制台使用手冊.md)。
 
 到這裡，做片已經可以用了。下面是上傳 YouTube、手機交辦、每天自動做片。
 
@@ -240,6 +242,8 @@ cd ~/AI_Project/shorts-pilot && scripts/make-app.sh
 
 **應該看到：** `✅ 控制台已在背景執行` 和 `✅ 已建立：…/Applications/Shorts Pilot.app`。在 Finder 按 ⌘⇧H，打開「應用程式」（Applications）資料夾，把 **Shorts Pilot** 拖到 Dock。之後點它就會打開控制台。
 
+第一次打開會帶你一頁一頁看過（可以跳過）。之後每一頁怎麼用，看 [控制台使用手冊](控制台使用手冊.md)。
+
 控制台和 Telegram 窗口都只在這台 Mac 上跑（127.0.0.1），別台電腦、網路上的人連不到。
 
 ---
@@ -258,7 +262,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot topics plan
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot schedule set --time 01:00 --motion kenburns --on
 ```
 
-每天 01:00 從主題清單拿一個做成片（只做片、不上傳）。也可以直接跟 Telegram 說「每天凌晨 1 點做一支推鏡的」，或在控制台「排程」分頁設定。
+每天 01:00 從主題清單拿一個做成片（只做片、不上傳）。也可以直接跟 Telegram 說「每天凌晨 1 點做一支推鏡的」，或在控制台「排程」最下面的「主題清單排程」設定。
 
 ```bash
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot schedule planner --day sun --time 10:00 --count 7 --on
@@ -270,7 +274,93 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot schedule planner --day su
 
 ---
 
-## 8. 確認全部裝好
+## 8. 多頻道全自動（選用）
+
+第 7 步是「一個頻道、照主題清單做」。這一步是作者自己在用的做法：好幾個頻道、每晚自動排片、自己寫新的 3D 場景、每週檢討。先把前面幾步跑順再做。
+
+### 8-1. 安裝 Blender（約 5 分鐘）
+
+到 <https://www.blender.org/download/> 下載 macOS Apple Silicon 版，拖進「應用程式」。免費。確認：
+
+```bash
+cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot scenes
+```
+
+**應該看到：** 列出 repo 附的程式場景。挑一個代號試做一支，不會上傳：
+
+```bash
+cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot make x --motion scene --scene turntable_exploded
+```
+
+第一次要渲染 15–40 分鐘，之後重做約 5 分鐘。
+
+### 8-2. 綁定每個頻道
+
+每個頻道取一個英文代號，各開一個 Google Cloud 專案，上傳額度才不會互搶。做法看詳細版的 [多個頻道](安裝與設定教學.md#b-部分加碼多個頻道各用自己的-cloud-專案)。
+
+```bash
+cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot auth youtube --channel 你的代號 --client-file ~/Downloads/client_secret.json
+```
+
+**應該看到：** `✅ 代號「你的代號」已綁定頻道：…`。
+
+### 8-3. 設定頻道
+
+```bash
+open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
+```
+
+`channels:` 下面換成你自己的，代號要和 8-2 一樣：
+
+| 欄位 | 意思 |
+|---|---|
+| `name`、`about` | 頻道名稱和定位。Claude 選題時會照 `about` 判斷 |
+| `per_day` | 每晚最多幾支（1 或 2）。**還沒準備好先寫 0**，就不會自動做 |
+| `slots` | 公開時段，美東時間 |
+| `trends` | 找同類爆紅片的英文關鍵字，前 4 個 |
+| `category` | YouTube 分類編號（28 科學與科技） |
+| `first_comment`、`keyword_reply` | 上架後的第一則留言、關鍵字自動回覆 |
+
+> **不要直接上傳 repo 附的場景。** [`resources/scenes.yaml`](../resources/scenes.yaml) 是作者頻道的片庫，已經公開過。拿來當範本學寫法可以；同一支片很多人上傳，YouTube 會當成重複內容。把 `channel:` 是你代號的場景換成自己做的，再把 `per_day` 改成 1。
+
+題目放在 [`resources/topic_bank.yaml`](../resources/topic_bank.yaml)，換成你頻道的題目。
+
+### 8-4. 打開公開發文
+
+預設所有影片都是私人。先私人跑幾天，看過成品沒問題，再到控制台「系統」按「打開公開發文」，輸入「公開」確認。
+
+### 8-5. 建立 Claude 排程（自動補新場景、每週檢討）
+
+在 Claude 桌面 App 用 Claude Code 打開 `~/AI_Project/shorts-pilot`，貼上這段：
+
+```text
+請幫我建立下面的排程任務，工作資料夾都是 ~/AI_Project/shorts-pilot，名稱要完全一樣：
+1. shorts-daily-new-scene：每天 08:00、16:00、19:00。內容：照 CLAUDE.md 和 .claude/skills/new-scene/SKILL.md 做一次「自動補新場景」，沒有人在旁邊，不要停下來問；不上傳影片、不改系統設定；最後一定要跑技能收尾的 shorts-pilot taskrun。
+2. shorts-weekly-trend-review：每週一 18:00。內容：照 CLAUDE.md 和 .claude/skills/trend-review/SKILL.md 做每週檢討，其他規則同上。
+建立完列出每個任務的名稱和下次執行時間給我看。
+```
+
+要做長片頻道的話，再加一個 `shorts-daily-long-compare`：每天 04:00、13:00、21:00，照 `.claude/skills/long-compare/SKILL.md`。
+
+- 名稱要一樣，控制台「運作圖」才認得出有沒有跑過。
+- 每個任務第一次跑時會問權限。到任務設定把權限改成不用逐次詢問，不然半夜會停在那裡等你。
+- App 要開著、Mac 不能睡眠，也會用掉 Claude 方案的用量。
+- 任務會改程式並 commit。要保留在自己的 GitHub，先 fork 這個 repo，再把 `origin` 改成你的。
+
+### 8-6. 確認真的會動
+
+打開控制台：
+
+1. **首頁**：「三個頻道」列出你的頻道，上面寫著下一次做片的時間和要做哪支。
+2. **題庫**：你的場景狀態是「等上架」。
+3. **運作圖**：隔天早上回來看，「每晚排片」「做片」「上傳」都有「上次」的時間。
+4. **Telegram**：早上 9 點收到日報。
+
+想停一個頻道：控制台「頻道」按「暫停這個頻道」。
+
+---
+
+## 9. 確認全部裝好
 
 ```bash
 cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
@@ -280,7 +370,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
 
 ---
 
-## 9. 常見問題
+## 10. 常見問題
 
 | 狀況 | 解法 |
 |---|---|
@@ -301,7 +391,7 @@ cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot doctor
 
 ---
 
-## 10. 更新與移除
+## 11. 更新與移除
 
 **更新：**
 
@@ -315,7 +405,7 @@ AI 工作室也要一起更新（影片鎖色、提示詞配方都在那邊）�
 cd ~/ai-studio && git pull
 ```
 
-裝了背景服務的話，再跑一次 `scripts/install-bot-service.sh` 和 `scripts/install-panel-service.sh`，新版本就會生效。
+背景服務閒著時會在幾分鐘內自己換新版。想馬上生效，先確認沒有片在做，再跑一次 `scripts/install-bot-service.sh` 和 `scripts/install-panel-service.sh`。
 
 **移除：**
 
@@ -333,7 +423,7 @@ cd ~/AI_Project/shorts-pilot && scripts/install-bot-service.sh uninstall; script
 
 ---
 
-## 11. 授權與規則摘要
+## 12. 授權與規則摘要
 
 - shorts-pilot 的程式碼是 MIT 授權。生成用的模型（透過 AI 工作室）全部是 Apache-2.0 或 MIT，成品可以商用；每支片的素材來源與授權記在該片的 `provenance.json`。
 - 只用官方 API（YouTube Data API v3、YouTube Analytics API v2、YouTube Reporting API v1、Telegram Bot API），不用非官方 API、不爬網頁、不下載別人的影片。
