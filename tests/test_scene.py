@@ -114,3 +114,16 @@ def test_render_resume_keeps_going_while_progress(tmp_path):
         calls.append(1)
         return NS(returncode=1, stderr="Blender 結束代碼 -11", stdout="")
     assert scene._render_resume([], str(tmp_path), lambda m: None, run=dead).returncode == 1 and len(calls) == 3
+
+
+def test_label_text_not_cut_by_yaml_comma():
+    """字卡文字有逗號沒加引號，YAML 會把後半截當成另一個欄位（2026-12-26：Same cart, 3 wheels 只剩 Same cart）。"""
+    import os
+
+    import yaml
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "resources", "scenes.yaml"), encoding="utf-8") as f:
+        doc = yaml.safe_load(f)
+    for sid, t in doc.items():
+        for lab in (t.get("labels") or []) if isinstance(t, dict) else []:
+            assert set(lab) <= {"at", "until", "big", "note", "small"}, f"{sid}：{lab}（文字有逗號要加引號）"

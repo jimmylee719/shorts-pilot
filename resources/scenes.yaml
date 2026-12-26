@@ -6139,3 +6139,79 @@ phys_tube_drop:
     url: https://www.lajss.org/index.php/LAJSS/article/download/163/154/0
   - claim: Crumple zones manage crash energy and increase the time over which the occupants decelerate
     url: https://en.wikipedia.org/wiki/Crumple_zone
+phys_stair_wheels:
+  channel: impact
+  judge: {score: 89, date: '2026-12-26'}
+  menu: Wrecktonic：圓輪、三連輪、螺線輪載水上樓，誰不會灑（20 秒循環版）
+  topic: Which Wheel Climbs Stairs Without Spilling?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（wheel_cm、axle_bump_cm、left_pct、tank_L）
+  - {at: 0.0, until: 2.2, big: 'Same cart, 3 wheels', note: 'which one keeps its water?'}
+  - {at: 2.9, until: 5.1, big: Round, note: bumps up at every edge}
+  - {at: 5.8, until: 7.9, big: Tri-star, note: flips over every step}
+  - {at: 8.6, until: 9.8, big: Spiral, note: not one drop lost}
+  - {at: 10.2, until: 12.5, big: 1 petal = 1 step, note: 'long curve = tread, short curve = riser'}
+  - {at: 13.2, until: 14.4, big: Follow the lines, note: 'axle bounce: 5 cm, 9.5 cm, zero'}
+  - {at: 14.95, until: 17.35, big: 72% vs 54% vs 100%, note: water left after 16 steps}
+  - {at: 17.6, until: 19.4, big: Rewind, note: 'what should climb next?'}
+  narration: []
+  music:
+    tags: bouncy playful funk instrumental, plucky slap bass, muted guitar chops, tight dry drums, light woodblock, steady even groove,
+      consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 110
+    volume: 0.34
+  sfx:                        # 鏡頭切換 2.4、5.2、8.0、10.3、12.8、14.7；倒帶 17.45
+  - sound: water sloshing and splashing in a tank
+    volume: 0.6
+    at: [0.3, 3.0, 5.9, 15.0]
+  - sound: rubber wheel thumping up a concrete step
+    volume: 0.5
+    at: [0.6, 3.4, 6.3]
+  - sound: soft airy whoosh
+    volume: 0.4
+    at: [2.4, 8.1, 14.5]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [17.4]
+  cover_at: 11.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: This weird wheel climbs stairs without a spill 🛞
+    description: |-
+      Which wheel climbs stairs without spilling water? In this simulation, the spiral one loses nothing.
+
+      Same stairs, same cart, same 23-liter tank. All three wheels are 59 cm across. Only the shape changes.
+      Water left after 16 steps: round 72%, tri-star 54%, spiral 100%.
+      The spiral wheel is cut for these exact stairs. Its long curve matches the tread and its short curve matches the riser, so the axle moves in a straight line.
+      The catch: it only fits this one step size, 28 cm deep and 17.5 cm high. On a flat floor it would bounce.
+
+      What should climb the stairs next? 👇
+
+      This is a simulation, not a real event. The axle paths are pure geometry and assume the wheels never slip. The water is a simple sloshing model, and the climbing speed (one step every 0.65 s) is close to the tank's natural sloshing rhythm, which makes the spills bigger. Close-ups are in slow motion.
+
+      Sources:
+      https://demonstrations.wolfram.com/RoadsAndWheels/
+      https://library.wolfram.com/infocenter/Articles/1928
+      https://en.wikipedia.org/wiki/Tri-star_(wheel_arrangement)
+      https://en.wikipedia.org/wiki/Slosh_dynamics
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #satisfying #engineering #blender
+    tags: [stair climbing wheel, tri-star wheel, logarithmic spiral, roads and wheels, wheel shapes, stairs, water sloshing, spill test, physics simulation,
+           blender simulation, oddly satisfying, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: 'Same stairs, three wheels, one dry floor. 🛞💧'
+    hashtags: ['#physics', '#satisfying', '#engineering', '#blender3d', '#simulation']
+  sources:
+  - claim: Given a road, a differential equation gives the wheel that rolls on it smoothly, so the center of the wheel does not move up or down (our wheel solves it for this staircase, which gives logarithmic spiral edges)
+    url: https://demonstrations.wolfram.com/RoadsAndWheels/
+  - claim: Hall and Wagon, Roads and Wheels, Mathematics Magazine 65(5), 1992, on how wheel shapes and road shapes match
+    url: https://library.wolfram.com/infocenter/Articles/1928
+  - claim: A tri-star is three wheels on an upright triangle, commonly used as a stairclimber
+    url: https://en.wikipedia.org/wiki/Tri-star_(wheel_arrangement)
+  - claim: Slosh is the movement of liquid inside another object that is usually moving too
+    url: https://en.wikipedia.org/wiki/Slosh_dynamics
