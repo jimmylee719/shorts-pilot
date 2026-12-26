@@ -20,6 +20,7 @@ client_secret*.json
 out/
 *.mp4
 *.wav
+!resources/voices/*.wav
 *.mp3
 *.png
 *.jpg

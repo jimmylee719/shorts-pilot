@@ -77,7 +77,7 @@ topic
  ├─ 1. research   YouTube Data API: what similar Shorts outperform their channel median
  ├─ 2. script     Claude Code fills a JSON schema (hook, beats, visuals, title, description, search queries, sources)
  ├─ 3. rotation   least-recently-used format and visual style from config/niche.yaml
- ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video at 704×1280 (tested prompt recipe + colour lock), Qwen3-TTS, ACE-Step 1.5
+ ├─ 4. generate   local AI Studio (ComfyUI): Z-Image-Turbo, FastWan2.2 5B image-to-video at 704×1280 (tested prompt recipe + colour lock), VoxCPM2 narration (one fixed AI-made voice), ACE-Step 1.5
  │                or Blender 3D animation (--motion blender): approved rigged models from resources/blender_models.yaml,
  │                rendered 9:16 by AI Studio's blender_shot.py; CC BY credits are added to the description automatically
  │                or a Blender scene template (--motion scene): a whole procedurally modelled short (layer-by-layer build,

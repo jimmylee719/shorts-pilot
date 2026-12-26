@@ -26,6 +26,15 @@ local:
     notes: 640x352 81 格約 80 秒；後半段會偏色，只當點綴
     last_checked: 2026-11-30
     enabled: true
+  - id: voxcpm2
+    kind: local-model
+    use: voice-en
+    license: Apache-2.0
+    source: https://huggingface.co/openbmb/VoxCPM2
+    commercial: yes
+    notes: 三個頻道的英文旁白；參考聲音 resources/voices/documentary_male.wav 是 AI 生成的，不模仿真人；尖峰約 6GB
+    last_checked: 2026-12-26
+    enabled: true
   - id: qwen3-tts-1.7b-customvoice
     kind: local-model
     use: voice-zh

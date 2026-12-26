@@ -1,3 +1,5 @@
+import os
+
 from shorts_pilot.pipeline.assemble import split_subs_en, SUB_MAX_EN
 from shorts_pilot.pipeline.qc import _diffs, _norm_en
 
@@ -34,3 +36,23 @@ def test_loudnorm_two_pass_hits_target(tmp_path):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(wav), "-af", af, "-ar", "48000", str(out)], check=True)
     r = subprocess.run(["ffmpeg", "-nostats", "-i", str(out), "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True)
     assert abs(float(re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)[-1]) + 14) <= 1.5
+
+
+def test_english_voice_is_fixed_narrator(tmp_path, monkeypatch):
+    """英文旁白一律用頻道固定的男聲（使用者 2026-12-26 選的），一支片一份工作檔；ComfyUI 開著要先放掉模型。"""
+    from shorts_pilot.pipeline import run, studio
+    assert os.path.getsize(studio.NARRATOR) > 100_000
+    calls, ff = [], []
+    monkeypatch.setattr(studio, "_comfy_up", lambda: True)
+    monkeypatch.setattr(studio, "wait_comfy_idle", lambda log, max_wait=0: calls.append("wait"))
+    monkeypatch.setattr(studio, "_free_comfy", lambda log: calls.append("free"))
+    monkeypatch.setattr(studio, "_run", lambda py, script, jobs, *a, **k: calls.append((script, jobs)))
+    monkeypatch.setattr(studio.subprocess, "run", lambda cmd, **k: (ff.append(cmd), open(cmd[-1], "w").close()))
+    os.makedirs(tmp_path / "voice/vo")
+    L = run.LANGS["en"]
+    studio.voice([("b00", "One."), ("b01", "Two.")], str(tmp_path), str(tmp_path), print,
+                 speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
+    assert calls[:2] == ["wait", "free"] and len(calls) == 3 and len(ff) == 2
+    script, jobs = calls[2]
+    assert script == "gen-voice-vox.py" and {j["ref"] for j in jobs["jobs"]} == {studio.NARRATOR}
+    assert (tmp_path / "voice/vo/b01.wav").exists()

@@ -50,7 +50,7 @@ def _free_comfy(log):
         req = urllib.request.Request(COMFY + "/free", data=json.dumps({"unload_models": True, "free_memory": True}).encode(),
                                      headers={"Content-Type": "application/json"})
         urllib.request.urlopen(req, timeout=10)
-        log("ComfyUI 是你自己開的，保留不關；已請它卸載模型、釋放記憶體")
+        log("ComfyUI 保留不關；已請它卸載模型、釋放記憶體")
     except Exception as e:  # 釋放失敗不影響成品
         log(f"請 ComfyUI 釋放記憶體失敗（不影響成品）：{e}")
 
@@ -139,14 +139,41 @@ def images(prompts, ep_rel, workdir, log, w=864, h=1536, style=""):
     _run(os.path.join(STUDIO, "comfyui/.venv/bin/python"), "gen-batch.py", jobs, workdir, log, "生圖")
 
 
+# 三個頻道的英文旁白聲音（使用者 2026-12-26 三版試聽後選的「新的男聲」）：VoxCPM2 用這段參考聲音，每支片都是同一個人。
+# 參考聲音是 AI 生成的，不模仿真人；描述："American man in his forties, deep warm baritone voice, documentary narrator,
+# calm and curious, steady pace"，種子 1。
+NARRATOR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
+                        "resources", "voices", "documentary_male.wav")
+VOICE_LUFS = -23      # 和試聽版一樣的音量；混音時配樂的比例是照這個音量調的
+# 去掉每句前後的空白（VoxCPM2 會留 0.1–0.6 秒），才不會佔掉畫面的時段
+TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,"
+        "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse")
+
+
 def voice(lines, ep_dir, workdir, log, speaker="Serena",
           instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快", language="Chinese"):
-    """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav。英文不做繁轉簡（simplify false）。"""
+    """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav。
+    英文：VoxCPM2＋NARRATOR（speaker、instruct 不用）；中文：Qwen3-TTS 的 speaker（會先繁轉簡）。"""
+    if language == "English":
+        return _voice_en(lines, ep_dir, workdir, log)
     jobs = {"folder": "vo", "simplify": language == "Chinese",
             "jobs": [{"name": n, "text": t, "speaker": speaker, "instruct": instruct,
                       "language": language} for n, t in lines]}
     _run(os.path.join(STUDIO, "tts-zh-env/bin/python"), "gen-voice-zh.py", jobs, workdir, log, "配音",
          env_output=ep_dir)
+
+
+def _voice_en(lines, ep_dir, workdir, log):
+    if _comfy_up():      # VoxCPM2 約吃 6GB：等 ComfyUI 做完、請它放掉模型再載入
+        wait_comfy_idle(log, max_wait=3 * 3600)
+        _free_comfy(log)
+    jobs = {"folder": "vo", "lufs": VOICE_LUFS, "jobs": [{"name": n, "text": t, "ref": NARRATOR} for n, t in lines]}
+    _run(os.path.join(STUDIO, "voxcpm-env/bin/python"), "gen-voice-vox.py", jobs, workdir, log, "配音", env_output=ep_dir)
+    for n, _ in lines:
+        p = os.path.join(ep_dir, "voice", "vo", f"{n}.wav")
+        tmp = p[:-4] + ".trim.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p, "-af", TRIM, "-c:a", "pcm_s16le", tmp], check=True)
+        os.replace(tmp, p)
 
 
 def music(tags, bpm, seconds, ep_rel, workdir, log):

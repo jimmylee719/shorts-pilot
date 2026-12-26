@@ -64,10 +64,10 @@ def _write_copy(ep, script, pub):
 LANGS = {
     # 語言設定（2026-12-15 決定：英文頻道為主，中文頻道之後再開）
     "en": {"script": "script.en.md", "playbook": "copy-playbook.en.md", "schema": "script.en.v1.json",
-           "yt_lang": "en", "speaker": "Ryan", "tts_lang": "English",
-           "instruct": "Warm, upbeat American English short-video narrator, natural and slightly fast"},
+           "yt_lang": "en", "voice_model": "voxcpm2", "speaker": "documentary_male", "tts_lang": "English",
+           "instruct": ""},
     "zh": {"script": "script.md", "playbook": "copy-playbook.md", "schema": "script.v1.json",
-           "yt_lang": "zh-Hant", "speaker": "Serena", "tts_lang": "Chinese",
+           "yt_lang": "zh-Hant", "voice_model": "qwen3-tts-1.7b-customvoice", "speaker": "Serena", "tts_lang": "Chinese",
            "instruct": "用台灣口音、自然有精神的短影音旁白語氣說，語速稍快"},
 }
 
@@ -81,7 +81,7 @@ def _size(text, lang):
 
 
 IMAGE_MODEL, CLIP_MODEL = "z-image-turbo", "FastWan2.2-TI2V-5B (Q6_K)"
-VOICE_MODEL, MUSIC_MODEL = "qwen3-tts-1.7b-customvoice", "ace-step-1.5"
+MUSIC_MODEL = "ace-step-1.5"
 
 MOTION_HINT = ("Subtle natural movement: the subject breathes, blinks and shifts slightly, "
                "soft ambient motion in the background, static camera, smooth and stable")
@@ -207,7 +207,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None, scene_id=None, lin
     # 每段素材記指紋：只有輸入改過的段落會重做（見 cache.py）
     cache = BeatCache(ep, work, log)
     fp_img = [fingerprint("img", IMAGE_MODEL, style, b["visual"], 1000 + i) for i, b in enumerate(beats)]
-    fp_vo = [fingerprint("vo", VOICE_MODEL, L["speaker"], L["instruct"], L["tts_lang"], b["narration"]) for b in beats]
+    fp_vo = [fingerprint("vo", L["voice_model"], L["speaker"], L["instruct"], L["tts_lang"], b["narration"]) for b in beats]
     fp_music = fingerprint("music", MUSIC_MODEL, script["music"]["tags"], script["music"]["bpm"], seconds + 5)
     need_img = [] if shots else [(n, b["visual"]) for n, b, p, f in zip(names, beats, img_paths, fp_img)
                                  if cache.need(p, f)]  # Blender 模式的圖從 3D 片段取格，不用生圖
@@ -353,7 +353,7 @@ def make(topic, seconds=40, day=None, lang=None, motion=None, scene_id=None, lin
                          "license": "Apache-2.0", "prompt": _motion_text(b),
                          **({"similarity": d["sim"]} if "sim" in d else {})})
     for p in vo_paths:
-        prov.append({"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice",
+        prov.append({"file": os.path.relpath(p, ep), "kind": "voice", "model": L["voice_model"],
                      "license": "Apache-2.0", "speaker": L["speaker"]})
     if os.path.exists(music_path):
         prov.append({"file": os.path.relpath(music_path, ep), "kind": "music", "model": "ace-step-1.5",

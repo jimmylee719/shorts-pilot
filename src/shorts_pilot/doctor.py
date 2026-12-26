@@ -25,6 +25,9 @@ def run():
         results.append(_check("頻道設定 config/niche.yaml", False, f"讀不到或格式錯：{e}"))
     for label, rel in [
         ("生圖腳本 gen-batch.py", "scripts/gen-batch.py"),
+        ("英文配音腳本 gen-voice-vox.py", "scripts/gen-voice-vox.py"),
+        ("英文配音環境 voxcpm-env", "voxcpm-env/bin/python"),
+        ("英文配音模型 VoxCPM2", "models-voxcpm2/model.safetensors"),
         ("中文配音腳本 gen-voice-zh.py", "scripts/gen-voice-zh.py"),
         ("配樂腳本 gen-music-best.py", "scripts/gen-music-best.py"),
         ("ComfyUI Python", "comfyui/.venv/bin/python"),

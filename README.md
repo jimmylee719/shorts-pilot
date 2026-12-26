@@ -133,7 +133,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 55GB，會先�
  │                      失敗的段落自動改用推鏡平移）
  │                或 Blender 3D 動畫（--motion blender）：核准過的 3D 貓模型做動作、鏡頭繞著拍，
  │                      AI 工作室 blender_shot.py 直式渲染；模型清單 resources/blender_models.yaml
- │                配音  Qwen3-TTS（英文 Ryan、中文 Serena）
+ │                配音  VoxCPM2（英文，固定男聲）、Qwen3-TTS（中文 Serena）
  │                配樂  ACE-Step 1.5
  ├─ 5. 剪接     ffmpeg：9:16、1080×1920、燒英文字幕、混音、響度 -14 LUFS
  ├─ 6. 品管     18 項自動檢查，任何一項沒過就不上傳（見下方）

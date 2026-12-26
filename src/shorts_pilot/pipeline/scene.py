@@ -22,6 +22,7 @@ from .cache import BeatCache, fingerprint
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 TOOL = os.path.join(STUDIO, "tools", "3d", "scenes", "render_scene.py")
 W, H = 1080, 1920
+TAKES = 4              # 重配時一次唸幾個版本，挑最短的
 RETAKES = 3            # 配音太長最多重配幾次
 MAX_TEMPO = 1.15      # 旁白太長時最多加快到 1.15 倍（聽不太出來），再長就重配一次，還是太長才請使用者縮短
 WPS = 3.3             # 英文旁白約每秒幾個字（2026-12-18 黑膠那支實測：最快一句 29 字放進 8.1 秒）；只當提示，真正看配音秒數
@@ -559,7 +560,7 @@ def make(sid, lines=None, day=None, log=print):
     vo_paths = [os.path.join(assets, "voice", "vo", f"{n}.wav") for n in names]
     music_path = os.path.join(assets, "music", "bgm.mp3")
     cache = BeatCache(ep, work, log)
-    fp_vo = [fingerprint("vo", "qwen3-tts", L["speaker"], L["instruct"], L["tts_lang"], s) for s in lines]
+    fp_vo = [fingerprint("vo", L["voice_model"], L["speaker"], L["instruct"], L["tts_lang"], s) for s in lines]
     fp_music = fingerprint("music", "ace-step", t["music"]["tags"], t["music"]["bpm"], round(t["seconds"]) + 3)
     need_vo = [(n, s) for n, s, p, f in zip(names, lines, vo_paths, fp_vo) if cache.need(p, f)]
     need_music = cache.need(music_path, fp_music)
@@ -578,7 +579,7 @@ def make(sid, lines=None, day=None, log=print):
         raise RuntimeError(f"生成後還缺檔案：{missing[:3]}")
     win = windows(t)
     os.makedirs(os.path.join(work, "build"), exist_ok=True)
-    # Qwen3-TTS 每次唸的長度會差 ±15%（實測同一句 3.4／4.6 秒）：太長的句子最多重配 RETAKES 次，
+    # 每次唸的長度不一樣（VoxCPM2 實測同一句 3.1–3.9 秒）：太長的句子最多重配 RETAKES 次，
     # 舊檔留在 工作檔/build/；還是太長才停（引擎會請 Claude 縮短句子）
     for take in range(1, RETAKES + 1):
         long_ = [i for i, p in enumerate(vo_paths) if assemble.duration(p) > win[i] * MAX_TEMPO]
@@ -588,8 +589,14 @@ def make(sid, lines=None, day=None, log=print):
         for i in long_:
             shutil.move(vo_paths[i], os.path.join(work, "build", f"{names[i]}_long{take}.wav"))
         with studio.studio_session(log, need_comfy=False):
-            studio.voice([(names[i], lines[i]) for i in long_], assets, work, log,
+            # 一次唸 TAKES 個版本挑最短的：模型載入一次就好，短時段的句子一次重配常常還是太長
+            studio.voice([(f"{names[i]}_t{k}", lines[i]) for i in long_ for k in range(TAKES)], assets, work, log,
                          speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
+        for i in long_:
+            opts = sorted((vo_paths[i][:-4] + f"_t{k}.wav" for k in range(TAKES)), key=assemble.duration)
+            shutil.move(opts[0], vo_paths[i])
+            for p in opts[1:]:
+                shutil.move(p, os.path.join(work, "build", f"{take}_{os.path.basename(p)}"))
     voices = []
     for i, (n, p) in enumerate(zip(t["narration"], vo_paths)):
         used, sec = _fit_voice(p, win[i], os.path.join(work, "build"), log, i)
@@ -609,7 +616,7 @@ def make(sid, lines=None, day=None, log=print):
                  "fingerprint": info["fingerprint"], **({"variant": t["variant"], "params": t["params"],
                                                         "measured": t.get("measured")} if t.get("variant") else {})}]
     prov += [dict(a) for a in t.get("assets") or []]
-    prov += [{"file": os.path.relpath(p, ep), "kind": "voice", "model": "qwen3-tts-1.7b-customvoice", "license": "Apache-2.0",
+    prov += [{"file": os.path.relpath(p, ep), "kind": "voice", "model": L["voice_model"], "license": "Apache-2.0",
               "speaker": L["speaker"]} for p in vo_paths]
     prov.append({"file": os.path.relpath(music_path, ep), "kind": "music", "model": "ace-step-1.5", "license": "MIT",
                  "tags": t["music"]["tags"]})
