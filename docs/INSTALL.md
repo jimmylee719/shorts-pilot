@@ -356,7 +356,7 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 3. **運作圖**：隔天早上回來看，「每晚排片」「做片」「上傳」都有「上次」的時間。
 4. **Telegram**：早上 9 點收到日報。
 
-想停一個頻道：控制台「頻道」按「暫停這個頻道」。
+想停一個頻道：控制台「頻道」按「暫停這個頻道」，或在 Telegram 傳 `/channels` 按「暫停」。
 
 ---
 

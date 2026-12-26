@@ -47,7 +47,7 @@
 
 - **每天至少上傳 1 支**：某個頻道今天還沒上傳成功，就自動換片庫裡的另一支補上。
 - **存糧**：每晚做完，片庫至少留 2 支給後面幾天；不夠就少上。片庫空了那天就會沒有片，系統會通知你，不拿不合格的湊數。
-- 頻道、支數、時段、存糧都在 [`resources/channels.yaml`](resources/channels.yaml)；想暫停一個頻道或改每晚 1／2 支，在控制台「頻道」按一下就好。
+- 頻道、支數、時段、存糧都在 [`resources/channels.yaml`](resources/channels.yaml)；想暫停一個頻道或改每晚 1／2 支，在控制台「頻道」或 Telegram `/channels` 按一下就好。
 
 只想偶爾做一支片也可以：給一個主題，它會寫腳本、生圖、配音、配樂、上字幕，做好放在桌面，不上傳。
 
@@ -202,7 +202,8 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 60GB，會先�
 | `/make 主題`、`/fast 主題` | 做一支片（AI 動態約 1.5–2 小時；推鏡約 15 分鐘） |
 | `/status`、`/cancel` | 進度、停掉正在做的 |
 | `/topic 主題`、`/topics`、`/plan` | 加主題、看清單、請 Claude 想 7 個 |
-| `/schedule`、`/schedule on`、`/schedule off` | 看、啟用、暫停排程；也可以打字「每天凌晨 1 點做一支推鏡的」 |
+| `/channels` | 每個頻道下次做哪支；按按鈕暫停、恢復，或改每晚最多 1／2 支。也可以打字「先暫停 Slicepedia」，按確認才改 |
+| `/schedule`、`/schedule on`、`/schedule off` | 看、啟用、暫停主題清單的排程；也可以打字「每天凌晨 1 點做一支推鏡的」 |
 | 打字「用 Blender 做一支貓為什麼愛睡覺的片」 | 自動選 Blender 3D 動畫模式，按確認才做 |
 | `/stats`、`/review` | 觀看數前 5 名、這週的檢討 |
 | `/quota`、`/doctor` | 今天的 API 配額、環境檢查 |

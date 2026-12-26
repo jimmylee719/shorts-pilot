@@ -45,7 +45,7 @@ A day, in Taiwan time:
 | Mon 17:30 | Compare title styles and film traits on real YouTube data; test one title change and one film change per channel each week | engine |
 | Mon 18:00 | Review trends and own data, update the copy playbook | Claude scheduled task |
 
-If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml); pausing a channel or choosing 1 or 2 videos per night is a button in the control panel.
+If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml); pausing a channel or choosing 1 or 2 videos per night is a button in the control panel and in Telegram (`/channels`).
 
 You can also just give it a topic and get one finished video on your desktop, not uploaded.
 
@@ -107,7 +107,7 @@ topic
   | Checks | Live map, Logs, System | whether each step has really run, full job logs, the public-posting master switch, health check |
 
   The interface is in Traditional Chinese. Screenshots of every page: [panel manual](docs/控制台使用手冊.md).
-- **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
+- **Telegram:** `/make`, `/fast`, `/status`, `/cancel`, `/topic`, `/plan`, `/channels` (pause a channel or set 1 or 2 videos per night), `/schedule on|off`, `/stats`, `/review`, `/quota`, or plain text such as "make one every night at 1am".
 - **Command line:** `shorts-pilot make | youtube upload | review | research | trends | scenes | topics | schedule | panel | bot | doctor`.
 
 For nightly multi-channel production, edit [`resources/channels.yaml`](resources/channels.yaml), [`resources/scenes.yaml`](resources/scenes.yaml) and [`resources/topic_bank.yaml`](resources/topic_bank.yaml); the daily jobs are Claude skills in [`.claude/skills/`](.claude/skills), run as Claude app scheduled tasks. For topic-based videos, edit [`config/niche.yaml`](config/niche.yaml): niche, audience, topic pillars, narrative formats and visual styles. Add `--lang zh` for Chinese videos.

@@ -505,7 +505,14 @@ def ask(text):
         plan = {"kind": "schedule_set", "rule": rule,
                 "text": f"排程存成：{schedule.describe(rule)}{warn}" + (f"\n目前：{schedule.describe(cur)}" if cur else "")}
     elif act in ("schedule_on", "schedule_off"):
-        plan = {"kind": act, "text": "啟用全部排程" if act == "schedule_on" else "暫停全部排程"}
+        plan = {"kind": act, "text": "啟用主題清單排程" if act == "schedule_on" else "暫停主題清單排程"}
+    elif act == "channel_set":
+        from ..engine import channels
+        try:
+            p = channels.control_from_intent(it)
+        except ValueError as e:
+            return {"reply": f"{e}。也可以到「頻道」頁直接按。"}
+        plan = {"kind": act, "control": p, "text": p["text"]}
     out = {"reply": it["reply"], "action": act}
     if plan:
         key = uuid.uuid4().hex[:10]
@@ -528,6 +535,9 @@ def confirm(key):
     if k == "schedule_set":
         schedule.set_rule(plan["rule"])
         return {"ok": True, "msg": "排程已存：" + schedule.describe(plan["rule"])}
+    if k == "channel_set":
+        from ..engine import channels
+        return {"ok": True, "msg": channels.apply_control(plan["control"])}
     for r in schedule.rules():
         schedule.enable(r["id"], k == "schedule_on")
     return {"ok": True, "msg": "已啟用排程" if k == "schedule_on" else "已暫停排程"}
@@ -772,9 +782,7 @@ class Handler(BaseHTTPRequestHandler):
             elif u.path == "/api/channel-control":
                 from ..engine import channels as _chs
                 got = _chs.set_control(str(body.get("channel") or ""), body.get("paused"), body.get("per_day"))
-                name = _chs.channel(body["channel"]).get("name", body["channel"])
-                r = {"ok": True, **got, "msg": f"{name} 已暫停：從今晚開始不排片，已經排好公開的照常公開。" if got["paused"]
-                     else f"{name} 每晚最多做 {got['per_day']} 支，從下一次 00:00 排片開始。"}
+                r = {"ok": True, **got, "msg": _chs.control_text(body["channel"])}
             elif u.path == "/api/channels":
                 from ..analytics import chanstats
                 threading.Thread(target=chanstats.refresh, kwargs={"log": log}, daemon=True).start()

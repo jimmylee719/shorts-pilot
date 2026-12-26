@@ -37,7 +37,8 @@ HELP = """我是 shorts-pilot 的窗口。可以這樣用：
 /topic 主題 — 加進主題清單（夜間排程從這裡拿）
 /topics — 看主題清單
 /plan — 請 Claude 想 7 個新主題加進清單
-/schedule — 看排程規則；/schedule on、/schedule off 啟用或暫停
+/channels — 每個頻道今晚做什麼；按按鈕暫停、恢復，或改每晚最多 1／2 支
+/schedule — 看主題清單的排程規則；/schedule on、/schedule off 啟用或暫停
 也可以打字設定排程，例如「每天凌晨 1 點做一支推鏡的」，確認後才會存
 /stats — 上傳過的片各有多少觀看（前 5 名）
 /review — 這週的檢討（最近 7 天）
@@ -116,11 +117,13 @@ def context_text(now=None):
         lines.append("經營中的頻道（每晚自動做片，從各頻道的「片庫」挑片型；片庫就是 resources/scenes.yaml 裡標了 channel 的片型）：")
         for code, c in cfg.items():
             if not int(c.get("per_day") or 0):
+                if (c.get("longform") or {}).get("enabled"):
+                    lines.append(f"- {c.get('name', code)}（{code}，長片頻道，每週固定 2 支，不能在這裡暫停）")
                 continue
             mine = [k for k, t in ts.items() if t.get("channel") == code]
             fams = sorted({ts[k].get("base") or k for k in mine})
             left = len(channels.bank(code, ts))
-            lines.append(f"- {c.get('name', code)}（{code}，每晚 {c['per_day']} 支）：片庫 {len(mine)} 個片型，"
+            lines.append(f"- {c.get('name', code)}（{code}，每晚最多 {c['per_day']} 支{'，暫停中' if c.get('paused') else ''}）：片庫 {len(mine)} 個片型，"
                          f"其中 {len(fams)} 個不同場景（{', '.join(fams) or '無'}），還沒上傳過的 {left} 個")
             for k in mine[:10]:
                 lines.append(f"    · {k}：{ts[k].get('menu') or ts[k].get('topic', '')}")
@@ -167,7 +170,10 @@ def intent_prompt(text, context=None):
   「每天」就七天都列）、count（一次做幾支 1–4）、motion（說「快」「推鏡」用 kenburns，說「AI 動態」「影片」用 i2v，說「Blender」「3D」用 blender）、
   seconds（片長）、publish（off＝只做片不上傳、private＝品管全過私人上傳、scheduled＝品管全過上傳並排程公開）、
   at（scheduled 的公開時間 HH:MM）、channel（頻道代號，使用者沒講就不要填）。
-- schedule_on：啟用（恢復）自動排程。schedule_off：暫停自動排程。
+- schedule_on：啟用（恢復）主題清單排程。schedule_off：暫停主題清單排程。只在使用者說「排程」時用。
+- channel_set：暫停或恢復某個頻道每晚自動做片，或改它每晚最多幾支。channel 填現況裡括號內的頻道代號，
+  說「全部頻道」填 all；沒說是哪個頻道就不要填 channel。暫停 paused=true、恢復 paused=false；改支數 per_day 只能 1 或 2；
+  沒講到的欄位不要填。長片頻道、或要改成 1、2 以外的支數，用 none 說明做不到。只是問頻道狀態用 none 照現況回答。
 - doctor：問環境、哪裡壞了、能不能跑。
 - help：問怎麼用。
 - none：其他所有事情，包括要改程式、改品管規則、改設定、上傳既有的影片、刪影片、改影片設定。這些窗口不能做，
@@ -185,6 +191,7 @@ class Job:
         self.kind, self.topic, self.motion, self.seconds, self.days = kind, topic, motion, seconds, days
         self.started = None
         self.rule = None  # schedule_set：按「開始」後要存的完整規則
+        self.control = None  # channel_set：要改哪些頻道、改成什麼
 
     def label(self):
         if self.kind == "make":
@@ -287,6 +294,8 @@ class Server:
             return self.add_topic(arg)
         if cmd == "schedule" and arg.lower() in ("on", "off"):
             return self.toggle_schedule(arg.lower() == "on")
+        if cmd in ("channels", "channel"):
+            return self.show_channels()
         if cmd == "plan":
             return self.plan_topics()
         if cmd in ("topics", "schedule"):
@@ -323,12 +332,16 @@ class Server:
             return self.toggle_schedule(act == "schedule_on")
         if act == "schedule_set":
             return self.propose_schedule(it)
+        if act == "channel_set":
+            return self.propose_channel(it)
         key = uuid.uuid4().hex[:8]
         self.pending[key] = Job(act, it.get("topic"), it.get("motion"), it.get("seconds"), it.get("days"))
         return self.say(it["reply"], buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
 
     def on_button(self, data):
         op, _, key = data.partition(":")
+        if op == "ch":
+            return self.on_channel_button(key)
         job = self.pending.pop(key, None)
         if not job:
             return self.say("這個按鈕已經過期了。")
@@ -338,6 +351,12 @@ class Server:
             return self.enqueue(job)
         if job.kind == "topic":
             return self.add_topic(job.topic)
+        if job.kind == "channel_set":
+            from ..engine import channels
+            try:
+                return self.show_channels("✅ " + channels.apply_control(job.control))
+            except ValueError as e:
+                return self.say(f"沒改成：{e}")
         if job.kind == "schedule_set":
             try:
                 schedule.set_rule(job.rule)
@@ -378,6 +397,64 @@ class Server:
         return self.say(f"{it['reply']}\n\n要存成：{schedule.describe(rule)}{before}{warn}\n\n按「開始」才會存。",
                         buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
 
+    # ---------- 頻道開關（和控制台共用 engine/channels.py 的同一份設定） ----------
+    def show_channels(self, head=""):
+        """每個短片頻道的狀態＋按鈕。按鈕寫明要改成什麼，所以舊訊息的按鈕按到也不會變成相反的動作。"""
+        from ..engine import channels
+        codes = channels.shorts()
+        if not codes:
+            return self.say("還沒有每晚自動做短片的頻道（在 resources/channels.yaml 設定）。")
+        try:
+            from ..panel.overview import tonight
+            plan, nxt = tonight()
+        except Exception as e:  # 片庫讀不到時，開關照樣能用
+            log(f"今晚的片讀不到：{type(e).__name__}: {e}")
+            plan, nxt = None, None
+        lines = ([head, ""] if head else []) + ["📺 頻道" + (f"（下次排片 {nxt:%m/%d %H:%M}）" if nxt else "")]
+        rows = []
+        for code in codes:
+            c = channels.channel(code)
+            name, n = c.get("name", code), c["per_day"]
+            if c.get("paused"):
+                lines.append(f"\n⏸ {name}：暫停中（恢復後每晚最多 {n} 支）")
+                rows.append([(f"▶️ 恢復 {name}", f"ch:resume:{code}")])
+                continue
+            lines.append(f"\n▶️ {name}：每晚最多 {n} 支")
+            if plan is not None:
+                lines += [f"　下次做：{x['title']}" for x in plan.get(code, [])] or ["　片庫沒有可以做的場景"]
+            other = 1 if n == 2 else 2
+            rows.append([(f"⏸ 暫停 {name}", f"ch:pause:{code}"), (f"改成最多 {other} 支", f"ch:{other}:{code}")])
+        long = [channels.channel(c).get("name", c) for c in channels.longform() if c not in codes]
+        if long:
+            lines.append(f"\n🎞 {'、'.join(long)}：長片，每週固定 2 支，要停在 Claude App 的排程任務停。")
+        return self.say("\n".join(lines), buttons=rows)
+
+    def on_channel_button(self, key):
+        from ..engine import channels
+        op, _, code = key.partition(":")
+        change = {"pause": {"paused": True}, "resume": {"paused": False}, "1": {"per_day": 1}, "2": {"per_day": 2}}.get(op)
+        if not change:
+            return self.say("這個按鈕已經過期了。")
+        try:
+            msg = channels.apply_control({"codes": [code], "change": change})
+        except ValueError as e:
+            return self.say(f"沒改成：{e}")
+        log(f"頻道開關：{code} {change}")
+        return self.show_channels("✅ " + msg)
+
+    def propose_channel(self, it):
+        from ..engine import channels
+        try:
+            p = channels.control_from_intent(it)
+        except ValueError as e:
+            return self.show_channels(f"{e}。直接按下面的按鈕：")
+        job = Job("channel_set")
+        job.control = p
+        key = uuid.uuid4().hex[:8]
+        self.pending[key] = job
+        return self.say(f"{it['reply']}\n\n要改成：{p['text']}\n從下一次排片開始，已經排好公開的照常公開。",
+                        buttons=[[("▶️ 開始", f"go:{key}"), ("取消", f"no:{key}")]])
+
     def plan_topics(self):
         from ..engine import planner
 
@@ -394,7 +471,7 @@ class Server:
     def toggle_schedule(self, on):
         rs = schedule.rules()
         if not rs:
-            return self.say("還沒有排程規則。可以直接打字，例如「每天凌晨 1 點做一支推鏡的」。")
+            return self.say("還沒有排程規則。可以直接打字，例如「每天凌晨 1 點做一支推鏡的」。\n要停或恢復每晚自動做片的頻道，用 /channels。")
         for r in rs:
             schedule.enable(r["id"], on)
         lines = [schedule.describe(r) for r in schedule.rules()]

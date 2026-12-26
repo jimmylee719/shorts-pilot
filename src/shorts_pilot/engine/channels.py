@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)
 CFG = os.path.join(ROOT, "resources", "channels.yaml")
 PUBLISHED = os.path.join(DATA, "published.json")
 STATE = os.path.join(DATA, "channels-state.json")
-CONTROL = os.path.join(DATA, "channel-control.json")     # 控制台改的：暫停、每晚幾支（蓋過 channels.yaml，不進 git）
+CONTROL = os.path.join(DATA, "channel-control.json")     # 控制台或 Telegram 改的：暫停、每晚幾支（蓋過 channels.yaml，不進 git）
 ET = ZoneInfo("America/New_York")
 LEAD = dt.timedelta(minutes=30)
 PER_DAY = (1, 2)       # 2026-12-24 使用者：短片每天 1～2 支
@@ -42,7 +42,7 @@ def _save(path, data):
 
 
 def config():
-    """channels.yaml ＋ 控制台改的暫停與每晚支數。只有短片頻道（yaml 的 per_day > 0）能改。"""
+    """channels.yaml ＋ 控制台或 Telegram 改的暫停與每晚支數。只有短片頻道（yaml 的 per_day > 0）能改。"""
     with open(CFG, encoding="utf-8") as f:
         cfg = yaml.safe_load(f) or {}
     for code, o in _load(CONTROL, {}).items():
@@ -56,7 +56,7 @@ def config():
 
 
 def set_control(code, paused=None, per_day=None):
-    """控制台的頻道開關。從下一次每晚排片開始生效；正在做和已經排好公開的片不動。"""
+    """頻道開關（控制台、Telegram 共用）。從下一次每晚排片開始生效；正在做和已經排好公開的片不動。"""
     if code not in shorts():
         raise ValueError("只有每晚做短片的頻道可以改；長片固定每週 2 支，在 Claude App 的排程任務裡停")
     if paused is None and per_day is None:
@@ -76,6 +76,37 @@ def set_control(code, paused=None, per_day=None):
     return {"paused": bool(c.get("paused")), "per_day": c["per_day"]}
 
 
+def control_text(code):
+    """改完以後給人看的一句話（控制台、Telegram 共用）。"""
+    c, at = channel(code), config().get("nightly_at", "00:00")
+    if c.get("paused"):
+        return f"{c.get('name', code)} 已暫停：從下一次 {at} 排片開始不做新片；正在做的會做完，已經排好公開的照常公開。"
+    return f"{c.get('name', code)} 每晚最多做 {c['per_day']} 支，從下一次 {at} 排片開始。"
+
+
+def control_from_intent(it):
+    """打字說的話（bot_intent 的 channel_set）→ 要改的內容；不行就丟 ValueError。channel 可以是 all（全部短片頻道）。"""
+    code = it.get("channel")
+    if not code:
+        raise ValueError("沒說是哪個頻道")
+    codes = shorts() if code == "all" else [code]
+    if not codes or any(c not in shorts() for c in codes):
+        raise ValueError("只有每晚做短片的頻道可以改；長片固定每週 2 支，在 Claude App 的排程任務裡停")
+    change = {k: it[k] for k in ("paused", "per_day") if it.get(k) is not None}
+    if not change:
+        raise ValueError("沒說要暫停、恢復，還是改成幾支")
+    what = [("暫停" if change["paused"] else "恢復每晚做片")] if "paused" in change else []
+    what += [f"每晚最多 {change['per_day']} 支"] if "per_day" in change else []
+    return {"codes": codes, "change": change,
+            "text": "、".join(channel(c).get("name", c) for c in codes) + "：" + "，".join(what)}
+
+
+def apply_control(plan):
+    for c in plan["codes"]:
+        set_control(c, **plan["change"])
+    return "\n".join(control_text(c) for c in plan["codes"])
+
+
 def channel(code):
     return (config().get("channels") or {}).get(code) or {}
 
@@ -92,7 +123,7 @@ def shorts():
 
 
 def active():
-    """現在要自動經營的短片頻道：shorts() 扣掉在控制台暫停的。"""
+    """現在要自動經營的短片頻道：shorts() 扣掉暫停中的。"""
     return [c for c in shorts() if not channel(c).get("paused")]
 
 
