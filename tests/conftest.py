@@ -24,6 +24,8 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(trends, "DIR", str(d / "trends"))
     monkeypatch.setattr(trends, "HISTORY", str(d / "trends" / "history.json"))
     monkeypatch.setattr(trends, "REPORTS", str(d / "trend-reports"))
+    from shorts_pilot.engine import channels
+    monkeypatch.setattr(channels, "CONTROL", str(d / "channel-control.json"))
     from shorts_pilot.pipeline import argus
     monkeypatch.setattr(argus, "FLAG", str(d / "openclaw_paused"))
     from shorts_pilot.pipeline import variants

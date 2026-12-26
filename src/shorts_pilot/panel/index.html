@@ -3,414 +3,270 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SHORTS PILOT · 控制台</title>
+<title>Shorts Pilot</title>
 <style>
+  /* 和 AI 工作室同一套中性灰，看片時不會被介面顏色影響。四個顏色固定代表四個階段：找題材、製作、上架、學習。 */
   :root {
-    --ink:#161a2c; --deck:#1f2440; --rail:#2c3254; --rail2:#3a4170; --paper:#eeebf7; --fog:#9c9fbf;
-    --tally:#ffb547; --rose:#f0628e; --iris:#7d6bff; --ok:#5ed6a4; --bad:#ff6f7d; --warn:#ffb547;
-    --num:"Avenir Next", "Helvetica Neue", sans-serif; --mono:"SF Mono", ui-monospace, Menlo, monospace;
-    --h:38px; --r:10px; --R:18px;
+    --bg:#1d1f21; --panel:#272a2d; --raise:#303438; --well:#17191b; --line:#3b3f43; --line2:#565b60;
+    --ink:#f1efeb; --mute:#abb0b4; --fog:var(--mute); --ok:#5fcb9f; --warn:#f0b64a; --bad:#ff7a72;
+    --idea:#f0b64a; --make:#74abff; --pub:#ff906d; --data:#5fcb9f; --accent:var(--ink); --dark:#17191b;
+    --mono:"SF Mono", ui-monospace, Menlo, monospace; --h:38px; --r:7px;
   }
-  * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--ink); color:var(--paper); font:15px/1.6 "Avenir Next", "PingFang TC", -apple-system, sans-serif; }
-  body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
-    background:radial-gradient(900px 520px at 22% -8%, rgba(125,107,255,.16), transparent 65%),
-               radial-gradient(700px 480px at 100% 0%, rgba(240,98,142,.09), transparent 60%), var(--ink); }
-  a { color:var(--tally); }
-  html, body { overflow-x:clip; }  /* 藏起來的說明泡泡不要撐出橫向捲軸 */
-  :focus-visible { outline:2px solid var(--tally); outline-offset:2px; }
-  header { position:sticky; top:0; z-index:10; backdrop-filter:blur(14px); background:rgba(22,26,44,.86); border-bottom:1px solid var(--rail);
-    padding:10px 24px; display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; }
-  .brand { display:flex; align-items:center; gap:12px; }
-  .logo { width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff6 0, transparent 30%),
-    conic-gradient(from 210deg, var(--tally), var(--rose), var(--iris), var(--tally)); animation:spin 14s linear infinite; }
-  @keyframes spin { to { transform:rotate(1turn); } }
-  .brand b { font:600 16px var(--num); letter-spacing:.02em; }
-  .brand small { display:block; color:var(--fog); font-size:12px; }
-  .status { display:flex; flex-wrap:wrap; gap:6px; flex:1; justify-content:flex-end; }
-  .chip { height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 12px; border-radius:99px; border:1px solid var(--rail);
-    background:var(--deck); font-size:12.5px; color:var(--fog); white-space:nowrap; cursor:help; }
-  .chip b { color:var(--paper); font-weight:500; }
-  .led { width:8px; height:8px; border-radius:50%; background:var(--fog); flex:none; }
-  .led.on { background:var(--ok); } .led.off { background:var(--bad); } .led.warn { background:var(--warn); }
-  .led.busy { background:var(--tally); animation:pulse 1.2s infinite; }
-  @keyframes pulse { 50% { opacity:.3; } }
-  nav { display:flex; gap:4px; padding:14px 24px 0; flex-wrap:wrap; }
-  nav button { padding:8px 16px 10px; border:0; border-radius:12px 12px 0 0; background:transparent; color:var(--fog); cursor:pointer; text-align:left;
-    font:500 15px "Avenir Next", "PingFang TC", sans-serif; border-bottom:2px solid transparent; }
-  nav button small { display:block; font-size:11.5px; font-weight:400; opacity:.8; }
-  nav button:hover { color:var(--paper); background:rgba(255,255,255,.03); }
-  nav button.on { color:var(--paper); background:var(--deck); border-bottom-color:var(--tally); }
-  main { padding:0 24px 48px; }
-  section.tab { display:none; border-top:1px solid var(--rail); padding-top:20px; }
-  section.tab.on { display:block; animation:enter .25s ease-out; }
-  @keyframes enter { from { opacity:0; transform:translateY(4px); } }
-  .grid2 { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; }
-  .grid3 { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap:20px; }
-  @media (max-width:1100px) { .grid3 { grid-template-columns:1fr 1fr; } }
-  @media (max-width:1000px) { .grid2, .grid3 { grid-template-columns:1fr; } }
-  /* 運作圖 */
-  .flow { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:26px; position:relative; }
-  .lane h3 { margin:0 0 10px; font:600 13px var(--num); color:var(--fog); letter-spacing:.02em; }
-  .lane { position:relative; }
-  .lane:not(:last-child)::after { content:"→"; position:absolute; right:-21px; top:34px; color:var(--rail2); font-size:18px; }
-  .nd { position:relative; background:var(--ink); border:1px solid var(--rail); border-left:3px solid var(--fog); border-radius:var(--r);
-        padding:10px 12px; margin-bottom:10px; }
-  .nd.s-run { border-left-color:var(--tally); } .nd.s-ok { border-left-color:var(--ok); } .nd.s-wait { border-left-color:var(--iris); }
-  .nd.s-warn { border-left-color:var(--warn); } .nd.s-off { border-left-color:var(--rail2); opacity:.62; }
-  .nd b { display:flex; gap:7px; align-items:center; font-size:13.5px; font-weight:600; }
-  .nd .when { font-size:11.5px; color:var(--fog); }
-  .nd .t { font:11.5px var(--mono); color:var(--paper); margin-top:4px; }
-  .nd p { font-size:12px; color:var(--fog); margin:5px 0 0; line-height:1.5; }
-  .brain { font-style:normal; white-space:nowrap; } .nd .brain { margin-left:auto; font-size:10.5px; padding:0 6px; border-radius:99px; background:rgba(125,107,255,.18); color:#b9afff; font-weight:500; }
-  .led.s-ok { background:var(--ok); } .led.s-run { background:var(--tally); animation:pulse 1.2s infinite; }
-  .led.s-wait { background:var(--iris); } .led.s-warn { background:var(--warn); } .led.s-off { background:var(--rail2); }
-  .offrow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
-  .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--fog); margin-bottom:14px; }
-  .legend span { display:inline-flex; align-items:center; gap:6px; }
-  .chrow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
-  @media (max-width:1000px) { .flow, .offrow, .chrow { grid-template-columns:1fr; } .lane:not(:last-child)::after { content:"↓"; right:auto; left:50%; top:auto; bottom:-22px; } }
-  .card { background:var(--deck); border:1px solid var(--rail); border-radius:var(--R); padding:18px 20px; margin-bottom:20px; }
-  .card h2 { margin:0 0 14px; font:600 16px "Avenir Next", "PingFang TC", sans-serif; color:var(--paper); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .card h2 small { color:var(--fog); font-size:12.5px; font-weight:400; }
-  .mute { color:var(--fog); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warnc { color:var(--warn); }
-  /* 說明小圓點：滑過或點一下就看得到一句說明 */
-  .tip { position:relative; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; border:1px solid var(--rail2);
-    color:var(--fog); font:600 11px var(--num); font-style:normal; cursor:help; flex:none; vertical-align:middle; }
-  .tip::before { content:"?"; }
-  .tip:hover, .tip:focus { color:var(--ink); background:var(--tally); border-color:var(--tally); outline:none; }
-  .tip::after { content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px); transform:translate(-50%, 4px); width:max-content; max-width:260px;
-    padding:8px 11px; border-radius:10px; background:#0f1222; border:1px solid var(--rail2); color:var(--paper); font:400 12.5px/1.55 "PingFang TC", sans-serif;
-    white-space:normal; text-align:left; opacity:0; pointer-events:none; transition:.15s; z-index:30; box-shadow:0 8px 24px rgba(0,0,0,.45); }
-  .tip:hover::after, .tip:focus::after { opacity:1; transform:translate(-50%, 0); }
-  .btn { height:var(--h); display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 15px;
-    border-radius:var(--r); border:1px solid var(--rail2); background:var(--rail); color:var(--paper);
-    font:500 13.5px "Avenir Next", "PingFang TC", sans-serif; cursor:pointer; transition:background .15s, border-color .15s; white-space:nowrap; text-decoration:none; }
-  .btn:hover { background:var(--rail2); border-color:var(--fog); }
-  .btn:active { transform:translateY(1px); }
-  .btn:disabled { opacity:.45; cursor:default; }
-  .btn.danger { border-color:rgba(255,111,125,.45); color:#ffc4ca; background:rgba(255,111,125,.08); }
-  .btn.primary { height:50px; font-size:16px; font-weight:600; border:0; color:#241a06; width:100%; background:var(--tally); }
-  .btn.primary:hover { background:#ffc46d; }
-  .btn.sm { height:30px; font-size:12.5px; padding:0 11px; }
-  label.f { display:flex; align-items:center; gap:6px; margin:14px 0 6px; color:var(--fog); font-size:13px; }
-  input[type=text], input[type=search], input[type=number], input[type=time], input[type=datetime-local], select, textarea {
-    width:100%; height:var(--h); padding:0 12px; border-radius:var(--r); border:1px solid var(--rail2); background:var(--ink);
-    color:var(--paper); font:14.5px "PingFang TC", sans-serif; color-scheme:dark; }
-  textarea { height:auto; min-height:70px; padding:10px 12px; resize:vertical; }
-  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--tally); }
-  input[type=range] { accent-color:var(--tally); }
-  .seg { display:flex; flex-wrap:wrap; gap:6px; }
-  .seg label { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:var(--r); border:1px solid var(--rail);
-    background:var(--ink); cursor:pointer; font-size:13.5px; transition:border-color .15s; }
-  .seg label:has(input:checked) { border-color:var(--tally); background:rgba(255,181,71,.08); }
-  .seg label.disabled { opacity:.45; cursor:not-allowed; }
-  .seg input { accent-color:var(--tally); }
-  .motion-help { margin:8px 0 0; padding-left:18px; color:var(--fog); font-size:13px; line-height:1.75; }
-  .motion-help b { color:var(--paper); font-weight:500; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .row > * { flex:1; }
-  .row > .tip, .filters > .tip { flex:none; }
-  .hint { font-size:12.5px; color:var(--fog); margin-top:6px; }
-  .msg { margin-top:10px; min-height:20px; font-size:13.5px; white-space:pre-wrap; }
-  .job { display:flex; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--rail); }
-  .job:last-child { border-bottom:0; }
-  .job .t { flex:1; min-width:0; }
-  .job .t b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
-  .job .t small { color:var(--fog); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .pill { font-size:12px; padding:2px 9px; border-radius:99px; border:1px solid var(--rail2); color:var(--fog); white-space:nowrap; }
-  .pill.done, .pill.ok { color:var(--ok); border-color:rgba(94,214,164,.45); } .pill.failed, .pill.bad { color:var(--bad); border-color:rgba(255,111,125,.45); }
-  .pill.running, .pill.busy { color:var(--tally); border-color:var(--tally); } .pill.cancelled { color:var(--fog); }
-  .pill.yt { color:#fff; background:#e5384f; border-color:transparent; } .pill.ig { color:var(--fog); }
-  .now { border:1px solid var(--rail2); border-radius:14px; padding:14px; background:var(--ink); }
-  .now .tail { font:12.5px var(--mono); color:var(--fog); margin-top:8px; word-break:break-all; }
-  .chat { display:flex; gap:8px; }
-  .chat input { flex:1; }
-  .plan { margin-top:10px; padding:12px; border:1px solid var(--iris); border-radius:12px; background:rgba(125,107,255,.08); white-space:pre-wrap; }
-  .lib { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; }
-  .lib.mini { grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:10px; }
-  .tile { position:relative; aspect-ratio:9/16; border-radius:14px; overflow:hidden; border:1px solid var(--rail); background:var(--ink); cursor:pointer; transition:transform .15s, border-color .15s; }
-  .tile:hover { border-color:var(--tally); transform:translateY(-2px); }
-  .tile img { width:100%; height:100%; object-fit:cover; display:block; }
-  .tile .ov { position:absolute; inset:auto 0 0 0; padding:30px 10px 10px; background:linear-gradient(transparent, rgba(10,12,22,.92)); }
-  .tile .ov b { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.35; font-weight:500; }
-  .tile .ov small { color:#cfd0e6; font-size:11px; }
-  .lib.mini .tile .ov b { -webkit-line-clamp:2; font-size:11px; }
-  .tile .badges { position:absolute; top:8px; left:8px; right:8px; display:flex; gap:4px; flex-wrap:wrap; }
-  .filters { display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
-  #viewer { position:fixed; inset:0; z-index:40; background:rgba(8,9,18,.96); display:none; }
-  #viewer.on { display:flex; animation:enter .2s ease-out; }
-  #viewer .stage { flex:1; display:flex; align-items:center; justify-content:center; position:relative; }
-  #viewer video { height:94vh; max-width:94vw; aspect-ratio:9/16; border-radius:16px; background:#000; }
-  #viewer .nav { position:absolute; right:22px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:12px; }
-  #viewer .nav button { width:48px; height:48px; border-radius:50%; border:1px solid var(--rail2); background:var(--deck); color:#fff; font-size:20px; cursor:pointer; }
-  #viewer .side { width:400px; max-width:40vw; overflow:auto; background:var(--deck); border-left:1px solid var(--rail); padding:20px; }
-  #viewer .close { position:absolute; top:16px; left:16px; }
-  #viewer pre { white-space:pre-wrap; font:13px/1.6 "PingFang TC", sans-serif; color:var(--paper); background:var(--ink);
-    border:1px solid var(--rail); border-radius:10px; padding:12px; }
-  #viewer .counter { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); font-size:12px; color:var(--fog); }
-  .qc li { margin:2px 0; font-size:13px; }
-  .days { display:flex; gap:4px; flex-wrap:wrap; }
-  .days label { width:42px; justify-content:center; padding:0; }
-  .topics li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--rail); }
-  .topics ol { padding-left:22px; margin:0; }
-  #logbox { position:fixed; inset:0; z-index:45; background:rgba(8,9,18,.85); display:none; align-items:center; justify-content:center; padding:30px; }
-  #logbox.on { display:flex; }
-  #logbox .box { width:min(1000px, 100%); max-height:85vh; overflow:auto; background:var(--deck); border:1px solid var(--rail2); border-radius:var(--R); padding:18px; }
-  #logbox pre { font:12px/1.5 var(--mono); white-space:pre-wrap; word-break:break-all; color:var(--paper); }
-  .empty { color:var(--fog); padding:20px 0; text-align:center; }
-  .cal { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
-  .cal .d { min-height:110px; border:1px solid var(--rail); border-radius:12px; padding:8px; background:var(--ink); font-size:12px; }
-  .cal .d.today { border-color:var(--tally); }
-  .cal .d .h { font:600 12px var(--num); color:var(--fog); margin-bottom:6px; display:flex; justify-content:space-between; }
-  .cal .ev { border-radius:8px; padding:4px 6px; margin-bottom:4px; line-height:1.35; border-left:3px solid var(--fog); background:rgba(255,255,255,.04); }
-  .cal .ev.make { border-color:var(--tally); } .cal .ev.publish { border-color:var(--rose); } .cal .ev.plan { border-color:var(--iris); }
-  .cal .ev small { display:block; color:var(--fog); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .cal .ev .miss { color:var(--warn); }
-  .legend { display:flex; gap:14px; font-size:12.5px; color:var(--fog); flex-wrap:wrap; }
-  .legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
-  @media (max-width:900px) { .cal { grid-template-columns:repeat(2, 1fr); } }
-  .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:14px; }
-  .kpi { border:1px solid var(--rail); border-radius:14px; padding:12px 14px; background:var(--ink); }
-  .kpi small { color:var(--fog); font-size:12.5px; display:block; }
-  .kpi b { font:600 26px var(--num); color:var(--paper); display:block; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .kpi span { color:var(--fog); font-size:12px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  table.st { width:100%; border-collapse:collapse; font-size:13.5px; }
-  table.st th { text-align:left; color:var(--fog); font-weight:500; font-size:12.5px; padding:6px 8px; border-bottom:1px solid var(--rail2); white-space:nowrap; }
-  table.st td { padding:8px; border-bottom:1px solid var(--rail); vertical-align:middle; }
-  table.st td.n { text-align:right; font-family:var(--num); font-variant-numeric:tabular-nums; white-space:nowrap; } table.st th.n { text-align:right; }
-  table.st tr.click { cursor:pointer; } table.st tr.click:hover td { background:rgba(255,255,255,.03); }
-  table.st img { width:34px; height:60px; object-fit:cover; border-radius:6px; vertical-align:middle; margin-right:10px; }
-  .mult { font:600 12.5px var(--num); padding:2px 8px; border-radius:99px; border:1px solid var(--rail2); }
-  .mult.hi { color:var(--ok); border-color:rgba(94,214,164,.5); } .mult.lo { color:var(--warn); border-color:rgba(255,181,71,.4); }
-  .md h3 { margin:4px 0 10px; font-size:17px; } .md h4 { margin:16px 0 8px; color:var(--tally); font-size:14.5px; }
-  .md ul { margin:6px 0; padding-left:20px; } .md p { margin:6px 0; }
-  .md table { border-collapse:collapse; font-size:12.5px; margin:8px 0; display:block; overflow:auto; }
-  .md td, .md th { border:1px solid var(--rail); padding:4px 8px; white-space:nowrap; }
-  @media (max-width:900px) { .kpis { grid-template-columns:repeat(2, 1fr); } }
+  .t-idea { --accent:var(--idea); } .t-make { --accent:var(--make); } .t-pub { --accent:var(--pub); } .t-data { --accent:var(--data); }
+  * { box-sizing:border-box; scrollbar-color:var(--line2) transparent; scrollbar-width:thin; } [hidden] { display:none !important; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "PingFang TC", -apple-system, sans-serif; overflow-x:clip; }
+  a { color:inherit; text-decoration-color:var(--line2); text-underline-offset:3px; } a:hover { text-decoration-color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; } ::selection { background:var(--accent); color:var(--dark); }
+  h1, h2, h3, h4 { font-weight:600; } code { font:12.5px var(--mono); background:var(--well); padding:1px 5px; border-radius:4px; user-select:all; }
 
-  /* ---------- 控制室：AI 核心 + 即時畫面 + 生產線 ---------- */
-  .deck { display:grid; grid-template-columns:minmax(0, 1fr) 220px; gap:24px; align-items:stretch; margin-bottom:20px;
-    background:linear-gradient(160deg, #22274a 0%, var(--deck) 55%); border:1px solid var(--rail); border-radius:24px; padding:22px 24px 18px; }
-  @media (max-width:800px) { .deck { grid-template-columns:1fr; } .live { max-width:220px; } }
-  .core-wrap { display:flex; gap:22px; align-items:center; min-width:0; }
-  #core { width:200px; height:200px; flex:none; }
-  @media (max-width:640px) { .core-wrap { flex-direction:column; align-items:flex-start; } }
-  .say { min-width:0; }
-  .say .state { font-size:13px; color:var(--fog); display:flex; align-items:center; gap:8px; }
-  .say h1 { margin:4px 0 6px; font:600 clamp(22px, 2.6vw, 32px)/1.25 "Avenir Next", "PingFang TC", sans-serif; letter-spacing:-.01em; }
-  .say .doing { font-size:16px; color:var(--paper); min-height:26px; }
-  .say .doing .caret { display:inline-block; width:8px; height:1.05em; vertical-align:-2px; margin-left:2px; background:var(--tally); animation:pulse 1s steps(1) infinite; }
-  .say .meta { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
-  .live { position:relative; aspect-ratio:9/16; border-radius:16px; overflow:hidden; background:var(--ink); border:1px solid var(--rail2); }
-  .live img, .live video { width:100%; height:100%; object-fit:cover; display:block; animation:enter .4s ease-out; }
-  .live .cap { position:absolute; left:0; right:0; bottom:0; padding:24px 10px 8px; font-size:11.5px; color:#dcdcf0;
-    background:linear-gradient(transparent, rgba(10,12,22,.9)); }
-  .live .blank { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:16px; color:var(--fog); font-size:12.5px; }
-  .line { grid-column:1 / -1; position:relative; display:grid; grid-template-columns:repeat(7, 1fr); margin-top:6px; padding-top:4px; }
-  .line .track { position:absolute; left:calc(100% / 14); right:calc(100% / 14); top:17px; height:2px; background:var(--rail2); border-radius:2px; }
-  .line .fill { position:absolute; left:0; top:0; bottom:0; width:0; border-radius:2px; transition:width .8s cubic-bezier(.2,.8,.2,1);
-    background:linear-gradient(90deg, var(--iris), var(--rose), var(--tally)); }
-  .line .fill::after { content:""; position:absolute; right:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--tally);
-    box-shadow:0 0 12px var(--tally); opacity:0; }
-  .deck.working .line .fill::after { opacity:1; animation:pulse 1.2s infinite; }
-  .stn { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; padding:0 4px; cursor:help; }
-  .stn .dot { width:28px; height:28px; border-radius:50%; display:grid; place-items:center; z-index:1; background:var(--ink); border:2px solid var(--rail2);
-    color:var(--fog); font:600 12px var(--num); transition:.3s; }
-  .stn b { font-size:13px; font-weight:500; color:var(--fog); }
-  .stn.done .dot { background:var(--rail2); border-color:var(--rail2); color:var(--paper); }
-  .stn.done b { color:var(--paper); }
-  .stn.cur .dot { border-color:var(--tally); color:var(--tally); box-shadow:0 0 0 5px rgba(255,181,71,.14); }
-  .stn.cur b { color:var(--tally); }
-  .deck.working .stn.cur .dot { animation:ring 1.6s ease-out infinite; }
-  @keyframes ring { 0% { box-shadow:0 0 0 0 rgba(255,181,71,.45); } 100% { box-shadow:0 0 0 12px rgba(255,181,71,0); } }
-  .stn small { font-size:11.5px; color:var(--tally); min-height:16px; }
-  .stn::after { content:attr(data-tip); position:absolute; top:calc(100% + 4px); left:50%; transform:translateX(-50%); width:max-content; max-width:180px;
-    padding:7px 10px; border-radius:10px; background:#0f1222; border:1px solid var(--rail2); font-size:12px; line-height:1.5; color:var(--paper);
-    opacity:0; pointer-events:none; transition:.15s; z-index:20; }
-  .stn:hover::after { opacity:1; }
-  @media (max-width:640px) { .stn b { font-size:11.5px; } .line .track { top:15px; } .stn .dot { width:24px; height:24px; } }
-  @media (max-width:700px) {
-    header { padding:10px 14px; } main { padding:0 14px 40px; }
-    .status, nav { flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; scrollbar-width:none; }
-    .status { flex-basis:100%; } nav { padding:10px 14px 0; } nav button { flex:none; }
-    .deck { padding:18px 16px 14px; border-radius:20px; } #core { width:150px; height:150px; }
+  /* 版面：左邊選單、上面狀態、中間做事 */
+  #app { display:grid; grid-template-columns:204px minmax(0,1fr); min-height:100vh; }
+  #rail { position:sticky; top:0; height:100vh; overflow:auto; background:var(--well); border-right:1px solid var(--line); padding:16px 10px 14px; display:flex; flex-direction:column; }
+  .brand { font-size:17px; font-weight:600; padding:0 10px 12px; } .brand small { display:block; font-size:12.5px; font-weight:400; color:var(--mute); }
+  #tabs { display:flex; flex-direction:column; gap:1px; } .rgroup { font-size:12.5px; color:var(--mute); padding:9px 10px 2px; line-height:1.4; }
+  .nav { display:flex; align-items:center; gap:10px; width:100%; min-height:31px; padding:0 10px; border:0; border-radius:6px; background:none; color:var(--ink); font:inherit; font-size:14.5px; text-align:left; cursor:pointer; white-space:nowrap; }
+  .nav::before { content:""; width:5px; height:17px; border-radius:2px; background:var(--accent); opacity:.65; flex:none; } .nav.plain::before { display:none; }
+  .nav:hover { background:var(--panel); } .nav.on { background:var(--accent); color:var(--dark); font-weight:600; } .nav.on::before { background:var(--dark); opacity:1; }
+  .nav .cnt { margin-left:auto; min-width:20px; text-align:center; border-radius:10px; background:var(--warn); color:var(--dark); font-size:12px; font-weight:600; line-height:20px; padding:0 6px; } .nav .cnt:empty { display:none; }
+  #rail .foot { margin-top:auto; padding-top:14px; display:grid; grid-template-columns:1fr 1fr; } #rail .foot .nav { padding:0 6px 0 10px; color:var(--mute); font-size:13.5px; min-height:30px; } #rail .foot .nav:hover { color:var(--ink); }
+  body.helpon #help-toggle { background:var(--warn); color:var(--dark) !important; }
+  #page { min-width:0; }
+  #bar { position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px; min-height:56px; padding:8px 26px; background:var(--bg); border-bottom:1px solid var(--line); }
+  #bar h1 { margin:0; font-size:19px; white-space:nowrap; } #bar p { margin:0; color:var(--mute); font-size:13.5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .status { margin-left:auto; display:flex; gap:8px; flex:none; }
+  .chip { min-height:30px; display:inline-flex; align-items:center; gap:7px; padding:0 11px; border-radius:6px; border:1px solid var(--line); color:var(--mute); font-size:13px; white-space:nowrap; } .chip b { color:var(--ink); font-weight:600; }
+  summary.chip:hover { border-color:var(--line2); }
+  .pop { position:relative; } .pop > summary { list-style:none; cursor:pointer; } .pop > summary::-webkit-details-marker { display:none; }
+  .pop > div { position:absolute; right:0; top:38px; width:320px; padding:14px; border-radius:9px; background:var(--raise); border:1px solid var(--line2); display:grid; gap:9px; z-index:30; box-shadow:0 14px 34px rgba(0,0,0,.45); font-size:13.5px; }
+  .pop .kv { display:grid; grid-template-columns:12px 92px 1fr; gap:8px; align-items:baseline; color:var(--mute); } .pop .kv b { color:var(--ink); font-weight:400; }
+  .led { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--line2); flex:none; } .led.on, .led.s-ok { background:var(--ok); } .led.off { background:var(--bad); } .led.warn, .led.s-warn { background:var(--warn); }
+  .led.busy, .led.s-run { background:var(--make); animation:pulse 1.4s ease-in-out infinite; } .led.s-wait { background:none; border:2px solid var(--make); } .led.s-off { background:var(--line2); } @keyframes pulse { 50% { opacity:.35; } }
+  #helpbar { display:none; padding:8px 26px; background:var(--warn); color:var(--dark); font-size:14px; } body.helpon #helpbar { display:block; }
+  main { padding:22px 26px 70px; max-width:1500px; } section.tab { display:none; } section.tab.on { display:block; }
+
+  /* 區塊：用細線分段，不用一格一格的卡片 */
+  .card { border-top:1px solid var(--line); padding:16px 0 24px; } section.tab > .card:first-child, .grid2 > .card, .grid2 > div > .card:first-child, .work > div > .card:first-child, .side .card:first-child { border-top:0; padding-top:0; }
+  .card h2, .homeh { margin:0 0 12px; font-size:16.5px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .card h2 small, .homeh small { color:var(--mute); font-size:13px; font-weight:400; }
+  .card h2 .btn, .homeh .btn { margin-left:auto; } .homeh { margin-top:32px; } h3.sub { font-size:14.5px; margin:18px 0 6px; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:34px; align-items:start; }
+  .work { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:34px; align-items:start; } .side { position:sticky; top:76px; min-width:0; }
+  .lede { max-width:46em; margin:0 0 18px; color:var(--mute); }
+  .mute { color:var(--mute); } .ok { color:var(--ok); } .bad { color:var(--bad); } .warnc { color:var(--warn); } .sm { font-size:12.5px; }
+  .hint { font-size:13.5px; color:var(--mute); margin-top:8px; line-height:1.55; } .msg { margin-top:8px; font-size:13.5px; white-space:pre-wrap; } .msg:empty { display:none; } .empty { color:var(--mute); padding:14px 0; font-size:14px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .row > * { flex:1; } .row > .tip, .row > .pill, .filters > .tip { flex:none; } .bar2 { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+
+  .btn { min-height:var(--h); display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; border-radius:var(--r); border:1px solid var(--line2); background:var(--raise); color:var(--ink); font:inherit; font-size:14px; cursor:pointer; white-space:nowrap; text-decoration:none; }
+  .btn:hover { border-color:var(--accent); } .btn:disabled { opacity:.45; cursor:default; border-color:var(--line); } .btn.sm { min-height:31px; font-size:13px; padding:0 10px; }
+  .btn.danger { color:var(--bad); background:none; border-color:color-mix(in srgb, var(--bad) 45%, var(--line)); } .btn.danger:hover { border-color:var(--bad); }
+  .btn.primary, .btn.go { font-weight:600; border-color:var(--accent); color:var(--dark); background:var(--accent); } .btn.primary { min-height:48px; font-size:16px; width:100%; } .btn.primary:hover, .btn.go:hover { filter:brightness(1.08); }
+  .gobar { position:sticky; bottom:0; z-index:5; margin-top:20px; padding:12px 0; background:var(--bg); border-top:1px solid var(--line); }
+  label.f { display:flex; align-items:center; gap:6px; margin:14px 0 6px; color:var(--mute); font-size:13.5px; }
+  input[type=text], input[type=search], input[type=number], input[type=time], input[type=datetime-local], select, textarea { width:100%; height:var(--h); padding:0 12px; border-radius:var(--r); border:1px solid var(--line); background:var(--well); color:var(--ink); font:inherit; font-size:14.5px; color-scheme:dark; }
+  textarea { height:auto; min-height:70px; padding:9px 12px; resize:vertical; line-height:1.55; } ::placeholder { color:#8a9095; opacity:1; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); } input[type=range], .seg input { accent-color:var(--accent); }
+  .seg { display:flex; flex-wrap:wrap; gap:6px; } .seg label { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 12px; border-radius:6px; border:1px solid var(--line); background:var(--panel); cursor:pointer; font-size:13.5px; }
+  .seg label:hover { border-color:var(--line2); } .seg label:has(input:checked) { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 22%, var(--panel)); } .seg label:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; } .seg label.disabled { opacity:.45; cursor:not-allowed; }
+  .pick4 { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px,1fr)); gap:8px; } .pick4 label { display:block; border:1px solid var(--line); border-radius:var(--r); background:var(--panel); padding:10px 12px; cursor:pointer; } .pick4 label:hover { border-color:var(--line2); }
+  .pick4 label:has(input:checked) { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 22%, var(--panel)); } .pick4 input { position:absolute; opacity:0; } .pick4 label:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; } .pick4 b { display:block; font-size:14px; } .pick4 small { display:block; color:var(--mute); font-size:12.5px; line-height:1.45; margin-top:2px; }
+  .pill { font-size:12.5px; padding:1px 8px; border-radius:4px; border:1px solid var(--line2); color:var(--mute); white-space:nowrap; } .pill.done, .pill.ok { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 50%, var(--line)); } .pill.failed, .pill.bad { color:var(--bad); border-color:color-mix(in srgb, var(--bad) 50%, var(--line)); } .pill.running, .pill.busy, .pill.doing { color:var(--make); border-color:color-mix(in srgb, var(--make) 55%, var(--line)); } .pill.fixing, .pill.warn { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 50%, var(--line)); }
+  .sec { border-top:1px solid var(--line); } .sec > summary { list-style:none; cursor:pointer; padding:14px 2px; display:flex; align-items:center; gap:10px; font-size:15.5px; font-weight:600; } .sec > summary::-webkit-details-marker { display:none; } .sec > summary small { color:var(--mute); font-weight:400; font-size:13.5px; }
+  .sec > summary::after { content:""; width:8px; height:8px; border:solid var(--mute); border-width:0 2px 2px 0; transform:rotate(45deg); margin:0 6px 4px auto; flex:none; } .sec[open] > summary::after { transform:rotate(-135deg); margin-bottom:-4px; } .sec > .body { padding:2px 2px 20px; }
+
+  /* 說明 */
+  .tip { position:relative; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; border:1px solid var(--line2); color:var(--mute); font:600 11px "PingFang TC", sans-serif; cursor:help; flex:none; vertical-align:middle; } .tip::before { content:"?"; } .tip:hover, .tip:focus { color:var(--dark); background:var(--ink); outline:none; }
+  #tipbox { display:none; position:fixed; z-index:200; max-width:320px; padding:10px 13px; border-radius:8px; background:var(--ink); color:var(--dark); font-size:13.5px; line-height:1.55; box-shadow:0 10px 30px rgba(0,0,0,.5); pointer-events:none; }
+  .tip.hx { display:none; margin-left:4px; } body.helpon .tip.hx { display:inline-grid; border-color:var(--warn); color:var(--warn); }
+
+  /* 首頁：現在 */
+  .now0 { display:grid; grid-template-columns:minmax(0,1fr) 104px; gap:24px; align-items:start; } .now0 .state { font-size:13.5px; color:var(--mute); display:flex; align-items:center; gap:8px; } .now0 h2 { margin:4px 0; font-size:23px; line-height:1.35; } .now0 .doing { color:var(--mute); min-height:24px; overflow-wrap:anywhere; } .now0 .meta { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .live { position:relative; aspect-ratio:9/16; border-radius:6px; overflow:hidden; background:var(--well); } .live img, .live video { width:100%; height:100%; object-fit:cover; display:block; } .live .blank { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:8px; color:var(--mute); font-size:12.5px; line-height:1.5; } .live .cap { display:none; }
+  .steps { display:grid; grid-template-columns:repeat(var(--n,7), minmax(0,1fr)); gap:3px; margin-top:16px; }
+  .stn { border-radius:4px; padding:7px 10px; background:var(--panel); border-left:4px solid var(--line2); color:var(--mute); font-size:13.5px; line-height:1.4; min-width:0; } .stn b { display:block; font-weight:400; } .stn small { display:block; font-size:12.5px; min-height:18px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .stn.done { background:color-mix(in srgb, var(--make) 22%, var(--panel)); border-color:var(--make); color:var(--ink); } .stn.cur { background:var(--make); border-color:var(--make); color:var(--dark); } .stn.cur b { font-weight:600; }
+  .atts { display:grid; gap:0; } .att { display:grid; grid-template-columns:12px minmax(0,1fr) auto; gap:10px; align-items:baseline; padding:10px 0; border-bottom:1px solid var(--line); } .att b { font-weight:600; } .att small { display:block; color:var(--mute); font-size:13.5px; } .att .led { position:relative; top:-1px; }
+
+  /* 首頁：今天的節目表。左到右是 24 小時，色塊長度就是實際花的時間 */
+  .guide { position:relative; } .hours, .trk { display:grid; grid-template-columns:104px minmax(0,1fr); } .hours { color:var(--mute); font-size:12.5px; } .hours > div { position:relative; height:22px; } .hours div span { position:absolute; transform:translateX(-50%); } .hours div span:first-child { transform:none; } .hours div span:last-child { transform:translateX(-100%); }
+  .trk { border-top:1px solid var(--line); } .trk:last-child { border-bottom:1px solid var(--line); } .trk > b { font-weight:400; font-size:14px; padding:9px 0; } .trk > div { position:relative; height:42px; border-left:1px solid var(--line); background:repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), color-mix(in srgb, var(--line) 60%, transparent) calc(12.5% - 1px) 12.5%); }
+  .ck { position:absolute; top:6px; bottom:6px; min-width:7px; padding:0; border:0; border-left:3px solid var(--accent); border-radius:3px; background:color-mix(in srgb, var(--accent) 34%, var(--panel)); color:var(--ink); font:inherit; font-size:12.5px; line-height:30px; text-align:left; cursor:pointer; white-space:nowrap; }
+  .ck span { display:block; padding:0 6px; pointer-events:none; overflow:hidden; text-overflow:ellipsis; } .ck.next { background:var(--bg); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, var(--line)); color:var(--mute); } .ck.run { background:var(--accent); color:var(--dark); } .ck.bad { border-color:var(--bad); background:color-mix(in srgb, var(--bad) 34%, var(--panel)); } .ck.miss, .ck.off { border-color:var(--line2); background:var(--panel); color:var(--mute); } .ck:hover, .ck:focus-visible { z-index:3; outline:2px solid var(--accent); outline-offset:1px; }
+  .nowline { position:absolute; top:22px; bottom:0; width:2px; background:var(--ink); z-index:4; pointer-events:none; } .nowline::before { content:attr(data-t); position:absolute; top:-21px; left:50%; transform:translateX(-50%); padding:0 6px; border-radius:4px; background:var(--ink); color:var(--dark); font-size:12px; font-weight:600; line-height:18px; }
+
+  /* 首頁：三個頻道 */
+  .lane3 { display:grid; grid-template-columns:200px minmax(0,1fr); border-top:1px solid var(--line); } .lane3:last-child { border-bottom:1px solid var(--line); } .lane3 .who { padding:13px 16px 13px 0; } .lane3 .who b { font-size:16px; display:block; } .lane3 .who small { color:var(--mute); font-size:13px; line-height:1.5; display:block; }
+  .clips { display:flex; gap:3px; padding:9px 0 9px 14px; border-left:1px solid var(--line); min-width:0; } .clip { flex:var(--w,1) 1 0; min-width:0; border:0; border-left:4px solid var(--accent); border-radius:4px; padding:7px 11px; background:color-mix(in srgb, var(--accent) 24%, var(--panel)); color:var(--ink); font:inherit; font-size:14px; line-height:1.4; text-align:left; cursor:pointer; }
+  .clip:hover { background:color-mix(in srgb, var(--accent) 40%, var(--panel)); } .clip small { display:block; font-size:12.5px; color:var(--mute); } .clip:hover small { color:var(--ink); } .clip b { font-weight:400; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .clip.none { border-color:var(--line2); background:var(--panel); color:var(--mute); }
+
+  /* 運作圖 */
+  .legend { display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; color:var(--mute); margin-bottom:14px; } .legend span { display:inline-flex; align-items:center; gap:6px; } .legend i:not(.led):not(.brain) { width:10px; height:10px; border-radius:2px; }
+  .flow, .chrow { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:18px; } .chrow { grid-template-columns:repeat(3, minmax(0,1fr)); } .offrow { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; } .flow .lane h3 { margin:0 0 8px; font-size:14.5px; padding-bottom:7px; border-bottom:3px solid var(--accent); }
+  .nd { padding:11px 0; border-bottom:1px solid var(--line); } .nd b { display:flex; gap:8px; align-items:center; font-size:14.5px; font-weight:600; } .nd .when, .nd .t { font-size:13px; color:var(--mute); } .nd .t { color:var(--ink); } .nd p { font-size:13px; color:var(--mute); margin:4px 0 0; line-height:1.55; } .nd.s-off { opacity:.65; } .brain { font-style:normal; font-size:12px; font-weight:400; margin-left:auto; padding:0 6px; border-radius:4px; background:var(--raise); color:var(--mute); white-space:nowrap; }
+
+  /* 工作、狀態 */
+  .job { display:flex; gap:12px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line); } .job .t { flex:1; min-width:0; } .job .t b { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:400; } .job .t small { color:var(--mute); font-size:12.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .now .tail { font:12px/1.5 var(--mono); color:var(--mute); margin-top:8px; word-break:break-all; } .chat { display:flex; gap:8px; } .chat input { flex:1; } .plan { margin-top:10px; padding:12px; border-left:4px solid var(--accent); border-radius:4px; background:var(--panel); white-space:pre-wrap; }
+  .logbar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:4px 0 10px; } .logbar input[type=search] { flex:1; min-width:180px; } .act { display:grid; grid-template-columns:96px 1fr; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; } .act time { color:var(--mute); } .act b { font-weight:400; } .act small { display:block; color:var(--mute); word-break:break-word; }
+  pre.syslog { max-height:360px; overflow:auto; font:12px/1.55 var(--mono); white-space:pre-wrap; margin:0; padding:10px 12px; border-radius:6px; background:var(--well); color:var(--mute); }
+
+  /* 素材庫 */
+  .filters { display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center; } .filters input[type=search] { width:240px; } .filters select { width:auto; } .lib { display:flex; flex-wrap:wrap; gap:18px 12px; align-items:flex-start; } .libday { flex-basis:100%; font-size:14px; font-weight:600; margin:6px 0 -6px; } .libday small { color:var(--mute); font-weight:400; margin-left:6px; }
+  .tile { width:150px; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; } .tile.wide { width:474px; max-width:100%; } .tile .th { position:relative; aspect-ratio:9/16; border-radius:6px; overflow:hidden; background:var(--well); border-bottom:3px solid var(--accent); } .tile.wide .th { aspect-ratio:16/9; } .tile img { width:100%; height:100%; object-fit:cover; display:block; } .tile:hover .th { outline:2px solid var(--accent); outline-offset:1px; }
+  .tile b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:400; font-size:13.5px; line-height:1.4; margin-top:7px; } .tile small { color:var(--mute); font-size:12.5px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tile .tag { position:absolute; right:6px; bottom:6px; background:rgba(20,22,24,.84); border-radius:4px; font-size:12px; padding:0 7px; line-height:20px; } .lib.mini .tile { width:112px; } .lib.mini .tile.wide { width:354px; }
+
+  /* 看片 */
+  #viewer { position:fixed; inset:0; z-index:70; background:var(--bg); display:none; } #viewer.on { display:grid; grid-template-columns:minmax(0,1fr) 400px; } #viewer .stage { position:relative; display:grid; place-items:center; min-width:0; background:var(--well); padding:20px 70px; } #viewer video { max-width:100%; max-height:calc(100vh - 70px); border-radius:6px; background:#000; } #viewer .side { position:static; overflow:auto; overflow-x:hidden; border-left:1px solid var(--line); padding:18px 20px; max-height:100vh; }
+  #viewer .vnav { position:absolute; right:14px; top:50%; transform:translateY(-50%); display:grid; gap:10px; } #viewer .vnav button { width:42px; height:52px; border:0; border-radius:7px; background:var(--panel); color:var(--ink); font-size:20px; cursor:pointer; } #viewer .close { position:absolute; top:14px; left:14px; z-index:2; } #viewer .counter { position:absolute; bottom:10px; font-size:13px; color:var(--mute); } #viewer .side h4 { display:flex; align-items:center; gap:6px; margin:22px 0 8px; font-size:15px; } #viewer pre { white-space:pre-wrap; font:13.5px/1.6 "PingFang TC", sans-serif; background:var(--well); border-radius:6px; padding:12px; max-height:300px; overflow:auto; }
+  .stars { display:flex; } .stars button { width:40px; height:40px; border:0; background:none; font-size:27px; line-height:1; color:var(--line2); cursor:pointer; } .stars button.on { color:var(--warn); } .seg.tags { margin:8px 0; } .seg.tags label { min-height:30px; font-size:13px; padding:0 10px; }
+  .tl li > *, .grid2 > * { min-width:0; overflow-wrap:anywhere; } .tl time { overflow-wrap:normal; }
+  .beat { display:grid; grid-template-columns:62px minmax(0,1fr); gap:12px; padding:12px 0; border-bottom:1px solid var(--line); } .beat img, .beat .noimg { width:62px; height:110px; object-fit:cover; border-radius:5px; background:var(--panel); } .beat .bh { display:flex; gap:6px; align-items:center; flex-wrap:wrap; } .beat .nar { font-size:13px; margin:4px 0; } .beat .bnote { height:31px; font-size:13px; margin-top:6px; } .bacts, .v-acts { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
+  .beat.flat { grid-template-columns:minmax(0,1fr); }
+  ul.qcall, ul.lessons { list-style:none; padding:0; margin:0; font-size:13.5px; } ul.qcall li { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); } ul.qcall li > span { color:var(--ok); font-weight:600; } ul.qcall li.bad > span, ul.qcall li.bad b { color:var(--bad); } ul.qcall li.warn > span, ul.qcall li.warn b { color:var(--warn); } ul.qcall b { font-weight:400; } ul.qcall small, ul.lessons small { display:block; color:var(--mute); word-break:break-word; font-size:12.5px; }
+  ul.lessons li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:12px; align-items:start; padding:11px 0; border-bottom:1px solid var(--line); } ul.lessons b { font-weight:400; display:block; font-size:14.5px; }
+
+  /* 週曆、表格、數字 */
+  .cal { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); } .cal .d { min-height:120px; padding:8px; background:var(--bg); font-size:12.5px; min-width:0; } .cal .d.today { background:var(--panel); } .cal .d .h { color:var(--mute); margin-bottom:6px; display:flex; justify-content:space-between; } .cal .d.today .h { color:var(--ink); font-weight:600; }
+  .cal .ev { border-left:3px solid var(--accent); border-radius:3px; padding:3px 7px; margin-bottom:4px; line-height:1.4; background:color-mix(in srgb, var(--accent) 24%, var(--panel)); } .cal .ev.make { --accent:var(--make); } .cal .ev.publish { --accent:var(--pub); } .cal .ev.plan { --accent:var(--idea); } .cal .ev.slot { background:none; border-color:var(--line2); color:var(--mute); } .cal .ev small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; color:var(--mute); } .cal .ev .miss { color:var(--warn); }
+  .kpis { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0; margin-bottom:14px; border:solid var(--line); border-width:1px 0; } .kpi { padding:11px 16px; border-left:1px solid var(--line); min-width:0; } .kpi:first-child { border-left:0; padding-left:0; } .kpi small, .kpi span { color:var(--mute); font-size:13px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .kpi b { font-size:23px; line-height:1.35; font-weight:600; display:block; font-variant-numeric:tabular-nums; }
+  .pbar { height:4px; border-radius:2px; background:var(--panel); overflow:hidden; margin:4px 0; } .pbar i { display:block; height:100%; background:var(--accent); min-width:2px; }
+  table.st { width:100%; border-collapse:collapse; font-size:13.5px; } table.st th { text-align:left; color:var(--mute); font-weight:400; font-size:13px; padding:6px 8px; border-bottom:1px solid var(--line2); white-space:nowrap; } table.st td { padding:8px; border-bottom:1px solid var(--line); vertical-align:middle; } table.st th:first-child, table.st td:first-child { padding-left:0; } table.st .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; } table.st tr.click { cursor:pointer; } table.st tr.click:hover td { background:var(--panel); } table.st img { width:34px; height:56px; object-fit:cover; border-radius:4px; vertical-align:middle; margin-right:10px; } table.st small { color:var(--mute); font-size:12.5px; }
+  .mult.hi { color:var(--ok); } .mult.lo { color:var(--warn); } .md h3 { margin:4px 0 10px; font-size:17px; } .md h4 { margin:18px 0 8px; font-size:15px; } .md { max-width:62em; } .md ul { margin:6px 0; padding-left:20px; } .md p { margin:6px 0; } .md table { border-collapse:collapse; font-size:13px; margin:8px 0; display:block; overflow:auto; } .md td { border-bottom:1px solid var(--line); padding:5px 12px 5px 0; }
+  .topics li { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); } .topics ol { padding-left:0; margin:0; list-style:none; }
+  .chan { border-top:1px solid var(--line); padding:18px 0 26px; } .chan > h2 { margin:0 0 12px; font-size:18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .chan > h2 small { color:var(--mute); font-size:13.5px; font-weight:400; } .chan .ctl { margin-left:auto; display:flex; gap:8px; align-items:center; font-size:13.5px; font-weight:400; color:var(--mute); }
+
+  /* 靈感 */
+  .ideas { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:10px; } .idea { border-left:4px solid var(--accent); border-radius:4px; padding:13px 15px; background:var(--panel); display:flex; flex-direction:column; gap:7px; } .idea .q { font-size:16px; font-weight:600; line-height:1.4; } .idea .angle { color:var(--mute); font-size:13.5px; } .idea .why { font-size:13.5px; } .idea .refs { display:flex; gap:6px; } .idea .refs a { position:relative; width:46px; height:64px; border-radius:4px; overflow:hidden; flex:none; } .idea .refs img { width:100%; height:100%; object-fit:cover; } .idea .refs b { position:absolute; left:0; bottom:0; font-size:11px; font-weight:600; background:rgba(20,22,24,.86); padding:0 4px; } .idea .acts { display:flex; gap:8px; margin-top:auto; padding-top:4px; } .idea .acts .btn { flex:1; }
+  ol.rank { list-style:none; margin:12px 0 0; padding:0; counter-reset:r; } ol.rank li { counter-increment:r; display:grid; grid-template-columns:24px 50px minmax(0,1fr) auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); } ol.rank li::before { content:counter(r); color:var(--mute); text-align:right; } ol.rank img { width:50px; height:68px; object-fit:cover; border-radius:4px; display:block; } ol.rank .t a { text-decoration:none; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } ol.rank .t small, ol.rank .m small { color:var(--mute); font-size:12.5px; display:block; } ol.rank .m { text-align:right; min-width:86px; } ol.rank .m b { font-size:16px; display:block; font-variant-numeric:tabular-nums; } ol.rank .m i { display:block; height:4px; border-radius:2px; background:var(--accent); margin:3px 0 2px auto; }
+  .trend { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px,1fr)); gap:12px 10px; } .trend a { text-decoration:none; font-size:12.5px; line-height:1.4; } .trend img { width:100%; aspect-ratio:9/13; object-fit:cover; border-radius:5px; display:block; margin-bottom:5px; } .trend span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; color:var(--mute); } .trend span b { display:block; color:var(--ink); font-weight:600; }
+
+  /* 題庫、長片、學到的事 */
+  .topic { border-bottom:1px solid var(--line); } .topic > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:74px minmax(0,1fr) auto; gap:12px; align-items:baseline; padding:10px 0; } .topic > summary::-webkit-details-marker { display:none; } .topic > summary:hover { background:var(--panel); } .topic .in { padding:0 0 14px 86px; font-size:13.5px; color:var(--mute); } .topic .in p { margin:4px 0; } .topic .in b { color:var(--ink); font-weight:600; }
+  .score { display:grid; grid-template-columns:minmax(120px,190px) minmax(0,1fr) 34px; gap:12px; align-items:center; font-size:13.5px; padding:5px 0; } .score .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .score .track { position:relative; height:12px; background:var(--panel); border-radius:3px; } .score .track i { display:block; height:100%; border-radius:3px; background:var(--accent); } .score .track u { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); } .score .n { text-align:right; font-variant-numeric:tabular-nums; }
+  .tl { list-style:none; margin:0; padding:0; } .tl li { display:grid; grid-template-columns:86px minmax(0,1fr); gap:12px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; } .tl time { color:var(--mute); } .tl small { color:var(--mute); display:block; font-size:13px; }
+
+  .pubrow { display:flex; gap:14px; align-items:center; flex-wrap:wrap; } .pubrow select { width:auto; max-width:280px; } .pubstate { flex:1; min-width:240px; display:grid; grid-template-columns:auto 1fr; gap:3px 10px; align-items:center; } .pubstate b { font-weight:600; } .pubstate .mute { grid-column:2; font-size:13.5px; } audio { height:36px; max-width:100%; }
+  .scene-line { margin:10px 0; } .scene-line .lh { display:flex; justify-content:space-between; font-size:13px; color:var(--mute); margin-bottom:4px; } .scene-line textarea { min-height:58px; } .scene-line .over { color:var(--bad); } details.more { margin-top:10px; } details.more summary { cursor:pointer; color:var(--mute); font-size:13.5px; }
+  #logbox, #manual { position:fixed; inset:0; z-index:80; background:rgba(12,13,14,.8); display:none; padding:34px 20px; overflow:auto; } #logbox.on, #manual.on { display:block; } #logbox .box, #manual .box { max-width:960px; margin:0 auto; background:var(--panel); border:1px solid var(--line2); border-radius:11px; padding:20px 26px; } #logbox pre { font:12px/1.55 var(--mono); white-space:pre-wrap; word-break:break-all; } .mhead { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:18px; font-weight:600; } #manual h3 { font-size:16px; margin:22px 0 6px; } #manual p, #manual li { max-width:46em; } #manual ul { padding-left:20px; }
+  #tour { position:fixed; inset:0; z-index:90; display:none; align-items:flex-end; justify-content:center; padding:24px; background:rgba(12,13,14,.6); } #tour.on { display:flex; } .tour-card { width:min(480px,100%); background:var(--raise); border:1px solid var(--line2); border-radius:11px; padding:18px 20px; } .tour-top { display:flex; justify-content:space-between; align-items:center; color:var(--mute); font-size:13px; } .tour-card h3 { margin:10px 0 6px; font-size:19px; } .tour-card p { margin:0 0 16px; } .tour-bot { display:flex; justify-content:space-between; align-items:center; gap:10px; } .tour-dots { display:flex; gap:5px; } .tour-dots i { width:6px; height:6px; border-radius:50%; background:var(--line2); } .tour-dots i.on { background:var(--ink); width:16px; border-radius:3px; } .nav.tour-hi { outline:2px solid var(--ink); outline-offset:1px; }
+
+  @media (max-width:1180px) { .work, .grid2 { grid-template-columns:1fr; } .side { position:static; } .flow { grid-template-columns:repeat(2, minmax(0,1fr)); } #bar p { display:none; } .lane3 { grid-template-columns:150px minmax(0,1fr); } }
+  @media (max-width:820px) {
+    #app { display:block; } #rail { position:static; height:auto; flex-direction:row; align-items:center; overflow-x:auto; padding:8px 12px; border-right:0; border-bottom:1px solid var(--line); scrollbar-width:none; } .brand { padding:0 10px 0 0; white-space:nowrap; } .brand small, .rgroup { display:none; } #tabs { flex-direction:row; } .nav { width:auto; flex:none; min-height:36px; } #rail .foot { margin:0; padding:0; display:flex; }
+    #bar { padding:8px 14px; flex-wrap:wrap; } .status { margin-left:0; flex-wrap:wrap; } .pop > div { right:auto; left:0; width:min(320px,calc(100vw - 28px)); } main { padding:16px 14px 60px; } #helpbar { padding:8px 14px; }
+    .flow, .chrow, .offrow { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2, minmax(0,1fr)); } .kpi:nth-child(odd) { border-left:0; padding-left:0; } .cal { grid-template-columns:repeat(2, minmax(0,1fr)); } .now0 { grid-template-columns:minmax(0,1fr) 78px; gap:14px; } .steps { grid-template-columns:repeat(4, minmax(0,1fr)); }
+    .lane3 { grid-template-columns:1fr; } .lane3 .who { padding-bottom:0; } .clips { border:0; padding-left:0; flex-wrap:wrap; } .clip { flex-basis:calc(50% - 3px); } .guidewrap { overflow-x:auto; } .guide { min-width:760px; } #viewer.on { grid-template-columns:1fr; overflow:auto; } #viewer .stage { padding:60px 14px 40px; } #viewer .side { max-height:none; border-left:0; } .topic .in { padding-left:0; } .topic > summary { grid-template-columns:auto minmax(0,1fr); } .topic > summary > :last-child { grid-column:2; justify-self:start; }
   }
-  /* ---------- 靈感 ---------- */
-  .insp-top { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
-  h2.big { margin:0; font:600 26px/1.2 "Avenir Next", "PingFang TC", sans-serif; }
-  .ideas { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
-  .idea { border:1px solid var(--rail); border-radius:16px; padding:16px; background:var(--ink); display:flex; flex-direction:column; gap:8px; }
-  .idea .q { font:600 17px/1.35 "Avenir Next", sans-serif; }
-  .idea .angle { color:var(--fog); font-size:13px; }
-  .idea .why { font-size:13.5px; border-left:3px solid var(--tally); padding-left:10px; }
-  .idea .refs { display:flex; gap:6px; }
-  .idea .refs a { position:relative; width:46px; height:64px; border-radius:8px; overflow:hidden; border:1px solid var(--rail2); flex:none; }
-  .idea .refs img { width:100%; height:100%; object-fit:cover; }
-  .idea .refs b { position:absolute; left:2px; bottom:2px; font:600 10px var(--num); background:rgba(10,12,22,.85); border-radius:4px; padding:0 3px; color:var(--tally); }
-  .idea .acts { display:flex; gap:8px; margin-top:auto; padding-top:4px; }
-  .idea .acts .btn { flex:1; }
-  .btn.go { background:var(--tally); color:#241a06; border-color:var(--tally); font-weight:600; }
-  .btn.go:hover { background:#ffc46d; }
-  ol.rank { list-style:none; margin:12px 0 0; padding:0; counter-reset:r; }
-  ol.rank li { counter-increment:r; display:grid; grid-template-columns:26px 56px minmax(0, 1fr) auto; gap:10px; align-items:center;
-    padding:9px 0; border-bottom:1px solid var(--rail); }
-  ol.rank li::before { content:counter(r); font:600 15px var(--num); color:var(--fog); text-align:right; }
-  ol.rank li:nth-child(-n+3)::before { color:var(--tally); }
-  ol.rank img { width:56px; height:76px; object-fit:cover; border-radius:8px; display:block; }
-  ol.rank .t a { color:var(--paper); text-decoration:none; font-weight:500; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  ol.rank .t a:hover { color:var(--tally); }
-  ol.rank .t small { color:var(--fog); font-size:12px; display:block; margin-top:2px; }
-  ol.rank .m { text-align:right; min-width:86px; }
-  ol.rank .m b { font:600 17px var(--num); color:var(--tally); display:block; font-variant-numeric:tabular-nums; }
-  ol.rank .m i { display:block; height:4px; border-radius:2px; background:linear-gradient(90deg, var(--iris), var(--tally)); margin:4px 0 2px auto; }
-  ol.rank .m small { color:var(--fog); font-size:11.5px; }
-  .trend { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px; }
-  .trend a { position:relative; display:block; aspect-ratio:9/14; border-radius:12px; overflow:hidden; border:1px solid var(--rail); color:var(--paper); text-decoration:none; }
-  .trend a:hover { border-color:var(--tally); }
-  .trend img { width:100%; height:100%; object-fit:cover; }
-  .trend span { position:absolute; inset:auto 0 0 0; padding:20px 8px 7px; font-size:11.5px; line-height:1.35; background:linear-gradient(transparent, rgba(10,12,22,.92)); }
-  .trend span b { display:block; font:600 12px var(--num); color:var(--tally); }
-  /* ---------- 看片檢查 ---------- */
-  #viewer .side { overflow-x:hidden; }
-  #viewer .side h4 { display:flex; align-items:center; gap:6px; margin:20px 0 8px; font-size:14.5px; }
-  .stars { display:flex; gap:4px; }
-  .stars button { width:40px; height:40px; border:0; background:none; font-size:28px; line-height:1; color:var(--rail2); cursor:pointer; transition:transform .12s, color .12s; }
-  .stars button:hover { transform:scale(1.15); }
-  .stars button.on { color:var(--tally); }
-  .seg.tags { margin:8px 0; } .seg.tags label { min-height:30px; font-size:12.5px; padding:0 10px; }
-  #viewer textarea { min-height:60px; }
-  .beats { display:flex; flex-direction:column; gap:10px; }
-  .beat { display:grid; grid-template-columns:62px minmax(0, 1fr); gap:10px; padding:10px; border:1px solid var(--rail); border-radius:12px; background:var(--ink); }
-  .beat img, .beat .noimg { width:62px; height:110px; object-fit:cover; border-radius:8px; background:var(--rail); }
-  .beat .bh { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-  .beat .nar { font-size:12.5px; margin:4px 0; color:var(--paper); }
-  .beat .sm { font-size:11.5px; }
-  .beat .bnote { height:30px; font-size:12.5px; margin-top:6px; }
-  .beat .bacts { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
-  ul.qcall { list-style:none; padding:0; margin:0; font-size:12.5px; }
-  ul.qcall li { display:grid; grid-template-columns:18px minmax(0, 1fr); gap:6px; padding:5px 0; border-bottom:1px solid var(--rail); }
-  ul.qcall li > span { color:var(--ok); font-weight:700; } ul.qcall li.bad > span, ul.qcall li.bad b { color:var(--bad); }
-  ul.qcall b { font-weight:500; } ul.qcall small { display:block; color:var(--fog); word-break:break-word; }
-  ul.lessons { list-style:none; padding:0; margin:0; }
-  ul.lessons li { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:10px; align-items:start; padding:10px 0; border-bottom:1px solid var(--rail); }
-  ul.lessons li:last-child { border-bottom:0; }
-  ul.lessons b { font-weight:500; display:block; } ul.lessons small { color:var(--fog); font-size:12px; }
-  /* ---------- 系統 ---------- */
-  .pubrow { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-  .pubrow select { width:auto; max-width:280px; }
-  h3.sub { font-size:13px; margin:14px 0 6px; color:var(--fog); font-weight:600; }
-  .pubstate { flex:1; min-width:240px; display:grid; grid-template-columns:auto 1fr; gap:4px 10px; align-items:center; }
-  .pubstate .led { width:12px; height:12px; } .pubstate .mute { grid-column:2; font-size:13px; }
-  ul.qcall.health li.warn > span, ul.qcall.health li.warn b { color:var(--warn); }
-  ul.qcall.health code { font-size:12px; color:var(--paper); background:var(--ink); padding:1px 5px; border-radius:5px; user-select:all; }
-  details.more { margin-top:10px; } details.more summary { cursor:pointer; color:var(--fog); font-size:13px; }
-  .pill.ok { color:var(--ok); border-color:var(--ok); } .pill.bad { color:var(--bad); border-color:var(--bad); }
-  /* ---------- 導覽 ---------- */
-  #tour { position:fixed; inset:0; z-index:90; display:none; align-items:flex-end; justify-content:center; padding:24px;
-    background:rgba(10,12,24,.55); }
-  #tour.on { display:flex; }
-  .tour-card { width:min(460px, 100%); background:var(--deck); border:1px solid var(--tally); border-radius:18px; padding:18px 20px;
-    box-shadow:0 20px 60px rgba(0,0,0,.5); animation:tourin .25s ease-out; }
-  @keyframes tourin { from { transform:translateY(14px); opacity:0; } to { transform:none; opacity:1; } }
-  .tour-top { display:flex; justify-content:space-between; align-items:center; color:var(--fog); font-size:12.5px; }
-  .tour-card h3 { margin:10px 0 6px; font:600 20px "Avenir Next", "PingFang TC", sans-serif; color:var(--tally); }
-  .tour-card p { margin:0 0 16px; line-height:1.6; font-size:14.5px; }
-  .tour-bot { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-  .tour-dots { display:flex; gap:5px; } .tour-dots i { width:6px; height:6px; border-radius:50%; background:var(--rail2); }
-  .tour-dots i.on { background:var(--tally); width:16px; border-radius:3px; }
-  #tabs button.tour-hi { position:relative; z-index:91; outline:2px solid var(--tally); outline-offset:2px; background:var(--deck); }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
-.logbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
-.logbar input[type=search]{flex:1;min-width:180px}
-.acts{display:flex;flex-direction:column}
-.act{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 2px;border-bottom:1px solid var(--rail);font-size:13px}
-.act time{font:12px var(--mono);opacity:.7}
-.act b.bad{color:var(--bad)}
-.act small{display:block;opacity:.7;word-break:break-all}
-pre.syslog{max-height:360px;overflow:auto;font:12px/1.5 var(--mono);white-space:pre-wrap;margin:0;color-scheme:dark;color:var(--fog)}
-.job .x{flex:0;padding:4px 8px}
-.v-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.scene-line{margin:10px 0}
-.scene-line .lh{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-bottom:4px}
-.scene-line textarea{min-height:58px}
-.scene-line .over{color:var(--bad);opacity:1}
-.tip.hx{display:none;margin-left:4px;vertical-align:middle}
-body.helpon .tip.hx{display:inline-grid}
-body.helpon #help-toggle{background:var(--tally);color:var(--ink);border-color:var(--tally)}
-#help-toggle{flex:none;align-self:center}
-#helpbar{display:none;margin:0 0 14px;padding:10px 14px;border:1px solid var(--tally);border-radius:12px;font-size:13px;line-height:1.6}
-body.helpon #helpbar{display:block}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo" aria-hidden="true"></div><div><b>Shorts Pilot</b><small>在 Mac mini 上自動做 YouTube Shorts</small></div></div>
-  <div class="status" id="chips"></div>
-  <button class="btn sm" id="help-toggle" aria-pressed="false">❓ 說明</button>
+<div id="app">
+<aside id="rail">
+  <div class="brand">Shorts Pilot<small id="brand-ch">自動經營 YouTube 頻道</small></div>
+  <nav id="tabs" aria-label="頁面">
+    <button class="nav plain" data-t="home">首頁<span class="cnt" id="cnt-att" title="要注意的事"></span></button>
+    <div class="rgroup">找題材</div>
+    <button class="nav t-idea" data-t="insp">靈感</button>
+    <button class="nav t-idea" data-t="bank">題庫</button>
+    <div class="rgroup">製作</div>
+    <button class="nav t-make" data-t="make">做片<span class="cnt" id="cnt-queue" title="做片中和排隊中"></span></button>
+    <button class="nav t-make" data-t="long">長片</button>
+    <button class="nav t-make" data-t="lib">素材庫</button>
+    <div class="rgroup">上架</div>
+    <button class="nav t-pub" data-t="chan">頻道</button>
+    <button class="nav t-pub" data-t="sched">排程</button>
+    <div class="rgroup">學習</div>
+    <button class="nav t-data" data-t="stats">數據</button>
+    <button class="nav t-data" data-t="learn">學到的事</button>
+    <div class="rgroup">查看</div>
+    <button class="nav plain" data-t="map">運作圖</button>
+    <button class="nav plain" data-t="logs">紀錄</button>
+    <button class="nav plain" data-t="sys">系統</button>
+  </nav>
+  <div class="foot">
+    <button class="nav plain" id="help-manual">使用說明</button>
+    <button class="nav plain" id="help-toggle" aria-pressed="false">說明模式</button>
+    <button class="nav plain" id="tour-replay">導覽</button>
+    <span class="nav plain" style="cursor:default">版本 __VERSION__</span>
+  </div>
+</aside>
+<div id="page">
+<div id="helpbar">說明模式：每個按鈕旁邊多了 <b>?</b>，滑過去或點一下，就看得到按了會做什麼、會影響什麼。再按一次左下角「說明模式」關掉。</div>
+<header id="bar">
+  <h1 id="pg-title">首頁</h1><p id="pg-desc"></p>
+  <div class="status">
+    <span class="chip"><span class="led" id="c-eng-led"></span>引擎 <b id="c-eng">連線中</b></span>
+    <span class="chip">下次做片 <b id="c-next">—</b></span>
+    <details class="pop"><summary class="chip"><span class="led" id="c-all-led"></span>電腦狀態</summary><div id="c-more"></div></details>
+  </div>
 </header>
-<nav id="tabs">
-  <button data-t="home" class="on">控制室<small>AI 現在在做什麼</small></button>
-  <button data-t="map">運作圖<small>哪些自動化真的在跑</small></button>
-  <button data-t="insp">靈感<small>現在什麼片在紅</small></button>
-  <button data-t="make">做片<small>交辦一支新影片</small></button>
-  <button data-t="lib">素材庫<small>看做好的影片</small></button>
-  <button data-t="chan">頻道<small>三頻道經營總覽</small></button>
-  <button data-t="stats">數據<small>觀看數和週檢討</small></button>
-  <button data-t="sched">排程<small>每天自動做片</small></button>
-  <button data-t="logs">紀錄<small>每件工作的經過</small></button>
-  <button data-t="sys">系統<small>頻道、空間、發文開關</small></button>
-</nav>
 <main>
-<div id="helpbar">說明模式：每個按鈕旁邊多了 <b>?</b>，滑過去（或點一下）就看得到它會做什麼、會影響什麼。滑鼠停在按鈕上也會出現同樣的說明。再按一次右上角「❓ 說明」關掉。</div>
-  <!-- 控制室 -->
-  <section class="tab on" id="t-home">
-    <div class="deck" id="deck">
-      <div class="core-wrap">
-        <canvas id="core" width="400" height="400" aria-hidden="true"></canvas>
-        <div class="say">
-          <div class="state"><span class="led" id="core-led"></span><span id="core-state">連線中…</span></div>
-          <h1 id="core-title">準備好了，交辦一支片吧</h1>
-          <div class="doing"><span id="core-doing"></span><span class="caret" id="core-caret" hidden></span></div>
-          <div class="meta" id="core-meta"></div>
+  <section class="tab" id="t-home">
+    <div class="work">
+      <div>
+        <div class="now0 t-make" id="deck">
+          <div>
+            <div class="state"><span class="led" id="core-led"></span><span id="core-state">連線中…</span></div>
+            <h2 id="core-title">連線中</h2>
+            <div class="doing" id="core-doing"></div>
+            <div class="meta" id="core-meta"></div>
+            <div class="steps" id="line"></div>
+          </div>
+          <div class="live" id="live" title="做片時最新的畫面，每幾秒更新"><div class="blank">做片時<br>畫面會<br>出現在這</div></div>
         </div>
       </div>
-      <div class="live" id="live" title="AI 最新生出來的畫面，每幾秒自動更新"><div class="blank">AI 開始畫的時候，<br>最新的畫面會出現在這裡</div></div>
-      <div class="line" id="line"><div class="track"><div class="fill" id="line-fill"></div></div></div>
+      <div class="side">
+        <div class="card"><h2>要注意的事<i class="tip" tabindex="0" data-tip="系統會自己處理大部分的問題。這裡只列你知道比較好的：片庫快沒了、排程沒跑、片一直修不好。"></i></h2><div class="atts" id="atts"></div></div>
+      </div>
     </div>
-    <div class="grid3">
-      <div class="card"><h2>跟 AI 說<i class="tip" tabindex="0" data-tip="用一句話交辦，例如「做一支 Blender 的電梯怎麼運作」或「為什麼昨晚的片都長一樣」。Claude 會先列出它要做什麼，你按確認才會真的做。"></i></h2>
-        <div class="chat"><input type="text" id="ask-home" placeholder="例如：為什麼昨晚的片都長一樣"><button class="btn" data-ask="ask-home">送出</button></div>
+    <h2 class="homeh">今天的節目表<small>左到右是 24 小時，實心是做過的，空心是還沒到的，點色塊看細節</small></h2>
+    <div class="guidewrap"><div class="guide" id="guide"></div></div>
+    <div class="msg" id="guide-out"></div>
+    <h2 class="homeh">三個頻道<small id="lanes-when"></small></h2>
+    <div id="lanes"></div>
+    <div class="grid2" style="margin-top:32px">
+      <div class="card"><h2>跟 AI 說<i class="tip" tabindex="0" data-tip="用一句話交辦，例如「做一支 Blender 的電梯怎麼運作」，或問「為什麼昨晚的片都長一樣」。Claude 會先列出它要做什麼，你按確認才會真的做。"></i></h2>
+        <div class="chat"><input type="text" id="ask-home" placeholder="例如：為什麼昨晚只做一支" aria-label="跟 AI 說"><button class="btn" data-ask="ask-home">送出</button></div>
         <div class="msg" id="ask-home-out"></div>
-        <div class="hint">也可以排程、加主題、暫停排程。按確認之前什麼都不會發生。</div>
+        <div class="hint">可以做片、排程、加主題、問問題。按確認之前什麼都不會發生。</div>
       </div>
-      <div class="card"><h2>排隊中<i class="tip" tabindex="0" data-tip="16GB 的 Mac 一次只能做一支，其他的在這裡等。按「取消」可以拿掉還沒開始的。"></i></h2>
-        <div id="queue"></div><div id="now" hidden></div></div>
-      <div class="card"><h2>最近的作品<small><a href="#" data-go="lib">看全部</a></small></h2><div class="lib mini" id="recent-lib"></div></div>
+      <div class="card"><h2>排隊中<i class="tip" tabindex="0" data-tip="16GB 的 Mac 一次只能做一支，其他的在這裡等。按「取消」可以拿掉還沒開始的。"></i></h2><div id="queue"></div></div>
     </div>
+    <h2 class="homeh">最近做的<button class="btn sm" data-go="lib">看全部</button></h2>
+    <div class="lib mini t-make" id="recent-lib"></div>
   </section>
 
-  <!-- 靈感 -->
-  <!-- 運作圖 -->
-  <section class="tab" id="t-map">
-    <div class="card"><h2>整套自動化運作圖<i class="tip" tabindex="0" data-tip="每一格的狀態都從實際紀錄算出來（工作清單、上架紀錄、資料檔時間、Claude 排程任務的執行紀錄），不是看設定。灰色的是只有設定、沒在運作的。每 30 秒自動更新。"></i><small id="map-when"></small></h2>
-      <div class="legend">
-        <span><i class="led s-run"></i>正在跑</span><span><i class="led s-ok"></i>照時間跑過</span>
-        <span><i class="led s-wait"></i>已接上、還沒輪到第一次</span><span><i class="led s-warn"></i>有問題／沒幫助</span>
-        <span><i class="led s-off"></i>沒在運作</span><span><i class="brain">🧠 Claude</i>這一步用 Claude 判斷或寫東西</span>
-      </div>
-      <div class="flow" id="map-flow"></div>
-    </div>
-    <div class="card"><h2>三個頻道<small>每晚各做幾支、公開時段（美東）、片庫、已排好的公開時間</small></h2><div class="chrow" id="map-ch"></div></div>
-    <div class="card"><h2>沒在運作的<small>只有設定或對三頻道沒幫助，避免誤以為有在跑</small></h2><div class="offrow" id="map-off"></div></div>
-    <div class="card"><h2>你可以怎麼指揮<small>實際做得到的；「沒有」就是還沒做這個入口</small></h2><div style="overflow:auto"><table class="st" id="map-ctl"></table></div>
-      <div class="hint">Claude App 的排程任務（新片型、趨勢檢討）要 Claude App 開著、Mac 沒睡才會跑；引擎的部分（排片、做片、上傳、日報）跟著控制台背景服務一直在跑。</div></div>
+  <section class="tab t-idea" id="t-bank">
+    <p class="lede">片子的來源都在這：做好等上架的場景、還沒做的題目、觀眾在留言裡問的。每天三場的 Claude 排程會照這裡的順序挑題目做新場景。</p>
+    <div class="bar2"><div class="seg" id="b-chs"></div><input type="search" id="b-q" placeholder="搜尋題目" aria-label="搜尋題目" style="width:240px"></div>
+    <div class="msg bad" id="b-err"></div>
+    <div class="kpis" id="b-kpis"></div>
+    <div class="card"><h2>片庫：做好的場景<i class="tip" tabindex="0" data-tip="評審分數要不低於這個頻道以前的最高分（到 85 分以後維持 85 就好），品管全過，才進得了片庫。每晚 00:00 從「等上架」的挑。"></i></h2><div style="overflow:auto"><table class="st" id="b-scenes"></table></div></div>
+    <div class="card"><h2>觀眾在問什麼<small id="b-aud-when"></small></h2><div id="b-aud"></div></div>
+    <div class="card"><h2>題庫<small>點一題看怎麼做、資料從哪來</small></h2><div class="seg" id="b-st" style="margin-bottom:8px"></div><div id="b-topics"></div></div>
   </section>
 
-  <section class="tab" id="t-insp">
-    <div class="insp-top">
-      <div><h2 class="big">現在什麼在紅</h2><div class="seg" id="i-chs" style="margin:6px 0"></div><div class="mute" id="i-when">還沒抓過</div></div>
-      <div class="row" style="flex:0 1 auto;gap:8px"><button class="btn" id="i-refresh" style="flex:0">現在更新</button><i class="tip" tabindex="0" data-tip="去 YouTube 抓這個頻道主題的最新爆紅排行和熱門片，再請 Claude 照這個頻道的定位想靈感。只讀，不會改任何影片；每天早上 6 點後每個頻道也會自動抓一次。關鍵字在 resources/channels.yaml 各頻道的 trends。"></i></div>
+  <section class="tab t-make" id="t-long">
+    <p class="lede">Colossal Versus 的 3D 比較長片。每週固定上架 2 支，Claude 排程每天做三場，一段一段接著做；每一支的模型和動作分數都要比以前最高分更高。</p>
+    <div id="l-cur"></div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="card"><h2>上架過的長片和評審分數</h2><div style="overflow:auto"><table class="st" id="l-hist"></table></div><div class="hint" id="l-rule"></div></div>
+      <div class="card"><h2>接下來的公開時段<small>你的電腦時間</small></h2><ul class="tl" id="l-slots"></ul></div>
+    </div>
+    <div class="card"><h2>長片題庫</h2><div id="l-topics"></div></div>
+  </section>
+
+  <section class="tab t-data" id="t-learn">
+    <p class="lede">系統從你的評分、YouTube 數據和自己犯的錯學到什麼，下一支片會照著改。</p>
+    <div class="card"><h2>從你的評分整理的做片規則<i class="tip" tabindex="0" data-tip="你在素材庫看片時給的星星和意見，AI 會整理成這些規則，寫進下一支片的腳本、畫面、動作和 3D 鏡頭的提示詞。不同意的就刪掉。"></i><small id="lessons-when"></small></h2><div id="lessons"></div></div>
+    <div class="card"><h2>數據實驗<i class="tip" tabindex="0" data-tip="每個頻道每週標題只試一項、影片內容只試一項，新片輪流「要／不要」。兩邊都有足夠支數、差距夠大，才算有結論。"></i><small id="ln-when"></small></h2><div id="ln-tests"></div></div>
+    <div class="card"><h2>場景的評審分數<i class="tip" tabindex="0" data-tip="新場景進片庫前由 Claude 當評審打分。白線是現在的門檻：分數只能更高或相等，到 85 分以後維持 85 就好。"></i><small>白線是現在的門檻</small></h2><div class="grid2" id="ln-scores"></div></div>
+    <div class="card"><h2>自動修過的問題<small id="ln-fix-n"></small></h2><ul class="tl" id="ln-fix"></ul></div>
+  </section>
+
+  <section class="tab t-idea" id="t-insp">
+    <div class="bar2">
+      <div class="seg" id="i-chs"></div>
+      <div class="row" style="flex:0 1 auto;gap:8px"><button class="btn" id="i-refresh" style="flex:0">現在更新</button><i class="tip" tabindex="0" data-tip="去 YouTube 抓這個頻道主題的最新爆紅排行和熱門片，再請 Claude 照這個頻道的定位想靈感。只讀，不會改任何影片；每天早上 6 點後每個頻道也會自動抓一次。關鍵字在 resources/channels.yaml 各頻道的 trends。"></i></div><span class="mute sm" id="i-when">還沒抓過</span>
     </div>
     <div class="msg" id="i-out"></div>
     <div class="card"><h2>Claude 的靈感<i class="tip" tabindex="0" data-tip="Claude 看完下面的爆紅片，學它們為什麼紅（大家關心的問題、意外的點），想出我們頻道能做的新主題。不會抄標題。"></i><small>學爆紅片的角度，不抄</small></h2>
@@ -427,25 +283,18 @@ body.helpon #helpbar{display:block}
     </div>
   </section>
 
-  <!-- 做片 -->
-  <section class="tab" id="t-make">
-    <div class="grid2">
-      <div class="card"><h2>做一支片<i class="tip" tabindex="0" data-tip="填主題、選畫面做法，按「開始做片」就排進佇列。做好會出現在素材庫，也會傳到 Telegram。"></i></h2>
+  <section class="tab t-make" id="t-make">
+    <div class="work">
+      <div><p class="lede">三個頻道每晚會自己做片，這裡是你想另外加做一支的時候用的。</p>
         <div id="m-free"><label class="f">主題<i class="tip" tabindex="0" data-tip="這支片要講什麼。英文、中文都可以，旁白會照語言設定寫。"></i></label>
         <input type="text" id="m-topic" placeholder="例如：How a toilet flushes（中文也可以，系統會處理語言）"></div>
-        <label class="f">畫面動態<i class="tip" tabindex="0" data-tip="決定畫面怎麼動。越生動越花時間，三種都會自動品管。"></i></label>
-        <div class="seg">
-          <label><input type="radio" name="m-motion" value="kenburns" checked> 圖片推鏡（約 15 分鐘）</label>
-          <label><input type="radio" name="m-motion" value="i2v"> AI 圖生影片（約 1.5–2 小時）</label>
-          <label><input type="radio" name="m-motion" value="blender"> Blender 3D 動畫（約 1 小時）</label>
-          <label><input type="radio" name="m-motion" value="scene"> Blender 程式場景（範本）</label>
+        <label class="f">畫面怎麼來<i class="tip" tabindex="0" data-tip="決定畫面怎麼做。四種都會自動品管，過了才能上傳。"></i></label>
+        <div class="pick4">
+          <label><input type="radio" name="m-motion" value="scene"><b>Blender 程式場景</b><small>用做好的場景範本，畫質最好。做過的約 5 分鐘，沒渲染過的看範本說明。</small></label>
+          <label><input type="radio" name="m-motion" value="kenburns" checked><b>圖片推鏡</b><small>AI 畫每段的圖，鏡頭慢慢推近。最快，約 15 分鐘。</small></label>
+          <label><input type="radio" name="m-motion" value="blender"><b>Blender 3D 動畫</b><small>核准過的 3D 模型做動作，鏡頭繞著拍。約 1 小時。</small></label>
+          <label><input type="radio" name="m-motion" value="i2v"><b>AI 圖生影片</b><small>圖片真的動起來，最慢。約 1.5–2 小時。</small></label>
         </div>
-        <ul class="motion-help">
-          <li><b>圖片推鏡</b>：AI 畫好每段的圖，鏡頭在靜止的圖上慢慢推近或平移，最快。</li>
-          <li><b>AI 圖生影片</b>：AI 把每張圖變成幾秒會動的影片（東西真的在動），最生動但最慢。</li>
-          <li><b>Blender 3D 動畫</b>：用程式在 Blender 建模、做動作、鏡頭繞著拍，每段都長一樣。</li>
-          <li><b>Blender 程式場景</b>：整個場景都是程式建模的完整短片範本（逐層搭建、3D 爆炸圖）。畫面固定，旁白可以改字；同一個範本只渲染一次，之後再做很快。</li>
-        </ul>
         <div id="m-scene" style="display:none">
           <label class="f">範本<i class="tip" tabindex="0" data-tip="每個範本是一支使用者認可過的片。主題、長度、文案跟著範本；旁白可以改，但每句要在自己的時段內說完。"></i></label>
           <select id="m-scene-id" aria-label="場景範本"></select>
@@ -456,13 +305,13 @@ body.helpon #helpbar{display:block}
           <div><label class="f">長度：<b id="m-sec-v">40</b> 秒<i class="tip" tabindex="0" data-tip="影片大約多長。30 秒左右的 Shorts 最容易被看完。"></i></label><input type="range" id="m-sec" min="20" max="60" step="5" value="40" style="width:100%"></div>
           <div><label class="f">語言<i class="tip" tabindex="0" data-tip="旁白和字幕的語言。頻道是英文為主，另外附繁中字幕軌。"></i></label><select id="m-lang"><option value="">照設定（英文）</option><option value="en">英文</option><option value="zh">中文</option></select></div>
         </div>
-        <label class="f">發佈到哪裡<i class="tip" tabindex="0" data-tip="不勾就只做片、不上傳。勾了 YouTube，品管 16 項全過才會傳，而且一律先私人。"></i></label>
+        <label class="f">發佈到哪裡<i class="tip" tabindex="0" data-tip="不勾就只做片、不上傳。勾了 YouTube，品管全過才會傳，而且一律先私人。"></i></label>
         <div class="seg">
           <label><input type="checkbox" id="m-yt"> YouTube Shorts</label>
           <label class="disabled" title="Facebook 廣告限制解除後再接"><input type="checkbox" disabled> Instagram Reels（暫停）</label>
         </div>
         <div id="m-yt-opts" style="display:none">
-          <label class="f">YouTube 上傳方式（品管 16 項全過才會傳）<i class="tip" tabindex="0" data-tip="私人：只有你看得到，可以先到 YouTube Studio 看過再改公開。排程公開：到你填的時間自動變公開（目前暫停公開時選不了）。"></i></label>
+          <label class="f">YouTube 上傳方式（品管全過才會傳）<i class="tip" tabindex="0" data-tip="私人：只有你看得到，可以先到 YouTube Studio 看過再改公開。排程公開：到你填的時間自動變公開（目前暫停公開時選不了）。"></i></label>
           <div class="seg">
             <label><input type="radio" name="m-pub" value="private" checked> 私人上傳</label>
             <label class="pub-public"><input type="radio" name="m-pub" value="scheduled"> 排程公開</label>
@@ -473,86 +322,57 @@ body.helpon #helpbar{display:block}
           </div>
         </div>
         <div class="hint" id="m-pub-hint">不勾 YouTube：只做片、不上傳，做好在素材庫和 Telegram 看。</div>
-        <div style="margin-top:16px"><button class="btn primary" id="m-go">開始做片</button></div>
-        <div class="msg" id="m-out"></div>
+        <div class="gobar"><button class="btn primary" id="m-go">開始做片</button><div class="msg" id="m-out"></div></div>
       </div>
-      <div>
-        <div class="card"><h2>或直接打字交辦<i class="tip" tabindex="0" data-tip="跟控制室的「跟 AI 說」一樣，用一句話交辦。"></i></h2>
-          <div class="chat"><input type="text" id="ask-make" placeholder="例如：每天凌晨一點做一支推鏡的，先不要上傳"><button class="btn" data-ask="ask-make">送出</button></div>
-          <div class="msg" id="ask-make-out"></div>
-          <div class="hint">可以做片、加主題、設定或暫停排程。刪影片、手動上傳在「素材庫」點開影片按；只有改程式、改品管規則才要回到電腦上的 Claude Code。</div>
-        </div>
+      <div class="side">
         <div class="card"><h2>現在的狀態<i class="tip" tabindex="0" data-tip="正在做的那支片。可以看紀錄，或按停止。"></i></h2><div id="make-state"></div></div>
+        <div class="card"><h2>用說的<i class="tip" tabindex="0" data-tip="跟首頁的「跟 AI 說」一樣，用一句話交辦。"></i></h2>
+          <div class="chat"><input type="text" id="ask-make" placeholder="例如：做一支貓為什麼愛睡覺" aria-label="打字交辦"><button class="btn" data-ask="ask-make">送出</button></div>
+          <div class="msg" id="ask-make-out"></div>
+        </div>
+        <div class="card"><h2>旁白的聲音<i class="tip" tabindex="0" data-tip="英文旁白固定用這個聲音，三個頻道的短片和長片都一樣。用 VoxCPM2 在本機配音，參考音檔是 AI 做的，不是真人。"></i></h2><audio controls preload="none" src="/api/voice" aria-label="試聽旁白聲音"></audio>
+          <div class="hint">英文固定男聲（VoxCPM2，本機）；中文用 Qwen3-TTS 的 Serena。</div></div>
       </div>
     </div>
   </section>
 
-  <!-- 素材庫 -->
-  <section class="tab" id="t-lib">
-    <div class="card"><h2>AI 從你的評分學到的事<i class="tip" tabindex="0" data-tip="你在影片右邊給的星星和意見，AI 會整理成這些規則，寫進下一支片的腳本、畫面、動作和 3D 鏡頭的提示詞。不同意的就刪掉。"></i><small id="lessons-when"></small></h2>
-      <div id="lessons"></div></div>
+  <section class="tab t-make" id="t-lib">
     <div class="filters">
       <div class="seg" id="lib-filter">
         <label><input type="radio" name="lf" value="all" checked> 全部</label>
         <label><input type="radio" name="lf" value="yt"> 已上傳 YouTube</label>
         <label><input type="radio" name="lf" value="none"> 還沒上傳</label>
       </div>
-      <span class="mute" id="lib-count"></span><i class="tip" tabindex="0" data-tip="點一支片會像 Shorts 一樣全螢幕播放，用 ↑↓ 或滾輪換片，右邊看品管和文案。"></i>
+      <select id="lib-ch" aria-label="頻道"><option value="">全部頻道</option></select>
+      <select id="lib-sort" aria-label="排序"><option value="new">新的在前</option><option value="views">觀看多的在前</option><option value="qc">品管沒過的在前</option></select>
+      <input type="search" id="lib-q" placeholder="搜尋標題、主題" aria-label="搜尋素材庫">
+      <span class="mute" id="lib-count"></span><i class="tip" tabindex="0" data-tip="點一支片會全螢幕播放，用 ↑↓ 或滾輪換片，右邊看品管、文案，也能評分。寬的是長片。"></i>
     </div>
-    <div class="lib" id="lib"></div>
+    <div class="lib" id="lib-grid"></div>
   </section>
 
-  <!-- 數據 -->
-  <section class="tab" id="t-chan">
-    <div class="card"><h2>三頻道經營<i class="tip" tabindex="0" data-tip="每個頻道的訂閱、90 天 Shorts 觀看、營利門檻進度、片庫、接下來的公開時段、最近上架的片。每晚 00:00 自動排片，做完挑下一個空的公開時段（美東時間）。設定在 resources/channels.yaml。"></i><small id="ch-when"></small></h2>
+  <section class="tab t-pub" id="t-chan">
+    <div class="card"><h2>更新數據<i class="tip" tabindex="0" data-tip="每個頻道的訂閱、90 天 Shorts 觀看、營利門檻進度、片庫、接下來的公開時段、最近上架的片。每晚 00:00 自動排片，做完挑下一個空的公開時段（美東時間）。設定在 resources/channels.yaml。"></i><small id="ch-when"></small></h2>
       <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
         <button class="btn sm" id="ch-refresh" style="flex:0 0 auto">更新頻道數據</button>
         <button class="btn sm" id="ch-trends" style="flex:0 0 auto">掃爆款趨勢</button>
         <span class="hint" style="margin:0">每 6 小時自動更新；每天早上 9 點 Telegram 會收到日報。</span>
       </div>
-      <div class="msg" id="ch-out"></div>
-      <div id="ch-list"></div>
-      <div class="hint" id="ch-ypp"></div>
-    </div>
+      <div class="msg" id="chan-out"></div>
+      </div>
+    <div id="ch-list"></div>
+    <div class="hint" id="ch-ypp"></div>
   </section>
 
-  <section class="tab" id="t-stats">
-    <div class="card"><h2>YouTube 數據<i class="tip" tabindex="0" data-tip="每支上傳過的片的觀看、讚、留言。只讀，不會改影片。"></i><small id="st-when"></small></h2>
-      <div class="kpis" id="st-kpis"></div>
-      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
-        <button class="btn sm" id="st-refresh" style="flex:0 0 auto">更新數據</button><i class="tip" tabindex="0" data-tip="馬上去 YouTube 抓最新數字，不用等 6 小時的自動更新。"></i>
-        <span class="hint" style="margin:0">每 6 小時自動更新一次；只讀，不會改影片。每 50 支片用 1 單位配額。</span>
-      </div>
-      <div class="msg" id="st-out"></div>
-      <div style="overflow:auto"><table class="st" id="st-table"></table></div>
-      <div class="hint">倍數＝這支的觀看數 ÷ 同頻道公開影片的觀看中位數。2× 以上代表贏過平常水準，同角度可以多做。</div>
-    </div>
-    <div class="card"><h2>觀眾在說什麼<i class="tip" tabindex="0" data-tip="抓上傳過的片的熱門留言，Claude 分成問題、稱讚、建議、抱怨、垃圾。觀眾在問的主題可以一鍵加進主題清單，每週選題也會參考；觀眾反映的做片問題會變成做片規則的次要參考。不會自動回覆留言，也不存留言者的名字。"></i><small id="cm-when"></small></h2>
-      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
-        <button class="btn sm" id="cm-refresh" style="flex:0 0 auto">更新留言</button>
-        <span class="hint" style="margin:0" id="cm-counts">每 6 小時跟觀看數一起更新；每支片 1 單位配額。</span>
-      </div>
-      <div class="msg" id="cm-out"></div>
-      <div id="cm-ideas"></div>
-      <div id="cm-feedback"></div>
-      <div id="cm-list"></div>
-    </div>
-    <div class="card"><h2>週檢討<i class="tip" tabindex="0" data-tip="Claude 看這週的數據，告訴你哪種開頭、格式、畫風表現好，下週選題會參考。"></i><small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
-      <div class="row" style="gap:10px;align-items:center">
-        <select id="rv-pick" style="flex:0 0 180px"></select>
-        <button class="btn sm" id="rv-run" style="flex:0 0 auto">產生這週的週檢討</button><i class="tip" tabindex="0" data-tip="約 1 分鐘。只讀數據，不會改任何影片。"></i>
-      </div>
-      <div class="msg" id="rv-out"></div>
-      <div class="md" id="rv-text"></div>
-    </div>
-  </section>
-
-  <!-- 排程 -->
-  <section class="tab" id="t-sched">
-    <div class="card"><h2>接下來兩週<i class="tip" tabindex="0" data-tip="排程會自動做的事都列在這：哪天幾點做片、預計做哪個主題。"></i><small>會自動發生的事</small></h2>
-      <div class="legend"><span><i style="background:var(--cyan)"></i>自動做片（預計主題）</span><span><i style="background:var(--red)"></i>YouTube 公開</span><span><i style="background:var(--violet)"></i>Claude 想主題</span></div>
+  <section class="tab t-pub" id="t-sched">
+    <div class="card"><h2>接下來兩週<i class="tip" tabindex="0" data-tip="會自動發生的事：每晚做片、哪支片幾點公開、哪些時段還沒有片。時間都是你的電腦時間。"></i><small>會自動發生的事</small></h2>
+      <div class="legend"><span><i style="background:var(--make)"></i>每晚做片</span><span><i style="background:var(--pub)"></i>YouTube 公開</span><span><i style="background:var(--line2)"></i>還沒有片的時段</span></div>
       <div class="cal" id="cal" style="margin-top:10px"></div>
     </div>
+    <div class="card"><h2>每天固定會做的事<small>狀態在「運作圖」</small></h2><div style="overflow:auto"><table class="st" id="s-fixed"></table></div>
+      <div class="hint">短片每晚幾支、暫停某個頻道在「頻道」頁改。公開時段寫在 resources/channels.yaml，要改請跟 Claude 說。</div></div>
+    <details class="sec" id="s-old"><summary>主題清單排程<small id="s-old-state"></small></summary><div class="body">
+    <p class="lede">給只有一個頻道、只想「給主題就做片」的用法。三頻道自動經營不走這裡，兩套不會互相影響。</p>
     <div class="grid2">
       <div class="card"><h2>每天自動做片<i class="tip" tabindex="0" data-tip="設定好時間，引擎會自己從主題清單拿題目做片。Mac 那時關著的話，開機後 3 小時內補做。"></i><small id="s-next"></small></h2>
         <div id="s-rules"></div>
@@ -596,9 +416,55 @@ body.helpon #helpbar{display:block}
         <div class="msg" id="p-out"></div>
       </div>
     </div>
+    </div></details>
   </section>
 
-  <!-- 紀錄 -->
+  <section class="tab t-data" id="t-stats">
+    <div class="card"><h2>YouTube 數據<i class="tip" tabindex="0" data-tip="每支上傳過的片的觀看、讚、留言。只讀，不會改影片。"></i><small id="st-when"></small></h2>
+      <div class="kpis" id="st-kpis"></div>
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
+        <button class="btn sm" id="st-refresh" style="flex:0 0 auto">更新數據</button><i class="tip" tabindex="0" data-tip="馬上去 YouTube 抓最新數字，不用等 6 小時的自動更新。"></i>
+        <span class="hint" style="margin:0">每 6 小時自動更新一次；只讀，不會改影片。每 50 支片用 1 單位配額。</span>
+      </div>
+      <div class="msg" id="st-out"></div>
+      <div style="overflow:auto"><table class="st" id="st-table"></table></div>
+      <div class="hint">倍數＝這支的觀看數 ÷ 同頻道公開影片的觀看中位數。2× 以上代表贏過平常水準，同角度可以多做。</div>
+    </div>
+    <div class="card"><h2>觀眾在說什麼<i class="tip" tabindex="0" data-tip="抓上傳過的片的熱門留言，Claude 分成問題、稱讚、建議、抱怨、垃圾。觀眾在問的主題可以一鍵加進主題清單，每週選題也會參考；觀眾反映的做片問題會變成做片規則的次要參考。不會自動回覆留言，也不存留言者的名字。"></i><small id="cm-when"></small></h2>
+      <div class="row" style="gap:10px;align-items:center;margin-bottom:10px">
+        <button class="btn sm" id="cm-refresh" style="flex:0 0 auto">更新留言</button>
+        <span class="hint" style="margin:0" id="cm-counts">每 6 小時跟觀看數一起更新；每支片 1 單位配額。</span>
+      </div>
+      <div class="msg" id="cm-out"></div>
+      <div id="cm-ideas"></div>
+      <div id="cm-feedback"></div>
+      <div id="cm-list"></div>
+    </div>
+    <div class="card"><h2>週檢討<i class="tip" tabindex="0" data-tip="Claude 看這週的數據，告訴你哪種開頭、格式、畫風表現好，下週選題會參考。"></i><small>每週選題前會自動做一次；看留存曲線、哪種格式表現好</small></h2>
+      <div class="row" style="gap:10px;align-items:center">
+        <select id="rv-pick" style="flex:0 0 180px"></select>
+        <button class="btn sm" id="rv-run" style="flex:0 0 auto">產生這週的週檢討</button><i class="tip" tabindex="0" data-tip="約 1 分鐘。只讀數據，不會改任何影片。"></i>
+      </div>
+      <div class="msg" id="rv-out"></div>
+      <div class="md" id="rv-text"></div>
+    </div>
+  </section>
+
+  <section class="tab" id="t-map">
+    <div class="card"><h2>整套自動化運作圖<i class="tip" tabindex="0" data-tip="每一格的狀態都從實際紀錄算出來（工作清單、上架紀錄、資料檔時間、Claude 排程任務的執行紀錄），不是看設定。灰色的是只有設定、沒在運作的。每 30 秒自動更新。"></i><small id="map-when"></small></h2>
+      <div class="legend">
+        <span><i class="led s-run"></i>正在跑</span><span><i class="led s-ok"></i>照時間跑過</span>
+        <span><i class="led s-wait"></i>已接上、還沒輪到第一次</span><span><i class="led s-warn"></i>有問題／沒幫助</span>
+        <span><i class="led s-off"></i>沒在運作</span><span><i class="brain">🧠 Claude</i>這一步用 Claude 判斷或寫東西</span>
+      </div>
+      <div class="flow" id="map-flow"></div>
+    </div>
+    <div class="card"><h2>三個頻道<small>每晚各做幾支、公開時段（美東）、片庫、已排好的公開時間</small></h2><div class="chrow" id="map-ch"></div></div>
+    <div class="card"><h2>沒在運作的<small>只有設定或對三頻道沒幫助，避免誤以為有在跑</small></h2><div class="offrow" id="map-off"></div></div>
+    <div class="card"><h2>你可以怎麼指揮<small>實際做得到的；「沒有」就是還沒做這個入口</small></h2><div style="overflow:auto"><table class="st" id="map-ctl"></table></div>
+      <div class="hint">Claude App 的排程任務（新場景、長片、每週檢討）要 Claude App 開著、Mac 沒睡才會跑；引擎的部分（排片、做片、上傳、日報）跟著控制台背景服務一直在跑。</div></div>
+  </section>
+
   <section class="tab" id="t-logs">
     <div class="card"><h2>工作紀錄<i class="tip" tabindex="0" data-tip="每一件交辦的事和結果。按「紀錄」看詳細經過，出錯時原因寫在這。清除只刪紀錄，成品不會動；排隊中、做片中、Telegram 還沒收到的會留著。"></i><small>Telegram、控制台、排程交辦的都在這</small>
       <button class="btn sm" id="jobs-clear" style="margin-left:auto">清除已結束的紀錄</button></h2>
@@ -625,13 +491,12 @@ body.helpon #helpbar{display:block}
       <pre class="syslog" id="syslog"></pre></div>
   </section>
 
-  <!-- 系統 -->
   <section class="tab" id="t-sys">
     <div class="card"><h2>公開發文<i class="tip" tabindex="0" data-tip="總開關。關閉時所有影片一律私人上傳（只有你看得到），做片和排程都選不了「排程公開」。打開後才會照排程公開給所有人。"></i></h2>
       <div class="pubrow"><div id="pub-state" class="pubstate"></div><button class="btn" id="pub-toggle"></button></div>
       <div class="msg" id="pub-out"></div>
     </div>
-    <div class="card"><h2>YouTube 頻道<i class="tip" tabindex="0" data-tip="沒特別指定頻道時，上傳、數據更新、靈感抓取都用「預設頻道」。要加新頻道，在終端機執行 shorts-pilot auth youtube --channel 代號（例如 main），瀏覽器選那個頻道按允許。"></i></h2>
+    <div class="card"><h2>YouTube 頻道<i class="tip" tabindex="0" data-tip="你手動上傳、沒有指定頻道時用「預設頻道」。每晚自動做的片會照各自的頻道上傳，不受這裡影響。要加新頻道，在終端機執行 shorts-pilot auth youtube --channel 代號（例如 main），瀏覽器選那個頻道按允許。"></i></h2>
       <div class="pubrow"><div id="ch-state" class="pubstate"></div><select id="ch-default" aria-label="預設頻道"></select></div>
       <div class="msg" id="ch-out"></div>
     </div>
@@ -647,11 +512,10 @@ body.helpon #helpbar{display:block}
       <button class="btn sm" id="health-run" style="margin-left:auto">重新檢查</button></h2>
       <div id="health"></div>
     </div>
-    <div class="card"><h2>導覽<i class="tip" tabindex="0" data-tip="一頁一頁介紹每個分頁在做什麼，大約 30 秒。"></i></h2>
-      <button class="btn" id="tour-replay">重看導覽</button>
-    </div>
   </section>
 </main>
+</div>
+</div>
 
 <div id="tour" role="dialog" aria-modal="true" aria-labelledby="tour-h">
   <div class="tour-card">
@@ -665,12 +529,15 @@ body.helpon #helpbar{display:block}
   <div class="stage">
     <button class="btn close" id="v-close">✕ 關閉</button>
     <video id="v-video" controls playsinline autoplay></video>
-    <div class="nav"><button id="v-up" title="上一支（↑）">↑</button><button id="v-down" title="下一支（↓）">↓</button></div>
+    <div class="vnav"><button id="v-up" title="上一支（↑）">↑</button><button id="v-down" title="下一支（↓）">↓</button></div>
     <div class="counter" id="v-count"></div>
   </div>
   <div class="side" id="v-side"></div>
 </div>
-<div id="logbox"><div class="box"><div class="row" style="justify-content:space-between"><b id="lb-title"></b><button class="btn sm" id="lb-close" style="flex:0">關閉</button></div><pre id="lb-pre"></pre></div></div>
+<div id="logbox"><div class="box"><div class="mhead"><span id="lb-title"></span><button class="btn sm" id="lb-close">關閉</button></div><pre id="lb-pre"></pre></div></div>
+
+<div id="manual" role="dialog" aria-modal="true" aria-label="使用說明"><div class="box"><div class="mhead"><span>使用說明</span><button class="btn sm" id="help-close">關閉</button></div><div id="manual-body"></div></div></div>
+<div id="tipbox" role="tooltip"></div>
 
 <script>
 const TOKEN = "__TOKEN__";
@@ -678,6 +545,23 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const media = rel => "/media/" + rel.split("/").map(encodeURIComponent).join("/");
 const DAYS = ["mon","tue","wed","thu","fri","sat","sun"], DAYS_ZH = ["一","二","三","四","五","六","日"];
+// 每一頁：標題、一句話（標題列）、更完整的說明（使用說明、導覽）。順序＝選單順序
+const PAGES = {
+  home: ["首頁", "現在在做什麼、今天會發生什麼、三個頻道走到哪。", "最上面是正在做的片和做到第幾步；右邊「要注意的事」只列需要你知道的。「今天的節目表」把 24 小時內每件自動化攤開來看，「三個頻道」看片庫、今晚做哪支、排好公開的和最近公開的。也可以在這裡打一句話交辦。"],
+  insp: ["靈感", "同類頻道現在什麼在紅，Claude 想了哪些題目。", "每天早上 6 點後，每個頻道各抓一次同類爆紅 Shorts。看「倍數」：這支的觀看是它自己頻道平常的幾倍，倍數高代表題目本身紅。Claude 看完會提幾個我們能做的題目。"],
+  bank: ["題庫", "做好等上架的場景、還沒做的題目、觀眾在問的。", "每個短片頻道的庫存。「片庫」是做好、評審和品管都過、還沒上架的場景；「觀眾在問什麼」來自同類爆紅片的留言；「題庫」點開看怎麼做、資料來源。每天 08:00、16:00、19:00 的 Claude 排程會自己從這裡挑題目做。"],
+  make: ["做片", "自己加做一支。每晚的片會自動做，不用在這裡按。", "選畫面怎麼來、寫主題，按「開始做片」就排進佇列。不勾 YouTube 就只做片，做好在素材庫和 Telegram 看。右邊看現在的狀態，也可以試聽旁白的聲音。"],
+  long: ["長片", "Colossal Versus 的 3D 比較長片做到哪一步。", "八個階段：題目查證、建模、動作、場景燈光、旁白配樂、正式渲染、評審、上架。看得到目前這支做過什麼、下一步是什麼，每支上架長片的五項評審分數，和接下來哪個公開時段還沒有片。"],
+  lib: ["素材庫", "所有做好的片，可以看、評分、重做某一段。", "用平台、頻道、關鍵字找片，寬的是長片。點開全螢幕播放，↑↓ 或滾輪換片；右邊有觀看數、評分、每一段、每一項品管和文案。你的評分會變成做片規則。"],
+  chan: ["頻道", "每個頻道的訂閱、觀看、營利進度，和暫停開關。", "看每個頻道離營利門檻多遠、最近上架的片、爆款趨勢建議。短片頻道可以在這裡暫停，或改每晚做 1 支或 2 支，從下一次 00:00 排片開始生效。"],
+  sched: ["排程", "接下來兩週每天會做什麼、哪支片幾點公開。", "週曆列出每晚做片、排好的公開時間和還沒有片的時段。最下面的「主題清單排程」是單一頻道用的簡單排程，三頻道自動經營不走那裡。"],
+  stats: ["數據", "每支片的觀看、觀眾留言、每週檢討。", "觀看數每 6 小時自動更新。「倍數」是這支和同頻道平常的比較，2 倍以上值得多做。留言會分類，觀眾想看的主題可以一鍵加進清單。"],
+  learn: ["學到的事", "評分、數據和修過的錯，變成下一支片的規則。", "四塊：從你的評分整理的做片規則（不同意可以刪）、標題和影片內容的數據實驗、場景評審分數有沒有越來越高、自動修過什麼問題。"],
+  map: ["運作圖", "每一個自動化環節真的有沒有在跑。", "狀態都從實際紀錄算，不看設定。每格寫著什麼時候跑、上次、下次；最下面列出哪些事可以從 Telegram、控制台、Claude 指揮。"],
+  logs: ["紀錄", "每件工作的經過、你按過什麼、系統訊息。", "想知道某支片為什麼沒做成，在工作紀錄按「紀錄」看完整經過。可以篩選、搜尋、清除；清除只刪紀錄，影片不會動。"],
+  sys: ["系統", "公開發文總開關、預設頻道、空間、健康檢查。", "公開發文關掉時所有影片一律私人。健康檢查有問題的項目會附修法，可以直接複製。素材空間可以清掉舊片的中間檔。"],
+};
+let OV = null;
 let ST = null, LIB = [], VIEW = [], VI = 0, CHANNELS = [];
 
 async function get(u) { const r = await fetch(u); return r.json(); }
@@ -706,15 +590,17 @@ async function loadChan() {
       <table class="st"><tr><th>我們的標題</th><th>熱門度</th><th>原因</th></tr>${tr.ours.map(o => `<tr><td>${esc(o.title)}<br><small>${esc(o.state)}・${esc(o.scene)}</small></td><td>${o.score ?? "—"}</td><td><small>${(o.why || []).map(esc).join("<br>")}</small></td></tr>`).join("")}</table>
       <div class="hint">現在最紅：${tr.top.map(v => `<a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a>（${v.multiple ?? "?"}x）`).join("、")}</div>
       <div class="hint">正在起來：${tr.rising.map(v => `<a href="${esc(v.url)}" target="_blank">${esc(v.title)}</a>（${num(v.per_day)}/天）`).join("、") || "沒有"}</div>
-    </details>` : `<div class="hint">還沒掃過爆款趨勢（每週一台灣 16:30 自動掃，或按上面「掃爆款趨勢」）。</div>`;
+    </details>` : `<div class="hint">還沒掃過爆款趨勢（每天 16:30 自動掃，或按上面「掃爆款趨勢」）。</div>`;
     const bestHtml = best.length ? `<div class="hint">最佳紀錄：${best.map(b => esc(b.title) + "（" + num(b.views) + " 觀看）").join("、")}</div>` : "";
-    return `<div class="card" style="margin:10px 0"><h2>${esc(c.name)}<small>${c.longform ? "長片，做好就上" : "每天 " + c.per_day + " 支"}，美東 ${esc((c.slots_et || []).join("、"))} 公開</small></h2>
+    const bar = (k, zh) => `<div class="kpi"><small>${zh}</small><b>${k === "subs" ? (s.subs != null ? num(s.subs) : "—") : (s.shorts_views_90d != null ? num(s.shorts_views_90d) : "—")}</b><div class="pbar"><i style="width:${Math.min(100, (e[k] || 0) * 100)}%"></i></div><span title="完整營利 ${pct(f[k])}">入門營利 ${pct(e[k])}・完整 ${pct(f[k])}</span></div>`;
+    const ctl = c.longform ? "" : `<span class="ctl">每晚最多 <span class="seg">${[1, 2].map(n => `<label><input type="radio" name="pd-${esc(c.code)}" data-perday="${n}" data-ch="${esc(c.code)}" ${c.per_day === n ? "checked" : ""}> ${n} 支</label>`).join("")}</span>
+      <button class="btn sm ${c.paused ? "go" : ""}" data-pause="${esc(c.code)}" data-on="${c.paused ? "" : "1"}" data-name="${esc(c.name)}">${c.paused ? "恢復每晚做片" : "暫停這個頻道"}</button></span>`;
+    return `<div class="chan"><h2>${esc(c.name)}${c.paused ? `<span class="pill warn">暫停中</span>` : ""}<small>${c.longform ? "長片，每週固定 2 支" : "短片"}，美東 ${esc((c.slots_et || []).join("、"))} 公開</small>${ctl}</h2>
       ${s.error ? `<div class="msg bad">${esc(s.error)}</div>` : ""}
       <div class="kpis">
-        <div class="kpi"><small>訂閱</small><b>${s.subs != null ? num(s.subs) : "—"}</b><span>完整營利 ${pct(f.subs)}・入門 ${pct(e.subs)}</span></div>
-        <div class="kpi"><small>90 天 Shorts 觀看</small><b>${s.shorts_views_90d != null ? num(s.shorts_views_90d) : "—"}</b><span>完整營利 ${pct(f.shorts_views_90d)}・入門 ${pct(e.shorts_views_90d)}</span></div>
+        ${bar("subs", "訂閱")}${bar("shorts_views_90d", "90 天 Shorts 觀看")}
         <div class="kpi"><small>總觀看</small><b>${s.views != null ? num(s.views) : "—"}</b><span>${s.videos != null ? s.videos + " 支影片" : ""}</span></div>
-        <div class="kpi"><small>片庫</small><b>${c.bank.length}</b><span title="${esc(c.bank.join(", "))}">${c.longform ? "長片不用片庫" : c.bank.length < c.per_day ? "不夠今晚用，要新片型" : "還沒上傳的片型"}</span></div>
+        <div class="kpi"><small>${c.longform ? "長片" : "片庫"}</small><b>${c.longform ? c.published.length : c.bank.length}</b><span title="${esc(c.bank.join(", "))}">${c.longform ? "支上架過，進度在「長片」頁" : c.bank.length < c.per_day ? "不夠今晚用，等新場景" : "支還沒上架，含變化版"}</span></div>
       </div>
       <div class="hint">排隊中：${c.queued.length ? c.queued.map(q => esc(q.scene) + "（" + (q.state === "running" ? "做片中" : "等待") + "）").join("、") : "沒有"}；接下來的時段：${c.next_slots.map(etLocal).join("、")}（你的電腦時間）</div>
       ${rec ? `<div style="overflow:auto"><table class="st"><tr><th>影片</th><th>狀態</th><th>觀看</th><th>讚</th><th>留言</th><th>Shorts</th></tr>${rec}</table></div>` : `<div class="hint">還沒有上架的片。</div>`}
@@ -723,13 +609,23 @@ async function loadChan() {
   }).join("") || `<div class="hint">還沒有要自動經營的頻道（resources/channels.yaml 的 per_day 設 1 以上，而且頻道要綁定）。</div>`;
   $("#ch-ypp").textContent = `營利門檻：完整版 ${num(d.ypp.full.subs)} 訂閱＋90 天 ${num(d.ypp.full.shorts_views_90d)} Shorts 觀看；入門版 ${num(d.ypp.entry.subs)} 訂閱＋${num(d.ypp.entry.shorts_views_90d)}（部分地區）。${d.new_rules_from} 起新申請門檻加倍。流程見 docs/三頻道經營手冊.md。`;
 }
-$("#ch-trends").onclick = async () => { const r = await post("/api/trends", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); };
-$("#ch-refresh").onclick = async () => { const r = await post("/api/channels", {}); say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); setTimeout(loadChan, 12000); };
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-pause]"); if (!b) return;
+  const on = !!b.dataset.on;
+  if (on && !confirm(`暫停「${b.dataset.name}」？\n從下一次 00:00 開始不排它的片，直到你按恢復。已經排好公開的照常公開。`)) return;
+  const r = await post("/api/channel-control", {channel: b.dataset.pause, paused: on}); say($("#chan-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadChan(); loadHome();
+});
+document.addEventListener("change", async e => {
+  const i = e.target.closest("[data-perday]"); if (!i) return;
+  const r = await post("/api/channel-control", {channel: i.dataset.ch, per_day: +i.dataset.perday}); say($("#chan-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadHome();
+});
+$("#ch-trends").onclick = async () => { const r = await post("/api/trends", {}); say($("#chan-out"), r.msg || r.error, r.ok ? "ok" : "bad"); };
+$("#ch-refresh").onclick = async () => { const r = await post("/api/channels", {}); say($("#chan-out"), r.msg || r.error, r.ok ? "ok" : "bad"); setTimeout(loadChan, 12000); };
 
 // ---------- 運作圖 ----------
 const ST_ZH = {run: "正在跑", ok: "照時間跑過", wait: "還沒輪到", warn: "要注意", off: "沒在運作"};
 function nodeHtml(n) {
-  return `<div class="nd s-${n.status}"><b><i class="led s-${n.status}" title="${ST_ZH[n.status]}"></i>${esc(n.title)}${n.brain ? ' <i class="brain">🧠 Claude</i>' : ""}</b>
+  return `<div class="nd s-${n.status}"><b><i class="led s-${n.status}" title="${ST_ZH[n.status]}"></i>${esc(n.title)}${n.brain ? ' <i class="brain">Claude</i>' : ""}</b>
     <div class="when">${esc(n.when)}</div>
     <div class="t">上次：${esc(n.last || "—")}${n.next ? "　下次：" + esc(n.next) : ""}</div>
     <p>${esc(n.detail)}</p></div>`;
@@ -739,10 +635,10 @@ async function loadMap() {
   const d = await get("/api/automap");
   $("#map-when").textContent = "更新於 " + d.now.slice(11, 16);
   $("#map-flow").innerHTML = d.lanes.filter(l => l.id !== "off").map(l =>
-    `<div class="lane"><h3>${esc(l.title)}</h3>${d.nodes.filter(n => n.lane === l.id).map(nodeHtml).join("")}</div>`).join("");
+    `<div class="lane t-${l.id}"><h3>${esc(l.title)}</h3>${d.nodes.filter(n => n.lane === l.id).map(nodeHtml).join("")}</div>`).join("");
   $("#map-off").innerHTML = d.nodes.filter(n => n.lane === "off").map(nodeHtml).join("");
   $("#map-ch").innerHTML = d.channels.map(c => `<div class="nd s-${c.bank >= c.per_day ? "ok" : "warn"}"><b>${esc(c.name)}</b>
-    <div class="t">${c.longform ? "長片，每週固定 2 支（二、六）" : "每晚 " + c.per_day + " 支"}・美東 ${esc(c.slots.join("、"))}</div>
+    <div class="t">${c.longform ? "長片，每週固定 2 支（二、六）" : (c.paused ? "暫停中" : "每晚最多 " + c.per_day + " 支")}・美東 ${esc(c.slots.join("、"))}</div>
     <p>${c.longform ? "" : "片庫 " + c.bank + " 支" + (c.bank < c.per_day ? "（不夠今晚用：等新片型或變化版補）" : "") + "・"}已上傳 ${c.uploaded} 支</p>
     <p>排好要公開：${c.upcoming.length ? c.upcoming.map(etLocal).join("、") + "（你的電腦時間）" : "沒有"}</p></div>`).join("");
   $("#map-ctl").innerHTML = `<tr><th>想做的事</th><th>Telegram</th><th>控制台</th><th>跟 Claude 講</th></tr>` +
@@ -750,28 +646,38 @@ async function loadMap() {
 }
 
 // ---------- 分頁 ----------
+const LOAD = {home: () => { loadHome(); loadLib(); }, map: loadMap, lib: loadLib, sched: loadSched, stats: () => loadStats(), chan: loadChan, insp: loadInsp, bank: loadBank, long: loadLong, learn: loadLearn,
+  make: () => loadSched(), logs: () => { renderJobs(true); loadActs(); loadSyslog(); }, sys: () => { renderPublic(); loadSys(); loadHealth(); }};
+let PAGE = null;
 function show(t) {
-  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (!PAGES[t]) t = "home";
+  $$("#tabs button").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $$("section.tab").forEach(s => s.classList.toggle("on", s.id === "t-" + t));
-  clearInterval(mapTimer); if (t === "map") { loadMap(); mapTimer = setInterval(loadMap, 30000); }
-  if (t === "lib") { loadLib(); loadLessons(); } if (t === "sched") loadSched(); if (t === "stats") loadStats(); if (t === "chan") loadChan(); if (t === "logs") { renderJobs(); loadActs(); loadSyslog(); } if (t === "insp") loadInsp(); if (t === "sys") { renderPublic(); loadSys(); loadHealth(); }
-  history.replaceState(null, "", "#" + t);
+  $("#tabs .on").scrollIntoView({block: "nearest", inline: "center"});
+  $("#pg-title").textContent = PAGES[t][0]; $("#pg-desc").textContent = PAGES[t][1];
+  if (PAGE !== t) scrollTo(0, 0);
+  PAGE = t; clearInterval(mapTimer); if (t === "map") mapTimer = setInterval(loadMap, 30000); if (t === "home") mapTimer = setInterval(loadHome, 30000);
+  LOAD[t]();
+  if (location.hash.slice(1) !== t) history.replaceState(null, "", "#" + t);
 }
 $$("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); show(g.dataset.go); } });
 
 // ---------- 狀態 ----------
-function chip(led, label, val, title) { return `<span class="chip" title="${esc(title||"")}"><span class="led ${led}"></span>${esc(label)} <b>${esc(val)}</b></span>`; }
 function renderChips(s) {
-  const mem = s.memory_free;
-  $("#chips").innerHTML =
-    chip(s.engine ? (s.running ? "busy" : "on") : "off", "引擎", s.engine ? (s.running ? "做片中" : "待命") : "沒在跑", "做片引擎（跑在 Telegram 窗口或控制台裡）") +
-    chip(s.comfy ? "on" : "", "ComfyUI", s.comfy ? "開著" : "關著（要用時自動開）") +
-    chip(mem == null ? "" : mem < 20 ? "off" : mem < 35 ? "warn" : "on", "記憶體空", mem == null ? "?" : mem + "%") +
-    chip(s.console_busy ? "warn" : "on", "AI 工作室", s.console_busy ? "有工作在做（我們會等）" : "空閒") +
-    chip(s.quota.uploads_left > 0 ? "on" : "off", "YouTube 配額", `${s.quota.used}/${s.quota.daily}（還能傳 ${s.quota.uploads_left} 支）`) +
-    chip(s.next_run ? "on" : "", "下次排程", s.next_run ? ago(s.next_run) + `（主題 ${s.topics} 個）` : "沒有啟用") +
-    chip(s.telegram ? "on" : "", "Telegram", s.telegram ? "通知開著" : "沒設定");
+  const mem = s.memory_free, low = mem != null && mem < 20;
+  $("#c-eng").textContent = s.engine ? (s.running ? "做片中" : "待命") : "沒在跑"; $("#c-eng-led").className = "led " + (s.engine ? (s.running ? "busy" : "on") : "off");
+  $("#c-next").textContent = s.running ? "做片中" : s.nightly_at ? ago(s.nightly_at) : s.next_run ? ago(s.next_run) : "沒有排";
+  const rows = [
+    [s.comfy ? "on" : "", "生圖引擎", s.comfy ? "開著" : "關著，要用時自動開"],
+    [mem == null ? "" : low ? "off" : mem < 35 ? "warn" : "on", "記憶體", mem == null ? "讀不到" : `剩 ${mem}%`],
+    [s.console_busy ? "warn" : "on", "AI 工作室", s.console_busy ? "有工作在做，我們會等它" : "空閒"],
+    [s.quota.uploads_left > 0 ? "on" : "off", "YouTube 配額", `用了 ${num(s.quota.used)}／${num(s.quota.daily)}，預設頻道還能傳 ${s.quota.uploads_left} 支`],
+    [s.public_allowed ? "on" : "warn", "公開發文", s.public_allowed ? "打開" : "關閉，一律私人"],
+    [s.telegram ? "on" : "", "Telegram", s.telegram ? "通知開著" : "沒設定"]];
+  $("#c-more").innerHTML = rows.map(([l, k, v]) => `<div class="kv"><span class="led ${l}"></span><span>${k}</span><b>${esc(v)}</b></div>`).join("");
+  $("#c-all-led").className = "led " + (!s.engine || low || s.quota.uploads_left <= 0 ? "warn" : "on");
+  const n = s.queued.length + (s.running ? 1 : 0); $("#cnt-queue").textContent = n || "";
 }
 function jobRow(j, actions) {
   const r = j.result, pub = j.published;
@@ -790,8 +696,7 @@ function renderNow(s) {
       <div class="tail">${esc(j.tail || "")}</div>
       <div class="row" style="margin-top:10px"><button class="btn sm" data-log="${esc(j.id)}" style="flex:0">看紀錄</button>
       <button class="btn sm danger" data-cancel="${esc(j.id)}" style="flex:0" ${j.cancel ? "disabled" : ""}>停止</button></div></div>`
-    : `<div class="empty">現在沒有在做片。${s.engine ? "" : "<br><span class='bad'>引擎沒在跑：開 Telegram 窗口，或執行 shorts-pilot panel／engine</span>"}</div>`;
-  $("#now").innerHTML = html;
+    : `<div class="empty">現在沒有在做片。${s.nightly_at ? "下一次每晚做片：" + ago(s.nightly_at) + "。" : ""}${s.engine ? "" : "<br><span class='bad'>做片引擎沒在跑：重開控制台，或到「系統」看健康檢查</span>"}</div>`;
   $("#make-state").innerHTML = html + (s.queued.length ? `<div class="hint">排隊中還有 ${s.queued.length} 支</div>` : "");
   $("#queue").innerHTML = s.queued.length ? s.queued.map(q => jobRow(q, `<button class="btn sm danger" data-cancel="${esc(q.id)}" style="flex:0">取消</button>`)).join("")
     : `<div class="empty">沒有排隊的片</div>`;
@@ -855,7 +760,7 @@ async function tick() {
     });
     if ($("#t-logs").classList.contains("on")) renderJobs();
     if ($("#t-sys").classList.contains("on")) renderPublic();
-  } catch (e) { $("#chips").innerHTML = chip("off", "控制台", "連不上（程式關了？）"); CORE.mode = "off"; }
+  } catch (e) { $("#c-eng").textContent = "連不上，控制台可能在重開"; $("#c-eng-led").className = "led off"; }
 }
 document.addEventListener("click", async e => {
   const c = e.target.closest("[data-cancel]");
@@ -953,37 +858,42 @@ function defaultAt() {
 }
 
 // ---------- 素材庫 ----------
-function ytBadge(e) {
-  const y = e.platforms.youtube;
-  if (!y) return `<span class="pill">未上傳</span>`;
-  const v = y.stats && y.stats.views != null ? ` · ${num(y.stats.views)} 次` : "";
-  return `<span class="pill yt" title="${esc(y.state.label)}">YouTube · ${esc(y.state.label)}${v}</span>`;
-}
+const chName = c => (ST && ST.channel_names || {})[c] || c || "";
 function tile(e, i, mini) {
-  return `<div class="tile" data-i="${i}">${e.cover ? `<img loading="lazy" src="${media(e.cover)}" alt="">` : ""}
-    <div class="badges">${mini ? "" : ytBadge(e)}</div>
-    <div class="ov"><b>${esc(e.title)}</b><small>${esc(e.date)} · 品管 ${e.qc.ok}/${e.qc.all}</small></div></div>`;
+  const y = e.platforms.youtube, v = y && y.stats && y.stats.views != null ? `${num(y.stats.views)} 次觀看` : y ? y.state.label : e.qc.ok === e.qc.all ? "未上傳" : `品管 ${e.qc.ok}/${e.qc.all}`;
+  return `<button type="button" class="tile ${e.wide ? "wide" : ""}" data-i="${i}"><div class="th">${e.cover ? `<img loading="lazy" src="${media(e.cover)}" alt="">` : ""}${e.wide ? `<span class="tag">長片</span>` : ""}</div>
+    <b>${esc(e.title)}</b><small title="${esc(y ? y.state.label : "")}">${esc(v)}</small>${mini ? "" : `<small>${y ? esc(chName(y.channel)) : "&nbsp;"}</small>`}</button>`;
 }
 async function loadLib() {
   LIB = await get("/api/library");
+  const keep = $("#lib-ch").value, codes = [...new Set(LIB.map(e => (e.platforms.youtube || {}).channel).filter(Boolean))];
+  $("#lib-ch").innerHTML = `<option value="">全部頻道</option>` + codes.map(c => `<option value="${esc(c)}">${esc(chName(c))}</option>`).join(""); $("#lib-ch").value = codes.includes(keep) ? keep : "";
   renderLib();
-  $("#recent-lib").innerHTML = LIB.slice(0, 6).map((e, i) => tile(e, i, true)).join("") || `<div class="empty">還沒有作品</div>`;
+  $("#recent-lib").innerHTML = LIB.slice(0, 7).map((e, i) => tile(e, i, true)).join("") || `<div class="empty">還沒有作品。到「做片」做第一支。</div>`;
   $$("#recent-lib .tile").forEach(t => t.onclick = () => openViewer(LIB, +t.dataset.i));
 }
 function renderLib() {
-  const f = document.querySelector("[name=lf]:checked").value;
-  const list = LIB.filter(e => f === "all" || (f === "yt" ? e.platforms.youtube : !e.platforms.youtube));
+  const f = document.querySelector("[name=lf]:checked").value, ch = $("#lib-ch").value, q = $("#lib-q").value.trim().toLowerCase(), so = $("#lib-sort").value;
+  const list = LIB.filter(e => (f === "all" || (f === "yt" ? e.platforms.youtube : !e.platforms.youtube)) && (!ch || (e.platforms.youtube || {}).channel === ch)
+    && (!q || `${e.title} ${e.topic || ""} ${e.scene || ""}`.toLowerCase().includes(q)));
+  const vw = e => ((e.platforms.youtube || {}).stats || {}).views ?? -1;
+  if (so === "views") list.sort((a, b) => vw(b) - vw(a)); if (so === "qc") list.sort((a, b) => (a.qc.ok === a.qc.all) - (b.qc.ok === b.qc.all));
   $("#lib-count").textContent = `${list.length} 支`;
-  $("#lib").innerHTML = list.map((e, i) => tile(e, i)).join("") || `<div class="empty">沒有符合的作品</div>`;
-  $$("#lib .tile").forEach(t => t.onclick = () => openViewer(list, +t.dataset.i));
+  let day = null;
+  $("#lib-grid").innerHTML = list.map((e, i) => {
+    const h = so === "new" && e.date !== day ? `<div class="libday">${esc(e.date)}<small>${list.filter(x => x.date === e.date).length} 支</small></div>` : ""; day = e.date;
+    return h + tile(e, i);
+  }).join("") || `<div class="empty">沒有符合的片。換個篩選或關鍵字。</div>`;
+  $$("#lib-grid .tile").forEach(t => t.onclick = () => openViewer(list, +t.dataset.i));
 }
-$$("[name=lf]").forEach(r => r.onchange = renderLib);
+$$("[name=lf]").forEach(r => r.onchange = renderLib); $("#lib-ch").onchange = $("#lib-sort").onchange = renderLib; $("#lib-q").oninput = renderLib;
 
 // ---------- 像 Shorts 一樣看 ----------
 function upBtn(d) {
   const u = d.uploading;
   if (u && u.state === "running") return ` <span class="pill running">上傳中…</span>`;
   if (u && u.state === "failed") return ` <span class="pill failed" title="${esc(u.msg)}">上次上傳失敗</span> <button class="btn sm" id="v-up-yt">再試一次（私人）</button><div class="mute sm">${esc(u.msg)}</div>`;
+  if (d.wide) return ` <span class="mute sm">（長片由每天的長片排程上架）</span>`;
   const qcok = d.qc && d.qc.ok === d.qc.all;
   return qcok ? ` <button class="btn sm" id="v-up-yt">上傳到 YouTube（私人）</button>`
               : ` <span class="mute sm">（品管 ${d.qc ? d.qc.ok + "/" + d.qc.all : "?"}，沒全過不能上傳）</span>`;
@@ -1008,18 +918,22 @@ async function go(i) {
   const bad = (d.qc_items || []).filter(c => !c.ok);
   $("#v-side").innerHTML = `<h3 style="margin:0 0 6px">${esc(d.title)}</h3>
     <div class="mute" style="font:12px var(--mono)">${esc(d.date)} · ${esc(d.slug)}${d.pillar ? " · " + esc(d.pillar) : ""}</div>
-    <h4>發佈平台</h4>
+    <h4>YouTube</h4>
     <div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
-      <div>${y ? `<span class="pill yt">YouTube</span> ${esc(y.state.label)} · 頻道 ${esc(y.channel)}<br>
+      <div>${y ? `<span class="pill ${esc(y.state.tone)}">${esc(y.state.label)}</span> · ${esc(chName(y.channel))}<br>
         ${y.stats && y.stats.views != null ? `<span class="mute">觀看 ${num(y.stats.views)} · 讚 ${num(y.stats.likes)} · 留言 ${num(y.stats.comments)}${y.stats.multiple != null ? ` · 平常的 ${y.stats.multiple}×` : ""}</span><br>` : ""}<a href="${esc(y.url)}" target="_blank" rel="noopener noreferrer">${esc(y.url)}</a>`
-                : `<span class="pill">YouTube</span> 還沒上傳${upBtn(d)}`}</div>
-      <div><span class="pill ig">Instagram</span> <span class="mute">暫停（FB 廣告限制）</span></div>
+                : `還沒上傳${upBtn(d)}`}</div>
     </div>
     <div id="v-check"><div class="mute">載入檢查資料…</div></div>
     <h4>文案</h4><pre>${esc(d.copy || "（沒有文案檔）")}</pre>
-    <div class="v-acts"><button class="btn sm" id="v-reveal">在 Finder 打開資料夾</button>
+    <div class="v-acts">${d.topic && !d.wide ? `<button class="btn sm" id="v-again">用這個主題再做一支</button>` : ""}<button class="btn sm" id="v-reveal">在 Finder 打開資料夾</button>
       <button class="btn sm danger" id="v-trash">移到垃圾桶</button></div>
     <div class="msg" id="v-out"></div>`;
+  const ag = $("#v-again"); if (ag) ag.onclick = () => {
+    closeViewer(); show("make"); const free = !d.scene; $(`[name=m-motion][value=${free ? "kenburns" : "scene"}]`).checked = true; syncMotion();
+    if (free) { $("#m-topic").value = d.topic; $("#m-topic").focus(); } else loadScenes().then(() => { $("#m-scene-id").value = d.scene; renderScene(); });
+    say($("#m-out"), "主題和做法已經填好，確認後按「開始做片」。", "ok");
+  };
   $("#v-reveal").onclick = () => post("/api/reveal", {id: d.id});
   $("#v-trash").onclick = async () => {
     const yt = d.platforms.youtube ? "\n（YouTube 上的影片不會被刪，要刪請到 YouTube Studio）" : "";
@@ -1030,7 +944,7 @@ async function go(i) {
   };
   const ub = $("#v-up-yt");
   if (ub) ub.onclick = async () => {
-    if (!confirm(`把「${d.title}」上傳到 YouTube 嗎？\n一律私人（只有你看得到），品管全過才會傳。`)) return;
+    if (!confirm(`把「${d.title}」上傳到 YouTube 的「${chName(ST && ST.default_channel)}」嗎？\n一律私人（只有你看得到），品管全過才會傳。`)) return;
     ub.disabled = true;
     const r = await post("/api/episode", {action: "upload", id: d.id});
     say($("#v-out"), r.msg || r.error, r.ok ? "ok" : "bad");
@@ -1142,13 +1056,16 @@ async function loadCal() {
     const evs = (byDay[key] || []).map(e => {
       let sub = "";
       if (e.kind === "make") sub = (e.topics || []).map(t => `<small>• ${esc(t)}</small>`).join("") +
-        (e.missing ? `<small class="miss">• 還缺 ${e.missing} 個主題${ST && ST.next_run ? "" : ""}</small>` : "") +
-        (e.publish !== "off" ? `<small>品管過就${e.publish === "scheduled" ? "排程公開" : "私人上傳"}</small>` : "");
+        (e.missing ? `<small class="miss">• 還缺 ${e.missing} 個主題</small>` : "") +
+        (e.publish && e.publish !== "off" ? `<small>品管過就${e.publish === "scheduled" ? "排程公開" : "私人上傳"}</small>` : "");
       return `<div class="ev ${e.kind}"><b>${esc(e.at.slice(11))}</b> ${esc(e.text)}${sub}</div>`;
     }).join("");
     html += `<div class="d ${i === 0 ? "today" : ""}"><div class="h"><span>${d.getMonth()+1}/${d.getDate()}</span><span>週${DAYS_ZH[(d.getDay() + 6) % 7]}</span></div>${evs}</div>`;
   }
   $("#cal").innerHTML = html;
+  const m = await get("/api/automap");
+  $("#s-fixed").innerHTML = `<tr><th>做什麼</th><th>時間</th><th>上次</th><th>下次</th></tr>` + m.nodes.filter(n => n.next && n.lane !== "off")
+    .map(n => `<tr><td><span class="led s-${n.status}"></span> ${esc(n.title)}</td><td>${esc(n.when)}</td><td>${esc(n.last)}</td><td>${esc(n.next)}</td></tr>`).join("");
 }
 $("#p-day").innerHTML = DAYS.map((d, i) => `<option value="${d}">週${DAYS_ZH[i]}</option>`).join("");
 $("#p-save").onclick = async () => {
@@ -1162,11 +1079,13 @@ $("#t-plan").onclick = async () => {
 };
 async function loadSched() {
   const s = await get("/api/schedule");
-  loadCal();
+  if (PAGE === "sched") loadCal();
   $("#p-text").textContent = s.planner.text;
   if (!$("#p-day").dataset.loaded) { $("#p-day").value = s.planner.day; $("#p-time").value = s.planner.time; $("#p-count").value = s.planner.count; $("#p-on").checked = !!s.planner.enabled; $("#p-day").dataset.loaded = "1"; }
   CHANNELS = s.channels;
-  for (const sel of ["#s-ch", "#m-ch"]) { const keep = $(sel).value; $(sel).innerHTML = CHANNELS.map(c => `<option>${esc(c)}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`; $(sel).value = keep || (ST && ST.default_channel) || CHANNELS[0] || ""; }
+  for (const sel of ["#s-ch", "#m-ch"]) { const keep = $(sel).value; $(sel).innerHTML = CHANNELS.map(c => `<option value="${esc(c)}">${esc(chName(c))}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`; $(sel).value = keep || (ST && ST.default_channel) || CHANNELS[0] || ""; }
+  const on = s.rules.some(x => x.enabled) || s.planner.enabled;
+  $("#s-old-state").textContent = on ? "啟用中" : "沒有啟用"; if (on && !$("#s-old").dataset.seen) { $("#s-old").open = true; $("#s-old").dataset.seen = "1"; }
   $("#s-next").textContent = s.next_run ? "下次 " + ago(s.next_run) : "目前不會自動做片";
   $("#s-rules").innerHTML = s.rules.map(r => `<div class="job"><div class="t"><b>${esc(r.text)}</b></div>
      <button class="btn sm" data-rule="${esc(r.id)}" data-on="${r.enabled ? "off" : "on"}" style="flex:0">${r.enabled ? "暫停" : "啟用"}</button></div>`).join("")
@@ -1190,7 +1109,7 @@ $("#s-save").onclick = async () => {
   const rule = {id:"nightly", enabled:$("#s-on").checked, time:$("#s-time").value, count:+$("#s-count").value, motion:$("#s-motion").value,
                 seconds:+$("#s-sec").value, days:$$("#s-days input:checked").map(c => c.value),
                 publish:{mode, channel:$("#s-ch").value, at: mode === "scheduled" ? $("#s-at").value : null}};
-  if (mode !== "off" && !confirm("這條排程做好的片，品管 16 項全過就會自動上傳到 YouTube。確定？")) return;
+  if (mode !== "off" && !confirm("這條排程做好的片，品管全過就會自動上傳到 YouTube。確定？")) return;
   const r = await post("/api/schedule", {action:"set", rule});
   say($("#s-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSched(); tick();
 };
@@ -1200,102 +1119,122 @@ async function addTopic() {
 }
 $("#t-add").onclick = addTopic; $("#t-new").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) addTopic(); };
 
-// ---------- 控制室：AI 核心、生產線、即時畫面 ----------
+// ---------- 首頁：現在、要注意的事、節目表、三個頻道 ----------
 const STEP_NAMES = ["構思", "畫面", "聲音", "動起來", "剪輯", "品管", "完成"];
-const STEP_HELP = ["Claude 想角度、寫旁白和每段畫面", "AI 工作室畫每一段的圖（Blender 模式是規劃 3D 鏡頭）", "配樂和英文配音",
-  "把畫面做成會動的影片", "接起畫面、配音、配樂，加上字幕", "16 項自動檢查：畫質、響度、授權、唸錯字…", "成品放進素材庫"];
-$("#line").insertAdjacentHTML("beforeend", STEP_NAMES.map((n, i) =>
-  `<div class="stn" data-tip="${esc(STEP_HELP[i])}"><span class="dot">${i + 1}</span><b>${n}</b><small></small></div>`).join(""));
-const CORE = {mode: "idle", target: 0};   // mode: idle / work / off
-let typed = "", typeTo = "", lastPrev = "";
-function typeLoop() {
-  if (typed !== typeTo) {
-    typed = typeTo.startsWith(typed) ? typeTo.slice(0, typed.length + 1) : "";
-    $("#core-doing").textContent = typed;
-  }
-  setTimeout(typeLoop, 38);
-}
-typeLoop();
+const STEP_HELP = ["想角度、寫旁白和每段畫面", "畫每一段的圖，或渲染 3D 場景", "配樂和配音", "把畫面做成會動的影片", "接起畫面、配音、配樂，加上字幕", "畫質、響度、授權、唸錯字等自動檢查", "放進素材庫，品管全過就上傳"];
+$("#line").innerHTML = STEP_NAMES.map((n, i) => `<div class="stn" title="${esc(STEP_HELP[i])}"><b>${n}</b><small></small></div>`).join("");
+let lastPrev = "";
 function renderDeck(s) {
-  const j = s.running, p = j && j.progress, deck = $("#deck");
-  CORE.mode = !s.engine ? "off" : j ? "work" : "idle";
-  deck.classList.toggle("working", CORE.mode === "work");
-  $("#core-led").className = "led " + (CORE.mode === "off" ? "off" : j ? "busy" : "on");
-  $("#core-caret").hidden = !j;
-  if (CORE.mode === "off") {
-    $("#core-state").textContent = "做片引擎沒有在跑";
-    $("#core-title").textContent = "AI 睡著了";
-    typeTo = "打開 Telegram 窗口或控制台服務，引擎就會醒來。";
+  const j = s.running, p = j && j.progress;
+  $("#core-led").className = "led " + (!s.engine ? "off" : j ? "busy" : "on");
+  if (!s.engine) {
+    $("#core-state").textContent = "做片引擎沒有在跑"; $("#core-title").textContent = "現在不會自動做片";
+    $("#core-doing").textContent = "重開控制台，引擎會一起啟動；還是不行就到「系統」看健康檢查。";
   } else if (!j) {
     $("#core-state").textContent = "待命中";
-    $("#core-title").textContent = s.queued.length ? `還有 ${s.queued.length} 支在排隊` : "準備好了，交辦一支片吧";
-    typeTo = s.next_run ? `下一次自動做片：${ago(s.next_run)}` : "在下面打一句話，或到「做片」選好再按開始。";
+    $("#core-title").textContent = s.queued.length ? `還有 ${s.queued.length} 支在排隊` : s.nightly_at ? `下一次做片：${ago(s.nightly_at)}` : "沒有排定的片";
+    const pick = OV ? OV.channels.flatMap(c => c.tonight.map(t => `${c.name} 做「${t.title}」${t.voice ? "" : "（這支沒有旁白，只有配樂和音效）"}`)) : [];
+    $("#core-doing").textContent = pick.length ? pick.join("；") + "。" : "想自己加做一支，到「做片」。";
   } else {
-    $("#core-state").textContent = `正在做 · 已經 ${j.minutes} 分鐘` + (j.cancel ? " · 停止中…" : "");
+    $("#core-state").textContent = `正在做，已經 ${j.minutes} 分鐘，${srcZh(j.source)}交辦${j.cancel ? "，停止中…" : ""}`;
     $("#core-title").textContent = (j.args && j.args.topic) || j.label;
-    typeTo = p ? p.detail : (j.tail || "");
+    $("#core-doing").textContent = p ? p.detail : (j.tail || "");
   }
   const step = p ? p.step : (j ? 0 : -1);
-  CORE.target = Math.max(step, 0);
-  $("#line-fill").style.width = step <= 0 ? "0" : (Math.min(step, 6) / 6 * 100) + "%";
   $$("#line .stn").forEach((el, i) => {
-    el.classList.toggle("done", step > i || (step === 6 && i === 6));
-    el.classList.toggle("cur", !!j && step === i);
+    el.classList.toggle("done", step > i || (step === 6 && i === 6)); el.classList.toggle("cur", !!j && step === i && i < 6);
     el.querySelector("small").textContent = j && step === i && i === 3 && p && p.seg ? `${p.seg[0]}/${p.seg[1]} 段` : "";
   });
-  const MOT = {i2v: "AI 圖生影片", kenburns: "圖片推鏡", blender: "Blender 3D"};
-  $("#core-meta").innerHTML = j ? `<span class="pill running">${esc(srcZh(j.source))}交辦</span>` +
-      (j.args && j.args.motion ? `<span class="pill">${esc(MOT[j.args.motion] || j.args.motion)}</span>` : "") +
-      `<button class="btn sm" data-log="${esc(j.id)}">看紀錄</button><button class="btn sm danger" data-cancel="${esc(j.id)}" ${j.cancel ? "disabled" : ""}>停止這支</button>`
-    : (s.queued.length ? "" : `<a class="btn sm" href="#make" data-go="make">到做片頁</a>`);
+  $("#core-meta").innerHTML = j ? `<button class="btn sm" data-log="${esc(j.id)}">看紀錄</button><button class="btn sm danger" data-cancel="${esc(j.id)}" ${j.cancel ? "disabled" : ""}>停止這支</button>` : "";
   const pv = j && j.preview, key = pv ? `${j.id}:${pv.v}` : (j ? j.id : "");
   if (key !== lastPrev) {
     lastPrev = key;
     const url = pv ? `/api/preview?id=${encodeURIComponent(j.id)}&v=${pv.v}` : "";
-    $("#live").innerHTML = !pv ? `<div class="blank">${j ? "等 AI 畫出第一張圖…" : "AI 開始畫的時候，<br>最新的畫面會出現在這裡"}</div>`
-      : (pv.kind === "video" ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}" alt="AI 最新畫好的畫面">`)
-        + `<div class="cap">最新畫面，每幾秒更新</div>`;
+    $("#live").innerHTML = !pv ? `<div class="blank">${j ? "等第一個畫面…" : "做片時<br>畫面會<br>出現在這"}</div>`
+      : (pv.kind === "video" ? `<video src="${url}" autoplay muted loop playsinline></video>` : `<img src="${url}" alt="最新做好的畫面">`);
   }
 }
-// AI 核心：一顆會呼吸的光球，粒子繞著轉；做片時轉得快，顏色跟著生產線往前走
-(function core() {
-  const c = $("#core"), g = c.getContext("2d"), W = c.width, H = c.height, cx = W / 2, cy = H / 2;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const P = Array.from({length: 90}, () => ({a: Math.random() * 6.283, r: 70 + Math.random() * 105, s: .2 + Math.random() * .8,
-                                              z: Math.random(), w: (Math.random() - .5) * .6}));
-  const PAL = [[125, 107, 255], [160, 100, 230], [240, 98, 142], [255, 140, 110], [255, 181, 71], [140, 220, 180], [94, 214, 164]];
-  let t = 0, speed = .3, hue = 0;
-  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
-  function frame() {
-    const want = CORE.mode === "work" ? 1.6 : CORE.mode === "off" ? .05 : .35;
-    speed += (want - speed) * .03; hue += (CORE.target - hue) * .02;
-    t += .016 * speed;
-    const i0 = Math.min(Math.floor(hue), 6), col = mix(PAL[i0], PAL[Math.min(i0 + 1, 6)], hue - i0).join(",");
-    const dim = CORE.mode === "off" ? .35 : 1;
-    g.clearRect(0, 0, W, H);
-    const R = 62 * (1 + Math.sin(t * 2.2) * (CORE.mode === "work" ? .07 : .04));
-    let grd = g.createRadialGradient(cx, cy, R * .2, cx, cy, R * 2.6);
-    grd.addColorStop(0, `rgba(${col},${.35 * dim})`); grd.addColorStop(1, "rgba(0,0,0,0)");
-    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R * 2.6, 0, 6.283); g.fill();
-    grd = g.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
-    grd.addColorStop(0, `rgba(255,255,255,${.9 * dim})`); grd.addColorStop(.35, `rgba(${col},${.95 * dim})`); grd.addColorStop(1, `rgba(40,30,90,${.9 * dim})`);
-    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, 6.283); g.fill();
-    g.globalCompositeOperation = "lighter";
-    for (const p of P) {
-      p.a += .01 * p.s * speed;
-      const rr = p.r + Math.sin(t * 3 + p.z * 9) * 6, tilt = .42 + p.w * .3;
-      const x = cx + Math.cos(p.a) * rr, y = cy + Math.sin(p.a) * rr * tilt;
-      if (Math.sin(p.a) < 0 && Math.hypot(x - cx, y - cy) < R) continue;  // 繞到球後面就藏起來
-      g.fillStyle = `rgba(${col},${(.25 + p.z * .6) * dim})`;
-      g.beginPath(); g.arc(x, y, .8 + p.z * 2.2, 0, 6.283); g.fill();
-    }
-    g.strokeStyle = `rgba(${col},${.22 * dim})`; g.lineWidth = 1.2;
-    for (let k = 0; k < 2; k++) { g.beginPath(); g.ellipse(cx, cy, 120 + k * 50, (120 + k * 50) * .42, t * (k ? -.2 : .3), 0, 6.283); g.stroke(); }
-    g.globalCompositeOperation = "source-over";
-    if (!still) requestAnimationFrame(frame);
-  }
-  frame(); if (still) setInterval(frame, 3000);
-})();
+const CK_ZH = {done: "做過了", bad: "沒過", run: "進行中", next: "還沒到", miss: "沒有紀錄", off: "已停止"};
+async function loadHome() {
+  const d = OV = await get("/api/overview"); if (d.error) return;
+  if (ST) renderDeck(ST);
+  const need = d.attention.filter(a => a.level !== "info").length; $("#cnt-att").textContent = need || "";
+  const LV = {bad: "off", warn: "warn", info: "s-wait"};
+  $("#atts").innerHTML = d.errors.map(e => `<div class="att"><span class="led off"></span><div><b>有資料讀不到</b><small>${esc(e)}</small></div></div>`).join("") + d.attention.map(a =>
+    `<div class="att"><span class="led ${LV[a.level]}"></span><div><b>${esc(a.text)}</b><small>${esc(a.why)}</small></div><button class="btn sm" data-go="${esc(a.go)}">去看</button></div>`).join("")
+    || `<div class="empty">沒有。全部照計畫在跑。</div>`;
+  $("#guide").innerHTML = `<div class="hours"><i></i><div>${[0, 3, 6, 9, 12, 15, 18, 21, 24].map(h => `<span style="left:${h / 24 * 100}%">${h}:00</span>`).join("")}</div></div>` + d.day.tracks.map(t =>
+    `<div class="trk t-${t.tone}"><b>${esc(t.title)}</b><div>${t.clips.map((c, i) => `<button type="button" class="ck ${c.state}" style="left:${c.from}%;width:${Math.max(.6, c.to - c.from)}%" data-ck1="${esc(c.at)} ${esc(c.title)}（${CK_ZH[c.state]}）${c.note ? "：" + esc(c.note) : ""}" title="${esc(c.at)} ${esc(c.title)}，${CK_ZH[c.state]}" aria-label="${esc(c.at)} ${esc(c.title)}，${CK_ZH[c.state]}"><span data-room="${((t.clips[i + 1] || {from: 100}).from - c.from).toFixed(2)}">${esc(c.title)}</span></button>`).join("")}</div></div>`).join("")
+    + `<div class="nowline" data-t="${d.now.slice(11, 16)}" style="left:calc(104px + (100% - 104px) * ${d.day.now / 100})"></div>`;
+  const W = $("#guide .trk > div").clientWidth;   // 名字可以超出色塊，但不能蓋到下一塊；太擠就不寫，滑過去看得到
+  $$("#guide [data-room]").forEach(s => { const room = s.dataset.room / 100 * W - 6; if (room < 34) s.remove(); else s.style.width = Math.min(room, s.scrollWidth + 260) + "px"; });
+  $$("#guide .ck").forEach(b => b.onclick = () => say($("#guide-out"), b.dataset.ck1, "mute"));
+  $("#lanes-when").textContent = d.tonight_at ? `今晚 ${d.tonight_at.slice(11)} 排片` : "";
+  const clip = (tone, go, a, b, w) => `<button type="button" class="clip t-${tone} ${b ? "" : "none"}" style="--w:${w || 1}" data-go="${go}"><small>${a}</small><b>${b ? esc(b) : "還沒有"}</b></button>`;
+  $("#lanes").innerHTML = d.channels.map(c => {
+    const st = d.long && d.long.current, who = `<div class="who"><b>${esc(c.name)}</b><small>${c.subs != null ? num(c.subs) + " 位訂閱，" + num(c.views) + " 次觀看" : "還沒有數據"}</small>${c.paused ? `<span class="pill warn">暫停中</span>` : ""}</div>`;
+    const next = c.ahead[0], pub = clip("pub", c.longform ? "long" : "sched", next ? `排好公開 ${ago(next.at)}${c.n_ahead > 1 ? `，共 ${c.n_ahead} 支` : ""}` : "排好公開", next && next.title, 1.2),
+      last = clip("data", "stats", c.last ? `最近公開 ${ago(c.last.at)}，${num(c.last.views)} 次` : "最近公開", c.last && c.last.title, 1.2);
+    const first = c.longform ? clip("make", "long", st ? `製作中：${esc(d.long.stages[st.step].zh)}，第 ${st.step + 1}/${d.long.stages.length} 階段` : "製作中", st && (st.title || st.id), 2.1)
+      : clip("idea", "bank", "片庫", c.bank ? `${c.bank} 個場景等上架` : "", .8) + clip("make", "make", "今晚做", c.paused ? "" : c.tonight.map(t => t.title).join("；"), 1.3);
+    return `<div class="lane3">${who}<div class="clips">${first}${pub}${last}</div></div>`;
+  }).join("") || `<div class="empty">還沒有頻道。照安裝教學第 4 步綁定 YouTube，再設定 resources/channels.yaml。</div>`;
+  $("#brand-ch").textContent = d.channels.length ? `自動經營 ${d.channels.length} 個頻道` : "還沒綁定頻道";
+}
+
+// ---------- 題庫 ----------
+let BK = null, BCH = null, BST = "open";
+async function loadBank() {
+  BK = await get("/api/bank"); say($("#b-err"), (BK.errors || []).join("\n"), "bad");
+  if (!BK.channels.some(c => c.code === BCH)) BCH = (BK.channels[0] || {}).code;
+  $("#b-chs").innerHTML = BK.channels.map(c => `<label><input type="radio" name="bch" value="${esc(c.code)}" ${c.code === BCH ? "checked" : ""}> ${esc(c.name)}</label>`).join("");
+  $$("[name=bch]").forEach(x => x.onchange = () => { BCH = x.value; renderBank(); }); renderBank();
+}
+function renderBank() {
+  const c = BK.channels.find(x => x.code === BCH); if (!c) { $("#b-topics").innerHTML = `<div class="empty">還沒有短片頻道。</div>`; return; }
+  const cnt = s => c.topics.filter(t => t.status === s).length, fam = {}; c.ready.forEach(r => (fam[r.split(":")[0]] ||= []).push(r)); const wait = Object.keys(fam).length;
+  $("#b-kpis").innerHTML = [["等上架的場景", wait, `共 ${c.ready.length} 支，含變化版`], ["還沒做的題目", cnt("todo"), cnt("todo") < 15 ? "少於 15 個，下一場會補" : "夠用"], ["修改中", cnt("fixing") + cnt("doing"), "評審還沒過，會接著修"], ["現在的門檻", c.bar + " 分", "新場景至少要這個分數"]]
+    .map(([a, b, d]) => `<div class="kpi"><small>${a}</small><b>${b}</b><span>${d}</span></div>`).join("");
+  $("#b-scenes").innerHTML = `<tr><th>場景</th><th>狀態</th><th class="n">評審</th><th>旁白</th><th>進片庫</th></tr>` + c.scenes.map(s => `<tr><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a>` : esc(s.title)}<br><small>${esc(s.id)}${s.why ? "，" + esc(s.why) : ""}${s.state === "上架過" && fam[s.id] ? `，還有 ${fam[s.id].length} 個變化版沒上架` : ""}</small></td>
+    <td><span class="pill ${s.state === "等上架" ? "ok" : s.state === "不能用" ? "bad" : ""}">${s.state}</span></td><td class="n">${s.score ?? "—"}</td><td>${s.voice ? "有" : "沒有"}</td><td>${esc(s.date)}</td></tr>`).join("");
+  const a = c.audience; $("#b-aud-when").textContent = a ? `${a.date} 讀了 ${a.videos} 支同類爆紅片的 ${a.comments} 則留言` : "";
+  $("#b-aud").innerHTML = a && a.ideas.length ? a.ideas.map(i => `<details class="topic"><summary><span class="pill">${num(i.likes)} 讚</span><span>${esc(i.idea_zh)}</span><small class="mute">${i.comments} 則在問</small></summary><div class="in"><p>${esc(i.asked_zh)}</p><p><b>怎麼做：</b>${esc(i.how_zh)}</p><p><b>英文鉤子：</b>${esc(i.hook)}</p></div></details>`).join("") : `<div class="empty">還沒讀過留言。每週會自動讀一次同類爆紅片的留言。</div>`;
+  const ST5 = [["open", "還沒做完", t => ["todo", "doing", "fixing"].includes(t.status)], ["done", "做好了", t => t.status === "done"], ["tried", "試過沒過", t => t.status === "tried"], ["all", "全部", () => true]];
+  $("#b-st").innerHTML = ST5.map(([k, z, f]) => `<label><input type="radio" name="bst" value="${k}" ${k === BST ? "checked" : ""}> ${z} ${c.topics.filter(f).length}</label>`).join("");
+  $$("[name=bst]").forEach(x => x.onchange = () => { BST = x.value; renderBank(); });
+  const q = $("#b-q").value.trim().toLowerCase(), list = c.topics.filter(ST5.find(x => x[0] === BST)[2]).filter(t => !q || JSON.stringify(t).toLowerCase().includes(q));
+  $("#b-topics").innerHTML = list.map(t => `<details class="topic"><summary><span class="pill ${esc(t.status)}">${esc(t.status_zh)}</span><span>${esc(t.idea)}</span><small class="mute">${t.priority ? "優先 " + t.priority : ""}</small></summary><div class="in">
+    <p><b>英文鉤子：</b>${esc(t.hook)}</p><p><b>怎麼做：</b>${esc(t.how)}</p><p><b>資料來源：</b>${esc(t.source)}</p>${t.note ? `<p><b>備註：</b>${esc(t.note)}</p>` : ""}${t.scene ? `<p><b>場景代號：</b>${esc(t.scene)}</p>` : ""}</div></details>`).join("") || `<div class="empty">沒有符合的題目。</div>`;
+}
+$("#b-q").oninput = () => BK && renderBank();
+
+// ---------- 長片 ----------
+async function loadLong() {
+  const d = await get("/api/long"), c = d.current;
+  $("#l-cur").innerHTML = c ? `<div class="state mute">製作中，${esc(c.updated || "")} 更新</div><h2 style="margin:2px 0 0;font-size:23px">${esc(c.title || c.id)}</h2>
+      <div class="steps" style="--n:${d.stages.length}">${d.stages.map((s, i) => `<div class="stn ${i < c.step ? "done" : i === c.step ? "cur" : ""}"><b>${esc(s.zh)}</b></div>`).join("")}</div>
+      <div class="grid2" style="margin-top:20px"><div><h3 class="sub" style="margin-top:0">做過的</h3><ul class="tl">${(c.done || []).slice().reverse().map(x => { const m = /^(\d\d-\d\d \d\d:\d\d) (.*)$/s.exec(x); return `<li><time>${m ? m[1] : ""}</time><span>${esc(m ? m[2] : x)}</span></li>`; }).join("")}</ul></div>
+      <div><h3 class="sub" style="margin-top:0">下一步</h3><p style="margin:0">${esc(c.next || "—")}</p></div></div>` : `<div class="empty">現在沒有製作中的長片，下一場排程會從下面的題庫挑一個開始。</div>`;
+  const ks = Object.keys(d.score_zh);
+  $("#l-hist").innerHTML = d.history.length ? `<tr><th>長片</th>${ks.map(k => `<th class="n">${esc(d.score_zh[k])}</th>`).join("")}</tr>` + d.history.slice().reverse().map(h => `<tr><td>${esc(h.title)}<br><small>${esc(h.uploaded.slice(0, 10))} 上架</small></td>${ks.map(k => `<td class="n ${h.scores[k] === d.best[k] ? "ok" : ""}">${h.scores[k] ?? "—"}</td>`).join("")}</tr>`).join("") : `<tr><td class="empty">還沒有上架的長片</td></tr>`;
+  $("#l-rule").textContent = `綠色是目前最高分。下一支要平均 ${d.min_avg} 分以上，${d.better.map(k => d.score_zh[k]).join("和")}要更高，其他項不能退步。`;
+  $("#l-slots").innerHTML = d.slots.map(s => `<li><time>${ago(s.at)}</time><span>${s.filled ? `<span class="pill ok">有片了</span>` : `<span class="pill">還沒有片</span>`}</span></li>`).join("") || `<li>還沒設定長片頻道</li>`;
+  const rk = {doing: 0, fixing: 1, todo: 2, tried: 3, done: 4};
+  $("#l-topics").innerHTML = d.topics.sort((a, b) => rk[a.status] - rk[b.status] || (a.priority || 9) - (b.priority || 9)).map(t => `<details class="topic"><summary><span class="pill ${esc(t.status)}">${esc(t.status_zh)}</span><span>${esc(t.idea)}</span><small class="mute">比${esc(t.ruler)}</small></summary><div class="in">${t.twist ? `<p><b>意外的點：</b>${esc(t.twist)}</p>` : ""}<p><b>代號：</b>${esc(t.id)}</p></div></details>`).join("");
+}
+
+// ---------- 學到的事 ----------
+async function loadLearn() {
+  loadLessons();
+  const d = await get("/api/learn"); $("#ln-when").textContent = d.updated ? `${ago(d.updated)} 分析，每週一 17:30 更新` : "還沒分析過";
+  const VC = {yes: "ok", no: "bad", same: "", open: ""};
+  const tb = (rows, zh, now) => rows.length ? `<table class="st"><tr><th>${zh}</th><th class="n">有</th><th class="n">沒有</th><th>結論</th></tr>${rows.map(r => `<tr><td>${esc(r.zh)}${r.zh === now ? ` <span class="pill running">這週在試</span>` : ""}</td><td class="n">${r.with ?? 0} 支</td><td class="n">${r.without ?? 0} 支</td><td class="${VC[r.verdict] || "mute"}">${esc(r.verdict_zh)}</td></tr>`).join("")}</table>` : `<div class="empty">還沒有可以比的片。</div>`;
+  $("#ln-tests").innerHTML = d.tests.map(t => `<details class="sec"><summary>${esc(t.name)}<small>${[t.title_test && "標題試「" + t.title_test + "」", t.film_test && "影片試「" + t.film_test + "」"].filter(Boolean).map(esc).join("，") || "還沒有開始試"}${t.stay != null ? `；${Math.round(t.stay * 100)}% 的人停下來看，平均看完 ${t.watched}%` : ""}</small></summary>
+    <div class="body"><div class="grid2">${tb(t.title, "標題寫法", t.title_test)}${tb(t.film, "影片內容", t.film_test)}</div>${t.terms.length ? `<div class="hint">觀眾真的搜過的字：${t.terms.map(esc).join("、")}</div>` : ""}</div></details>`).join("") || `<div class="empty">還沒分析過，每週一 17:30 自動做。</div>`;
+  $("#ln-scores").innerHTML = d.scores.map(c => `<div><h3 class="sub" style="margin-top:0">${esc(c.name)}<span class="mute" style="font-weight:400">　門檻 ${c.bar}</span></h3>${c.rows.map(r => `<div class="score"><span class="name" title="${esc(r.id)}">${esc(r.id)}</span><span class="track"><i style="width:${r.score}%"></i><u style="left:${c.bar}%"></u></span><span class="n">${r.score}</span></div>`).join("")}</div>`).join("") || `<div class="empty">還沒有評審分數。</div>`;
+  $("#ln-fix-n").textContent = `最近 ${d.days} 天 ${d.repairs.length} 次，修好 ${d.repairs.filter(r => r.fixed).length} 次`;
+  $("#ln-fix").innerHTML = d.repairs.map(r => `<li><time>${ago(r.at)}</time><div><span class="pill ${r.fixed ? "ok" : "warn"}">${r.fixed ? "修好" : "沒修好"}</span> ${esc(r.topic || r.scene || "")}<small>${esc(r.summary || "")}${r.commit ? "（版本 " + esc(r.commit) + "）" : ""}</small></div></li>`).join("") || `<li>沒有需要修的。</li>`;
+}
 
 
 // ---------- 靈感 ----------
@@ -1362,7 +1301,7 @@ async function loadCheck(id) {
   const d = CK = await get("/api/check?id=" + encodeURIComponent(id));
   if (!d || d.error || $("#v-check") !== box) return;
   const fb = d.feedback || {stars: 0, tags: [], comment: "", beats: {}};
-  const MOT = {i2v: "AI 圖生影片", kenburns: "圖片推鏡", blender: "Blender 3D 動畫"};
+  const MOT = {i2v: "AI 圖生影片", kenburns: "圖片推鏡", blender: "Blender 3D 動畫", scene: "Blender 程式場景", long: "長片"};
   const bad = d.qc.filter(c => !c.ok).length;
   box.innerHTML = `
     <h4>你覺得這支怎麼樣<i class="tip" tabindex="0" data-tip="給星星、點幾個標籤、寫一句話。AI 會把所有評分整理成做片規則，下一支片就照著改。"></i></h4>
@@ -1371,10 +1310,10 @@ async function loadCheck(id) {
     <textarea id="ck-comment" placeholder="一句話就好，例如：主角太小、吊臂穿進大樓">${esc(fb.comment || "")}</textarea>
     <button class="btn go" id="ck-save" style="width:100%;margin-top:8px">送出評分</button>
     <div class="msg" id="ck-out">${fb.at ? `上次評分：${ago(fb.at)}` : ""}</div>
-    <h4>每一段<span class="mute" style="font-weight:400;font-size:12px">（${esc(MOT[d.motion] || d.motion)}）</span><i class="tip" tabindex="0" data-tip="每段的畫面和做法。AI 動態的段落可以換一個種子重做；覺得動得怪的也可以改成推鏡。只會重做那一段，其他沿用。"></i></h4>
+    ${!d.beats.length ? "" : `<h4>每一段<span class="mute" style="font-weight:400;font-size:12px">（${esc(MOT[d.motion] || d.motion)}）</span><i class="tip" tabindex="0" data-tip="每段的畫面和做法。AI 動態的段落可以換一個種子重做；覺得動得怪的也可以改成推鏡。只會重做那一段，其他沿用。"></i></h4>
     ${d.busy ? `<div class="hint warnc">這支片正在佇列裡，做完才能再改。</div>` : ""}
-    <div class="beats">${d.beats.map((b, i) => `<div class="beat">
-      ${b.img ? `<img src="${media(b.img)}" alt="第 ${i + 1} 段" loading="lazy">` : `<div class="noimg"></div>`}
+    <div class="beats">${d.beats.map((b, i) => `<div class="beat ${b.img ? "" : "flat"}">
+      ${b.img ? `<img src="${media(b.img)}" alt="第 ${i + 1} 段" loading="lazy">` : ""}
       <div class="bt">
         <div class="bh"><b>第 ${i + 1} 段</b><span class="pill ${b.kind === "推鏡" ? "" : "ok"}">${esc(b.kind)}</span>
           ${b.similarity != null ? `<span class="pill ${b.drift_ok === false ? "bad" : ""}" title="最後一格還像起始圖幾 %，低於 85% 會自動改推鏡">像原圖 ${Math.round(b.similarity)}%</span>` : ""}</div>
@@ -1386,8 +1325,8 @@ async function loadCheck(id) {
           ${b.can_still && !b.still ? `<button class="btn sm" data-ck="still" data-beat="${b.name}" ${d.busy ? "disabled" : ""}>改成推鏡</button>` : ""}
           ${b.still ? `<button class="btn sm" data-ck="unstill" data-beat="${b.name}" ${d.busy ? "disabled" : ""}>改回動態</button>` : ""}
         </div>
-      </div></div>`).join("")}</div>
-    <h4>品管 ${d.qc.length - bad}/${d.qc.length}<i class="tip" tabindex="0" data-tip="上傳前的 16 項自動檢查。有一項沒過就不會上傳。"></i></h4>
+      </div></div>`).join("")}</div>`}
+    <h4>品管 ${d.qc.length - bad}/${d.qc.length}<i class="tip" tabindex="0" data-tip="上傳前的自動檢查，一般片 18 項、場景片 19 項、長片另一套。有一項沒過就不會上傳。"></i></h4>
     <ul class="qcall">${d.qc.map(c => `<li class="${c.ok ? "" : "bad"}"><span>${c.ok ? "✓" : "✕"}</span><div><b>${esc(c.check)}</b><small>${esc(c.detail || "")}</small></div></li>`).join("")}</ul>`;
   let stars = fb.stars;
   $$("#ck-stars button").forEach(b => b.onclick = () => { stars = +b.dataset.star; $$("#ck-stars button").forEach(x => x.classList.toggle("on", +x.dataset.star <= stars)); });
@@ -1404,16 +1343,16 @@ async function loadCheck(id) {
     say($("#ck-out"), r.msg || r.error, r.ok ? "ok" : "bad"); if (r.ok) { tick(); loadCheck(d.id); }
   });
 }
-// 素材庫上方：AI 從評分學到的事
+// 學到的事：從評分整理的做片規則
 async function loadLessons() {
   const d = await get("/api/lessons");
   const KIND = {script: "旁白", visual: "畫面", motion: "動作", blender: "3D 鏡頭"};
   $("#lessons").innerHTML = (d.rules || []).length
     ? `<ul class="lessons">${d.rules.map(r => `<li><span class="pill">${KIND[r.applies] || r.applies}</span><div><b>${esc(r.zh)}</b><small>${esc(r.evidence)}</small></div>
         <button class="btn sm" data-lesson="${esc(r.id)}" title="刪掉這條，之後不會再加回來">刪掉</button></li>`).join("")}</ul>`
-    : `<div class="empty">還沒有。在影片右邊給星星和意見，AI 會整理成規則，下一支片就照著改。</div>`;
+    : `<div class="empty">還沒有。到素材庫點開一支片，在右邊給星星和意見，AI 會整理成規則，下一支片就照著改。</div>`;
   $("#lessons-when").textContent = d.running ? "整理中…" : d.updated ? `從 ${d.from} 支片的評分整理，${ago(d.updated)}` : "";
-  if (d.running) setTimeout(() => { if ($("#t-lib").classList.contains("on")) loadLessons(); }, 5000);
+  if (d.running) setTimeout(() => { if (PAGE === "learn") loadLessons(); }, 5000);
   $$("[data-lesson]").forEach(b => b.onclick = async () => {
     if (!confirm("刪掉這條規則？之後整理也不會再加回來。")) return;
     await post("/api/lessons", {action: "dismiss", id: b.dataset.lesson}); loadLessons();
@@ -1497,10 +1436,10 @@ let SYS = null;
 async function loadSys() {
   const d = await get("/api/system"); SYS = d;
   const chs = d.channels || [];
-  $("#ch-default").innerHTML = chs.map(c => `<option value="${esc(c.code)}">${esc(c.code)}${c.title ? "（" + esc(c.title) + "）" : ""}</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`;
+  $("#ch-default").innerHTML = chs.map(c => `<option value="${esc(c.code)}">${esc(chName(c.code))}（${esc(c.code)}）</option>`).join("") || `<option value="">（還沒綁定頻道）</option>`;
   $("#ch-default").value = d.default_channel; $("#ch-default").disabled = chs.length < 2;
   $("#ch-state").innerHTML = chs.length
-    ? `<span class="led on"></span><b>預設頻道：${esc(d.default_channel)}</b><span class="mute">已綁定 ${chs.length} 個頻道。${chs.length < 2 ? "要加正式頻道：終端機執行 <code>shorts-pilot auth youtube --channel main</code>。" : "沒指定頻道的上傳、數據、靈感都用它。"}</span>`
+    ? `<span class="led on"></span><b>預設頻道：${esc(chName(d.default_channel))}</b><span class="mute">已綁定 ${chs.length} 個頻道。${chs.length < 2 ? "要加正式頻道：終端機執行 <code>shorts-pilot auth youtube --channel main</code>。" : "沒指定頻道的上傳、數據、靈感都用它。"}</span>`
     : `<span class="led off"></span><b>還沒綁定頻道</b><span class="mute">終端機執行 <code>shorts-pilot auth youtube --channel test</code>，先綁測試頻道。</span>`;
   const a = d.argus;
   $("#ar-state").innerHTML = !a.available
@@ -1533,22 +1472,14 @@ $("#sp-clean").onclick = async () => {
 };
 
 // ---------- 首次使用導覽 ----------
-const TOUR = [
-  {t: null, title: "歡迎來到 Shorts Pilot", body: "這裡是你的 AI 影片工作室：AI 寫腳本、畫圖、配音、配樂、做動態、剪好、品管，最後上傳 YouTube。花 30 秒看一下每一頁在做什麼。"},
-  {t: "home", title: "控制室", body: "AI 現在在做什麼都在這：中間的光球是 AI 的狀態，旁邊是它剛畫好的畫面，下面 7 站生產線亮到哪一步就是做到哪。也可以在這裡直接交辦一支片。"},
-  {t: "insp", title: "靈感", body: "每天早上自動抓同主題最紅的 Shorts（看「倍數」：比它自己頻道平常紅幾倍），Claude 看完提 6 個主題，按「做這支」就開始。"},
-  {t: "make", title: "做片", body: "寫一個主題、選畫面做法（AI 圖生影片、圖片推鏡、Blender 3D），按開始就好。做好要不要上傳也在這選。"},
-  {t: "lib", title: "素材庫", body: "做好的片都在這，點開像滑 Shorts。右邊給星星和意見，AI 會整理成規則，下一支就照著改；哪一段不好可以只重做那一段。"},
-  {t: "stats", title: "數據", body: "上傳後的觀看數、留存，每週自動檢討哪種片表現好。"},
-  {t: "sched", title: "排程", body: "設好每週幾、幾點自動做片，主題從主題清單輪流拿。"},
-  {t: "sys", title: "系統", body: "選預設 YouTube 頻道、做片時要不要暫停 Argus、清理舊片的中間檔、公開發文的總開關（目前關閉：影片一律私人）、整台機器的健康檢查，和重看這個導覽。"},
-  {t: null, title: "就這樣", body: "每個按鈕旁邊的 ? 都有一句說明，滑過去或點一下就看得到。要再看導覽，到「系統」按「重看導覽」。"},
-];
+const TOUR = [{t: null, title: "歡迎來到 Shorts Pilot", body: "它會自己找題材、做片、檢查、上傳、看數據再改進。花一分鐘看每一頁在做什麼，隨時可以跳過。"},
+  ...Object.entries(PAGES).map(([t, p]) => ({t, title: p[0], body: p[2]})),
+  {t: null, title: "就這樣", body: "左下角「說明模式」會在每個按鈕旁邊加說明，「使用說明」把全部內容列在一頁，「導覽」可以再看一次。"}];
 let TI = 0;
 function tourShow() {
   const s = TOUR[TI], box = $("#tour");
   $$(".tour-hi").forEach(e => e.classList.remove("tour-hi"));
-  if (s.t) { show(s.t); const b = $(`#tabs button[data-t="${s.t}"]`); b.classList.add("tour-hi"); b.scrollIntoView({block: "nearest", inline: "center", behavior: "smooth"}); }
+  if (s.t) { show(s.t); const b = $(`#tabs button[data-t="${s.t}"]`); b.classList.add("tour-hi"); b.scrollIntoView({block: "nearest", inline: "center"}); }
   box.querySelector(".tour-n").textContent = `${TI + 1} / ${TOUR.length}`;
   box.querySelector("h3").textContent = s.title;
   box.querySelector("p").textContent = s.body;
@@ -1574,24 +1505,14 @@ document.addEventListener("keydown", e => {
 
 // ---------- 開始 ----------
 defaultAt(); syncPub(); syncSPub();
-tick(); setInterval(tick, 3000); loadLib(); loadSched();
-window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(t)) show(t); });
+tick().then(() => { if (PAGE === "lib" || PAGE === "home") loadLib(); }); setInterval(tick, 3000);
+window.addEventListener("hashchange", () => { const t = location.hash.slice(1); if (PAGES[t] && t !== PAGE) show(t); });
 try {  // 第一次打開（網址沒指定分頁）才自動導覽
   if (!localStorage.getItem("sp-tour-done") && !location.hash) setTimeout(tourStart, 800); } catch (e) {}
-const start = (location.hash || "#home").slice(1);
-show(["home", "insp", "make", "lib", "stats", "sched", "logs", "sys"].includes(start) ? start : "home");
+show((location.hash || "#home").slice(1));
 
 // ---------- 說明：每個按鈕做什麼、會影響什麼 ----------
 const HELP = {
-  '#tabs [data-t="home"]': "控制室：正在做哪支片、生產線走到哪、排隊中的片。只看，不會改東西。",
-  '#tabs [data-t="map"]': "運作圖：整套自動化每一步真的有沒有在跑、上次和下次什麼時候、三個頻道的排程、你能怎麼指揮。只看，不會改東西。",
-  '#tabs [data-t="insp"]': "靈感：同主題爆紅排行、熱門片、Claude 想的新主題。",
-  '#tabs [data-t="make"]': "做片：填表做一支新片，或打字交辦。",
-  '#tabs [data-t="lib"]': "素材庫：所有做好的片，可以看、評分、重做某一段、上傳或刪除。",
-  '#tabs [data-t="stats"]': "數據：上傳過的片的觀看、讚、留言，和每週檢討。",
-  '#tabs [data-t="sched"]': "排程：每天自動做片的時間、主題清單、每週自動選題。",
-  '#tabs [data-t="logs"]': "紀錄：每件工作的經過、你在控制台做過的每個動作、系統訊息；可以搜尋和清除。",
-  '#tabs [data-t="sys"]': "系統：公開發文總開關、預設頻道、Argus、空間清理、健康檢查。",
   '[data-ask]': "把上面那句話交給 Claude 看懂。它只會先列出要做什麼，你再按「確認」才會真的做。",
   '[data-confirm]': "照上面列的內容真的去做（例如排進佇列、改排程）。",
   '[data-drop]': "不做，什麼都不會改。",
@@ -1621,15 +1542,18 @@ const HELP = {
   '#t-plan': "現在就請 Claude 想 7 個新主題，加到清單最下面；跟做過的太像的會自動跳過。會用到一點 Claude 額度。",
   '#p-save': "存下每週自動選題的設定：每週這個時間請 Claude 想主題補進清單。",
   '#pub-toggle': "公開發文總開關。關著時所有影片一律私人；打開後排程才能選「排程公開」。已經上傳的私人片不會自動變公開。",
-  '#ch-default': "沒指定頻道時，上傳、數據、靈感都用這個頻道。",
+  '#ch-default': "手動上傳沒指定頻道時用這個頻道。每晚自動做的片照各自的頻道上傳，不受影響。",
   '#ar-toggle': "打開：做片前先暫停 Argus（OpenClaw）讓出記憶體，做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。",
   '#sp-clean': "把超過 7 天的片的剪接中間檔和重做留下的舊版移到垃圾桶。成品、封面、文案、素材都不動；清空垃圾桶前救得回來。",
   '#health-run': "重新檢查 AI 工作室、模型、授權、Telegram、空間等。只檢查，不會改任何東西。",
-  '#tour-replay': "再看一次每個分頁的導覽（約 30 秒）。",
+  '#tour-replay': "一頁一頁介紹每個分頁，約一分鐘，隨時可以跳過。",
+  '[data-pause]': "暫停：從下一次 00:00 開始不排這個頻道的片，已經排好公開的照常公開；正在做的會做完。恢復：下一次 00:00 開始照常排。",
+  '[data-perday]': "這個頻道每晚最多做幾支。片庫不夠時會自動少做，至少 1 支。從下一次 00:00 排片開始。",
+  '#v-again': "切到「做片」，把這支片的主題和做法填好。還不會開始，要再按「開始做片」。",
   '#v-reveal': "在 Finder 打開這支片的資料夾（成品、文案、素材都在裡面）。",
   '#v-trash': "把這支片整個資料夾移到垃圾桶（清空前救得回來）。已上傳到 YouTube 的不會被刪。",
   '#v-up-yt': "把這支片上傳到 YouTube，一律私人（只有你看得到），品管全過才會傳。約用 2,050 單位配額（每天 10,000）。",
-  '#ck-save': "存下你的星星、標籤和意見。AI 會整理成做片規則，下一支片的腳本和畫面就照著改。",
+  '#ck-save': "存下你的星星、標籤和意見。AI 會整理成做片規則，放在「學到的事」，下一支片照著改。",
   '[data-ck="redo"]': "換一個隨機種子重做這一段 AI 動態（約 15–20 分鐘），做好會重新合成整支片；舊的段落留在 素材/_舊版。",
   '[data-ck="still"]': "這一段改用靜態圖慢慢推近（約 5 分鐘重新合成），適合動得很怪的段落。",
   '[data-ck="unstill"]': "這一段改回原本的動態畫面（約 5 分鐘重新合成）。",
@@ -1640,15 +1564,31 @@ function applyHelp(root) {
     (root.matches && root.matches(sel) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(sel) : [])]).forEach(el => {
       if (el.dataset.hx) return;
       el.dataset.hx = "1";
-      el.title = text;
+      if (el.matches("#tabs button, .foot button")) { el.title = text; return; }
       const t = document.createElement("i");
       t.className = "tip hx"; t.tabIndex = 0; t.dataset.tip = text; t.setAttribute("aria-label", "說明：" + text);
-      if (el.matches("#tabs button")) return;          // 分頁鈕只用滑鼠停留說明，不插 ?（會擠歪分頁列）
       el.insertAdjacentElement("afterend", t);
     });
   }
 }
+$$("#tabs button").forEach(b => b.title = PAGES[b.dataset.t][1]);
 applyHelp(document.body);
+// 說明泡泡：整頁共用一個，貼著畫面邊緣時自動往內移，不會被裁掉
+function tipAt(el) {
+  const b = $("#tipbox"); if (!el) { b.style.display = "none"; return; }
+  b.textContent = el.dataset.tip; b.style.display = "block";
+  const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+  b.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; b.style.top = (r.top - h - 8 > 8 ? r.top - h - 8 : r.bottom + 8) + "px";
+}
+document.addEventListener("mouseover", e => tipAt(e.target.closest(".tip"))); document.addEventListener("focusin", e => tipAt(e.target.closest(".tip"))); addEventListener("scroll", () => tipAt(null), true);
+// 使用說明：每一頁做什麼＋常見問題，內容和標題列、導覽同一份
+$("#manual-body").innerHTML = `<p>系統每天自己找題材、做片、檢查、上傳、看數據。你平常只要看首頁和 Telegram 日報；想指揮的時候，用下面這些頁。</p>` + Object.values(PAGES).map(p => `<h3>${p[0]}</h3><p>${p[2]}</p>`).join("")
+  + `<h3>常見問題</h3><ul><li><b>今晚為什麼只做一支？</b>片庫要留 2 個場景給後面幾天，不夠就先少做。做好新場景會自動恢復。</li><li><b>品管沒過怎麼辦？</b>不用管。系統會自己找原因、改好、重做，過了才上傳；改了什麼在「學到的事」。</li><li><b>想停一下？</b>停一個頻道到「頻道」按暫停；全部不要公開到「系統」關掉公開發文。</li><li><b>關掉這個網頁會停嗎？</b>不會，引擎在背景跑。Mac 不能睡眠或關機。</li></ul>`;
+$("#help-manual").onclick = () => { $("#manual").classList.add("on"); $("#help-close").focus(); };
+$("#help-close").onclick = () => $("#manual").classList.remove("on");
+$("#manual").onclick = e => { if (e.target.id === "manual") $("#manual").classList.remove("on"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#manual").classList.remove("on"); tipAt(null); } });
+document.addEventListener("click", e => { $$(".pop[open]").forEach(p => { if (!p.contains(e.target)) p.open = false; }); });
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !n.classList.contains("hx")) applyHelp(n); })))
   .observe(document.body, {childList: true, subtree: true});
 function setHelp(on) {

@@ -18,8 +18,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)
 CFG = os.path.join(ROOT, "resources", "channels.yaml")
 PUBLISHED = os.path.join(DATA, "published.json")
 STATE = os.path.join(DATA, "channels-state.json")
+CONTROL = os.path.join(DATA, "channel-control.json")     # 控制台改的：暫停、每晚幾支（蓋過 channels.yaml，不進 git）
 ET = ZoneInfo("America/New_York")
 LEAD = dt.timedelta(minutes=30)
+PER_DAY = (1, 2)       # 2026-12-24 使用者：短片每天 1～2 支
 WEEK = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
@@ -40,8 +42,38 @@ def _save(path, data):
 
 
 def config():
+    """channels.yaml ＋ 控制台改的暫停與每晚支數。只有短片頻道（yaml 的 per_day > 0）能改。"""
     with open(CFG, encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
+        cfg = yaml.safe_load(f) or {}
+    for code, o in _load(CONTROL, {}).items():
+        c = (cfg.get("channels") or {}).get(code)
+        if not c or not int(c.get("per_day") or 0):
+            continue
+        c["paused"] = bool(o.get("paused"))
+        if o.get("per_day") in PER_DAY:
+            c["per_day"] = o["per_day"]
+    return cfg
+
+
+def set_control(code, paused=None, per_day=None):
+    """控制台的頻道開關。從下一次每晚排片開始生效；正在做和已經排好公開的片不動。"""
+    if code not in shorts():
+        raise ValueError("只有每晚做短片的頻道可以改；長片固定每週 2 支，在 Claude App 的排程任務裡停")
+    if paused is None and per_day is None:
+        raise ValueError("沒有要改的內容")
+    if per_day is not None and (isinstance(per_day, bool) or per_day not in PER_DAY):
+        raise ValueError(f"每晚支數只能是 {'、'.join(map(str, PER_DAY))}")
+    if paused is not None and not isinstance(paused, bool):
+        raise ValueError("暫停只能是開或關")
+    d = _load(CONTROL, {})
+    o = d.setdefault(code, {})
+    if paused is not None:
+        o["paused"] = paused
+    if per_day is not None:
+        o["per_day"] = per_day
+    _save(CONTROL, d)
+    c = channel(code)
+    return {"paused": bool(c.get("paused")), "per_day": c["per_day"]}
 
 
 def channel(code):
@@ -52,11 +84,16 @@ def category(code, default="27"):
     return str(channel(code).get("category") or default)
 
 
-def active():
-    """要自動經營的頻道（per_day > 0 而且已綁定）。"""
+def shorts():
+    """每晚做短片的頻道（per_day > 0 而且已綁定），包含暫停中的。"""
     from .. import settings
     bound = (settings.load().get("youtube") or {}).get("channels") or {}
     return [c for c, v in (config().get("channels") or {}).items() if int(v.get("per_day") or 0) > 0 and c in bound]
+
+
+def active():
+    """現在要自動經營的短片頻道：shorts() 扣掉在控制台暫停的。"""
+    return [c for c in shorts() if not channel(c).get("paused")]
 
 
 def longform():
@@ -68,7 +105,7 @@ def longform():
 
 def managed():
     """要看數據、要顯示的頻道：每晚做 Shorts 的＋做長片的。"""
-    act = active()
+    act = shorts()
     return act + [c for c in longform() if c not in act]
 
 

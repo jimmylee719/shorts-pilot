@@ -3,7 +3,7 @@
 - 只聽 127.0.0.1，只接受本機網址（擋 DNS rebinding）；每個會改東西的請求都要帶這次啟動產生的通行碼。
 - 只用 Python 標準庫，不用額外套件。
 - 打字交辦和 Telegram 一樣：Claude 只能從固定的動作裡選一個，先給你看要做什麼，按確認才做；改不了程式、刪不了檔。
-- 會上傳的只有：你在「做片」勾了上傳，或排程規則設了上傳，而且品管 16 項全過。
+- 會上傳的只有：你在「做片」勾了上傳，或排程規則設了上傳，而且品管全過。
 """
 import datetime as dt
 import glob
@@ -19,7 +19,7 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
-from .. import settings
+from .. import __version__, settings
 from ..analytics import quota
 from ..analytics import stats as ystats
 from ..engine import jobs, schedule
@@ -34,6 +34,7 @@ TOKEN = pysecrets.token_urlsafe(24)
 _pending = {}            # 打字交辦、等你按確認的動作
 SECURITY_HEADERS = {"X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
                     "Cross-Origin-Resource-Policy": "same-origin", "Cross-Origin-Opener-Policy": "same-origin"}
+VIEWS = {"/api/overview": "build", "/api/bank": "bank_view", "/api/long": "long_view", "/api/learn": "learn_view"}
 _cache = {}
 _review = {"running": False, "msg": None}
 _review_lock = threading.Lock()
@@ -133,9 +134,24 @@ def status():
         "recent": [job_view(j) for j in reversed(work) if j["state"] in jobs.FINISHED][:30],
         "quota": {"used": q["units"], "daily": quota.DAILY, "uploads_left": quota.remaining() // quota.upload_cost()},
         "next_run": nxt.isoformat(timespec="minutes") if nxt else None,
+        "nightly_at": _nightly_at(), "channel_names": _channel_names(),
         "topics": len(schedule.topics()), "telegram": tg, "public_allowed": settings.public_allowed(),
         "default_channel": settings.default_channel(),
     }
+
+
+def _nightly_at():
+    """下一次每晚排片的時間；頻道都暫停或沒綁定就是 None。"""
+    from ..engine import channels
+    from . import automap
+    if not channels.active():
+        return None
+    return _iso(automap._next_daily(dt.datetime.now(), str(channels.config().get("nightly_at", "00:00"))))
+
+
+def _channel_names():
+    from ..engine import channels
+    return {k: v.get("name", k) for k, v in (channels.config().get("channels") or {}).items()}
 
 
 def schedule_view():
@@ -174,8 +190,40 @@ def calendar(days=14):
             t = dt.datetime.fromisoformat(at.replace("Z", "+00:00")).astimezone()
             evs.append({"at": t.replace(tzinfo=None).isoformat(timespec="minutes"), "kind": "publish",
                         "text": f"YouTube 公開（做好後）：{jobs.label(j)}"})
+    evs += _auto_events(now, end, {(e["at"], e["kind"]) for e in evs})
     evs.sort(key=lambda e: e["at"])
     return {"from": now.date().isoformat(), "days": days, "events": evs}
+
+
+def _auto_events(now, end, have):
+    """週曆的多頻道部分：每晚排片（今晚那場附片名）、素材庫看不到的公開（長片）、還沒有片的公開時段。"""
+    from ..engine import channels
+    from . import overview
+    out, errs = [], []
+    plan, first = overview._safe(overview.tonight, ({}, None), errs, "今晚的排片")
+    for m in errs:
+        log("週曆：" + m)
+    if first and channels.active():
+        t = first
+        while t < end.replace(tzinfo=None):
+            out.append({"at": _iso(t), "kind": "make", "text": "每晚做片", "missing": 0,
+                        "topics": [x["title"] for v in plan.values() for x in v] if t == first else []})
+            t += dt.timedelta(days=1)
+    films = {f["id"]: f["title"] for f in overview._long()["history"]}
+    for code in channels.managed():
+        name, busy = channels.channel(code).get("name", code), channels.taken(code)
+        for p in channels.published():
+            if p.get("channel") == code and p.get("publish_at"):
+                t = overview._local(p["publish_at"])
+                if now.replace(tzinfo=None) <= t < end.replace(tzinfo=None) and (_iso(t), "publish") not in have:
+                    out.append({"at": _iso(t), "kind": "publish", "text": f"{name}：{films.get(p['scene'], p['scene'])}"})
+        if channels.channel(code).get("paused"):
+            continue
+        for t, _ in channels.slot_times(code, days=(end - now).days):
+            iso = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if t > now and iso not in busy:
+                out.append({"at": _iso(overview._local(iso)), "kind": "slot", "text": f"{name} 的空時段"})
+    return out
 
 
 def lib():
@@ -247,10 +295,11 @@ def comments_action(body):
 def system_view():
     """系統分頁：預設頻道、做片時暫停 Argus、素材空間。"""
     from ..pipeline import argus
-    from . import storage
+    from . import overview, storage
     return {"channels": [{"code": c, "title": (settings.load().get("youtube", {}).get("channels", {}).get(c) or {}).get("channel_title")}
                          for c in _channels()],
             "default_channel": settings.default_channel(),
+            "voice": overview.voice(),
             "argus": {"enabled": argus.enabled(), "available": argus.available(), "paused_now": os.path.exists(argus.FLAG)},
             "storage": storage.usage()}
 
@@ -452,7 +501,7 @@ def ask(text):
         rule, cur, err = schedule.rule_from_intent(it)
         if err:
             return {"reply": f"這樣設不行：{err}"}
-        warn = "（會自動上傳，品管 16 項全過才傳）" if rule["publish"]["mode"] != "off" else ""
+        warn = "（會自動上傳，品管全過才傳）" if rule["publish"]["mode"] != "off" else ""
         plan = {"kind": "schedule_set", "rule": rule,
                 "text": f"排程存成：{schedule.describe(rule)}{warn}" + (f"\n目前：{schedule.describe(cur)}" if cur else "")}
     elif act in ("schedule_on", "schedule_off"):
@@ -555,7 +604,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if u.path in ("/", "/index.html"):
                 with open(os.path.join(HERE, "index.html"), encoding="utf-8") as f:
-                    html = f.read().replace("__TOKEN__", TOKEN)
+                    html = f.read().replace("__TOKEN__", TOKEN).replace("__VERSION__", __version__)
                 return self.send(200, html, "text/html; charset=utf-8",
                                  {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                                                              "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
@@ -596,6 +645,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, insights(q.get("review")))
             if u.path == "/api/calendar":
                 return self.send(200, calendar(min(int(q.get("days", 14)), 42)))
+            if u.path in VIEWS:
+                from . import overview
+                return self.send(200, getattr(overview, VIEWS[u.path])())
+            if u.path == "/api/voice":      # 現在用的英文旁白聲音（固定那一個檔案，不吃網址給的路徑）
+                from ..pipeline import studio
+                return self.send_file(studio.NARRATOR) if os.path.exists(studio.NARRATOR) else self.send(404, {"error": "找不到聲音檔"})
             if u.path == "/api/automap":
                 from . import automap
                 return self.send(200, automap.build())
@@ -714,6 +769,12 @@ class Handler(BaseHTTPRequestHandler):
                     r = {"ok": True, "msg": "重新整理中，約 1 分鐘"} if lessons.distill_bg() else {"error": "已經在整理了"}
                 else:
                     r = {"error": "不認得的動作"}
+            elif u.path == "/api/channel-control":
+                from ..engine import channels as _chs
+                got = _chs.set_control(str(body.get("channel") or ""), body.get("paused"), body.get("per_day"))
+                name = _chs.channel(body["channel"]).get("name", body["channel"])
+                r = {"ok": True, **got, "msg": f"{name} 已暫停：從今晚開始不排片，已經排好公開的照常公開。" if got["paused"]
+                     else f"{name} 每晚最多做 {got['per_day']} 支，從下一次 00:00 排片開始。"}
             elif u.path == "/api/channels":
                 from ..analytics import chanstats
                 threading.Thread(target=chanstats.refresh, kwargs={"log": log}, daemon=True).start()
@@ -765,13 +826,14 @@ class Handler(BaseHTTPRequestHandler):
 # ---------- 紀錄分頁：工作紀錄、操作紀錄、系統紀錄 ----------
 PATH_ZH = {"/api/make": "做片", "/api/cancel": "停止／取消工作", "/api/confirm": "確認打字交辦",
            "/api/schedule": "排程", "/api/inspire": "靈感", "/api/check": "影片檢查", "/api/settings": "系統設定",
-           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據", "/api/channels": "頻道數據", "/api/trends": "爆款趨勢"}
+           "/api/comments": "留言", "/api/lessons": "做片規則", "/api/insights": "數據", "/api/channels": "頻道數據", "/api/trends": "爆款趨勢",
+           "/api/channel-control": "頻道開關"}
 ACT_ZH = {"feedback": "評分", "redo": "重做一段", "still": "改成推鏡", "unstill": "改回動態", "set": "改規則",
           "on": "啟用", "off": "暫停", "topic_add": "加主題", "topic_rm": "刪主題", "plan": "請 Claude 想主題",
           "planner": "改每週選題", "refresh": "重新抓", "add_topic": "加進主題清單", "topic": "加進主題清單",
           "review": "做週檢討", "dismiss": "刪掉規則", "distill": "重新整理規則", "default_channel": "改預設頻道",
           "argus": "做片時暫停 Argus", "clean": "清理中間檔", "public": "公開發文開關"}
-DETAIL_KEYS = ("topic", "motion", "seconds", "id", "beat", "stars", "comment", "channel", "on", "text", "index", "days")
+DETAIL_KEYS = ("topic", "motion", "seconds", "id", "beat", "stars", "comment", "channel", "on", "text", "index", "days", "paused", "per_day")
 
 
 def record(path, body, r):
@@ -866,6 +928,8 @@ def episode_action(body):
     if act == "upload":
         if e["platforms"]["youtube"]:
             return {"error": "這支已經上傳過了"}
+        if e.get("wide"):
+            return {"error": "長片由每天的長片排程上架（要先過長片的品管和評審關卡），不從這裡傳"}
         if e["qc"]["ok"] != e["qc"]["all"]:
             return {"error": f"品管 {e['qc']['ok']}/{e['qc']['all']}，沒全過的不上傳"}
         if quota.remaining() < quota.upload_cost():

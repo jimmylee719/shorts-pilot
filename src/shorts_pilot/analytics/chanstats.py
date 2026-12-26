@@ -119,6 +119,7 @@ def view():
                   if (j.get("publish") or {}).get("channel") == code and j["state"] in ("queued", "running")]
         lf = bool((cfg[code].get("longform") or {}).get("enabled"))
         out.append({"code": code, "name": cfg[code].get("name", code), "per_day": cfg[code].get("per_day"), "longform": lf,
+                    "paused": bool(cfg[code].get("paused")),
                     "slots_et": cfg[code].get("slots"), "next_slots": nxt, "stats": info,
                     "ypp": ypp_progress(info), "bank": [] if lf else channels.bank(code, busy=busy), "queued": queued,
                     "published": [p for p in channels.published() if p["channel"] == code][-10:],
@@ -203,6 +204,8 @@ def daily_report():
         fams = len({b.split(":")[0] for b in c["bank"]})   # 同一個場景一晚只排 1 支，看的是不同場景數
         if c["longform"]:
             lines.append("🎬 " + longform_line())
+        elif c.get("paused"):
+            lines.append("⏸ 這個頻道在控制台暫停中，每晚不排片")
         else:
             lines.append(f"{'⚠️ ' if fams < c['per_day'] else ''}片庫剩 {fams} 個不同場景（每晚要 {c['per_day']} 支）")
         from . import slots

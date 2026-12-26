@@ -1,6 +1,6 @@
 [project]
 name = "shorts-pilot"
-version = "0.0.1"
+version = "1.0.0"
 description = "Local-first YouTube Shorts autopilot for Apple Silicon Macs, with automatic quality gates and weekly retention review."
 readme = "README.md"
 license = "MIT"

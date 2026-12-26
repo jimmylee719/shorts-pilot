@@ -20,7 +20,7 @@ def _json(path, default=None):
 
 def _ep(eid):
     p = library.safe_path(eid or "")
-    if not p or not os.path.isfile(os.path.join(p, "final_9x16.mp4")):
+    if not p or not any(os.path.isfile(os.path.join(p, f)) for f in ("final_9x16.mp4", "final_16x9.mp4")):
         return None
     return p
 
@@ -34,6 +34,8 @@ def _made_with(ep):
     work = os.path.join(ep, "工作檔")
     if (_json(os.path.join(work, "script.json"), {}) or {}).get("scene"):
         motion = "scene"
+    elif not os.path.exists(os.path.join(ep, "final_9x16.mp4")):
+        motion = "long"
     else:
         motion = "blender" if os.path.exists(os.path.join(work, "blender_shots.json")) else \
             "i2v" if os.path.isdir(os.path.join(ep, "素材", "clips")) and os.listdir(os.path.join(ep, "素材", "clips")) else "kenburns"

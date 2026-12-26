@@ -257,7 +257,7 @@ def build(now=None):
         mine = [x for x in pubs if x.get("channel") == code]
         nowz = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         upcoming = sorted(x["publish_at"] for x in mine if (x.get("publish_at") or "") > nowz)
-        chans.append({"code": code, "name": c.get("name", code), "per_day": c.get("per_day", 0),
+        chans.append({"code": code, "name": c.get("name", code), "per_day": c.get("per_day", 0), "paused": bool(c.get("paused")),
                       "slots": c.get("slots") or [], "longform": bool((c.get("longform") or {}).get("enabled")),
                       "bank": 0 if c.get("longform") else len(channels.bank(code)),
                       "uploaded": len(mine), "upcoming": upcoming[:4]})
@@ -272,8 +272,9 @@ def build(now=None):
 # 你能怎麼指揮（實際有做出來的；沒有的寫「沒有」）
 CONTROL = [
     {"what": "做一支片、加主題、問進度／配額／數據", "telegram": "有（打字講）", "panel": "有", "claude": "有"},
-    {"what": "暫停／恢復某個頻道、改每天幾支、改公開時段", "telegram": "沒有", "panel": "沒有", "claude": "有（改 channels.yaml）"},
+    {"what": "暫停／恢復某個短片頻道、改每晚 1 或 2 支", "telegram": "沒有", "panel": "有（頻道頁）", "claude": "有"},
+    {"what": "改公開時段、改長片每週幾支", "telegram": "沒有", "panel": "沒有", "claude": "有（改 channels.yaml）"},
     {"what": "新增頻道", "telegram": "沒有", "panel": "沒有", "claude": "有（要你登入 Google、按允許）"},
-    {"what": "刪除／停用頻道", "telegram": "沒有", "panel": "沒有", "claude": "有（per_day 設 0 或移除）"},
-    {"what": "刪影片、改已上架影片", "telegram": "沒有", "panel": "沒有", "claude": "有（每次先問你）"},
+    {"what": "刪除／停用頻道", "telegram": "沒有", "panel": "沒有", "claude": "有（channels.yaml 的 per_day 設 0 或移除）"},
+    {"what": "刪 YouTube 上的影片、改已上架影片", "telegram": "沒有", "panel": "沒有", "claude": "有（每次先問你）"},
 ]

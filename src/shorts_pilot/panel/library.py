@@ -40,9 +40,11 @@ def youtube_state(rec, now=None):
 
 def episode(ep, home=SOCIAL_HOME, full=False):
     """一支片的資料；沒有成品的資料夾回傳 None。"""
-    video = os.path.join(ep, "final_9x16.mp4")
+    video, wide = os.path.join(ep, "final_9x16.mp4"), False
     if not os.path.exists(video):
-        return None
+        video, wide = os.path.join(ep, "final_16x9.mp4"), True      # 長片（pipeline/longform.py）
+        if not os.path.exists(video):
+            return None
     work = os.path.join(ep, "工作檔")
     pub = _json(os.path.join(work, "publish.json"), {}) or {}
     script = _json(os.path.join(work, "script.json"), {}) or {}
@@ -52,7 +54,7 @@ def episode(ep, home=SOCIAL_HOME, full=False):
     title = (pub.get("youtube") or {}).get("title") or script.get("topic") or os.path.basename(ep)
     out = {
         "id": _rel(ep, home), "date": os.path.basename(os.path.dirname(ep)), "slug": os.path.basename(ep),
-        "title": title, "topic": script.get("topic"), "lang": script.get("lang"),
+        "title": title, "topic": script.get("topic"), "lang": script.get("lang"), "wide": wide, "scene": script.get("scene"),
         "video": _rel(video, home), "cover": _rel(cover, home) if os.path.exists(cover) else None,
         "mtime": os.path.getmtime(video),
         "qc": {"ok": sum(1 for c in qc if c.get("ok")), "all": len(qc)},

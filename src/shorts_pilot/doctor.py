@@ -137,8 +137,8 @@ def run():
         nxt = sch.next_run()
         _check("做片引擎執行中（Telegram 窗口或 shorts-pilot engine）" if running else
                "做片引擎沒在跑（選用）→ 開 Telegram 窗口，或執行 shorts-pilot engine", True)
-        _check(f"自動排程：下次 {nxt:%m/%d %H:%M}，主題清單 {len(sch.topics())} 個" if nxt else
-               "自動排程沒有啟用（選用）→ shorts-pilot schedule set --help", True)
+        _check(f"主題清單排程：下次 {nxt:%m/%d %H:%M}，主題清單 {len(sch.topics())} 個" if nxt else
+               "主題清單排程沒有啟用（單一頻道才需要；三頻道每晚 00:00 自動排片不走這裡）", True)
         from .analytics import stats as ystats
         a = ystats.age()
         _check(f"觀看數據{'一小時內' if a < 3600 else f' {int(a // 3600)} 小時前'}更新過（引擎每 6 小時自動更新）" if a is not None else
