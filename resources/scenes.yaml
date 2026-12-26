@@ -4360,137 +4360,75 @@ how_4stroke_v2:
   - claim: source
     url: https://en.wikipedia.org/wiki/Four-stroke_engine
 
-how_watch_escapement:
-  # 2026-12-21 new-scene：評審 3 輪 40→50→55 分，沒到 70，不進片庫（沒有 channel:）。缺點見 docs/爆款趨勢與最佳紀錄.md
-  menu: Slicepedia：機械錶擒縱機構（20 秒循環版）
-  topic: How a Mechanical Watch Ticks
+how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
+  channel: howitworks
+  judge: {score: 87, date: '2026-12-26'}
+  menu: Slicepedia：機械錶為什麼會滴答（20 秒循環版）
+  topic: What Makes Your Mechanical Watch Tick
   label_style: callout
   captions: punch
   labels:
-  - at: 0.04
-    until: 2.6
-    big: What makes it tick?
-    note: real 3D cutaway
-  - at: 3.0
-    until: 6.2
-    big: Balance wheel
-    note: swings about 270° each way
-  - at: 6.4
-    until: 10.2
-    big: Pallet fork
-    note: escape wheel has 15 teeth
-  - at: 10.4
-    until: 13.5
-    big: Impulse
-    note: a push on every beat
-  - at: 13.7
-    until: 15.9
-    big: Ruby pallet
-    note: locks the next tooth
-  - at: 16.1
-    until: 18.6
-    big: 8 ticks a second
-    note: 28,800 beats an hour
+    - {at: 0.04, until: 2.4, big: "What makes it tick?", note: inside a mechanical watch}
+    - {at: 3.4, until: 4.9, big: Spring power, note: gears pass it to the green wheel}
+    - {at: 5.1, until: 6.5, big: Ruby stop, note: it blocks the green wheel}
+    - {at: 6.8, until: 8.5, big: Balance wheel, note: its pin flips the blue fork}
+    - {at: 10.6, until: 12.6, big: Tick, note: the other ruby stops the next tooth}
+    - {at: 13.6, until: 15.4, big: Tock, note: same thing on the other side}
+    - {at: 16.0, until: 18.7, big: 8 ticks a second, note: '691,200 a day'}
   narration:
-  - at: 0.04
-    text: What actually makes a watch tick?
-    zh: 機械錶到底是怎麼滴答走的？
-  - at: 3.0
-    text: A balance wheel swings on a tiny hairspring.
-    zh: 擺輪靠一根細細的游絲來回擺。
-  - at: 6.4
-    text: Each swing flips the fork, releasing the escape wheel.
-    zh: 每擺一下就撥動擒縱叉，放開擒縱輪。
-  - at: 10.4
-    text: Its tooth kicks back, giving the balance a push.
-    zh: 輪齒反推擒縱叉，擺輪就被推一把。
-  - at: 13.7
-    text: A ruby catches the next tooth. Tick!
-    zh: 紅寶石擋住下一齒：滴答！
-  - at: 16.1
-    text: Eight ticks every second, all day long.
-    zh: 一秒八下，整天不停。
+    - {at: 0.04, text: That tick in your mechanical watch is a tiny crash., zh: 機械錶的滴答聲，其實是一次小小的撞擊。}
+    - {at: 3.3, text: "A spring drives this green wheel, but rubies block it.", zh: 發條一直推著綠色輪子，但紅寶石擋住它。}
+    - {at: 6.7, text: "The gold wheel's pin kicks the fork.", zh: 金色擺輪的釘子撞開擒縱叉。}
+    - {at: 8.75, text: The freed tooth shoves back., zh: 脫開的輪齒反推一把。}
+    - {at: 10.6, text: Tick! The other ruby stops the next tooth., zh: 滴！另一顆紅寶石擋住下一齒。}
+    - {at: 13.5, text: Each shove keeps the gold wheel swinging., zh: 每推一把，擺輪就能繼續擺。}
+    - {at: 15.9, text: "Eight ticks a second, all day long.", zh: 一秒八下，整天不停。}
   music:
-    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove,
-      consistent volume, smooth mellow mix, no breakdown, instrumental
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
     bpm: 90
     volume: 0.22
-  sfx:
-  - sound: fast mechanical wristwatch ticking, close up
-    volume: 0.5
-    at:
-    - 0.0
-  - sound: soft glassy whoosh
-    volume: 0.5
-    at:
-    - 1.6
-  - sound: single crisp mechanical watch tick, close up
-    volume: 0.6
-    at: [3.317, 4.092, 4.867, 5.642, 6.425, 7.754, 9.154, 10.554, 11.954, 13.083, 13.896, 14.671, 15.446, 16.221]
-  - sound: fast camera whoosh
-    volume: 0.45
-    at:
-    - 16.6
-  - sound: fast mechanical wristwatch ticking, close up
-    volume: 0.5
-    at:
-    - 17.1
-  cover_at: 9.0
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "fast mechanical wristwatch ticking, close up", volume: 0.5, at: [0.0, 15.6]}
+    - {sound: soft glassy whoosh, volume: 0.45, at: [0.7]}
+    - {sound: "single crisp mechanical watch tick, close up", volume: 0.65, at: [3.7, 8.46, 10.57, 13.59]}
+    - {sound: soft whoosh transition, volume: 0.4, at: [16.9]}
+  cover_at: 9.8
   synthetic_realistic: false
   credits: []
   assets: []
   youtube:
-    title: What Actually Makes a Watch Tick? (3D Cutaway) ⌚
-    description: 'What makes a mechanical watch tick? A balance wheel swings back and forth on a hairspring. Each swing flips
-      the pallet fork, which releases the 15-tooth escape wheel; the tooth then pushes the fork and gives the balance a small
-      push, and a ruby pallet catches the next tooth. That catch is the tick.
+    title: What Makes Your Mechanical Watch Tick? ⌚
+    description: |-
+      What makes your mechanical watch tick? A gear tooth crashing into a ruby, over and over.
+      Simplified 3D model, not to scale.
 
-      A common modern watch beats 28,800 times an hour: 8 ticks every second. The balance swings about 270° each way.
+      A wound spring keeps pushing the escape wheel (green). A ruby on the pallet fork (blue) blocks one of its teeth.
+      The balance wheel (gold) swings back on its hairspring, and its pin flips the fork.
+      One tooth slips free and shoves the ruby on its way out. Through the fork, that shove keeps the balance swinging.
+      Then the other ruby stops the next tooth. That sudden stop is the tick.
 
+      Many modern mechanical watches run at 28,800 beats an hour: 8 ticks a second, or 691,200 a day. The balance turns about 270° to each side.
+      Here the parts are enlarged and color-coded, the key moment is slowed down a lot, and the plate in front is cut away. In real watches the balance pin is usually ruby too.
 
       Sources:
-
       https://en.wikipedia.org/wiki/Lever_escapement
-
+      https://en.wikipedia.org/wiki/Escapement
       https://en.wikipedia.org/wiki/Balance_wheel
 
+      The 3D watch is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
 
-      The 3D watch movement is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
-
-
-      #howitworks #3danimation #watchmaking'
-    tags:
-    - how a mechanical watch works
-    - how does a watch tick
-    - lever escapement
-    - watch escapement animation
-    - balance wheel
-    - hairspring
-    - pallet fork
-    - escape wheel
-    - mechanical watch
-    - watch movement
-    - how it works
-    - 3d animation
-    - explained in 3d
-    - slicepedia
+      #howitworks #3danimation #watchmaking
+    tags: [how a mechanical watch works, how does a watch tick, lever escapement, watch escapement, balance wheel, hairspring, pallet fork, escape wheel, mechanical watch, inside a watch, how it works, 3d animation, cutaway]
   instagram:
-    caption: 'What actually makes a watch tick? ⌚
-
-      A balance wheel, a fork and two tiny rubies: 8 ticks every second.
-
-      What should we cut open next?'
-    hashtags:
-    - '#howitworks'
-    - '#3danimation'
-    - '#watchmaking'
-    - '#mechanicalwatch'
-    - '#blender3d'
+    caption: |-
+      That tick in your mechanical watch? It's a tiny crash. ⌚
+      A tooth hits a ruby, 8 times a second.
+      What should we cut open next?
+    hashtags: ["#howitworks", "#3danimation", "#watchmaking", "#mechanicalwatch"]
   sources:
-  - claim: 15-tooth escape wheel, impulse every beat, escape wheel turns half of the 24° tooth spacing per beat
-    url: https://en.wikipedia.org/wiki/Lever_escapement
-  - claim: 28,800 beats per hour = 8 beats a second; balance swings about 270° each way; hairspring returns the balance
-    url: https://en.wikipedia.org/wiki/Balance_wheel
+    - {claim: "The sudden stop of the escape wheel tooth on the pallet makes the ticking sound; most modern mechanical watches run at 6-8 beats per second (21,600-28,800 per hour)", url: "https://en.wikipedia.org/wiki/Escapement"}
+    - {claim: "Escape wheel usually has 15 teeth; the mainspring drives it through the wheel train; the impulse pin enters the fork and unlocks a pallet, the tooth pushes the pallet and the fork pushes the balance, then the next tooth locks on the other pallet; pallets are synthetic ruby or sapphire", url: "https://en.wikipedia.org/wiki/Lever_escapement"}
+    - {claim: "8 beats per second (28,800 BPH) is one of the current rates; the balance turns about 270 degrees to each side of center", url: "https://en.wikipedia.org/wiki/Balance_wheel"}
 
 how_differential:
   channel: howitworks
