@@ -6231,3 +6231,83 @@ phys_rice_doubling:
     url: https://pdfs.semanticscholar.org/f716/88fa0cadb10c638082a4961aed084f3ce91e.pdf
   - claim: Whole milled rice has an angle of repose of about 30 degrees
     url: https://www.bioinfopublication.org/include/download.php?id=BIA0003329
+phys_bullet_clash:
+  channel: impact
+  judge: {score: 88, date: '2026-12-27'}
+  menu: Wrecktonic：兩顆鉛彈正面對撞，三種速度（20 秒循環版）
+  topic: What Happens When Two Bullets Collide Head-On?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（v_mph、short_after_mm、disc_times_wider、contact_U）
+  - {at: 0.0, until: 1.8, big: 'Same bullets, 3 speeds', note: head-on in slow motion}
+  - {at: 2.0, until: 3.6, big: 112 mph each, note: the noses squash flat}
+  - {at: 3.8, until: 5.0, big: They bounce off, note: 26 mm long is now 18 mm}
+  - {at: 5.3, until: 7.5, big: '336 mph, cut open', note: watch the grid flow}
+  - {at: 7.8, until: 9.3, big: Flat as a coin, note: 4 times wider than before}
+  - {at: 9.9, until: 11.6, big: '1,007 mph', note: 9 times the energy again}
+  - {at: 12.1, until: 14.9, big: Metal acts like water, note: solid lead can't hold together}
+  - {at: 15.4, until: 17.2, big: Only the speed changed}
+  - {at: 17.4, until: 19.4, big: 'What should collide next?'}
+  narration: []
+  music:
+    tags: dark cinematic electronic groove instrumental, deep pulsing bass, tight punchy drums, metallic percussion, steady even
+      groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 108
+    volume: 0.34
+  sfx:                        # 碰到 1.9、切開 5.05、碰到 5.75、碰到 9.95、拉遠 14.9、倒帶 17.3
+  - sound: soft airy whoosh
+    volume: 0.4
+    at: [0.5, 5.0, 9.0, 14.8]
+  - sound: dull metal clunk
+    volume: 0.6
+    at: [1.88]
+  - sound: slowed heavy crunch
+    volume: 0.6
+    at: [5.72]
+  - sound: heavy steel weight slamming onto metal, deep impact
+    volume: 0.75
+    at: [9.93]
+  - sound: thick liquid splash spraying outward, slow motion
+    volume: 0.55
+    at: [10.7]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [17.3]
+  cover_at: 14.2
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Two bullets collide and splash like water 💥
+    description: |-
+      What happens when two bullets collide head-on? In this simulation, it depends on the speed.
+
+      Both are the same soft lead bullet, 14 mm wide, 26 mm long and 39 grams. Only the speed changes.
+      112 mph each: the noses squash and they bounce off, 18 mm long instead of 26.
+      336 mph each: they flatten into two discs about 4 times wider than the bullet.
+      1,007 mph each: the push is over 20 times what the lead can resist, so solid metal sprays out like a liquid.
+
+      What should collide next? 👇
+
+      This is a simulation, not a real event, and no real bullets were fired. The squashing is a physics simulation of soft lead (material point method). Assumed: pure lead, a perfect head-on hit, no spin and no air. The silver and copper colors only show which bullet is which. The splash speed and size come from the simulation, but the jagged fingers and droplets are drawn to look like a splash. Each pair is shown in its own slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Lead
+      https://en.wikipedia.org/wiki/Hypervelocity
+      https://en.wikipedia.org/wiki/Material_point_method
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #slowmotion #satisfying #blender
+    tags: [bullet collision, two bullets collide, bullets colliding, bullet vs bullet, slow motion, lead bullet, metal splash, head on collision,
+           physics simulation, blender simulation, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: 'Same two bullets, three speeds. 💥'
+    hashtags: ['#physics', '#slowmotion', '#satisfying', '#blender3d', '#simulation']
+  sources:
+  - claim: Lead has a density of 11.34 g/cm3, is very malleable, and has a low tensile strength of 12 to 17 MPa
+    url: https://en.wikipedia.org/wiki/Lead
+  - claim: At very high impact speed the strength of materials is very small compared to inertial stresses, so metals behave like fluids
+    url: https://en.wikipedia.org/wiki/Hypervelocity
+  - claim: The material point method is suited to large material deformations and is used to simulate impact, penetration, collision and rebound
+    url: https://en.wikipedia.org/wiki/Material_point_method

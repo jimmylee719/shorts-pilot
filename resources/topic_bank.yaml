@@ -18,7 +18,7 @@
 #       how（怎麼做得出來）、source（出處方向）、priority（1 最先）、status（todo / doing / done / tried）、scene（做完的片型代號）
 
 impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / cloth / particles）
-  - {id: bullet_vs_bullet, idea: 兩顆子彈正面對撞, hook: "Two bullets collide head-on in mid-air", how: "兩顆鉛彈 rigid＋自製變形（撞擊後 shape key 壓扁、互相嵌住），超慢動作 1000x；量相對速度與動能", source: "美國南北戰爭出土的「互嵌子彈」(interlocked bullets)；彈速資料", priority: 1, status: todo}
+  - {id: bullet_vs_bullet, idea: 兩顆一樣的鉛彈正面對撞，三種速度（彈開、壓成餅、像水一樣噴開）, hook: "Two bullets collide and splash like water", how: "鉛的變形用軸對稱 MPM 算好存檔，外皮和剖面格線用追蹤點跟著材料流動；手指和液滴是示意", source: "維基 Lead、Hypervelocity、Material point method", priority: 1, status: done, scene: phys_bullet_clash}
   - {id: plasma_swords, idea: 兩把電漿劍互砍（光劍，不能用這個名字）, hook: "What if two plasma swords clashed?", how: "發光圓柱＋bloom、接觸點粒子火花與熔融滴落；what-if 片，數字只寫模擬設定（溫度假設、火花數）", source: "電漿溫度、金屬熔點資料當假設依據", priority: 1, status: todo, note: "標明 what-if"}
   - {id: robot_punch_trex, idea: 機器拳擊手正拳打在暴龍腳上, hook: "Giant robot punch vs a T-rex foot", how: "低多邊形機器人＋暴龍（程式建模），腳骨 cell fracture，量衝擊力；誇張比例的 what-if", source: "暴龍體重與腿骨資料（維基）", priority: 2, status: todo, note: "標明 what-if，不血腥"}
   - {id: hydraulic_press, idea: 油壓機壓各種東西（升級版：10 噸、100 噸、1000 噸）, hook: "Hydraulic press: 10 t vs 100 t vs 1000 t", how: "剛體疊塔／玻璃球／彈簧，壓力逐級加；趨勢關鍵字 hydraulic press vs 本來就在 channels.yaml", source: "常見油壓機噸數", priority: 1, status: todo}
