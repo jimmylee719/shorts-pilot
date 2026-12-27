@@ -4360,6 +4360,80 @@ how_4stroke_v2:
   - claim: source
     url: https://en.wikipedia.org/wiki/Four-stroke_engine
 
+how_immune:
+  channel: howitworks
+  judge: {score: 87, date: '2026-12-27'}
+  menu: Slicepedia：手指被木刺刺到，免疫系統怎麼反應（20 秒循環版）
+  topic: What Happens When You Get a Splinter
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.0, big: "Just a splinter?", note: watch what rides in with it}
+    - {at: 2.9, until: 4.9, big: Bacteria, note: "green, drawn extra large"}
+    - {at: 5.3, until: 7.6, big: Guard cell, note: a macrophage that lives in your skin}
+    - {at: 8.3, until: 10.4, big: Alarm signal, note: "orange: it widens the blood vessel"}
+    - {at: 11.1, until: 13.4, big: White blood cell, note: it squeezes between two wall cells}
+    - {at: 14.2, until: 16.6, big: The hunt, note: you make about 100 billion a day}
+    - {at: 17.5, until: 19.3, big: "Red, hot, swollen", note: "that's more blood rushing in"}
+  narration:
+    - {at: 0.04, text: "A splinter never comes alone. It carries bacteria.", zh: 木刺從來不是自己來的，它帶著細菌。}
+    - {at: 3.0, text: "Under your skin, they start multiplying.", zh: 細菌鑽進皮膚，開始變多。}
+    - {at: 5.25, text: A guard cell swallows one and sounds the alarm., zh: 守在皮膚裡的細胞吞掉一隻，並發出警報。}
+    - {at: 8.2, text: The signal makes nearby blood vessels widen., zh: 訊號讓附近的血管變寬。}
+    - {at: 11.0, text: White blood cells squeeze out through the wall., zh: 白血球從血管壁的縫擠出來。}
+    - {at: 14.1, text: They follow the signal and eat the rest., zh: 它們跟著訊號，把剩下的細菌吃掉。}
+    - {at: 17.05, text: "Red and swollen? That's your defense.", zh: 又紅又腫？那是你的防禦在運作。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft synth pads, round muted bass, light brushed drums, curious mysterious mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "small sharp wood splinter poke, short soft crunch", volume: 0.5, at: [0.9]}
+    - {sound: soft whoosh transition, volume: 0.4, at: [1.8, 16.9]}
+    - {sound: "wet soft gulp, slimy squish", volume: 0.5, at: [6.0, 13.6, 14.6]}
+    - {sound: "slow muffled heartbeat, blood flow underwater", volume: 0.45, at: [8.3]}
+    - {sound: "slow wet squeeze, rubbery stretch and pop", volume: 0.5, at: [11.3]}
+  cover_at: 14.9
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What Happens When You Get a Splinter? 🪵
+    description: |-
+      What happens when you get a splinter? Your immune system starts a hunt under your skin.
+      Simplified 3D model, not to scale.
+
+      Bacteria (green) ride in on the wood. A macrophage (blue), a cell that already lives in your tissue, swallows one and releases chemical signals (orange).
+      Those signals widen nearby blood vessels. More blood flows in, and that is why the spot turns red, warm and swollen.
+      Neutrophils (white, purple nucleus) roll along the vessel wall, stop, and squeeze out between two wall cells. Then they follow the signals and engulf the bacteria.
+
+      An adult body makes about 100 billion neutrophils a day, and they are among the first cells to reach a wound.
+      Here the bacteria are drawn much larger than life, minutes to hours are squeezed into seconds, and the colors are for clarity. Educational animation, not medical advice.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Innate_immune_system
+      https://en.wikipedia.org/wiki/Inflammation
+      https://en.wikipedia.org/wiki/Leukocyte_extravasation
+      https://en.wikipedia.org/wiki/Neutrophil
+      https://en.wikipedia.org/wiki/Macrophage
+
+      The 3D scene is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #3danimation #immunesystem
+    tags: [what happens when you get a splinter, how the immune system works, immune system animation, white blood cells, neutrophil, macrophage, inflammation, bacteria under skin, why does skin turn red, inside the human body, human body 3d, how it works, 3d animation]
+  instagram:
+    caption: |-
+      A splinter never comes alone. 🪵
+      Watch your white blood cells squeeze out of a blood vessel and hunt.
+      What should we look inside next?
+    hashtags: ["#howitworks", "#3danimation", "#immunesystem", "#humanbody"]
+  sources:
+    - {claim: "Mast cells release histamine, which dilates blood vessels and causes the characteristic signs of inflammation; a phagocyte wraps its membrane around the particle and digests it in a phagosome fused with a lysosome", url: "https://en.wikipedia.org/wiki/Innate_immune_system"}
+    - {claim: "Acute inflammation is initiated by immune cells already present in the tissue; vasodilation and increased blood flow cause redness and heat, leaking plasma fluid causes swelling", url: "https://en.wikipedia.org/wiki/Inflammation"}
+    - {claim: "Resident macrophages release cytokines such as IL-1 and TNF-alpha; leukocytes roll, stop, then extend pseudopodia and pass through gaps between endothelial cells, and follow a chemokine gradient, mainly in post-capillary venules", url: "https://en.wikipedia.org/wiki/Leukocyte_extravasation"}
+    - {claim: "Approximately 10^11 neutrophils are produced daily; recruited to the site of injury within minutes; among the first responders; 12-15 micrometers in blood smears", url: "https://en.wikipedia.org/wiki/Neutrophil"}
+    - {claim: "Human macrophages are about 21 micrometers in diameter; IL-1beta and TNF-alpha from macrophages cause vasodilation", url: "https://en.wikipedia.org/wiki/Macrophage"}
+
 how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
   channel: howitworks
   judge: {score: 87, date: '2026-12-26'}
