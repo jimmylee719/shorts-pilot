@@ -6385,3 +6385,79 @@ phys_bullet_clash:
     url: https://en.wikipedia.org/wiki/Hypervelocity
   - claim: The material point method is suited to large material deformations and is used to simulate impact, penetration, collision and rebound
     url: https://en.wikipedia.org/wiki/Material_point_method
+
+phys_moon_jump:
+  channel: impact
+  judge: {score: 87, date: '2026-12-27'}
+  menu: Wrecktonic：同一台怪獸卡車在木星、地球、月球各飛過幾台校車（20 秒循環版）
+  topic: How Many Buses Can a Truck Jump on the Moon?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（cleared、air_s、land_kmh）；這週的內容測試：最多 6 張
+  - {at: 0.0, until: 1.95, big: 'Same truck, same ramp', note: 'same 37 mph, only gravity changes'}
+  - {at: 3.8, until: 5.15, big: 'Earth: 8 buses', note: 1.7 seconds in the air}
+  - {at: 5.4, until: 6.9, big: Still flying, note: 'the Moon jump, in real time'}
+  - {at: 7.9, until: 9.25, big: 'Jupiter: 3 buses', note: less than 1 second in the air}
+  - {at: 10.9, until: 12.4, big: 'Moon: 51 buses', note: 10.3 seconds in the air}
+  - {at: 12.9, until: 15.4, big: Same landing speed, note: about 38 mph all three times}
+  narration: []
+  music:
+    tags: energetic heavy rock groove instrumental, chunky distorted guitar riff, deep bass, tight punchy drums, stunt show energy,
+      steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 116
+    volume: 0.32
+  sfx:                        # 離坡 0.42、2.65、7.6；落地 4.45、8.4、10.7；拉遠 12.1；倒帶 15.3
+  - sound: monster truck V8 engine revving and roaring
+    volume: 0.5
+    at: [0.05, 2.1, 7.0]
+  - sound: heavy truck crashing down onto a metal roof, crunch and breaking glass
+    volume: 0.75
+    at: [4.45, 8.4, 10.7]
+  - sound: soft airy whoosh
+    volume: 0.4
+    at: [5.25, 12.1]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [15.3]
+  cover_at: 0.7
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How many buses can a truck jump on the Moon? 🌕
+    description: |-
+      How many buses can a monster truck jump on the Moon? In this simulation, 51.
+
+      Same truck, same 30 degree ramp, same 37 mph (60 km/h). Only gravity changes.
+      Jupiter: 3 buses, under 1 second in the air.
+      Earth: 8 buses, 1.7 seconds in the air.
+      Moon: 51 buses, 10.3 seconds in the air. The video cuts back to it because the truck really is still flying.
+      The surprise: it lands at about the same speed every time. Weaker gravity pulls less, but for longer.
+
+      Where should it jump next? 👇
+
+      This is a simulation, not a real event. A bus counts only if no wheel touches it. Air drag is ignored (about 2% of the truck's weight on Earth), the driver is assumed to level the truck in the air, and the roof strength is an estimate. Jupiter has no solid ground, so the ramp stands on an imaginary platform above the clouds. Landings are in slow motion.
+
+      Sources:
+      https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+      https://en.wikipedia.org/wiki/Projectile_motion
+      https://en.wikipedia.org/wiki/Monster_truck
+      https://www.law.cornell.edu/cfr/text/49/571.220
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #moon #monstertruck #blender
+    tags: [moon gravity, monster truck jump, jumping buses, jupiter gravity, gravity comparison, truck on the moon, school bus, projectile motion,
+           physics simulation, blender simulation, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: 'Same truck, same ramp, three worlds. 🌕'
+    hashtags: ['#physics', '#moon', '#monstertruck', '#blender3d', '#simulation']
+  sources:
+  - claim: Surface gravity is 1.6 m/s2 on the Moon, 9.8 on Earth and 23.1 on Jupiter
+    url: https://nssdc.gsfc.nasa.gov/planetary/factsheet/
+  - claim: Without air drag the range on flat ground is v0 squared times sin(2 theta) divided by g, so the same launch goes farther in weaker gravity
+    url: https://en.wikipedia.org/wiki/Projectile_motion
+  - claim: Monster trucks run 66-inch tires and weigh at least 10,000 pounds; the record ramp jump is listed as 237.7 feet
+    url: https://en.wikipedia.org/wiki/Monster_truck
+  - claim: A school bus roof must withstand 1.5 times the unloaded vehicle weight with no more than 130 mm of downward movement
+    url: https://www.law.cornell.edu/cfr/text/49/571.220
