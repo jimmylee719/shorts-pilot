@@ -34,6 +34,17 @@ variant_refill:
   enabled: true
   max_per_night: 2
 
+# 每週固定系列（2026-12-28 使用者：「做成每週系列」）：片型在 scenes.yaml 寫 series: <代號>，題目在 topic_bank.yaml 寫 series: <代號>。
+# 一週 1～2 集：7 天內最多 max_per_week 集、兩集至少隔 gap_days 天、超過 due_days 天沒上就排第一（engine/series.py）。
+# `shorts-pilot series` 看現在該不該做下一集。每週一的「文案與內容分析」會比系列和其他片「每千次觀看帶來幾個訂閱」。
+series:
+  ai_learns:
+    name: AI 學會一件事
+    channel: impact
+    max_per_week: 2
+    gap_days: 3
+    due_days: 6
+
 channels:
   impact:
     trends: [satisfying destruction simulation, wrecking ball physics, hydraulic press vs, physics simulation]

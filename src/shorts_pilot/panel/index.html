@@ -1204,7 +1204,7 @@ function renderBank() {
   $("#b-st").innerHTML = ST5.map(([k, z, f]) => `<label><input type="radio" name="bst" value="${k}" ${k === BST ? "checked" : ""}> ${z} ${c.topics.filter(f).length}</label>`).join("");
   $$("[name=bst]").forEach(x => x.onchange = () => { BST = x.value; renderBank(); });
   const q = $("#b-q").value.trim().toLowerCase(), list = c.topics.filter(ST5.find(x => x[0] === BST)[2]).filter(t => !q || JSON.stringify(t).toLowerCase().includes(q));
-  $("#b-topics").innerHTML = list.map(t => `<details class="topic"><summary><span class="pill ${esc(t.status)}">${esc(t.status_zh)}</span><span>${esc(t.idea)}</span><small class="mute">${t.priority ? "優先 " + t.priority : ""}</small></summary><div class="in">
+  $("#b-topics").innerHTML = list.map(t => `<details class="topic"><summary><span class="pill ${esc(t.status)}">${esc(t.status_zh)}</span><span>${esc(t.idea)}</span><small class="mute">${t.series ? "每週系列　" : ""}${t.priority ? "優先 " + t.priority : ""}</small></summary><div class="in">
     <p><b>英文鉤子：</b>${esc(t.hook)}</p><p><b>怎麼做：</b>${esc(t.how)}</p><p><b>資料來源：</b>${esc(t.source)}</p>${t.note ? `<p><b>備註：</b>${esc(t.note)}</p>` : ""}${t.scene ? `<p><b>場景代號：</b>${esc(t.scene)}</p>` : ""}</div></details>`).join("") || `<div class="empty">沒有符合的題目。</div>`;
 }
 $("#b-q").oninput = () => BK && renderBank();

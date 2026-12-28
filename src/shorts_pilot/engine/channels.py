@@ -243,6 +243,7 @@ def plan_tonight(templates=None, busy=()):
     寧可當晚少上一支，也不要兩支幾乎一樣的片（YouTube「不真實內容」政策也會處罰）。
     存糧：做完今晚的，片庫要還有 reserve 支；不夠就少上，但至少上 min_per_day 支（2026-12-23：每天都要上傳，
     Slicepedia 前一晚一次用光，隔天片庫就是 0）。"""
+    from . import series
     if templates is None:
         from ..pipeline import scene
         templates = scene.templates()
@@ -254,7 +255,7 @@ def plan_tonight(templates=None, busy=()):
         stock = bank(code, templates, busy)
         limit = min(want, max(least, len(stock) - reserve))
         got, fams = [], set()
-        for sid in stock:
+        for sid in series.pace(code, stock, templates):     # 每週系列的節奏（例如「AI 學會一件事」一週 1～2 集）
             fam = (templates.get(sid) or {}).get("base") or sid
             if fam in fams:
                 continue
@@ -306,7 +307,7 @@ def guard(now=None, log=print):
     """今晚排過片以後，哪個頻道今天還沒傳成功、也沒有片在做或在修，就換片庫下一支補上（使用者 2026-12-22：
     每天三個頻道都要至少各 1 支上傳）。等配額或斷線補傳的不算失敗，不重複做。補到上限或沒片可補才通知，一天一次。
     回傳補排的 [(頻道, 片型, 工作編號)]。"""
-    from . import jobs
+    from . import jobs, series
     from ..pipeline import scene
     now = now or dt.datetime.now()
     today = now.date().isoformat()
@@ -328,7 +329,7 @@ def guard(now=None, log=print):
         fams = {(tpl.get(s) or {}).get("base") or s.split(":")[0] for s in tried}
         tries = sum(1 for j in todays if (j.get("args") or {}).get("guard") and not (j.get("args") or {}).get("repair_of")
                     and not (j.get("args") or {}).get("revoiced") and not (j.get("args") or {}).get("resumed"))
-        left = [s for s in bank(code, tpl) if s not in tried]
+        left = series.pace(code, [s for s in bank(code, tpl) if s not in tried], tpl, now)
         left.sort(key=lambda s: ((tpl.get(s) or {}).get("base") or s) in fams)   # 先換不同場景，同場景的變化版排後面
         name = channel(code).get("name", code)
         if left and tries < limit:

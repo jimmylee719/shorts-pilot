@@ -287,7 +287,7 @@ def bank_view():
                            "why": "" if up or sid in ready else (tpl.get(sid) or {}).get("check") or "AI 工作室沒有這個場景的渲染設定",
                            "url": f"https://youtube.com/shorts/{up['video_id']}" if up else None})
         scenes.sort(key=lambda s: s["date"], reverse=True)
-        items = [{**{k: x.get(k) for k in ("id", "idea", "hook", "how", "source", "priority", "status", "note", "scene")},
+        items = [{**{k: x.get(k) for k in ("id", "idea", "hook", "how", "source", "priority", "status", "note", "scene", "series")},
                   "status_zh": STATUS_ZH.get(x.get("status"), x.get("status"))} for x in topics.get(code) or []]
         rank = {"doing": 0, "fixing": 1, "todo": 2, "tried": 3, "done": 4}
         items.sort(key=lambda x: (rank.get(x["status"], 5), x["priority"] or 9))

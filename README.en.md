@@ -27,7 +27,7 @@ The author uses it to run English channels, produced and uploaded every night:
 
 | Channel | Content | Where the picture comes from | Max per night |
 |---|---|---|---|
-| **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin (music and effects only) | Blender physics; captions only state measured results | 2 |
+| **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin, plus a weekly "AI learns one thing" episode (a small robot really trained from scratch) (music and effects only) | Blender physics; captions only state measured results | 2 |
 | **Slicepedia** | Machines cut open (locks, engines, zippers) and invisible systems such as AI models | Blender models built in code from public sources, one fixed male narrator | 2 |
 | **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | long films, 2 per week |
 

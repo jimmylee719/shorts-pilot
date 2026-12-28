@@ -102,7 +102,7 @@ def collect(code, today=None):
         top = max((w for _, w in curve[:5]), default=0)
         keep = lambda x: round(_at(curve, x) / top, 2) if top else None
         drop = biggest_drop(curve, t["seconds"], max(2.0, t["seconds"] / 30))
-        rows.append({"scene": sid, "title": t["youtube"]["title"], "day": day, "views": views, "stay": round(engaged / views, 3),
+        rows.append({"scene": sid, "series": t.get("series"), "title": t["youtube"]["title"], "day": day, "views": views, "stay": round(engaged / views, 3),
                      "watched": round(watched, 1), "shares": shares, "subs": subs, "keep_3s": keep(3 / t["seconds"]), "keep_end": keep(.95),
                      "drop": dict(drop, **on_screen(t, drop["at"], drop["until"])) if drop else None, "features": {} if long else features(t)})
     return rows
@@ -145,6 +145,21 @@ def hint(c, made=None):
     return "\n".join(out)
 
 
+def series_lines(videos):
+    """固定系列和同頻道其他片比「每 1,000 次觀看帶來幾個訂閱」（2026-12-28 開「AI 學會一件事」時說好要比的）。"""
+    from ..engine import series
+    out, cfg = [], series.config()
+    for sid in sorted({v.get("series") for v in videos} - {None}):
+        def rate(vs):
+            n = sum(v["views"] for v in vs)
+            return (1000 * sum(v.get("subs") or 0 for v in vs) / n) if n else None
+        mine, rest = [v for v in videos if v.get("series") == sid], [v for v in videos if v.get("series") != sid]
+        a, b = rate(mine), rate(rest)
+        out.append(f"- 系列「{(cfg.get(sid) or {}).get('name', sid)}」{len(mine)} 集：每千次觀看帶來 {a:.2f} 個訂閱；其他 {len(rest)} 支："
+                   + (f"{b:.2f} 個" if b is not None else "還沒有數據") + ("。" if min(len(mine), len(rest)) >= 6 else "（兩邊都滿 6 支才下結論）。"))
+    return out
+
+
 def report(c):
     if not c:
         return []
@@ -153,6 +168,7 @@ def report(c):
     L = ["", f"**內容（題材、畫面、聲音）**：可以看的片 {c['n']} 支"
          + (f"，中位數：停下來看 {p(c['stay'])}、平均看了 {c['watched']:.0f}%" if c["n"] else "（要公開滿 3 天、觀看 100 次以上）"),
          *([f"- 這週試：{FEATURES[c['experiment']][0] if c['experiment'] else '都有結論了，照結論做'}"] if c["features"] else [])]
+    L += series_lines(c["videos"])
     if c["videos"]:
         L += ["", "| 影片 | 觀看 | 停下來看 | 平均看了 | 3 秒還在 | 最後還在 | 走最多人的地方 |", "|---|---|---|---|---|---|---|"]
         for v in c["videos"]:

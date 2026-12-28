@@ -6541,3 +6541,90 @@ phys_metal_press:
     url: https://en.wikipedia.org/wiki/Tungsten_carbide
   - claim: Pressure in an enclosed fluid is transmitted equally in all directions, so equal pistons on one oil line push equally
     url: https://en.wikipedia.org/wiki/Pascal%27s_law
+
+ai_walk:                      # 每週系列「AI 學會一件事」第 1 集
+  channel: impact
+  series: ai_learns
+  judge: {score: 88, date: '2026-12-28'}
+  menu: Wrecktonic：AI 學會一件事 1，從零學走路（22.5 秒循環版）
+  topic: Can an AI Teach Itself to Walk?
+  label_style: callout
+  labels:                     # 數字全部來自場景 stats.json（ai_walk_sim.py 量的）
+  - {at: 0.0, until: 2.5, big: Try 1, note: nobody taught this AI to walk}
+  - {at: 2.85, until: 5.35, big: 768 tries, note: 47 of 54 fall in 2.5 seconds}
+  - {at: 6.6, until: 7.95, big: '2,560 tries', note: tiny nervous steps}
+  - {at: 8.1, until: 10.75, big: '7,680 tries', note: 'fast, but very weird'}
+  - {at: 11.0, until: 13.25, big: '128,000 tries', note: now that is a walk}
+  - {at: 13.5, until: 16.25, big: 'Same AI, 54 robots', note: 51 of 54 stay on their feet}
+  - {at: 16.55, until: 18.75, big: It never saw a ball, note: 'can 3 hits stop it?'}
+  - {at: 19.05, until: 20.4, big: 6.6 lb medicine ball, note: this one is heavier}
+  - {at: 20.55, until: 21.98, big: 'Try 128,001?', note: 'what should it learn next?'}
+  narration: []
+  music:
+    tags: playful quirky electronic funk instrumental, bouncy synth bass, plucky marimba melody, tight dry drums, handclaps, curious
+      and cheerful, steady even groove, consistent volume, no breakdown, instrumental
+    bpm: 112
+    volume: 0.30
+  sfx:                        # 腳步＝模擬裡腳真的著地的時間；球 17.15／17.83／18.51、藥球 19.87、倒地 21.17、放回起點 22.25
+  - sound: small rubber boot footstep on gym floor
+    volume: 0.3
+    at: [5.64, 6.38, 6.76, 7.1, 7.8, 8.1, 8.44, 8.82, 9.16, 9.54, 9.88, 10.26, 10.6, 11.04, 11.4, 11.74, 12.1, 12.48, 12.84, 13.2,
+      16.57, 16.93, 17.33, 17.75, 18.11, 18.45, 18.89, 19.17, 19.49]
+  - sound: plastic robot body thud on rubber floor
+    volume: 0.85
+    at: [1.06, 21.17]
+  - sound: many plastic toys clattering onto floor
+    volume: 0.65
+    at: [3.5, 4.1]
+  - sound: soccer ball kick thump
+    volume: 0.8
+    at: [17.15, 17.83, 18.51]
+  - sound: heavy medicine ball deep thud
+    volume: 1.0
+    at: [19.87]
+  - sound: crowd of small boots marching
+    volume: 0.35
+    at: [13.5, 14.2, 14.9, 15.6]
+  - sound: soft airy whoosh
+    volume: 0.35
+    at: [2.6, 13.3]
+  - sound: cute robot happy chirp
+    volume: 0.4
+    at: [12.1]
+  cover_at: 9.2
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Can an AI teach itself to walk? 🤖
+    description: |-
+      Can an AI teach itself to walk with nobody showing it how? This one did, after 128,000 tries in a physics simulation.
+
+      It starts with a random brain and falls on its face. After each round, the tries that walked farther and stayed up longer shape the next one.
+      768 tries: 47 of 54 robots fall within 2.5 seconds.
+      2,560 tries: tiny steps, about 0.24 m/s.
+      7,680 tries: fast and very weird, about 1.8 m/s.
+      128,000 tries: a steady walk, and 51 of 54 robots stay on their feet for 6 seconds.
+      Then we threw balls at it. It never trained with a ball. Three soccer balls did not stop it. A 6.6 lb (3 kg) medicine ball did.
+
+      What should it learn next? 👇
+
+      This is a simulation, not a real robot. The learning and every step are real results from our own code: a small neural network trained with an evolution strategy. The physics is flat (side view only), so the robot cannot fall sideways, and the arms, eyes and antenna are added for looks. The medicine ball hit is shown in slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Evolution_strategy
+      https://en.wikipedia.org/wiki/Reinforcement_learning
+
+      The training, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #ai #robot #simulation #machinelearning #blender
+    tags: [ai learns to walk, ai learning, robot learns to walk, neural network, evolution strategy, reinforcement learning, machine learning,
+           physics simulation, robot simulation, ai experiment, blender simulation, 3d animation, wrecktonic]
+  instagram:
+    caption: 'It fell on its face 1 time. Then it tried 127,999 more. 🤖'
+    hashtags: ['#ai', '#robot', '#simulation', '#machinelearning', '#blender3d']
+  sources:
+  - claim: An evolution strategy improves a solution by trying random variations and keeping what scores better
+    url: https://en.wikipedia.org/wiki/Evolution_strategy
+  - claim: An agent can learn behaviour from a reward signal instead of examples
+    url: https://en.wikipedia.org/wiki/Reinforcement_learning
