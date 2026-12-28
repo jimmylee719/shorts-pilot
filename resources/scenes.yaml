@@ -4434,6 +4434,78 @@ how_immune:
     - {claim: "Approximately 10^11 neutrophils are produced daily; recruited to the site of injury within minutes; among the first responders; 12-15 micrometers in blood smears", url: "https://en.wikipedia.org/wiki/Neutrophil"}
     - {claim: "Human macrophages are about 21 micrometers in diameter; IL-1beta and TNF-alpha from macrophages cause vasodilation", url: "https://en.wikipedia.org/wiki/Macrophage"}
 
+how_toilet_siphon:   # 2026-12-28 每日自動補新片型
+  channel: howitworks
+  judge: {score: 87, date: '2026-12-28'}
+  menu: Slicepedia：馬桶沒有幫浦，怎麼沖水（20 秒循環版）
+  topic: How a Toilet Flushes Without a Pump
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 1.9, big: "No pump?", note: so what pulls it all down}
+    - {at: 3.0, until: 4.6, big: Red flap, note: it floats up and lets the tank water out}
+    - {at: 5.6, until: 7.4, big: The hump, note: a bend hidden behind the bowl}
+    - {at: 8.1, until: 10.9, big: Siphon, note: falling water drags the rest along}
+    - {at: 11.7, until: 13.2, big: Air gets in, note: the pull breaks}
+    - {at: 14.5, until: 16.7, big: Smell blocked, note: the water left in the bend is a plug}
+    - {at: 17.6, until: 19.3, big: "No motor", note: just falling water}
+  narration:
+    - {at: 0.04, text: "No pump in this toilet. So what pulls everything down?", zh: 這個馬桶沒有幫浦，那是什麼把東西拉下去？}
+    - {at: 3.0, text: "The handle lifts a flap. Water rushes in.", zh: 把手拉起橡皮塞，水箱的水衝進來。}
+    - {at: 5.6, text: Water climbs this hump and spills over., zh: 水位升高，翻過這個駝峰。}
+    - {at: 8.05, text: "Once the pipe is full, the falling water drags the rest along.", zh: 管子一裝滿，往下掉的水就把後面的水一起拉走。}
+    - {at: 11.65, text: "Then air gets in, and the pull breaks.", zh: 接著空氣跑進去，拉力就斷了。}
+    - {at: 14.4, text: The water left behind blocks the sewer smell., zh: 留下來的水，擋住下水道的臭味。}
+    - {at: 17.3, text: No motor. Just gravity., zh: 沒有馬達，只靠重力。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "metal toilet handle pressed down, single clunk", volume: 0.5, at: [0.1]}
+    - {sound: "toilet flush, water rushing into the bowl", volume: 0.5, at: [0.6]}
+    - {sound: soft glassy whoosh, volume: 0.4, at: [1.8]}
+    - {sound: "strong rush of water being sucked down a drain pipe", volume: 0.55, at: [8.0]}
+    - {sound: "drain gurgle, last water sucked down with air", volume: 0.6, at: [11.5]}
+    - {sound: soft whoosh transition, volume: 0.4, at: [16.8]}
+  cover_at: 8.9
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does a Toilet Flush With No Pump? 🚽
+    description: |-
+      How does a toilet flush with no pump? A bend hidden behind the bowl turns falling water into a siphon.
+      Simplified 3D model, not to scale.
+
+      Push the handle and a chain lifts a buoyant rubber flap (red). It floats clear, so the tank water drops into the bowl.
+      The bowl water rises, climbs the bend behind it and spills over the hump.
+      When the far side of the bend fills up, the falling water drags the rest along. That is a siphon, and gravity drives it.
+      Air gets in when the bowl is nearly empty, and the pull breaks.
+      The water that stays in the bend holds back sewer gas.
+
+      The water levels come from a small physics simulation of this model: 6 liters leave the tank (a low-flow flush is about 1.6 US gallons).
+      The flush is shown in slow motion and the refill is sped up. The pipe and holes are enlarged, and the green gas is drawn only to show where it stops.
+      Toilets differ: some models use a different valve, or push the waste out instead of siphoning it.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Flush_toilet
+      https://en.wikipedia.org/wiki/Siphon
+
+      The 3D toilet is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #3danimation #plumbing
+    tags: [how a toilet works, how does a toilet flush, toilet siphon, siphon explained, toilet flapper, toilet tank, trapway, inside a toilet, plumbing, everyday engineering, how it works, 3d animation, cutaway]
+  instagram:
+    caption: |-
+      Your toilet has no pump. Falling water does the pulling. 🚽
+      The trick is a bend hidden behind the bowl.
+      What should we cut open next?
+    hashtags: ["#howitworks", "#3danimation", "#plumbing", "#siphon"]
+  sources:
+    - {claim: "The flapper is a buoyant cover held shut by water pressure; the lever lifts it, it floats clear so the tank empties, then it descends and reseals; low-flow flapper toilets use about 1.6 US gal (6.1 L) per flush; the bend makes water collect in the bowl and seals against sewer gases; air entering the siphon stops the flush", url: "https://en.wikipedia.org/wiki/Flush_toilet"}
+    - {claim: "Ordinary siphons operate through gravity: the liquid falling in the longer leg pulls the flow over the top of the bend", url: "https://en.wikipedia.org/wiki/Siphon"}
+
 how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
   channel: howitworks
   judge: {score: 87, date: '2026-12-26'}
