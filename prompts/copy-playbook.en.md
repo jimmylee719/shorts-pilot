@@ -31,11 +31,11 @@ The old cat-channel research (2026-12-15/17) was removed on 2026-12-22: it was m
 ## Three-channel notes (Wrecktonic / Slicepedia / Colossal Versus)
 
 Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
-- **Wrecktonic [unverified]:** first scan 2026-12-21 (99 US Shorts): the top quartile used *fewer* digits (12% vs 34%) and *fewer* "vs" (29% vs 43%), more questions (38% vs 28%) and more emoji (75% vs 59%); 34–61 characters, median length 24.5 s. Our library titles are all "N kg vs N kg vs N kg". One week of other people's videos is not enough to rewrite them. Trying: the next not-yet-uploaded variant keeps its numbers but becomes a question (e.g. "…: which one tips the tower?"); uploaded videos stay as they are.
-- **Slicepedia [unverified]:** top-quartile titles lean to a plain question about the mechanism (41% vs 37–38% overall in both scans, a small gap), 38–63 characters; common words "how … works", "inside", "engine". Trying: our next template title ends with "?".
+- **Wrecktonic [unverified]:** week 2 scan 2026-12-28 (99 US Shorts): questions still lean to the top quartile (33% vs 25%) and "vs" still leans away (33% vs 54%). The "fewer digits" signal faded (12% vs 34% → 42% vs 47%), so digits are no longer something to avoid. Titles 28–62 characters. Our own early numbers do not agree with "questions win": the most-viewed video has a plain statement title. Trying: question vs statement, one title at a time, until both sides have 6+ measured videos.
+- **Slicepedia [unverified]:** plain questions about the mechanism lean slightly to the top quartile (41% vs 38%, then 30% vs 26%); 43–62 characters in the 2026-12-28 scan; common words "inside", "works", "engine", "heart". Trying: title length, 45 characters or fewer vs 46–60; everything else stays the same.
 - **Slicepedia, invisible systems [policy]:** AI, internet, body topics are simplified models. Line 2 of the description says `Simplified 3D model, not to scale.`; never say an AI "understands" or "wants"; body topics explain the mechanism only, no health advice.
 - **Colossal Versus [policy]:** real numbers need a source in the description; label fiction as fiction and simulations as simulations (with the assumptions); no trademarked characters, no tragedies, never invent the winner of an AI-vs-AI matchup.
-- **All three [unverified], week 1 of 3:** questions were more common in the top quartile in all three niches on 2026-12-21. Becomes a multi-week trend observation only after three weeks in the same direction; still not [data] until our own videos show it.
+- **Wrecktonic + Slicepedia [unverified], week 2 of 3:** questions were again more common in the top quartile (33% vs 25%, 30% vs 26%); the gaps are small and the two 30-day scan windows overlap. Colossal Versus is no longer scanned (long-form channel, no Shorts keywords). One more week in the same direction makes it a multi-week trend observation; still not [data] until our own videos show it.
 - **All three [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
 
 ## Description
@@ -80,6 +80,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 ## Changelog
 
+- 2026-12-28: Week 2 review. Dropped "fewer digits" for Wrecktonic (did not repeat); question signal repeated but small (week 2 of 3); removed the outdated "all our titles are N kg vs N kg" note. Nothing moved to [data]: only 3 videos per channel have 3-day numbers for the title comparison.
 - 2026-12-24: Weekly copy lab added for all three channels (one title test at a time, own data decides, automatic tag clean-up). First run had no video old enough to compare.
 - 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).
 - 2026-12-21: First weekly review with all three channels (Wrecktonic 99, Slicepedia 91, AI Builds 88 US Shorts). Added Wrecktonic notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].

@@ -3437,7 +3437,7 @@ phys_wrecking_v2:
     - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'the 30 kg hit'}
     cover_at: 11.5
     youtube:
-      title: 20 kg vs 25 kg vs 30 kg ⏱️ how fast does the tower fall?
+      title: 20 kg vs 25 kg vs 30 kg ⏱️ each tower goes down sooner
       description: 'Same toy brick towers, same swing, same impact point. All three balls are heavy enough to bring the tower
         down: 20 kg, 25 kg, 30 kg. The difference is how long it takes.
 
@@ -5708,7 +5708,7 @@ how_llm:
   credits: []
   assets: []
   youtube:
-    title: How Does AI Write Its Answer to You? 🤖
+    title: How Does AI Write an Answer One Piece at a Time? 🤖
     description: |-
       How does AI write its answer to you? One small piece at a time, and every piece is a pick from a list of scores.
       Simplified 3D model, not to scale.
