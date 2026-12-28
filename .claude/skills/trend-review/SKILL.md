@@ -62,6 +62,9 @@ description: >-
 最後一定要執行 `.venv/bin/shorts-pilot taskrun shorts-weekly-trend-review --note "<一句話>"`（沒做成加 `--ok no`），控制台「運作圖」靠這個判斷排程有沒有真的跑。
 
 - 每週跑一次 `python3 -I ~/ai-studio/tools/training/log.py brief blender-scene` 和 `brief game-video`：看哪些落差一再出現、首輪分數有沒有進步，寫一行進這週的「給 AI 工作室」段。
+- **題材方向**：跑 `.venv/bin/shorts-pilot direction`，把賣座題材、續作的觀看和原片並排寫進紀錄（續作有沒有守住中位數；推測為什麼好看，標推測）。
+  路線圖每個短片頻道一定要有一行「- 接下來先做：…」（格式固定，新場景排程用程式讀這一行）：放 1–3 個具體題目，做過的拿掉，每個都要在題庫有一題。
+- **公開時段**：引擎會自己換（`analytics/slots.py`），這裡只在紀錄寫這週有沒有換、換完的成績，不要手動改 `channels.yaml` 的 slots。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
 - **Colossal Versus（長片）**：看 `DATA/longform.json`（每支評審分數）和 `DATA/channel-stats.json` 的 `aibuilds`。每週寫一行：這週上架幾支（目標 2 支，少了要寫原因）、模型和動作分數有沒有比上一支高、觀看和留言。觀眾留言點名的比較題補進 `resources/long_topics.yaml`（`source: 留言`、`priority: 1`）；題庫剩不到 6 題（3 週份）就補到 12 題。
 - **建模功力**：`log.py brief 3d-model` 看哪種落差一再出現，加上 AI 工作室週報「Blender 本週練習題」的教學做法，挑一項寫成「本週練習題」（做法一句話＋來源網址），放進 `long-compare` 技能第 3 節「還欠的練習」；已經過關的刪掉。

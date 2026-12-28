@@ -355,6 +355,12 @@ class Engine:
             chanstats.refresh(log=lambda m: self.log("頻道：" + m))
         except Exception as e:
             self.log(f"頻道數據更新失敗：{type(e).__name__}: {e}")
+        try:  # 有了新數據：哪個公開時段明顯比較差就自動換掉
+            from ..analytics import slots
+            for t in slots.apply(log=self.log):
+                jobs.add("notice", source="slots", notify=["telegram"], text="⏰ " + t)
+        except Exception as e:
+            self.log(f"時段檢查失敗：{type(e).__name__}: {e}")
         try:  # 留言跟觀看數一起更新（有新留言才請 Claude 分類）
             comments.refresh(log=lambda m: self.log("留言：" + m))
         except Exception as e:

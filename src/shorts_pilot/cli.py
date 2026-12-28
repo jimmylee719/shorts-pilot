@@ -124,6 +124,8 @@ def main(argv=None):
     sb = sub.add_parser("scene-bar", help="新場景的評審門檻：這個頻道以前最高幾分、哪一支（給評審當同一把尺）")
     sb.add_argument("channel", help="頻道代號，例如 impact")
     sub.add_parser("series", help="每週固定系列（例如「AI 學會一件事」）：手上幾集、這一場該不該做下一集、下一集是什麼")
+    dr = sub.add_parser("direction", help="題材方向：這一場做賣座題材的續作還是新題材、路線圖接下來先做什麼")
+    dr.add_argument("--only", nargs="*", help="只看這些頻道代號")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
     p = sub.add_parser("make", help="P0：給一個主題，離線做出一支 9:16 成品（不發佈）")
@@ -291,6 +293,11 @@ def main(argv=None):
                   f"已上架 {s['done']} 集、{last}；手上 {len(s['ready'])} 集、題庫剩 {s['left']} 題")
             if s["next"]:
                 print(f"下一集：{s['next']['id']}：{s['next']['idea']}")
+        return 0
+    if args.cmd == "direction":
+        from .engine import channels as _chs, direction
+        for code in args.only or _chs.active():
+            print(direction.text(code))
         return 0
     if args.cmd == "scene-bar":
         from .pipeline import quality, scene

@@ -209,10 +209,13 @@ def daily_report():
             lines.append("⏸ 這個頻道在控制台暫停中，每晚不排片")
         else:
             lines.append(f"{'⚠️ ' if fams < c['per_day'] else ''}片庫剩 {fams} 個不同場景（每晚要 {c['per_day']} 支）")
-        from . import slots
-        tip = slots.suggest(c["code"])
-        if tip:
-            lines.append("⏰ " + tip)
+            try:
+                from ..engine import direction
+                tip = direction.report_line(c["code"])
+            except Exception as e:
+                tip = f"⚠️ 題材方向讀不到：{type(e).__name__}: {e}"
+            if tip:
+                lines.append(tip)
     from . import copylab
     if copylab.summary():
         lines += ["", copylab.summary()]
