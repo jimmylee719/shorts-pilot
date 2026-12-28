@@ -56,15 +56,15 @@ def test_unreadable_or_low_quota_is_not_recorded_as_done(monkeypatch):
     assert audience.load() == {}
 
 
-def test_due_weekly_with_catch_up(monkeypatch):
+def test_due_weekly_one_channel_a_day_never_monday(monkeypatch):
     monkeypatch.setattr(trends, "_cfg", lambda: {"trends_at": "16:30", "trends_weekday": 0})
     at = lambda d, h=17: dt.datetime(2026, 12, d, h)  # noqa: E731
     assert audience.due("impact", at(25)) and not audience.due("impact", at(25, 9))
-    trends._save(audience.PATH, {"impact": {"date": "2026-12-25"}})
-    assert not audience.due("impact", at(26))
-    assert audience.due("impact", at(28))            # 週一，和趨勢檢討對齊
-    trends._save(audience.PATH, {"impact": {"date": "2026-12-21"}})
-    assert not audience.due("impact", at(27)) and audience.due("impact", at(29))   # 週一沒跑到，隔天補
+    trends._save(audience.PATH, {"impact": {"date": "2026-12-21"}, "howitworks": {"date": "2026-12-20"}})
+    assert not audience.due("impact", at(27)) and audience.due("howitworks", at(27))
+    assert not audience.due("howitworks", at(28))    # 週一要留額度給趨勢建議
+    trends._save(audience.PATH, {"impact": {"date": "2026-12-21"}, "howitworks": {"date": "2026-12-29"}})
+    assert not audience.due("impact", at(29)) and audience.due("impact", at(30))   # 今天做過別的頻道，明天再做
 
 
 def test_all_three_channels_covered():

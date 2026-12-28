@@ -121,6 +121,13 @@ For nightly multi-channel production, edit [`resources/channels.yaml`](resources
 - Automatic repair and the scheduled tasks are the exception: they change code, so they can edit files, run tests, commit and push. Repair is limited to the tools listed in `pipeline/repair.py` and cannot upload videos.
 - Test on a test channel first.
 
+## What it recovers from by itself
+
+- Failed checks, crashes and stuck renders: Claude finds the cause, fixes it and remakes the video (up to 4 tries per scene per day); another video from the bank fills the slot.
+- Upload quota or network errors: retried every 30 minutes. Crashed services are restarted by macOS and resume unfinished work.
+- Memory-heavy programs queue machine-wide, one at a time. The engine's Claude calls stop at a daily token budget (200,000 by default) and continue the next day; nightly scene videos do not need them.
+- **You are still needed** after a power cut or reboot (log in to the Mac and keep the Claude app open) and when a Claude or YouTube login expires.
+
 ## Limits
 
 - YouTube only for now. The Instagram Reels code exists but is paused.
