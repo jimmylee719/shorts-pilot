@@ -6461,3 +6461,83 @@ phys_moon_jump:
     url: https://en.wikipedia.org/wiki/Monster_truck
   - claim: A school bus roof must withstand 1.5 times the unloaded vehicle weight with no more than 130 mm of downward movement
     url: https://www.law.cornell.edu/cfr/text/49/571.220
+phys_metal_press:
+  channel: impact
+  judge: {score: 89, date: '2026-12-28'}
+  menu: Wrecktonic：同一股油壓、五種金屬，誰不肯扁（20 秒循環版）
+  topic: Which Metal Refuses to Flatten in a Press?
+  label_style: callout
+  captions: punch
+  labels:                     # 數字全部來自場景 stats.json（final_mm、break_t、carbide_shrink_mm）；這週的內容測試：7 張以上短字卡
+  - {at: 0.0, until: 1.9, big: 'Same push, 5 metals', note: all five rams share one oil line}
+  - {at: 2.5, until: 3.8, big: Aluminum sinks fastest, note: orange = tons on each ram}
+  - {at: 4.0, until: 5.2, big: Copper is close behind, note: green = height left}
+  - {at: 5.9, until: 7.1, big: Brass fights back, note: it hardens as it squashes}
+  - {at: 7.3, until: 8.6, big: Steel holds longest, note: but it still bulges}
+  - {at: 9.2, until: 10.8, big: Carbide will not budge, note: only 0.2 mm shorter}
+  - {at: 10.95, until: 12.6, big: '280 tons: it shatters', note: too brittle to bend}
+  - {at: 14.2, until: 16.8, big: '7, 11, 20, 25 mm... rubble', note: 'same push, all started at 54 mm'}
+  - {at: 17.0, until: 19.3, big: Rewind, note: 'what should we press next?'}
+  narration: []
+  music:
+    tags: heavy industrial groove instrumental, punchy round bass, metallic percussion hits, tight dry drums, gritty synth riff,
+      steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 108
+    volume: 0.32
+  sfx:                        # 碰到料 0.42、近景 2.4、5.9、碎掉 10.9、推桿抬起 13.4、倒帶 16.95
+  - sound: heavy hydraulic press pump whining under load
+    volume: 0.45
+    at: [0.3, 6.0]
+  - sound: thick metal groaning and creaking under pressure
+    volume: 0.5
+    at: [2.6, 7.4, 9.4]
+  - sound: hard ceramic block exploding into shards, sharp crack
+    volume: 0.8
+    at: [10.88]
+  - sound: small hard stone fragments scattering on a metal plate
+    volume: 0.5
+    at: [12.5]
+  - sound: pneumatic hiss of a press opening
+    volume: 0.45
+    at: [13.4]
+  - sound: fast tape rewind whoosh
+    volume: 0.6
+    at: [16.95]
+  cover_at: 11.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: One press, 5 metals, and only one won't flatten 💥
+    description: |-
+      Which metal refuses to flatten in a hydraulic press? In this simulation, tungsten carbide. It shatters instead.
+
+      Five rams share one oil line, so every metal gets exactly the same push. Every block starts 54 mm tall.
+      At 280 metric tons per ram: aluminum 7.0 mm, copper 10.9 mm, brass 19.9 mm, stainless steel 24.6 mm.
+      Tungsten carbide lost only about 0.2 mm, then broke all at once.
+      Soft metals flow sideways and get harder as they squash. Carbide cannot flow, so the force builds until it cracks.
+
+      What should we press next? 👇
+
+      This is a simulation, not a real event. Heights come from published strain-hardening values for annealed 1100 aluminum, copper, 70-30 brass and 304 stainless steel, plus an assumed friction of 0.10 at the press faces. The carbide breaks at 2.7 GPa, a textbook value for tungsten carbide; real cutting-tool grades can be stronger. The press itself is assumed not to dent. The path of the shards is an estimate, and the break is shown in slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Strain_hardening_exponent
+      https://en.wikipedia.org/wiki/Tungsten_carbide
+      https://en.wikipedia.org/wiki/Pascal%27s_law
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #hydraulicpress #satisfying #blender
+    tags: [hydraulic press, metal press test, crushing metal, tungsten carbide, copper, aluminum, brass, stainless steel, strongest metal,
+           physics simulation, blender simulation, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: 'Same push, five metals. One of them would rather explode. 💥'
+    hashtags: ['#physics', '#hydraulicpress', '#satisfying', '#blender3d', '#simulation']
+  sources:
+  - claim: 'Hollomon constants (n, K): aluminum 1100-O 0.20, 180 MPa; annealed copper 0.54, 325 MPa; annealed 70-30 brass 0.49, 900 MPa; annealed 304 stainless 0.45, 1275 MPa'
+    url: https://en.wikipedia.org/wiki/Strain_hardening_exponent
+  - claim: Tungsten carbide has an ultimate compression strength of about 2.7 GPa and a Young's modulus of about 530 to 700 GPa
+    url: https://en.wikipedia.org/wiki/Tungsten_carbide
+  - claim: Pressure in an enclosed fluid is transmitted equally in all directions, so equal pistons on one oil line push equally
+    url: https://en.wikipedia.org/wiki/Pascal%27s_law
