@@ -4506,6 +4506,79 @@ how_toilet_siphon:   # 2026-12-28 每日自動補新片型
     - {claim: "The flapper is a buoyant cover held shut by water pressure; the lever lifts it, it floats clear so the tank empties, then it descends and reseals; low-flow flapper toilets use about 1.6 US gal (6.1 L) per flush; the bend makes water collect in the bowl and seals against sewer gases; air entering the siphon stops the flush", url: "https://en.wikipedia.org/wiki/Flush_toilet"}
     - {claim: "Ordinary siphons operate through gravity: the liquid falling in the longer leg pulls the flow over the top of the bend", url: "https://en.wikipedia.org/wiki/Siphon"}
 
+how_safe_lock:   # 2026-12-28 每日自動補新片型；how_pin_lock_v2 的續作（留住「錯的為什麼打不開」，換成轉輪密碼鎖）
+  channel: howitworks
+  follows: how_pin_lock_v2
+  judge: {score: 87, date: '2026-12-28'}
+  menu: Slicepedia：密碼錯一碼，保險箱為什麼打不開（20 秒循環版）
+  topic: Why the Wrong Code Won't Open a Safe
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.3, big: "Wrong code?", note: one number is enough to keep it shut}
+    - {at: 3.6, until: 5.9, big: Three wheels, note: each one has a single notch}
+    - {at: 7.0, until: 9.6, big: "Left, right, left", note: every stop parks one wheel}
+    - {at: 11.3, until: 12.9, big: 6 numbers off, note: the red notch missed the bar}
+    - {at: 14.4, until: 15.9, big: All lined up, note: the bar drops into every notch}
+    - {at: 17.6, until: 19.6, big: "1,000,000 codes", note: "100 × 100 × 100 on this dial"}
+  narration:
+    - {at: 0.04, text: "Get one number wrong, and this safe stays shut.", zh: 只要錯一個號碼，這個保險箱就打不開。}
+    - {at: 3.4, text: "The dial drags three wheels. Each one has a notch.", zh: 刻度盤帶著三片輪子轉，每片都有一個缺口。}
+    - {at: 6.7, text: "Left, right, left. Each stop parks one wheel.", zh: 左、右、左，每停一次就停好一片。}
+    - {at: 10.8, text: "One is off. The bar is stuck.", zh: 有一片沒對準，擋桿就掉不下去。}
+    - {at: 13.3, text: "Fix that number. The bar drops.", zh: 改對那個號碼，擋桿就落進去。}
+    - {at: 15.4, text: "The dial pulls the bolt back.", zh: 現在刻度盤把鎖栓拉回來。}
+    - {at: 17.7, text: "A million codes on this dial.", zh: 這個刻度盤有一百萬組密碼。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "heavy steel safe door slams shut", volume: 0.6, at: [0.7]}
+    - {sound: "metal handle rattles against a lock", volume: 0.45, at: [2.1]}
+    - {sound: soft glassy whoosh, volume: 0.4, at: [2.6]}
+    - {sound: "small metal clunk, dull", volume: 0.55, at: [11.25]}
+    - {sound: "heavy metal latch drops into place, single clunk", volume: 0.65, at: [14.35]}
+    - {sound: "steel bolt slides back", volume: 0.55, at: [15.0, 15.9]}
+    - {sound: "heavy vault door creaks open", volume: 0.4, at: [17.1]}
+  cover_at: 14.7
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Why Won't the Wrong Code Open a Safe? 🔐
+    description: |-
+      Why won't the wrong code open a safe? Behind the dial, three notched wheels decide.
+      Simplified 3D model, not to scale. The wheels are spread apart so you can see each one.
+
+      The dial turns a cam (gold), and the cam picks up the wheels one after another.
+      Turn left and stop: the blue wheel is parked. Turn right, then left again: green and red are parked too.
+      A bar rests above the three wheels. If even one notch is out of place, the bar can't drop.
+      When all three notches line up, the bar drops, a lever hooks into the cam, and the same dial pulls the lock bolt back.
+
+      In this model the right numbers are 31, 17 and 68. The first try stops at 62, so the red wheel ends 21.6 degrees short.
+      The wheel and lever positions are calculated from contact, not drawn by hand.
+      100 numbers on the dial and 3 numbers in the code make 1,000,000 marked combinations. Real locks accept a small error, so fewer are truly different.
+      On a real lock you start with about four full turns to the left. The video skips ahead. Designs differ between makers.
+
+      Source:
+      Matt Blaze, "Safecracking for the Computer Scientist", section 2 (how the lock works): https://www.mattblaze.org/papers/safelocks.pdf
+      https://en.wikipedia.org/wiki/Combination_lock
+
+      The 3D safe is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #3danimation #engineering
+    tags: [how a safe works, combination lock, how a combination lock works, safe lock, safe dial, wheel pack, inside a safe, vault door, mechanical lock, everyday engineering, how it works, 3d animation, cutaway]
+  instagram:
+    caption: |-
+      One wrong number and the safe stays shut. 🔐
+      Three notched wheels decide.
+      What should we cut open next?
+    hashtags: ["#howitworks", "#3danimation", "#engineering", "#locks"]
+  sources:
+    - {claim: "Most safe dials have 100 graduations and three dialed numbers, 1,000,000 possible combinations, fewer mechanically distinct; the cam turns with the dial and picks up the wheels through drive pins and flies; the fence rests over the wheel pack and only drops when all gates are aligned; the lever nose then engages the cam gate and turning the dial clockwise retracts the bolt; dialing is left 4 times, right 3, left 2, then right; Mosler locks put the cam in front of the wheels", url: "https://www.mattblaze.org/papers/safelocks.pdf"}
+    - {claim: "A single-dial combination lock turns several parallel discs whose notches must line up", url: "https://en.wikipedia.org/wiki/Combination_lock"}
+
 how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
   channel: howitworks
   judge: {score: 87, date: '2026-12-26'}
