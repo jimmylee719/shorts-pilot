@@ -107,6 +107,7 @@ description: >-
 2. 把 `~/ai-studio/tools/3d/longform/teaser_render.py` 複製成 `長片製作/<id>/teaser/render.py`，先 `still` 看 4–8 格再 `full`。畫面上方 500、下方 800 像素要放字，主體放中間。每格約 1 秒，20 秒的片約 20 分鐘。場景檔要支援 `P["zoom"]`、`P["shift"]`。
 3. 寫 `teaser/spec.json`（格式在 `src/shorts_pilot/pipeline/teaser.py` 開頭）。旁白、配樂、音效都用長片的，不重新生成。開頭 1.5 秒內要有人聲；說明和留言都要寫完整版片名，加 `{handle}`（Shorts 的網址點不了，@帳號 可以點）。
    第 1 支的評審 66 → 76，差在四件事，每支都要做到：標題寫出**在比什麼**（FIRST TO THE MOON?，沒看過長片的人也懂）；數字等旁白唸到才出現（`value_at`），之前用 `count` 數上去；結尾兩個結果一樣大並排，而且回答標題的問題（`verdict`）；主體不要被左右切到（協和號 zoom .8 會切到機頭，.71 剛好）。還沒做到：畫面看得到月球（目的地）。
+   主體的頭被標題蓋住：不用整段重算，JSON 加 `keys`（[[格, zoom, shift_y], …]，寫法見 `world_cmp_giants.py`）讓那幾秒先退遠、往下，再平滑接回原本構圖；甩鏡進場的前 0.2 秒不要收進來。頭要低於畫面高度的 23%。
 4. `.venv/bin/shorts-pilot longform teaser <長片成品資料夾>`。看每支的 `工作檔/檢查圖.jpg`：字有沒有壓到主體、數字對不對；請評審（子代理，先盲看）打分，寫進 spec 的 `score`，75 以上才過，再跑一次。沒過就改好重跑，不要留著不管。
 5. **不用自己上傳**：品管全過後引擎 30 分鐘內會傳，排在長片公開的隔天美東 14:00，並發 Telegram。沒做的話日報會一直提醒。
 

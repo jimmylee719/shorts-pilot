@@ -13,5 +13,5 @@ topics:
   - {id: cmp_ai_brain, idea: 大腦和 AI 誰比較大（蜜蜂、貓、人、AI 模型的連結數）, ruler: 數量, note: 神經連結和模型參數不是同一種東西，要說明, priority: 2, status: todo}
   - {id: cmp_loudness, idea: 世界上最大的聲音（耳語、獅吼、火箭、1883 年火山）, ruler: 音量, note: 對數尺要解釋；火山只講聲音, priority: 3, status: todo}
   - {id: cmp_space_ships, idea: 太空船大小（第一顆衛星、太空站、最高的火箭、凡爾納砲彈、設想中的太空城）, ruler: 長度, priority: 2, status: todo}
-  - {id: cmp_hundred_meters, idea: 100 公尺誰最快（烏龜、人類、獵豹、遊隼、神話飛毛腿、聲音、光）, ruler: 時間, note: 人類要講清楚含不含起跑反應；神話標 FICTION, priority: 2, source: 爆紅片留言 2026-12-25, status: todo}
+  - {id: cmp_hundred_meters, idea: 100 公尺誰最快（烏龜、人類、獵豹、遊隼、神話飛毛腿、聲音、光）, ruler: 時間, note: 人類要講清楚含不含起跑反應；神話標 FICTION, priority: 2, source: 爆紅片留言 2026-12-25, status: doing}
   - {id: cmp_fill_jupiter, idea: 木星裡面裝得下幾顆其他行星, ruler: 體積, note: 分開講「體積相除」和「真的塞進去會有空隙」, priority: 3, source: 爆紅片留言 2026-12-25, status: todo}
