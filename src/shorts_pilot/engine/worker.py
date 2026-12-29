@@ -245,6 +245,7 @@ class Engine:
             self.check_trends(now_)
             self.check_copylab(now_)
             self.check_covers()
+            self.check_teasers()
             self.check_storage(now_)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
@@ -271,6 +272,23 @@ class Engine:
                 self.log(f"每週清理失敗：{type(e).__name__}: {e}")
             finally:
                 self._cleaning = False
+        threading.Thread(target=go, daemon=True).start()
+
+    def check_teasers(self):
+        """長片的直式預告：品管全過、還沒上傳的就上傳（每 30 分鐘看一次；做預告的是長片排程）。"""
+        if getattr(self, "_teasing", False):
+            return
+        self._teasing = True
+        from ..pipeline import teaser
+
+        def go():
+            try:
+                for t in teaser.upload_ready(log=self.log):
+                    jobs.add("notice", source="longform", notify=["telegram"], text=t)
+            except Exception as e:
+                self.log(f"長片預告上傳失敗：{type(e).__name__}: {e}")
+            finally:
+                self._teasing = False
         threading.Thread(target=go, daemon=True).start()
 
     def check_covers(self):

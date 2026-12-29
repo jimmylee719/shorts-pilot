@@ -57,11 +57,11 @@ def _deleted(yt, code, vid, e):
     return not r.get("items")
 
 
-def first_comment(code, vid, yt=None, log=print):
+def first_comment(code, vid, yt=None, log=print, text=None):
     """頻道在自己的影片下留第一則留言（每支只留一次）。"""
     from ..engine import channels
     from ..publish import youtube
-    text = channels.channel(code).get("first_comment")
+    text = text or channels.channel(code).get("first_comment")
     if not text:
         return None
     d = _load()
@@ -96,7 +96,7 @@ def run(log=print, client=None, today=None):
         for p in pubs:  # 已經到公開時間、還沒留第一則留言的
             if p.get("video_id") and p["video_id"] not in d["first"] and (p.get("publish_at") or "") <= now:
                 try:
-                    first_comment(p["channel"], p["video_id"], client(p["channel"]) if client else None, log)
+                    first_comment(p["channel"], p["video_id"], client(p["channel"]) if client else None, log, p.get("comment"))
                     d = _load()
                     day = d["days"].setdefault(today, {})
                 except Exception as e:

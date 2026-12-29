@@ -36,7 +36,7 @@ description: >-
 | 4 | `motion` |
 | 5 | `scene`＋`audio` |
 | 6 | `render`（第 1 支渲染約 70 分鐘，放在 04:00 或 21:00 那次） |
-| 7 | `review`＋`upload` |
+| 7 | `review`＋`upload`（含直式預告） |
 
 進度落後時照這個順序省，**模型、動作、評審門檻不能省**：
 1. 選手減到 8–10 位（片長仍要 150 秒以上）。
@@ -53,7 +53,7 @@ description: >-
 | `audio` | 旁白、配樂、音效 | 聽寫比對、`music_qc.py` |
 | `render` | 1080p60 正式渲染、合成 | 沒有缺格 |
 | `review` | 全片評審、修最大的落差 | 見第 5 節 |
-| `upload` | 品管、排程公開 | `shorts-pilot longform upload` 成功 |
+| `upload` | 品管、排程公開，再做隔天公開的直式預告（第 6 節） | `shorts-pilot longform upload` 成功、`longform teaser` 全過 |
 
 ## 2. 題目
 
@@ -97,7 +97,17 @@ description: >-
 2. 說明欄：前兩句講清楚比什麼、章節（第一章 0:00、每章至少 10 秒）、每位選手的來源、尺的算法和簡化、FICTION／VIRTUAL 說明、AI 配音與配樂。標題照 `prompts/copy-playbook.en.md`，≤ 70 字，最重要的字放前 40 字。**動筆前先跑 `.venv/bin/shorts-pilot copylab --show --only aibuilds`**，照它說的寫（有數據的一定照做，這週的測試只改那一項）。先寫 5 個標題，挑最具體、和封面互補（不重複同一句話）的。標籤 8–15 個，全部要和片子內容有關。
 3. `.venv/bin/shorts-pilot longform qc <資料夾>` 全過 → `.venv/bin/shorts-pilot longform upload <資料夾>`。它會私人上傳並排到下一個美東 14:00 自動公開、記帳、發 Telegram、之後自動貼第一則留言。
 4. 讀回 `工作檔/youtube.json`：AI 標示是 true、字幕有、排程時間對。封面寫「失敗 403」代表頻道還沒做手機驗證，不算上傳失敗：引擎每小時自動補設，驗證完就會換上；回報提醒使用者一次。
-5. 上架後刪掉 `longform-current.json`、把題庫那一題改 `done`、新片的評審圖和分數加進評審基準、`log.py add` 記一筆。
+5. 做完直式預告（下面那節）才刪掉 `longform-current.json`、把題庫那一題改 `done`、新片的評審圖和分數加進評審基準、`log.py add` 記一筆。
+
+### 直式預告（每支長片固定配一支 Shorts，隔天公開）
+
+使用者 2026-12-29：「長片固定每週也出兩部 shorts，就在長片上架的後一天，做前一天長片的預告」。長片上傳後**同一場接著做**；逐格圖和素材公開 2 天後會被清掉。
+1. 挑長片裡**連續兩站、兩句旁白接起來自己就是一個小故事**的一段（實測：「1,800 年前的故事船」接「協和號」，結尾正好是「同一週」），15–40 秒。不要剪成片段大雜燴，最大的「哇」（最後一位）留給長片。
+2. 把 `~/ai-studio/tools/3d/longform/teaser_render.py` 複製成 `長片製作/<id>/teaser/render.py`，先 `still` 看 4–8 格再 `full`。畫面上方 500、下方 800 像素要放字，主體放中間。每格約 1 秒，20 秒的片約 20 分鐘。場景檔要支援 `P["zoom"]`、`P["shift"]`。
+3. 寫 `teaser/spec.json`（格式在 `src/shorts_pilot/pipeline/teaser.py` 開頭）。旁白、配樂、音效都用長片的，不重新生成。開頭 1.5 秒內要有人聲；說明和留言都要寫完整版片名，加 `{handle}`（Shorts 的網址點不了，@帳號 可以點）。
+   第 1 支的評審 66 → 76，差在四件事，每支都要做到：標題寫出**在比什麼**（FIRST TO THE MOON?，沒看過長片的人也懂）；數字等旁白唸到才出現（`value_at`），之前用 `count` 數上去；結尾兩個結果一樣大並排，而且回答標題的問題（`verdict`）；主體不要被左右切到（協和號 zoom .8 會切到機頭，.71 剛好）。還沒做到：畫面看得到月球（目的地）。
+4. `.venv/bin/shorts-pilot longform teaser <長片成品資料夾>`。看每支的 `工作檔/檢查圖.jpg`：字有沒有壓到主體、數字對不對；請評審（子代理，先盲看）打分，寫進 spec 的 `score`，75 以上才過，再跑一次。沒過就改好重跑，不要留著不管。
+5. **不用自己上傳**：品管全過後引擎 30 分鐘內會傳，排在長片公開的隔天美東 14:00，並發 Telegram。沒做的話日報會一直提醒。
 
 ### 封面
 

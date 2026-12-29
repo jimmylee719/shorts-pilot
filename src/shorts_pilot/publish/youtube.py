@@ -135,7 +135,7 @@ def whoami(channel=None):
     items = r.get("items", [])
     if not items:
         raise YouTubeError("這個 Google 帳號底下沒有 YouTube 頻道")
-    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]}
+    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"], "handle": items[0]["snippet"].get("customUrl") or ""}
 
 
 def _body(pub, publish_at=None, channel=None):

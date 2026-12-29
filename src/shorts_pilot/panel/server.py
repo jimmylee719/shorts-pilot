@@ -198,6 +198,7 @@ def calendar(days=14):
 def _auto_events(now, end, have):
     """週曆的多頻道部分：每晚排片（今晚那場附片名）、素材庫看不到的公開（長片）、還沒有片的公開時段。"""
     from ..engine import channels
+    from ..pipeline import teaser
     from . import overview
     out, errs = [], []
     plan, first = overview._safe(overview.tonight, ({}, None), errs, "今晚的排片")
@@ -209,7 +210,7 @@ def _auto_events(now, end, have):
             out.append({"at": _iso(t), "kind": "make", "text": "每晚做片", "missing": 0,
                         "topics": [x["title"] for v in plan.values() for x in v] if t == first else []})
             t += dt.timedelta(days=1)
-    films = {f["id"]: f["title"] for f in overview._long()["history"]}
+    films = {**{f["id"]: f["title"] for f in overview._long()["history"]}, **teaser.titles()}
     for code in channels.managed():
         name, busy = channels.channel(code).get("name", code), channels.taken(code)
         for p in channels.published():

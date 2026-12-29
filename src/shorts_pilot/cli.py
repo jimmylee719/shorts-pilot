@@ -114,7 +114,8 @@ def main(argv=None):
     tu.add_argument("--wait", type=float, default=0, help="別人在做時最多等幾分鐘")
     tu.add_argument("--extend", action="store_true", help="自己做超過 3 小時：再延 3 小時")
     lf = sub.add_parser("longform", help="長片（16:9）：品管、上傳到下一個公開時段")
-    lf.add_argument("lcmd", choices=["cover", "qc", "upload"], help="cover＝照 工作檔/cover-spec.json 做封面候選")
+    lf.add_argument("lcmd", choices=["cover", "qc", "upload", "teaser"],
+                    help="cover＝照 工作檔/cover-spec.json 做封面候選；teaser＝照 teaser/spec.json 做直式預告（上傳由引擎接手）")
     lf.add_argument("--pick", type=int, help="cover 用：把第幾個候選定為 cover.jpg")
     lf.add_argument("folder", help="社群經營/日期/主題 資料夾（要有 final_16x9.mp4、cover.jpg、工作檔/longform.json、review.json）")
     lf.add_argument("--channel", default="aibuilds", help="頻道代號（預設 aibuilds＝Colossal Versus）")
@@ -168,6 +169,14 @@ def main(argv=None):
                 print("✅" if not r["problems"] else "❌", r["n"], r["idea"], "；".join(r["problems"]))
             print("比較圖：", args.folder + "/工作檔/封面/phone.jpg")
             return 0 if all(not r["problems"] for r in res if args.pick in (None, r["n"])) else 1
+        if args.lcmd == "teaser":
+            from .pipeline import teaser
+            res = teaser.build(args.folder)
+            for ep, rows in res:
+                print(ep)
+                for r in rows:
+                    print("✅" if r["ok"] else "❌", r["check"], r["detail"])
+            return 0 if all(r["ok"] for _, rows in res for r in rows) else 1
         if args.lcmd == "qc":
             rows = longform.qc(args.folder)
             for r in rows:

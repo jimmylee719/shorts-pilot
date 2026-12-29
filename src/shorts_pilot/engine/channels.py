@@ -157,10 +157,11 @@ def published():
     return _load(PUBLISHED, [])
 
 
-def record(code, scene, video_id, publish_at, slot=None):
+def record(code, scene, video_id, publish_at, slot=None, comment=None):
+    """comment：這支專用的第一則留言（長片預告要寫完整版的片名）；沒給就用頻道的 first_comment。"""
     items = published()
     items.append({"channel": code, "scene": scene, "video_id": video_id, "publish_at": publish_at, "slot": slot,
-                  "uploaded": dt.datetime.now().isoformat(timespec="seconds")})
+                  "uploaded": dt.datetime.now().isoformat(timespec="seconds"), **({"comment": comment} if comment else {})})
     _save(PUBLISHED, items)
 
 

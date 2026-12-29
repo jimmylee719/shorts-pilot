@@ -205,6 +205,9 @@ def daily_report():
         fams = len({b.split(":")[0] for b in c["bank"]})   # 同一個場景一晚只排 1 支，看的是不同場景數
         if c["longform"]:
             lines.append("🎬 " + longform_line())
+            from ..pipeline import teaser
+            if teaser.missing():
+                lines.append(f"⚠️ 還沒做直式預告的長片：{'、'.join(t[:40] for t in teaser.missing())}")
         elif c.get("paused"):
             lines.append("⏸ 這個頻道在控制台暫停中，每晚不排片")
         else:

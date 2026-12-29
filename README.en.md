@@ -29,7 +29,7 @@ The author uses it to run English channels, produced and uploaded every night:
 |---|---|---|---|
 | **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin, plus a weekly "AI learns one thing" episode (a small robot really trained from scratch) (music and effects only) | Blender physics; captions only state measured results | 2 |
 | **Slicepedia** | Machines cut open (locks, engines, zippers) and invisible systems such as AI models | Blender models built in code from public sources, one fixed male narrator | 2 |
-| **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | long films, 2 per week |
+| **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | 2 long films per week, each followed the next day by a vertical teaser Short |
 
 A day, in Taiwan time:
 
@@ -39,7 +39,7 @@ A day, in Taiwan time:
 | On failure | Re-voice the misread line; if that is not enough, Claude finds the cause, fixes it and the video is remade | engine + Claude Code |
 | Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
 | 08:00, 16:00, 19:00 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it must score at least as high as the channel's best so far and pass every check to enter the bank | Claude scheduled task |
-| 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores | Claude scheduled task |
+| 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores; a vertical teaser goes out the day after each film | Claude scheduled task |
 | 09:00 | Telegram report: last night's results, stats, bank level | engine |
 | 16:30 | Scan breakout Shorts for each channel | engine |
 | Mon 17:30 | Compare title styles and film traits on real YouTube data; test one title change and one film change per channel each week | engine |

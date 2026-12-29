@@ -151,9 +151,10 @@ def _task_log():
 def channel_lanes(plan, now=None):
     from ..analytics import chanstats
     from ..engine import channels
+    from ..pipeline import teaser
     now = now or dt.datetime.now()
     stats, pubs = chanstats.load()["channels"], channels.published()
-    films = {f["id"]: f["title"] for f in _long()["history"]}
+    films = {**{f["id"]: f["title"] for f in _long()["history"]}, **teaser.titles()}
     out = []
     for code in channels.managed():
         c, info = channels.channel(code), stats.get(code) or {}

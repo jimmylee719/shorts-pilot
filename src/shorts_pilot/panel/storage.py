@@ -56,6 +56,8 @@ def _long_targets(e, home, now):
             continue
         if n == "frames" and os.path.isdir(p):
             out.append((e, "long", p, _size(p)))
+        elif n == "teaser" and os.path.isdir(f := os.path.join(p, "frames")) and now - os.path.getmtime(f) > LONG_DAYS * 86400:
+            out.append((e, "long", f, _size(f)))          # 直式預告的逐格圖：做好的預告在自己的作品資料夾
         elif os.path.isfile(p) and (LONG_TMP.match(n) or (n.endswith("_final.mp4") and os.path.getsize(p) == final)):
             out.append((e, "long", p, os.path.getsize(p)))
     return out
