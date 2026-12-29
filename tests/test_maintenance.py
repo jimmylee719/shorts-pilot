@@ -1,4 +1,5 @@
 """2026-12-18 整理：預設頻道、做片時暫停 Argus、素材空間清理。"""
+import json
 import os
 import time
 
@@ -123,7 +124,7 @@ def test_storage_clean_moves_only_old_intermediates(tmp_path):
     new = _episode(home, "2026-12-17", "new-one", 1)
     (home / "2026-12-02" / "no-final" / "工作檔" / "build").mkdir(parents=True)  # 沒成品的不算
     u = storage.usage(str(home), days=7)
-    assert u["episodes"] == 1 and u["cleanable"] == 1500 and u["by_kind"] == {"build": 1000, "old": 500}
+    assert u["episodes"] == 1 and u["cleanable"] == 1500 and u["by_kind"] == {"build": 1000, "old": 500, "long": 0}
     with pytest.raises(RuntimeError):
         storage.clean(str(home), 7, busy=True)
     r = storage.clean(str(home), 7, trash=str(trash))
@@ -132,3 +133,46 @@ def test_storage_clean_moves_only_old_intermediates(tmp_path):
     assert (old / "final_9x16.mp4").exists() and (old / "工作檔" / "script.json").exists() and (old / "素材" / "img" / "b00.png").exists()
     assert (new / "工作檔" / "build").exists()
     assert len(os.listdir(trash)) == 2
+
+
+def _long(home, sid, public_days):
+    ep, d = home / "2026-12-20" / sid, home / "長片製作" / sid
+    (ep / "工作檔").mkdir(parents=True)
+    (d / "frames").mkdir(parents=True)
+    (d / "craft").mkdir()
+    (ep / "final_16x9.mp4").write_bytes(b"f" * 50)
+    at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - public_days * 86400))
+    (ep / "工作檔" / "longform.json").write_text(json.dumps({"id": sid}), encoding="utf-8")
+    (ep / "工作檔" / "youtube.json").write_text(json.dumps({"id": "x", "publishAt": at}), encoding="utf-8")
+    for n, b in (("frames/0001.png", 100), ("craft/a.py", 9), ("v.mp4", 30), ("c0.mp4", 20), ("a_final.mp4", 50), ("b_final.mp4", 51), ("mix.wav", 7)):
+        (d / n).write_bytes(b"x" * b)
+    return ep, d
+
+
+def test_storage_cleans_long_film_frames_only_after_public(tmp_path, monkeypatch):
+    from shorts_pilot.pipeline import longform
+    home, trash = tmp_path / "社群經營", tmp_path / "Trash"
+    cur = tmp_path / "current.json"
+    cur.write_text('{"id": "cmp_now"}', encoding="utf-8")
+    monkeypatch.setattr(longform, "CURRENT", str(cur))
+    ep, d = _long(home, "cmp_old", 3)
+    _, soon = _long(home, "cmp_soon", 1)          # 公開還沒滿 2 天
+    _, tomorrow = _long(home, "cmp_tomorrow", -1)  # 還沒公開
+    _, busy = _long(home, "cmp_now", 9)            # 正在做（重做）的那支
+    r = storage.clean(str(home), 7, trash=str(trash))
+    assert r == {"moved": 4, "bytes": 200, "errors": []}
+    assert sorted(os.listdir(d)) == ["b_final.mp4", "craft", "mix.wav"] and (ep / "final_16x9.mp4").exists()
+    assert all((x / "frames" / "0001.png").exists() and (x / "v.mp4").exists() for x in (soon, tomorrow, busy))
+
+
+def test_storage_auto_weekly(tmp_path):
+    import datetime as dt
+    home, trash = tmp_path / "社群經營", tmp_path / "Trash"
+    _episode(home, "2026-12-01", "old-one", 10)
+    st, now, kw = {}, dt.datetime(2027, 1, 5, 9), {"home": str(home), "trash": str(trash)}
+    assert storage.auto(st, busy=True, now=now, **kw) is None and st == {}      # 有片在做：下一輪再清
+    assert "2 份" in storage.auto(st, now=now, **kw) and st == {"clean": "2027-01-05"}
+    _episode(home, "2026-12-02", "old-two", 10)
+    assert storage.auto(st, now=now + dt.timedelta(days=6), **kw) is None       # 一週一次
+    assert "2 份" in storage.auto(st, now=now + dt.timedelta(days=7), **kw)
+    assert storage.auto(st, now=now + dt.timedelta(days=14), **kw) is None and st["clean"] == "2027-01-19"   # 沒東西可清就不吵

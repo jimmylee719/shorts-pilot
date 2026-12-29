@@ -245,8 +245,33 @@ class Engine:
             self.check_trends(now_)
             self.check_copylab(now_)
             self.check_covers()
+            self.check_storage(now_)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
+
+    def check_storage(self, now=None):
+        """每週一次把做片暫存移到垃圾桶（panel/storage.py）；有片在做、在排隊就等下一輪。"""
+        if getattr(self, "_cleaning", False):
+            return
+        self._cleaning = True
+        from ..panel import storage
+        from . import channels
+
+        def go():
+            try:
+                st = channels._load(channels.STATE, {})
+                before = st.get("clean")
+                text = storage.auto(st, busy=bool(self.job_id or jobs.queued()), now=now)
+                if st.get("clean") != before:
+                    channels._save(channels.STATE, {**channels._load(channels.STATE, {}), "clean": st["clean"]})
+                if text:
+                    self.log(text)
+                    jobs.add("notice", source="storage", notify=["telegram"], text=text)
+            except Exception as e:
+                self.log(f"每週清理失敗：{type(e).__name__}: {e}")
+            finally:
+                self._cleaning = False
+        threading.Thread(target=go, daemon=True).start()
 
     def check_covers(self):
         """每小時補設一次被 403 擋下的長片封面（頻道做完手機驗證就會成功）。"""

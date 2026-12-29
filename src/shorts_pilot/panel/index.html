@@ -1451,7 +1451,7 @@ async function loadSys() {
   $("#ar-toggle").textContent = a.enabled ? "關閉" : "打開"; $("#ar-toggle").disabled = !a.available;
   $("#ar-toggle").className = "btn " + (a.enabled ? "" : "go");
   const st = d.storage;
-  $("#sp-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支超過 ${st.days} 天的片有 ${MB(st.cleanable)} 中間檔可以清。` : `沒有超過 ${st.days} 天、可以清的中間檔。`}</span>`;
+  $("#sp-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支片有 ${MB(st.cleanable)} 中間檔可以清，每週會自動清一次。` : `現在沒有可以清的中間檔。`}</span>`;
   $("#sp-clean").disabled = !st.cleanable;
 }
 $("#ch-default").onchange = async () => {
@@ -1545,7 +1545,7 @@ const HELP = {
   '#pub-toggle': "公開發文總開關。關著時所有影片一律私人；打開後排程才能選「排程公開」。已經上傳的私人片不會自動變公開。",
   '#ch-default': "手動上傳沒指定頻道時用這個頻道。每晚自動做的片照各自的頻道上傳，不受影響。",
   '#ar-toggle': "打開：做片前先暫停 Argus（OpenClaw）讓出記憶體，做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。",
-  '#sp-clean': "把超過 7 天的片的剪接中間檔和重做留下的舊版移到垃圾桶。成品、封面、文案、素材都不動；清空垃圾桶前救得回來。",
+  '#sp-clean': "把超過 7 天的片的剪接中間檔、重做留下的舊版，和公開滿 2 天的長片逐格圖移到垃圾桶。引擎每週也會自動清一次。成品、封面、文案、素材都不動；清空垃圾桶前救得回來。",
   '#health-run': "重新檢查 AI 工作室、模型、授權、Telegram、空間等。只檢查，不會改任何東西。",
   '#tour-replay': "一頁一頁介紹每個分頁，約一分鐘，隨時可以跳過。",
   '[data-pause]': "暫停：從下一次 00:00 開始不排這個頻道的片，已經排好公開的照常公開；正在做的會做完。恢復：下一次 00:00 開始照常排。",
