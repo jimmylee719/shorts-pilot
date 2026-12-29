@@ -6,6 +6,7 @@ shorts-pilot longform cover <資料夾>：讀 工作檔/cover-spec.json 的候�
 cover-spec.json：{"candidates": [{"idea": "一句話", "panels": ["左圖.png", "右圖.png"], "focus": [[0.5,0.5],[0.5,0.5]], "zoom": [1,1.2], "pop": [1.3,1.3],
                   "texts": [{"text": "95 YEARS", "at": "tl", "color": "#FFD23C"}, …]}]}
 panels 1 或 2 張（路徑相對於 工作檔；2 張會斜切對比）；at：tl、tr、bl、br（br 會自動避開右下角的片長標記）。
+每段字可加 "size"（上限級數，預設 170）和 "shift": [右移, 下移]（像素），避開主角的腿或臉；太小、太靠邊、壓到片長一樣會被擋。
 """
 import json
 import os
@@ -34,10 +35,10 @@ def _pop(img, k):
     return img
 
 
-def _layout(text, at, split):
-    """字放大到這一半放得下（最多 170 級），回傳 (字型, 左上角, 實際範圍)。"""
+def _layout(text, at, split, top=170, shift=(0, 0)):
+    """字放大到這一半放得下（最多 top 級），回傳 (字型, 左上角, 實際範圍)。"""
     room = round(W * (.41 if split else .6)) - (0 if split else EDGE * 2)      # 對切時不壓到中間的斜線
-    for size in range(170, 40, -4):
+    for size in range(top, 40, -4):
         f = ImageFont.truetype(FONT, size)
         b = f.getbbox(text, stroke_width=9)
         if b[2] - b[0] <= room:
@@ -47,6 +48,7 @@ def _layout(text, at, split):
     y = EDGE if at[0] == "t" else H - EDGE - h
     if at == "br":
         y = BADGE[1] - 14 - h
+    x, y = x + shift[0], y + shift[1]
     return f, (x - b[0], y - b[1]), (x, y, x + w, y + h)
 
 
@@ -66,7 +68,7 @@ def compose(spec, base="."):
         ImageDraw.Draw(im).line([(a, -5), (b, H + 5)], fill="white", width=10)
     boxes = []
     for t in spec.get("texts") or []:
-        f, xy, box = _layout(t["text"].upper(), t.get("at", "tl"), split)
+        f, xy, box = _layout(t["text"].upper(), t.get("at", "tl"), split, t.get("size", 170), t.get("shift", (0, 0)))
         sh = Image.new("L", (W, H), 0)
         ImageDraw.Draw(sh).text((xy[0] + 5, xy[1] + 7), t["text"].upper(), font=f, fill=210, stroke_width=11, stroke_fill=210)
         im.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(7)))

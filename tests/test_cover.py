@@ -35,3 +35,13 @@ def test_cover_rules_reject():
     assert cover.problems([ok, ok]) and cover.problems([])
     assert cover.problems([ok], Image.new("RGB", (1280, 720), (10, 10, 10)))
     assert cover.gate("/nonexistent", {"cover": 90})
+
+
+def test_text_size_and_shift(tmp_path):
+    _ep(tmp_path, [{"text": "5.7 m", "at": "bl"}, {"text": "39 km", "at": "br"}])
+    a = cover.build(str(tmp_path))[0]["boxes"][1]["box"]
+    _ep2 = tmp_path / "b"
+    _ep2.mkdir()
+    _ep(_ep2, [{"text": "5.7 m", "at": "bl"}, {"text": "39 km", "at": "br", "size": 130, "shift": [-100, 20]}])
+    b = cover.build(str(_ep2))[0]["boxes"][1]["box"]
+    assert b[2] == a[2] - 100 and b[2] - b[0] < a[2] - a[0]
