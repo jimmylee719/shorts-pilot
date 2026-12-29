@@ -342,10 +342,21 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 
 要做長片頻道的話，再加一個 `shorts-daily-long-compare`：每天 04:00、13:00、21:00，照 `.claude/skills/long-compare/SKILL.md`。
 
-長片的直式預告要連到長片，再加一個 `shorts-teaser-related`：每週三、日 07:10（長片公開後幾小時），跑 `shorts-pilot related`，照清單用內建瀏覽器在 YouTube 工作室設「相關影片」，設好跑 `shorts-pilot related --done <影片ID>`，最後跑 `shorts-pilot taskrun shorts-teaser-related`。內建瀏覽器要先登入 YouTube。
+長片做完會自動配一支直式預告，隔天公開。要讓觀眾從預告一點就到長片，再加第四個任務，貼上這段：
+
+```text
+請幫我建立排程任務 shorts-teaser-related，每週三、日 07:10，工作資料夾 ~/AI_Project/shorts-pilot。內容：
+1. 跑 .venv/bin/shorts-pilot related，列出「長片已公開、還沒設相關影片」的預告；只處理它列出的。
+2. 用內建瀏覽器開清單上的編輯頁，確認標題相符，在「相關影片」搜尋並選片名完全相符的長片，按儲存。只改這一欄；找不到就關掉，不可以選別支代替。
+3. 重新載入，看到選好的長片才跑 .venv/bin/shorts-pilot related --done <影片ID>。
+4. 遇到登入頁或驗證碼不要輸入任何東西，當作沒做成。
+5. 最後一定要跑 .venv/bin/shorts-pilot taskrun shorts-teaser-related --note "結果"，沒做成加 --ok no。沒有要設的時候只確認 YouTube 工作室有登入。
+```
+
+建好後先在 Claude App 的內建瀏覽器登入 YouTube 工作室，把任務權限改成 Auto，再按一次 Run now。Telegram 收到「沒有要設的，工作室登入正常」就對了。公開日不是美東週二、六的話，時間改成長片公開後幾小時。
 
 - 名稱要一樣，控制台「運作圖」才認得出有沒有跑過。
-- 每個任務第一次跑時會問權限。到任務設定把權限改成不用逐次詢問，不然半夜會停在那裡等你。
+- 每個任務第一次跑時會問權限。到任務設定（Edit）把權限模式改成 Auto，不然半夜會停在那裡等你。
 - App 要開著、Mac 不能睡眠，也會用掉 Claude 方案的用量。
 - 任務會改程式並 commit。要保留在自己的 GitHub，先 fork 這個 repo，再把 `origin` 改成你的。
 

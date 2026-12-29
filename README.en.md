@@ -39,7 +39,8 @@ A day, in Taiwan time:
 | On failure | Re-voice the misread line; if that is not enough, Claude finds the cause, fixes it and the video is remade | engine + Claude Code |
 | Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
 | 08:00, 16:00, 19:00 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it must score at least as high as the channel's best so far and pass every check to enter the bank | Claude scheduled task |
-| 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores; a vertical teaser goes out the day after each film | Claude scheduled task |
+| 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores; then make a vertical teaser Short that goes public the day after the film | Claude scheduled task |
+| Wed, Sun 07:10 | Once the film is public, set it as the teaser's "Related video" so viewers can tap through | Claude scheduled task + built-in browser |
 | 09:00 | Telegram report: last night's results, stats, bank level | engine |
 | 16:30 | Scan breakout Shorts for each channel | engine |
 | Mon 17:30 | Compare title styles and film traits on real YouTube data; test one title change and one film change per channel each week | engine |
@@ -56,6 +57,7 @@ You can also just give it a topic and get one finished video on your desktop, no
 - **Fully automatic, but it does not post junk.** Every video must pass 18 automatic checks (19 for Blender scenes) before upload: format, loudness, asset licences, AI disclosure, frozen or black frames, similarity to recent videos, and a word-by-word transcription check of the voice-over. One failure blocks the upload and starts an automatic repair, up to four per video per day, without loosening the checks.
 - **It verifies real results.** After upload it reads back YouTube's state, confirms the AI-disclosure flag from the API response and keeps a daily API-quota ledger.
 - **It doubles down on its own hits.** A scene that reaches twice the channel median gets follow-ups with a new twist, one at a time and at most three, while new topics keep being tested. A clearly weaker publishing slot is replaced automatically.
+- **Long films get their own trailer.** Each film is paired with one 15–40 second vertical Short: the same 3D scene re-rendered in 9:16, numbers revealed only when the narrator says them, results side by side at the end, 12 checks before upload.
 - **It learns from data.** A weekly review uses YouTube Analytics (views versus the channel median, 3-second hold, half-way and end retention) and names the one thing to fix next; the topic planner reads it.
 - **Phone and desktop.** Commission videos from Telegram and receive the result there, or use the local control panel: browse your library like a Shorts feed, upload a finished video (always private) or move it to the Trash, and filter, search or clear the job, activity and system logs.
 - **Commercially usable and auditable.** Apache-2.0 and MIT models only. Each video gets a `provenance.json` recording the model, licence and prompt for every asset.
@@ -74,7 +76,7 @@ zsh scripts/install.sh --studio      # installs AI Studio (~60GB, asks first) an
 .venv/bin/shorts-pilot panel --open  # control panel at http://127.0.0.1:8791
 ```
 
-Next steps: connect YouTube (Google Cloud project, OAuth client, `shorts-pilot auth youtube`), Telegram (`shorts-pilot auth telegram`), background services (`scripts/install-bot-service.sh`, `scripts/install-panel-service.sh`), a Dock button (`scripts/make-app.sh`) and a daily schedule (`shorts-pilot schedule set`). For several channels on full autopilot, set up `resources/channels.yaml` and three Claude app scheduled tasks. See [docs/INSTALL.md](docs/INSTALL.md) sections 4–8.
+Next steps: connect YouTube (Google Cloud project, OAuth client, `shorts-pilot auth youtube`), Telegram (`shorts-pilot auth telegram`), background services (`scripts/install-bot-service.sh`, `scripts/install-panel-service.sh`), a Dock button (`scripts/make-app.sh`) and a daily schedule (`shorts-pilot schedule set`). For several channels on full autopilot, set up `resources/channels.yaml` and up to four Claude app scheduled tasks. See [docs/INSTALL.md](docs/INSTALL.md) sections 4–8.
 
 ## How a video is made
 
@@ -131,6 +133,7 @@ For nightly multi-channel production, edit [`resources/channels.yaml`](resources
 
 ## Limits
 
+- YouTube has no API for a Short's "Related video", and only public videos can be picked, so a Claude scheduled task sets it in the built-in browser, which must stay signed in to YouTube.
 - YouTube only for now. The Instagram Reels code exists but is paused.
 - AI motion clips are about 4 seconds long and garble on-screen text, so all text is added in post.
 - Each AI motion clip takes 10–14 minutes at 704×1280 (a full video 1.5–2 hours). Set `content: {clip_size: "544x960"}` in `config/settings.yaml` for twice the speed and less detail.
