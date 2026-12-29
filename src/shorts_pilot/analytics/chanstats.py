@@ -208,6 +208,8 @@ def daily_report():
             from ..pipeline import teaser
             if teaser.missing():
                 lines.append(f"⚠️ 還沒做直式預告的長片：{'、'.join(t[:40] for t in teaser.missing())}")
+            if teaser.related():
+                lines.append(f"⚠️ 預告還沒設「相關影片」：{'、'.join(r['title'][:40] for r in teaser.related())}（在 Claude App 看「預告相關影片」任務，多半是內建瀏覽器的 YouTube 登出了）")
         elif c.get("paused"):
             lines.append("⏸ 這個頻道在控制台暫停中，每晚不排片")
         else:

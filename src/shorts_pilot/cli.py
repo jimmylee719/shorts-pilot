@@ -119,6 +119,8 @@ def main(argv=None):
     lf.add_argument("--pick", type=int, help="cover 用：把第幾個候選定為 cover.jpg")
     lf.add_argument("folder", help="社群經營/日期/主題 資料夾（要有 final_16x9.mp4、cover.jpg、工作檔/longform.json、review.json）")
     lf.add_argument("--channel", default="aibuilds", help="頻道代號（預設 aibuilds＝Colossal Versus）")
+    rl = sub.add_parser("related", help="長片公開了、預告還沒設「相關影片」的清單（排程 shorts-teaser-related 用瀏覽器去設）")
+    rl.add_argument("--done", metavar="影片ID", help="已在 YouTube 工作室設好並重新載入確認過")
     cl = sub.add_parser("copylab", help="每週文案與內容分析：標題寫法、題材、畫面、聲音照真實數據怎麼改（只讀；引擎每週一 17:30 自動跑）")
     cl.add_argument("--only", action="append", help="只做這個頻道代號（可重複）")
     cl.add_argument("--show", action="store_true", help="不重抓，只印出現在給寫文案用的指示")
@@ -158,6 +160,17 @@ def main(argv=None):
         from .engine import jobs            # 排程做了什麼也要到 Telegram（使用者 2026-12-24）
         jobs.add("notice", source="task", notify=["telegram"],
                  text=f"{'🤖' if r['ok'] else '⚠️'} {automap.TASK_ZH.get(args.task, args.task)}{'' if r['ok'] else '沒做成'}：{r['note'] or '沒有寫說明'}")
+        return 0
+    if args.cmd == "related":
+        from .pipeline import teaser
+        if args.done:
+            ok = teaser.related_done(args.done)
+            print("✅ 記好了" if ok else "❌ 清單裡沒有這支")
+            return 0 if ok else 1
+        rows = teaser.related()
+        for r in rows:
+            print(f"預告：{r['title']}\n  編輯頁：https://studio.youtube.com/video/{r['id']}/edit\n  要選的長片：{r['film_title']}\n  設好後：shorts-pilot related --done {r['id']}")
+        print(f"共 {len(rows)} 支要設")
         return 0
     if args.cmd == "longform":
         from .pipeline import longform

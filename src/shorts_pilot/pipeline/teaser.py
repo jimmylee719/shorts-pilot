@@ -452,3 +452,24 @@ def missing(since="2026-12-27"):
     from . import longform
     have = {(_load(p) or {}).get("film") for p in glob.glob(os.path.join(paths.SOCIAL_HOME, "20*", "*", "工作檔", "teaser.json"))}
     return [f["title"] for f in longform.history() if (f.get("uploaded") or "") >= since and f["id"] not in have]
+
+
+# ---------- 相關影片（只能在 YouTube 工作室手動設，由 Claude 排程 shorts-teaser-related 用瀏覽器做） ----------
+def related(now=None):
+    """長片已經公開、預告還沒設「相關影片」的 [{id, title, film_id, film_title, film_at, path}]。YouTube 只能選已公開的影片。"""
+    from ..engine import channels
+    now, pubs, out = now or dt.datetime.now(dt.timezone.utc), channels.published(), []
+    for p in sorted(glob.glob(os.path.join(paths.SOCIAL_HOME, "20*", "*", "工作檔", "youtube.json"))):
+        t, rec = _load(os.path.join(os.path.dirname(p), "teaser.json")), _load(p) or {}
+        film = next((x for x in pubs if t and x.get("scene") == t.get("film") and x.get("publish_at")), None)
+        if film and not rec.get("related") and dt.datetime.fromisoformat(film["publish_at"].replace("Z", "+00:00")) <= now:
+            out.append({"id": rec["id"], "title": t["title"], "film_id": film["video_id"], "film_title": t["film_title"], "film_at": film["publish_at"], "path": p})
+    return out
+
+
+def related_done(vid):
+    """在 YouTube 工作室重新載入看到長片片名後才呼叫。回傳有沒有找到這支。"""
+    row = next((r for r in related() if r["id"] == vid), None)
+    if row:
+        _save(row["path"], {**_load(row["path"]), "related": row["film_id"], "related_at": dt.datetime.now().isoformat(timespec="seconds")})
+    return bool(row)

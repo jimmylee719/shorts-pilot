@@ -130,3 +130,19 @@ def test_teaser_upload_one_per_film(monkeypatch, tmp_path):
     def bad(*a):
         raise YouTubeError("上傳到一半斷線")
     assert "沒有上傳" in go(bad)[0] and go(ok) == []                   # 不確定有沒有傳上去：停下來通知，不重複傳
+
+
+def test_related_video_waits_for_the_film(monkeypatch, tmp_path):
+    import datetime as dt
+    import json
+    from shorts_pilot import paths
+    from shorts_pilot.pipeline import teaser
+    w = tmp_path / "2026-12-29" / "t" / "工作檔"
+    w.mkdir(parents=True)
+    (w / "teaser.json").write_text(json.dumps({"film": "f", "n": 1, "title": "T", "film_title": "F"}))
+    (w / "youtube.json").write_text(json.dumps({"id": "v"}))
+    monkeypatch.setattr(paths, "SOCIAL_HOME", str(tmp_path))
+    monkeypatch.setattr(channels, "published", lambda: [{"scene": "f", "video_id": "F1", "publish_at": "2020-01-02T19:00:00Z"}])
+    assert teaser.related(dt.datetime(2020, 1, 2, 18, tzinfo=dt.timezone.utc)) == []      # 長片還沒公開，YouTube 選不到
+    assert [r["film_id"] for r in teaser.related()] == ["F1"]
+    assert teaser.related_done("v") and teaser.related() == [] and not teaser.related_done("v")

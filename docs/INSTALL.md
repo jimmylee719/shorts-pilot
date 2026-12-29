@@ -342,6 +342,8 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 
 要做長片頻道的話，再加一個 `shorts-daily-long-compare`：每天 04:00、13:00、21:00，照 `.claude/skills/long-compare/SKILL.md`。
 
+長片的直式預告要連到長片，再加一個 `shorts-teaser-related`：每週三、日 07:10（長片公開後幾小時），跑 `shorts-pilot related`，照清單用內建瀏覽器在 YouTube 工作室設「相關影片」，設好跑 `shorts-pilot related --done <影片ID>`，最後跑 `shorts-pilot taskrun shorts-teaser-related`。內建瀏覽器要先登入 YouTube。
+
 - 名稱要一樣，控制台「運作圖」才認得出有沒有跑過。
 - 每個任務第一次跑時會問權限。到任務設定把權限改成不用逐次詢問，不然半夜會停在那裡等你。
 - App 要開著、Mac 不能睡眠，也會用掉 Claude 方案的用量。

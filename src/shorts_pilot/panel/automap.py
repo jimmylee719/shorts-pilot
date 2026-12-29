@@ -23,13 +23,14 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 # Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
 TASKS = {
     "shorts-daily-new-scene": {"at": "08:00", "more": ["16:00", "19:00"], "days": "每天 3 次"},
+    "shorts-teaser-related": {"at": "07:10", "days": "週三、日"},
     "shorts-daily-long-compare": {"at": "04:00", "more": ["13:00", "21:00"], "days": "每天 3 次"},
     "shorts-weekly-trend-review": {"at": "18:00", "days": "每週一"},
 }
 
 
 TASK_ZH = {"shorts-daily-new-scene": "做新場景", "shorts-daily-long-compare": "做長片", "howitworks-reserve": "半夜備用片",
-           "shorts-weekly-trend-review": "每週檢討", "ai-studio-weekly-upgrade-scan": "AI 工作室每週調查"}
+           "shorts-teaser-related": "預告相關影片", "shorts-weekly-trend-review": "每週檢討", "ai-studio-weekly-upgrade-scan": "AI 工作室每週調查"}
 
 
 def record_task(task, note="", ok=True):
