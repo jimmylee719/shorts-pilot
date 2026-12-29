@@ -22,7 +22,7 @@ from .cache import BeatCache, fingerprint
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 TOOL = os.path.join(STUDIO, "tools", "3d", "scenes", "render_scene.py")
 W, H = 1080, 1920
-TAKES = 4              # 重配時一次唸幾個版本，挑最短的
+TAKES = 4              # 重配時一次唸幾個版本，塞得進時段的挑音高最穩的
 RETAKES = 3            # 配音太長最多重配幾次
 MAX_TEMPO = 1.15      # 旁白太長時最多加快到 1.15 倍（聽不太出來），再長就重配一次，還是太長才請使用者縮短
 WPS = 3.3             # 英文旁白約每秒幾個字（2026-12-18 黑膠那支實測：最快一句 29 字放進 8.1 秒）；只當提示，真正看配音秒數
@@ -589,11 +589,16 @@ def make(sid, lines=None, day=None, log=print):
         for i in long_:
             shutil.move(vo_paths[i], os.path.join(work, "build", f"{names[i]}_long{take}.wav"))
         with studio.studio_session(log, need_comfy=False):
-            # 一次唸 TAKES 個版本挑最短的：模型載入一次就好，短時段的句子一次重配常常還是太長
+            # 一次唸 TAKES 個版本來挑：模型載入一次就好，短時段的句子一次重配常常還是太長
             studio.voice([(f"{names[i]}_t{k}", lines[i]) for i in long_ for k in range(TAKES)], assets, work, log,
-                         speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"])
+                         speaker=L["speaker"], instruct=L["instruct"], language=L["tts_lang"], steady=False)
+        off = studio.pitch_off([vo_paths[i][:-4] + f"_t{k}.wav" for i in long_ for k in range(TAKES)]) if L["tts_lang"] == "English" else {}
         for i in long_:
-            opts = sorted((vo_paths[i][:-4] + f"_t{k}.wav" for k in range(TAKES)), key=assemble.duration)
+            # 塞得進時段的裡面挑音高最穩的；都塞不進就挑最短的
+            def rank(p, i=i):
+                d, o = assemble.duration(p), off.get(p)
+                return (0, 99 if o is None else abs(o), d) if d <= win[i] * MAX_TEMPO else (1, d, 0)
+            opts = sorted((vo_paths[i][:-4] + f"_t{k}.wav" for k in range(TAKES)), key=rank)
             shutil.move(opts[0], vo_paths[i])
             for p in opts[1:]:
                 shutil.move(p, os.path.join(work, "build", f"{take}_{os.path.basename(p)}"))

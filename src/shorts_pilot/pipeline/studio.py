@@ -150,12 +150,52 @@ TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,
         "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse")
 
 
+STEADY_MAX, STEADY_TAKES = 2.0, 4     # 音高離頻道聲音幾個半音以上要重錄、一次錄幾版挑最接近的
+
+
+def pitch_off(paths):
+    """每句的音高離頻道固定聲音差幾個半音：{路徑: 半音數或 None（太短、氣音量不到）}。量不成回 {}，不擋出片。"""
+    try:
+        cmd = [os.path.join(STUDIO, "sfx-env/bin/python"), "-I", os.path.join(STUDIO, "tools/audio/voice_steady.py"), "--json"]
+        ref = json.loads(subprocess.run(cmd + [NARRATOR], capture_output=True, text=True, timeout=300).stdout)["hz"]
+        got = json.loads(subprocess.run(cmd + ["--ref", str(ref)] + list(paths), capture_output=True, text=True, timeout=600).stdout)["off"]
+        return {p: got.get(os.path.basename(p)) for p in paths}
+    except Exception:
+        return {}
+
+
+def steady_voice(lines, ep_dir, workdir, log):
+    """同一支片有的句子突然變高變低（使用者 2026-12-29：「整體配音有高有低」）：偏掉的多錄幾版，挑音高最接近頻道聲音的。"""
+    vo = lambda n: os.path.join(ep_dir, "voice", "vo", f"{n}.wav")
+    off = pitch_off([vo(n) for n, _ in lines])
+    bad = [(n, t) for n, t in lines if vo(n) in off and (off[vo(n)] is None or abs(off[vo(n)]) > STEADY_MAX)]
+    if not bad:
+        return
+    log("配音音高不穩，多錄幾版挑最接近的：" + "、".join(n for n, _ in bad))
+    try:
+        _record_en([(f"{n}_s{k}", t) for n, t in bad for k in range(STEADY_TAKES)], ep_dir, workdir, log)
+    except Exception as e:      # 原本那版已經有了，重錄失敗不能擋出片
+        log(f"重錄沒成功，用原本那版：{e}")
+        return
+    new = pitch_off([vo(f"{n}_s{k}") for n, _ in bad for k in range(STEADY_TAKES)])
+    far = lambda d: 99 if d is None else abs(d)
+    for n, _ in bad:
+        takes = [vo(f"{n}_s{k}") for k in range(STEADY_TAKES)]
+        best = min(takes, key=lambda p: far(new.get(p)))
+        if far(new.get(best)) < far(off[vo(n)]):
+            os.replace(best, vo(n))
+        for p in takes:
+            if os.path.exists(p):
+                os.remove(p)
+
+
 def voice(lines, ep_dir, workdir, log, speaker="Serena",
-          instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快", language="Chinese"):
+          instruct="用台灣口音、自然有精神的短影音旁白語氣說，語速稍快", language="Chinese", steady=True):
     """lines: [(name, text)]。輸出在 <ep_dir>/voice/vo/<name>.wav。
-    英文：VoxCPM2＋NARRATOR（speaker、instruct 不用）；中文：Qwen3-TTS 的 speaker（會先繁轉簡）。"""
+    英文：VoxCPM2＋NARRATOR（speaker、instruct 不用），錄完自動檢查音高、偏掉的重錄（steady=False 不檢查）；中文：Qwen3-TTS 的 speaker（會先繁轉簡）。"""
     if language == "English":
-        return _voice_en(lines, ep_dir, workdir, log)
+        _record_en(lines, ep_dir, workdir, log)
+        return steady_voice(lines, ep_dir, workdir, log) if steady else None
     jobs = {"folder": "vo", "simplify": language == "Chinese",
             "jobs": [{"name": n, "text": t, "speaker": speaker, "instruct": instruct,
                       "language": language} for n, t in lines]}
@@ -163,7 +203,7 @@ def voice(lines, ep_dir, workdir, log, speaker="Serena",
          env_output=ep_dir)
 
 
-def _voice_en(lines, ep_dir, workdir, log):
+def _record_en(lines, ep_dir, workdir, log):
     if _comfy_up():      # VoxCPM2 約吃 6GB：等 ComfyUI 做完、請它放掉模型再載入
         wait_comfy_idle(log, max_wait=3 * 3600)
         _free_comfy(log)

@@ -48,6 +48,7 @@ def test_english_voice_is_fixed_narrator(tmp_path, monkeypatch):
     monkeypatch.setattr(studio, "_free_comfy", lambda log: calls.append("free"))
     monkeypatch.setattr(studio, "_run", lambda py, script, jobs, *a, **k: calls.append((script, jobs)))
     monkeypatch.setattr(studio.subprocess, "run", lambda cmd, **k: (ff.append(cmd), open(cmd[-1], "w").close()))
+    monkeypatch.setattr(studio, "pitch_off", lambda paths: {p: 0.3 for p in paths})
     os.makedirs(tmp_path / "voice/vo")
     L = run.LANGS["en"]
     studio.voice([("b00", "One."), ("b01", "Two.")], str(tmp_path), str(tmp_path), print,
@@ -56,3 +57,43 @@ def test_english_voice_is_fixed_narrator(tmp_path, monkeypatch):
     script, jobs = calls[2]
     assert script == "gen-voice-vox.py" and {j["ref"] for j in jobs["jobs"]} == {studio.NARRATOR}
     assert (tmp_path / "voice/vo/b01.wav").exists()
+
+
+def test_uneven_line_is_rerecorded_with_closest_pitch(tmp_path, monkeypatch):
+    """使用者 2026-12-29：「整體配音有高有低」。偏掉的句子多錄幾版挑最接近的；量不成時照原樣出片，不能停。"""
+    from shorts_pilot.pipeline import studio
+    vo = tmp_path / "voice/vo"
+    os.makedirs(vo)
+    rec = []
+
+    def record(lines, *a):
+        rec.append([n for n, _ in lines])
+        for n, _ in lines:
+            (vo / f"{n}.wav").write_text(n)
+    pitch = {"b00": 0.5, "b01": -6.8, "b02": None, "b01_s0": 3, "b01_s1": None, "b01_s2": -0.4, "b01_s3": 1,
+             "b02_s0": None, "b02_s1": None, "b02_s2": None, "b02_s3": None}
+    monkeypatch.setattr(studio, "_record_en", record)
+    monkeypatch.setattr(studio, "pitch_off", lambda ps: {p: pitch[os.path.basename(p)[:-4]] for p in ps})
+    lines = [("b00", "a"), ("b01", "b"), ("b02", "c")]
+    studio.voice(lines, str(tmp_path), str(tmp_path), print, language="English")
+    assert len(rec) == 2 and len(rec[1]) == 2 * studio.STEADY_TAKES
+    assert (vo / "b01.wav").read_text() == "b01_s2" and (vo / "b02.wav").read_text() == "b02"
+    assert sorted(os.listdir(vo)) == ["b00.wav", "b01.wav", "b02.wav"]
+    rec.clear()
+    monkeypatch.setattr(studio, "pitch_off", lambda ps: {})
+    studio.voice(lines, str(tmp_path), str(tmp_path), print, language="English")
+    assert len(rec) == 1
+
+
+def test_pitch_check_never_blocks_a_video(tmp_path, monkeypatch):
+    from shorts_pilot.pipeline import studio
+
+    def record(lines, *a):
+        if len(lines) > 1:
+            raise RuntimeError("排隊等太久")
+    monkeypatch.setattr(studio, "_record_en", record)
+    with monkeypatch.context() as m:
+        m.setattr(studio, "pitch_off", lambda ps: {p: -6.0 for p in ps})
+        studio.voice([("b00", "a")], str(tmp_path), str(tmp_path), print, language="English")   # 不丟例外就是過
+    monkeypatch.setattr(studio, "STUDIO", "/nonexistent")
+    assert studio.pitch_off(["/x/b00.wav"]) == {}
