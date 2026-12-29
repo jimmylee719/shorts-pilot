@@ -6774,6 +6774,82 @@ ai_walk:                      # 每週系列「AI 學會一件事」第 1 集
   - claim: An agent can learn behaviour from a reward signal instead of examples
     url: https://en.wikipedia.org/wiki/Reinforcement_learning
 
+ai_get_up:                    # 每週系列「AI 學會一件事」第 2 集
+  channel: impact
+  series: ai_learns
+  menu: Wrecktonic：AI 學會一件事 2，跌倒後自己爬起來（22.5 秒循環版）
+  topic: Can an AI Teach Itself to Get Back Up?
+  label_style: callout
+  labels:                     # 數字全部來自場景 stats.json（ai_getup_sim.py 量的）
+  - {at: 0.0, until: 2.2, big: Try 1, note: nobody taught this AI to get up}
+  - {at: 2.55, until: 4.65, big: '25,600 tries', note: 0 of 54 robots can stand}
+  - {at: 5.0, until: 9.4, big: '87,040 tries', note: 'face down? easy. on its back? nope'}
+  - {at: 9.8, until: 14.1, big: '204,800 tries', note: 47 of 54 are up in 2.5 seconds}
+  - {at: 14.5, until: 19.1, big: Knocked down twice, note: 'from the front, then from behind'}
+  - {at: 19.5, until: 21.95, big: 14 lb backpack, note: half its weight pulls it back down}
+  narration: []
+  music:
+    tags: playful quirky electronic funk instrumental, bouncy synth bass, plucky koto melody, taiko accents, tight dry drums, handclaps,
+      determined and cheerful, steady even groove, consistent volume, no breakdown, instrumental
+    bpm: 112
+    volume: 0.30
+  sfx:                        # 全部是模擬裡真的發生的時間：球 0.28／14.58／17.12、頭落地 0.56／8.62／15.28／17.76／21.55（背包先著地 21.45）
+  - sound: heavy medicine ball deep thud
+    volume: 0.95
+    at: [0.28, 14.58, 17.12]
+  - sound: plastic robot body thud on judo mat
+    volume: 0.85
+    at: [0.56, 8.62, 15.28, 17.76, 21.47]
+  - sound: many plastic toys clattering onto floor
+    volume: 0.45
+    at: [2.7]
+  - sound: small rubber boot footstep on gym floor
+    volume: 0.35
+    at: [5.32, 5.54, 7.6, 7.96, 10.02, 10.34, 10.54, 14.94, 16.2, 16.56, 18.34, 18.68, 19.38, 19.69, 19.79, 20.0]
+  - sound: small servo motor whir
+    volume: 0.35
+    at: [4.9, 7.1, 9.7, 15.8, 18.3, 19.4]
+  - sound: cute robot happy chirp
+    volume: 0.4
+    at: [10.8, 18.95]
+  judge: {score: 85, date: '2026-12-29'}
+  cover_at: 0.42
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Can an AI teach itself to get back up? 🤖
+    description: |-
+      Can an AI teach itself to get back up after a fall? Nobody showed this one how. It took 204,800 tries in a physics simulation.
+
+      It starts with a random brain and just lies there. After each round, the tries that got the robot higher and steadier shape the next one.
+      25,600 tries: 0 of 54 robots can stand up.
+      87,040 tries: lying face down, it gets up in about 0.7 seconds. On its back, it almost makes it and falls again.
+      204,800 tries: 54 robots start from 54 different falls, and 47 are back on their feet within 2.5 seconds.
+      Then we knocked it down from the front and from behind, and it got up both times. With a 14 lb (6.5 kg) backpack, half its own weight, it stands for about a second and tips over. In 120 tests with the backpack, only 2 ended on their feet.
+
+      What should it learn next? 👇
+
+      This is a simulation, not a real robot. The learning and every move are real results from our own code: a small neural network trained with an evolution strategy. Early in training a virtual rope helped lift the robot, then faded to zero. Every clip here is without the rope. Pushes were part of the training, the backpack was not. The physics is flat (side view only), so the robot cannot fall sideways. The eyes, fingers and antenna are added for looks.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Evolution_strategy
+      https://en.wikipedia.org/wiki/Righting_reflex
+
+      The training, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #ai #robot #simulation #machinelearning #blender
+    tags: [ai learns to get up, ai learning, robot gets back up, robot falls, neural network, evolution strategy, machine learning,
+           physics simulation, robot simulation, ai experiment, blender simulation, 3d animation, wrecktonic]
+  instagram:
+    caption: 'It fell down once. Then it tried 204,800 times. 🤖'
+    hashtags: ['#ai', '#robot', '#simulation', '#machinelearning', '#blender3d']
+  sources:
+  - claim: An evolution strategy improves a solution by trying random variations and keeping what scores better
+    url: https://en.wikipedia.org/wiki/Evolution_strategy
+  - claim: Animals have a righting reflex that brings the body back to its normal upright position
+    url: https://en.wikipedia.org/wiki/Righting_reflex
+
 phys_drop_race:
   channel: impact
   judge: {score: 88, date: '2026-12-29'}
