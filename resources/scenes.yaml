@@ -6773,3 +6773,62 @@ ai_walk:                      # 每週系列「AI 學會一件事」第 1 集
     url: https://en.wikipedia.org/wiki/Evolution_strategy
   - claim: An agent can learn behaviour from a reward signal instead of examples
     url: https://en.wikipedia.org/wiki/Reinforcement_learning
+
+phys_drop_race:
+  channel: impact
+  judge: {score: 88, date: '2026-12-29'}
+  follows: phys_stair_wheels
+  menu: Wrecktonic：同樣落差、三條滑道，哪顆保齡球先撞破玻璃（20 秒循環版）
+  topic: Which Track Gets the Ball There First?
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.0, until: 2.1, big: "Same drop, 3 tracks", note: "which ball smashes first?"}
+    - {at: 2.5, until: 4.1, big: "Straight", note: "shortest path, slowest start"}
+    - {at: 4.5, until: 6.2, big: "Cliff", note: "fast start, longest path"}
+    - {at: 6.6, until: 8.2, big: "Dip", note: "drops below the finish line"}
+    - {at: 14.7, until: 16.8, big: "1.31 vs 1.38 vs 1.81 s", note: "and all three hit at the same speed"}
+    - {at: 17.1, until: 19.3, big: "Rewind", note: "what should we race next?"}
+  narration: []
+  music:
+    tags: driving playful funk rock instrumental, punchy bass guitar riff, tight dry drums, clean guitar stabs, handclaps, steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 116
+    volume: 0.32
+  sfx:
+    - {sound: heavy bowling ball rolling fast on steel rails, volume: 0.6, at: [0.2, 2.4, 4.6, 6.6, 9.0]}
+    - {sound: glass window pane shattering into pieces, volume: 0.8, at: [11.17, 12.62, 13.72]}
+    - {sound: small glass shards falling and tinkling on concrete, volume: 0.5, at: [12.0, 14.2]}
+    - {sound: fast tape rewind whoosh, volume: 0.6, at: [16.95]}
+  cover_at: 11.9
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: "Which track gets the ball there first? 🎳"
+    description: |-
+      Which track gets the ball there first? In this simulation, the one that dips below the finish line.
+
+      Three identical bowling balls. Same 1.1 meter drop, same 3.15 meters across, released at the same moment.
+      Dip: 1.31 seconds. Cliff: 1.38 seconds. Straight: 1.81 seconds.
+
+      The straight track is the shortest, but the ball starts slowly. The cliff gets fast right away, then takes the long way around. The dip is the best trade between speed and distance. Its curve is called the brachistochrone, Greek for "shortest time".
+      All three balls hit the glass at the same speed, because they all dropped the same height.
+
+      What should we race next? 👇
+
+      This is a simulation, not a real event. The times assume the balls roll without slipping and ignore air drag. The dots on the wall mark every 0.1 second. The way the glass breaks is an estimate. Most shots are in slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Brachistochrone_curve
+      https://en.wikipedia.org/wiki/Cycloid
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #satisfying #bowling #blender
+    tags: [brachistochrone, cycloid, fastest path, ball race, gravity race, bowling ball, glass smash, which is faster, physics simulation, blender simulation, oddly satisfying, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: Same drop, three tracks. The winner goes below the finish line. 🎳
+    hashtags: ['#physics', '#satisfying', '#simulation', '#blender3d', '#bowling']
+  sources:
+    - {claim: "The brachistochrone is the curve of fastest descent under gravity between two points, and it is a cycloid", url: "https://en.wikipedia.org/wiki/Brachistochrone_curve"}
+    - {claim: "A cycloid is the curve of fastest descent under uniform gravity (the brachistochrone curve)", url: "https://en.wikipedia.org/wiki/Cycloid"}
