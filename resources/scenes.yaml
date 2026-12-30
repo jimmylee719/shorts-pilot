@@ -6979,3 +6979,64 @@ how_bridge_pier:   # 2026-12-30 每日自動補新片型；路線圖第一題（
     - {claim: "Cofferdams are usually made of interlocking steel sheet piles with wales and cross braces, and are usually dismantled after the work is completed", url: "https://en.wikipedia.org/wiki/Cofferdam"}
     - {claim: "The lower end of the tremie is kept immersed in fresh concrete so the rising concrete displaces the water", url: "https://en.wikipedia.org/wiki/Tremie"}
     - {claim: "Piles transfer loads through weak ground to stronger soil or rock below; some get capacity from skin friction along their sides", url: "https://en.wikipedia.org/wiki/Piling"}
+
+phys_chalk_dots:   # 2026-12-30 每日自動補新片型；路線圖第一題（同類爆紅片留言在問粉筆怎麼自己畫虛線）
+  subject: [blackboard chalk]
+  channel: impact
+  judge: {score: 88, date: '2026-12-30'}
+  menu: Wrecktonic：推著走的粉筆自己畫出虛線（20 秒循環版）
+  topic: Why Pushed Chalk Draws a Dotted Line by Itself
+  label_style: callout
+  captions: punch
+  labels:                     # 這週內容測試：字卡 6 張以內
+    - {at: 0.0, until: 2.2, big: "Nobody lifts it", note: "this chalk draws its own dashes"}
+    - {at: 2.55, until: 4.25, big: "Drag it", note: "one solid line"}
+    - {at: 4.5, until: 5.95, big: "Push it", note: "same chalk, same speed"}
+    - {at: 6.25, until: 10.2, big: "Stick, slip, hop", note: "orange = the spring is squeezed"}
+    - {at: 12.0, until: 14.8, big: "Faster = longer gaps", note: "the outer chalk moves twice as fast"}
+    - {at: 16.8, until: 18.7, big: "One wipe", note: "what should we test next?"}
+  narration: []
+  music:
+    tags: playful quirky instrumental, plucky muted guitar, wooden marimba riff, upright bass, tight dry brushed drums, finger snaps, curious and bouncy, steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 108
+    volume: 0.30
+  sfx:
+    - {sound: "chalk stuttering rapidly on a blackboard, fast dry tapping", volume: 0.75, at: [0.1, 4.95, 11.75]}
+    - {sound: "chalk drawing one long smooth line on a blackboard", volume: 0.6, at: [2.5]}
+    - {sound: "single dry chalk tap on a blackboard", volume: 0.8, at: [6.1, 7.85, 9.65]}
+    - {sound: "felt eraser wiping a blackboard in one long sweep", volume: 0.7, at: [16.7]}
+  cover_at: 14.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: "Push chalk and it draws a dotted line by itself 🖍️"
+    description: |-
+      Why does pushed chalk draw a dotted line by itself? It sticks, slips and hops, about 17 times a second in this simulation.
+
+      Drag the chalk and it slides: one solid line.
+      Lean it the other way and push: the board grabs the tip and the spring loads up (orange). Then the tip slips free, hops up to 4 mm off the board, lands and gets grabbed again.
+      Every hop leaves a gap.
+
+      Then six identical chalks draw at once. The outer one moves twice as fast as the inner one, so its gaps are longer: about 16 mm against about 7 mm in the close-up.
+
+      This is called stick-slip. It is also why chalk squeals.
+
+      What should we test next? 👇
+
+      This is a simulation, not a real event. The friction, spring and chalk weight are assumed values, so real chalk will give different spacing. The close-ups are in slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Stick%E2%80%93slip_phenomenon
+      https://en.wikipedia.org/wiki/Blackboard
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #satisfying #chalk #blender
+    tags: [stick slip, stick slip friction, chalk dotted line, dotted line trick, blackboard chalk, chalkboard, why chalk squeaks, friction, physics simulation, blender simulation, oddly satisfying, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: Drag it, solid line. Push it, dots. Nobody lifts the chalk. 🖍️
+    hashtags: ['#physics', '#satisfying', '#simulation', '#blender3d', '#chalk']
+  sources:
+    - {claim: "Stick-slip: a load held by a spring sticks until the force beats static friction, then slides with lower kinetic friction and stops again; the squeal of chalk on a chalkboard is one example", url: "https://en.wikipedia.org/wiki/Stick%E2%80%93slip_phenomenon"}
+    - {claim: "A chalk on a blackboard shows the stick-slip effect", url: "https://en.wikipedia.org/wiki/Blackboard"}
