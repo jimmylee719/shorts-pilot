@@ -1,6 +1,4 @@
-"""場景片變化版：參數範圍、合併、量測分類、和文案比對、片庫排序、Claude 補片流程（不跑 Blender）。"""
-import json
-
+"""場景片變化版：參數範圍、合併、量測分類、和文案比對、一個場景只上架一次（不跑 Blender）。"""
 import pytest
 
 from shorts_pilot.engine import channels
@@ -81,46 +79,15 @@ def test_verify_needs_matching_outcome():
     assert "球重" in V.verify(dict(t, params={"masses": [1, 2, 3]}), m)[1]
 
 
-def test_numbers_in_copy_must_match_params():
-    assert V._numbers_ok("100 kg vs 300 kg vs 1,000 kg 💥", {"masses": [100, 300, 1000]})
-    assert not V._numbers_ok("10 kg vs 1 ton", {"masses": [100, 300, 1000]})
-    assert V._numbers_ok("Taller tower, same balls", {"layers": 52})
-
-
-def test_bank_ready_only_and_interleaved(monkeypatch):
-    monkeypatch.setattr(channels, "published", lambda: [])
+def test_one_scene_is_used_once(monkeypatch):
+    """2026-12-30 使用者：不要重複題材。換重量、塔高的變化版也算同一個場景，上過一次就不再上。"""
     tpl = {"a": {"channel": "impact", "base": "a"}, "a:x": {"channel": "impact", "base": "a", "ready": True},
-           "a:y": {"channel": "impact", "base": "a", "ready": False}, "a:z": {"channel": "impact", "base": "a", "ready": True},
-           "b": {"channel": "impact", "base": "b"}, "b:x": {"channel": "impact", "base": "b", "ready": True}}
-    assert channels.bank("impact", tpl) == ["a", "b", "a:x", "b:x", "a:z"]   # 片型輪流，沒 ready 的不挑
-
-
-def test_refill_simulates_then_writes_copy(monkeypatch):
-    calls = []
-
-    def ask(prompt, schema, purpose):
-        calls.append(purpose)
-        if schema == V.SCHEMA:
-            return {"variants": [{"id": "huge", "params": {"masses": [10, 20, 9000]}, "predict": ["smash"] * 3, "why": "w"},
-                                 {"id": "calm", "params": {"masses": [1, 2, 3]}, "predict": ["stands"] * 3, "why": "w"},
-                                 {"id": "heavy", "params": {"masses": [100, 300, 1000]}, "predict": ["smash"] * 3, "why": "w"}]}
-        assert "100 kg" in prompt and "smash" not in prompt.split("Blender 模擬實際量到的結果")[0][-5:]
-        return {"topic": "100 kg vs 300 kg vs 1,000 kg", "title": "100 kg vs 300 kg vs 1,000 kg 💥",
-                "description": "x" * 50, "tags": ["a"] * 6, "notes": ["n1", "n2", "n3", "n4"]}
-
-    sims = []
-    monkeypatch.setattr(scene, "load_yaml", lambda: {"phys_wrecking_v2": BASE})
-    fake = {(1, 2, 3): V.measure_wrecking(_stats([0], [0], [0], (1, 2, 3))),
-            (100, 300, 1000): V.measure_wrecking(_stats([0, 0, 400], [0, 0, 900], [0, 0, 1000], (100, 300, 1000)))}
-    monkeypatch.setattr(V, "measured", lambda t, tool: dict(fake[tuple(t["params"]["masses"])], fingerprint="f"))
-    added = V.refill("impact", 1, log=lambda s: None, simulate=lambda sid, p, log: sims.append(p), ask=ask)
-    assert added == ["phys_wrecking_v2:heavy"]
-    assert sims == [{"masses": [1, 2, 3]}, {"masses": [100, 300, 1000]}]   # 9000 kg 超出範圍，沒模擬
-    saved = json.load(open(V.AUTO))["phys_wrecking_v2"][0]
-    assert saved["expect"] == ["smash"] * 3 and saved["source"] == "brain"
-    assert [l["big"] for l in saved["labels"]][:3] == ["Round 1 · 100 kg", "Round 2 · 300 kg", "Round 3 · 1,000 kg"]
-    assert calls == ["variants:propose", "variants:copy"]
-    assert V.all_for("phys_wrecking_v2", BASE)[-1]["id"] == "heavy"
+           "b": {"channel": "impact", "base": "b", "ready": False}, "c": {"channel": "impact", "base": "c"}}
+    monkeypatch.setattr(channels, "published", lambda: [])
+    assert channels.bank("impact", tpl) == ["a", "c"]
+    assert channels.bank("impact", tpl, busy={"a:x", None}) == ["c"]
+    monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "a:x"}])
+    assert channels.bank("impact", tpl) == ["c"]
 
 
 def test_real_yaml_variants_are_valid():
@@ -133,6 +100,5 @@ def test_real_yaml_variants_are_valid():
             t = V.merge(base, v)
             masses = v["params"].get("masses") or base["variant_defaults"]["masses"]
             assert len(v["expect"]) == len(masses)
-            assert V._numbers_ok(t["youtube"]["title"], {"masses": masses}) and V._numbers_ok(t["topic"], {"masses": masses})
             bigs = [l["big"] for l in t["labels"][:3]]
             assert all(f"{m:,g} kg" in b for m, b in zip(masses, bigs)), bigs

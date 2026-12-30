@@ -136,12 +136,9 @@ def test_guard_replaces_failed_with_other_scene(monkeypatch, tmp_path):
     assert jobs.get(got[0][2])["publish"] == {"channel": "impact", "slot": "auto"}
     assert channels.guard(now, log=lambda m: None) == []              # 補的那支還在排隊
     jobs.update(got[0][2], state="failed")
-    got = channels.guard(now, log=lambda m: None)
-    assert got[0][1] == "a:x"                                         # 沒別的場景才用變化版
-    jobs.update(got[0][2], state="failed")
     before = len(jobs.all_jobs())
     assert channels.guard(now, log=lambda m: None) == [] == channels.guard(now, log=lambda m: None)
-    assert len(jobs.all_jobs()) == before + 1                         # 沒片可補：只通知一次
+    assert len(jobs.all_jobs()) == before + 1                         # 沒片可補（不拿變化版湊數）：只通知一次
 
 
 def test_guard_quiet_when_uploaded_or_waiting(monkeypatch, tmp_path):

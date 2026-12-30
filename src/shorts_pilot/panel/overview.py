@@ -16,7 +16,7 @@ ROOT = automap.REPO
 TASK_MIN = 60          # Claude 排程一場大約多久，只用來畫色塊寬度（沒有開始時間的紀錄）
 STAGES = [("topic", "題目查證"), ("craft", "建模"), ("motion", "動作"), ("scene", "場景燈光"), ("audio", "旁白配樂"),
           ("render", "正式渲染"), ("review", "評審"), ("upload", "上架")]
-STATUS_ZH = {"todo": "還沒做", "doing": "製作中", "fixing": "修改中", "done": "做好了", "tried": "試過沒過"}
+STATUS_ZH = {"todo": "還沒做", "doing": "製作中", "fixing": "修改中", "done": "做好了", "tried": "試過沒過", "dropped": "重複不做"}
 
 
 def _safe(fn, default, errors, what):
@@ -290,7 +290,7 @@ def bank_view():
         scenes.sort(key=lambda s: s["date"], reverse=True)
         items = [{**{k: x.get(k) for k in ("id", "idea", "hook", "how", "source", "priority", "status", "note", "scene", "series")},
                   "status_zh": STATUS_ZH.get(x.get("status"), x.get("status"))} for x in topics.get(code) or []]
-        rank = {"doing": 0, "fixing": 1, "todo": 2, "tried": 3, "done": 4}
+        rank = {"doing": 0, "fixing": 1, "todo": 2, "tried": 3, "done": 4, "dropped": 5}
         items.sort(key=lambda x: (rank.get(x["status"], 5), x["priority"] or 9))
         need, who = quality.bar(code, raw) if raw else (quality.MIN, None)
         out.append({"code": code, "name": channels.channel(code).get("name", code), "ready": ready, "scenes": scenes,

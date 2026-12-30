@@ -167,28 +167,18 @@ def record(code, scene, video_id, publish_at, slot=None, comment=None):
 
 # ---------- 片庫 ----------
 def bank(code, templates=None, busy=()):
-    """這個頻道可以做的片型 ID：還沒上傳過、不在工作清單（busy）裡、ready（變化版要模擬結果和文案一致）。
-    變化版的代號是「片型:變化版」。排序是各片型輪流（原片、別的片型的原片、再來才是同一片型的第 2 個變化版…），
-    讓同一晚的兩支盡量不是同一個場景（YouTube「不真實內容」政策）。"""
+    """這個頻道可以做的片型 ID：從沒上傳過、不在工作清單（busy）裡、ready。
+    一個場景一輩子只上架一次，換重量、塔高的變化版也算同一個（2026-12-30 使用者：不要重複題材）。"""
     if templates is None:
         from ..pipeline import scene
         templates = scene.templates()
-    done = {p["scene"] for p in published() if p.get("channel") == code}
-    fam = {}
+    fam = lambda sid: (templates.get(sid) or {}).get("base") or sid.split(":")[0]
+    used = {fam(p["scene"]) for p in published() if p.get("channel") == code} | {fam(s) for s in busy if s}
+    out = []
     for sid, t in templates.items():
-        if t.get("channel") == code and sid not in done and sid not in busy and t.get("ready", True):
-            fam.setdefault(t.get("base") or sid, []).append(sid)
-    # 最久沒上（或從沒上過）的場景排前面，連續幾晚才不會都是同一個場景
-    last = {}
-    for p in published():
-        if p.get("channel") == code:
-            f = (templates.get(p["scene"]) or {}).get("base") or p["scene"].split(":")[0]
-            last[f] = max(last.get(f, ""), p.get("uploaded") or "")
-    fam = dict(sorted(fam.items(), key=lambda kv: last.get(kv[0], "")))
-    out, rnd = [], 0
-    while any(len(v) > rnd for v in fam.values()):
-        out += [v[rnd] for v in fam.values() if len(v) > rnd]
-        rnd += 1
+        if t.get("channel") == code and t.get("ready", True) and fam(sid) not in used:
+            used.add(fam(sid))
+            out.append(sid)
     return out
 
 
@@ -251,12 +241,10 @@ def nightly_due(now=None):
 
 
 def plan_tonight(templates=None, busy=()):
-    """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。
-    同一個場景（同一個 base）一晚最多 1 支（2026-12-22 使用者：每晚都是同一個鐵球撞塔，看起來都一樣）：
-    寧可當晚少上一支，也不要兩支幾乎一樣的片（YouTube「不真實內容」政策也會處罰）。
+    """每個頻道今晚要做哪些片型：{頻道: [片型…]}，以及缺幾支 {頻道: n}。片庫裡每支都是不同場景（見 bank）。
     存糧：做完今晚的，片庫要還有 reserve 支；不夠就少上，但至少上 min_per_day 支（2026-12-23：每天都要上傳，
     Slicepedia 前一晚一次用光，隔天片庫就是 0）。"""
-    from . import direction, series
+    from . import series
     if templates is None:
         from ..pipeline import scene
         templates = scene.templates()
@@ -267,15 +255,7 @@ def plan_tonight(templates=None, busy=()):
         want = int(channel(code).get("per_day") or 0)
         stock = bank(code, templates, busy)
         limit = min(want, max(least, len(stock) - reserve))
-        got, fams = [], set()
-        for sid in series.pace(code, direction.boost(code, stock, templates), templates):     # 賣座題材的續作先上，再照每週系列的節奏
-            fam = (templates.get(sid) or {}).get("base") or sid
-            if fam in fams:
-                continue
-            fams.add(fam)
-            got.append(sid)
-            if len(got) == limit:
-                break
+        got = series.pace(code, stock, templates)[:limit]     # 照每週系列的節奏
         picks[code] = got
         if len(got) < want:
             short[code] = want - len(got)
@@ -289,18 +269,6 @@ def queue_tonight(log=print):
     tpl = scene.templates()
     busy = {(j.get("args") or {}).get("scene") for j in jobs.work() if j["state"] in ("queued", "running") or waiting_upload(j)}
     picks, short = plan_tonight(tpl, busy=busy)
-    rf = config().get("variant_refill") or {}
-    if short and rf.get("enabled"):   # 片庫不夠：請 Claude 提變化版（先模擬、量到結果才寫文案，見 pipeline/variants.py）
-        from ..pipeline import variants
-        for code, n in list(short.items()):
-            if len(bank(code, tpl, busy)) >= 3:   # 片庫還有，只是同場景一晚只能排一支：缺的是新場景，不是更多變化版
-                continue
-            try:
-                variants.refill(code, min(n, int(rf.get("max_per_night", 2))), log=log)
-            except Exception as e:
-                log(f"變化版補片失敗（{code}）：{type(e).__name__}: {e}")
-        tpl = scene.templates()
-        picks, short = plan_tonight(tpl, busy=busy)
     added = []
     for code, sids in picks.items():
         for sid in sids:
@@ -320,7 +288,7 @@ def guard(now=None, log=print):
     """今晚排過片以後，哪個頻道今天還沒傳成功、也沒有片在做或在修，就換片庫下一支補上（使用者 2026-12-22：
     每天三個頻道都要至少各 1 支上傳）。等配額或斷線補傳的不算失敗，不重複做。補到上限或沒片可補才通知，一天一次。
     回傳補排的 [(頻道, 片型, 工作編號)]。"""
-    from . import direction, jobs, series
+    from . import jobs, series
     from ..pipeline import scene
     now = now or dt.datetime.now()
     today = now.date().isoformat()
@@ -339,11 +307,9 @@ def guard(now=None, log=print):
         tpl = tpl or scene.templates()
         todays = [j for j in mine if (j.get("created") or "").startswith(today)]
         tried = {(j.get("args") or {}).get("scene") for j in todays} - {None}
-        fams = {(tpl.get(s) or {}).get("base") or s.split(":")[0] for s in tried}
         tries = sum(1 for j in todays if (j.get("args") or {}).get("guard") and not (j.get("args") or {}).get("repair_of")
                     and not (j.get("args") or {}).get("revoiced") and not (j.get("args") or {}).get("resumed"))
-        left = series.pace(code, direction.boost(code, [s for s in bank(code, tpl) if s not in tried], tpl), tpl, now)
-        left.sort(key=lambda s: ((tpl.get(s) or {}).get("base") or s) in fams)   # 先換不同場景，同場景的變化版排後面
+        left = series.pace(code, [s for s in bank(code, tpl) if s not in tried], tpl, now)
         name = channel(code).get("name", code)
         if left and tries < limit:
             sid = left[0]

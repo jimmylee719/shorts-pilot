@@ -170,11 +170,6 @@ def build(now=None):
                        rst, rt, _next_daily(now, "18:00", 0),
                        "讀趨勢報告和頻道數據，有數據撐才改 copy-playbook.md，commit+push。" + rnote, True, now))
 
-    va = _mtime(os.path.join(DATA, "scene-variants.json"))
-    nodes.append(_node("variants", "idea", "片庫不夠時補變化版", "每晚排片時、片庫不夠才觸發",
-                       "ok" if va else "wait", va, None,
-                       "Claude 提參數 → Blender 只跑模擬 → 用量到的結果寫文案 → 驗證過才進片庫。", True, now))
-
     # ---------- 每晚做片 ----------
     nd = st.get("nightly")
     nl = dt.datetime.fromisoformat(nd) if nd else None

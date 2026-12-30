@@ -28,12 +28,6 @@ trends_weekday: 0          # 0＝週一：這天的掃描結果傳 Telegram，�
 trends_every_days: 1       # 2026-12-22 使用者：爆款要不斷更新 → 每天掃（各頻道用自己的配額，先留給上傳）
 trends_at: "16:30"
 
-# 片庫不夠時請 Claude 提「變化版」（scenes.yaml 有 variant_knobs 的物理片）：先提參數→驗證範圍→Blender 只跑模擬→
-# 用量到的結果寫文案→驗證→存 DATA/scene-variants.json。每頻道每晚最多補幾支；量不到結果、結果沒看點、文案數字不對都不收。
-variant_refill:
-  enabled: true
-  max_per_night: 2
-
 # 每週固定系列（2026-12-28 使用者：「做成每週系列」）：片型在 scenes.yaml 寫 series: <代號>，題目在 topic_bank.yaml 寫 series: <代號>。
 # 一週 1～2 集：7 天內最多 max_per_week 集、兩集至少隔 gap_days 天、超過 due_days 天沒上就排第一（engine/series.py）。
 # `shorts-pilot series` 看現在該不該做下一集。每週一的「文案與內容分析」會比系列和其他片「每千次觀看帶來幾個訂閱」。
@@ -47,7 +41,7 @@ series:
 
 channels:
   impact:
-    trends: [satisfying destruction simulation, wrecking ball physics, hydraulic press vs, physics simulation]
+    trends: [satisfying destruction simulation, giant machine simulation, impossible physics experiment, physics simulation]
     name: Wrecktonic
     about: "Code-built Blender physics simulations: escalating X vs Y tests, impossible what-if matchups and collisions, every result simulated, never keyframed."
     category: "28"

@@ -6,6 +6,7 @@
 # - 否則從這裡挑 status: todo、priority 最高（數字小）的一個，做完把 status 改成 done 並寫上片型代號。
 # - 還沒過關的改 status: fixing，note 寫「場景代號、每輪分數、卡在哪、下一步」，下一場接著修（不能沒過就結束）。
 # - 剩下的 todo 少於 15 個時，new-scene 照同樣格式再補 10 個（看趨勢、留言、同類爆紅片的「角度」，不抄標題）。
+# - **不重複**（使用者 2026-12-30）：同一個主角或看起來一樣的都不收；補題目前先跑 `shorts-pilot fresh` 看做過什麼，再看這裡有沒有。
 # - 每一個都要：能用程式建模、機構或物理能照真實算（或「what-if」片清楚標示是假設）、有可查的出處、一支 20 秒循環講得完。
 #
 # 共同規定（policy）：
@@ -16,14 +17,14 @@
 #
 # 選填 series：每週固定系列的代號（channels.yaml 的 series），由 `shorts-pilot series` 決定哪一場做，不和一般題目搶順序。
 # 欄位：id（英文短代號）、idea（中文）、hook（英文鉤子，標題的方向，不是定稿）、
-#       how（怎麼做得出來）、source（出處方向）、priority（1 最先）、status（todo / doing / done / tried）、scene（做完的片型代號）
+#       how（怎麼做得出來）、source（出處方向）、priority（1 最先）、status（todo / doing / done / tried；dropped＝和做過的重複，不做，留著避免再被提出來）、scene（做完的片型代號）
 
 impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / cloth / particles）
   - {id: bullet_vs_bullet, idea: 兩顆一樣的鉛彈正面對撞，三種速度（彈開、壓成餅、像水一樣噴開）, hook: "Two bullets collide and splash like water", how: "鉛的變形用軸對稱 MPM 算好存檔，外皮和剖面格線用追蹤點跟著材料流動；手指和液滴是示意", source: "維基 Lead、Hypervelocity、Material point method", priority: 1, status: done, scene: phys_bullet_clash}
   - {id: plasma_swords, idea: 兩把電漿劍互砍（光劍，不能用這個名字）, hook: "What if two plasma swords clashed?", how: "發光圓柱＋bloom、接觸點粒子火花與熔融滴落；what-if 片，數字只寫模擬設定（溫度假設、火花數）", source: "電漿溫度、金屬熔點資料當假設依據", priority: 1, status: todo, note: "標明 what-if"}
   - {id: robot_punch_trex, idea: 機器拳擊手正拳打在暴龍腳上, hook: "Giant robot punch vs a T-rex foot", how: "低多邊形機器人＋暴龍（程式建模），腳骨 cell fracture，量衝擊力；誇張比例的 what-if", source: "暴龍體重與腿骨資料（維基）", priority: 2, status: todo, note: "標明 what-if，不血腥"}
   - {id: five_metals_press, idea: 同一股油壓推五根一樣的推桿，壓五種金屬（鋁、銅、黃銅、不鏽鋼、碳化鎢），誰不肯扁, hook: "One press, five metals: only one refuses to flatten", how: "整支只有一個量＝每根推桿的噸數；高度由 K·ε^n 加摩擦修正反解；碳化鎢到抗壓強度就碎；最後倒帶", source: "trend（12-27：油壓機壓鋼材 1,650 倍、258 萬觀看）、控制台靈感 12-28；維基 Strain hardening exponent、Tungsten carbide、Pascal's law", priority: 1, status: done, scene: phys_metal_press}
-  - {id: hydraulic_press, idea: 油壓機壓各種東西（升級版：10 噸、100 噸、1000 噸）, hook: "Hydraulic press: 10 t vs 100 t vs 1000 t", how: "剛體疊塔／玻璃球／彈簧，壓力逐級加；趨勢關鍵字 hydraulic press vs 本來就在 channels.yaml", source: "常見油壓機噸數", priority: 1, status: todo}
+  - {id: hydraulic_press, idea: 油壓機壓各種東西（升級版：10 噸、100 噸、1000 噸）, hook: "Hydraulic press: 10 t vs 100 t vs 1000 t", how: "剛體疊塔／玻璃球／彈簧，壓力逐級加；趨勢關鍵字 hydraulic press vs 本來就在 channels.yaml", source: "常見油壓機噸數", priority: 1, status: dropped, note: "重複：phys_metal_press 做過油壓機"}
   - {id: earthquake_table, idea: 地震台：同一場地震，有 X 斜撐和沒斜撐的八層塔, hook: "Can 15 kg of steel save this tower?", how: "左塔自己寫八自由度彈塑性力學（側折、P-Δ），倒塌後半段交給剛體；右塔線性多自由度；合成地震波", source: "維基 Cross bracing、Soft story building、Earthquake shaking table", priority: 1, status: done, scene: phys_quake_braces}
   - {id: meteor_city, idea: 隕石大小三連發打進積木城市, hook: "1 m vs 10 m vs 100 m meteor on a city", how: "球體＋衝擊波（徑向力場）＋cell fracture 建築；比例縮放", source: "撞擊能量公式、車里雅賓斯克等事件", priority: 2, status: todo}
   - {id: balloon_cabin, idea: 派對氣球吊起 1 公噸小木屋（1,000／10,000／100,000 顆）, hook: "Can party balloons really lift a cabin?", how: "升力用氦氣密度算、木屋坐在大磅秤上看得到還剩多重；自寫兩質點力學（繩子、附加質量、阻力），氣球用 Geometry Nodes 實例", source: "trend（2026-12-23 掃描：氣球吊房子 552 倍、92 萬觀看）；維基 Lifting gas、Cluster ballooning", priority: 1, status: done, scene: phys_balloon_cabin}
@@ -39,17 +40,17 @@ impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / clo
   - {id: anvil_vs_watermelon_tower, idea: 鐵砧砸不同東西（西瓜塔、玻璃、彈簧床）, hook: "One anvil, five targets", how: "剛體＋soft body 西瓜（不寫實血腥）", source: "落下能量", priority: 3, status: todo}
   # 2026-12-24 補 10 題（趨勢 12-23 掃描＋控制台靈感的角度）
   - {id: rice_doubling, idea: 一粒米一直加倍，第幾次會埋掉一棟兩層樓, hook: "When does doubled rice bury a whole house?", how: "米堆高度照一粒 20 毫克、800 公斤／立方公尺、安息角 30° 算；鏡頭在對數座標拉遠 500 倍，碗、足球、地精、小巴、房子依序被埋；前 512 粒真剛體", source: "trend（12-23、12-26：米粒加倍 674 倍、127 萬觀看）；維基 Wheat and chessboard problem、PMC6145214、AAFRJ 2021、Naik 2016", priority: 1, status: done, scene: phys_rice_doubling}
-  - {id: plate_stack_press, idea: 油壓機壓 100 個疊起來的盤子，哪一個先裂, hook: "100 plates, one press. Which plate cracks first?", how: "每片盤子一個受力值，照疊放自重＋壓力算，超過門檻換成預先切好的碎片", source: "控制台靈感 12-24；維基 Ceramic、Compressive strength", priority: 1, status: todo}
+  - {id: plate_stack_press, idea: 油壓機壓 100 個疊起來的盤子，哪一個先裂, hook: "100 plates, one press. Which plate cracks first?", how: "每片盤子一個受力值，照疊放自重＋壓力算，超過門檻換成預先切好的碎片", source: "控制台靈感 12-24；維基 Ceramic、Compressive strength", priority: 1, status: dropped, note: "重複：phys_metal_press 做過油壓機"}
   - {id: boulder_cans, idea: 同一顆 1.4 公噸巨石用三種速度滾過汽水罐海，壓扁幾個才停, hook: "How many cans can stop a boulder?", how: "每個罐子一個高度值，照平均壓潰力往下壓；減速由反作用力矩算；慢動作切掉近側罐子看剖面；俯看壓痕當長條圖", source: "控制台靈感 12-24；維基 Braking distance、Drink can、Granite", priority: 1, status: done, scene: phys_boulder_cans}
-  - {id: glass_pyramid_ball, idea: 破壞球撞玻璃球金字塔，第一下剩幾個, hook: "How many glass balls survive the first hit?", how: "剛體玻璃球，撞擊速度超過門檻才換碎片；量剩下幾顆", source: "控制台靈感 12-24；維基 Fracture", priority: 2, status: todo}
-  - {id: press_vs_ball_drum, idea: 同一個鋼桶，油壓機慢慢壓和破壞球一下撞, hook: "Slow press or fast swing: which flattens a steel drum?", how: "兩邊給一樣的能量，桶身程式皺摺變形，比最後高度", source: "控制台靈感 12-24；維基 Work (physics)、Buckling", priority: 2, status: todo}
+  - {id: glass_pyramid_ball, idea: 破壞球撞玻璃球金字塔，第一下剩幾個, hook: "How many glass balls survive the first hit?", how: "剛體玻璃球，撞擊速度超過門檻才換碎片；量剩下幾顆", source: "控制台靈感 12-24；維基 Fracture", priority: 2, status: dropped, note: "重複：phys_wrecking_v2 做過破壞球"}
+  - {id: press_vs_ball_drum, idea: 同一個鋼桶，油壓機慢慢壓和破壞球一下撞, hook: "Slow press or fast swing: which flattens a steel drum?", how: "兩邊給一樣的能量，桶身程式皺摺變形，比最後高度", source: "控制台靈感 12-24；維基 Work (physics)、Buckling", priority: 2, status: dropped, note: "重複：油壓機和破壞球都做過"}
   - {id: washer_brick, idea: 洗衣機裡放一塊磚頭（不平衡的旋轉）, hook: "Why one brick can shake a washing machine apart", how: "偏心轉動的離心力隨轉速平方變大，機身彈簧阻尼走位，零件一個個脫落", source: "trend（12-23：137 倍）；維基 Rotating unbalance", priority: 2, status: todo}
-  - {id: moon_scale_drop, idea: 不同大小的月球落到同一座積木城, hook: "How big can the moon be before the city is gone?", how: "球徑 1／5／25 公尺的縮尺球，積木城剛體；鏡位照自相似縮放", source: "trend（12-23：大小月亮 261 倍、922 萬觀看）；動能公式", priority: 2, status: todo, note: "標明 what-if、縮尺模型"}
+  - {id: moon_scale_drop, idea: 不同大小的月球落到同一座積木城, hook: "How big can the moon be before the city is gone?", how: "球徑 1／5／25 公尺的縮尺球，積木城剛體；鏡位照自相似縮放", source: "trend（12-23：大小月亮 261 倍、922 萬觀看）；動能公式", priority: 2, status: dropped, note: "重複：和 meteor_city 一樣是大球砸積木城"}
   - {id: stair_wheels, idea: 同一座樓梯、三種輪子載水上樓（圓、三連輪、對數螺線輪），誰不會灑, hook: "This weird wheel climbs stairs without a spill", how: "輪軸路徑用幾何算（圓弧、翻 120°、dθ/du=1/d 解出的螺線輪），水箱用線性晃動模態；三座樓梯疊高、側看都有輪廓；顏色對應長弧＝踏面、短弧＝豎面", source: "trend（12-23、12-25：每天 38 萬觀看）；Wolfram Roads and Wheels（Hall & Wagon 1992）、維基 Tri-star (wheel arrangement)、Slosh dynamics", priority: 1, status: done, scene: phys_stair_wheels}
-  - {id: drop_race, idea: 同樣落差、同樣終點的三條滑道（直線、懸崖、往下凹的曲線），哪顆保齡球先撞破玻璃, hook: "Which track gets the ball there first?", how: "球心走直線、懸崖、最速降線（擺線），滾動不打滑用能量守恆算秒數；三層牆面疊直、終點三個籃子各一片玻璃，近景看凹的那條比終點還低", source: "phys_stair_wheels 續作（20 倍）；維基 Brachistochrone curve、Cycloid", priority: 1, status: done, scene: phys_drop_race, follows: phys_stair_wheels}
+  - {id: drop_race, idea: 同樣落差、同樣終點的三條滑道（直線、懸崖、往下凹的曲線），哪顆保齡球先撞破玻璃, hook: "Which track gets the ball there first?", how: "球心走直線、懸崖、最速降線（擺線），滾動不打滑用能量守恆算秒數；三層牆面疊直、終點三個籃子各一片玻璃，近景看凹的那條比終點還低", source: "phys_stair_wheels 續作（20 倍）；維基 Brachistochrone curve、Cycloid", priority: 1, status: done, scene: phys_drop_race}
   - {id: chimney_ball, idea: 不同軟硬的球擠過煙囪, hook: "Which ball squeezes down the chimney?", how: "軟球用自寫質點彈簧（二維切面旋轉成立體），硬球卡住；量通過時間", source: "trend（12-23：每天 37 萬觀看）；維基 Elasticity (physics)", priority: 3, status: todo}
   - {id: tube_drop, idea: 三角、方、圓鋼管一樣重，各被 1 公噸重錘砸一次，誰先擋下來, hook: "Same steel, three shapes: which one stops a 1-ton drop?", how: "平均壓潰力照薄壁管公式算，皺褶用切線角曲線（總長不變）一褶一褶摺；鋼板拉長的地方發亮；切開看皺褶", source: "Abramowicz & Jones 壓潰公式（LAJSS 2008、Skill-Lync 整理）；維基 Crumple zone", priority: 1, status: done, scene: phys_tube_drop}
-  - {id: tuned_mass_damper, idea: 高樓頂的大鋼球怎麼讓大樓少晃, hook: "Why do skyscrapers hide a giant steel ball?", how: "沿用 world_phys_quake_braces.py：兩座一樣的塔，一座頂樓掛調諧質量阻尼器，比塔頂晃幅", source: "維基 Tuned mass damper、Taipei 101", priority: 1, status: todo, note: "和地震台隔幾天再做"}
+  - {id: tuned_mass_damper, idea: 高樓頂的大鋼球怎麼讓大樓少晃, hook: "Why do skyscrapers hide a giant steel ball?", how: "主角是大鋼球：鏡頭在頂樓的球室裡看它往反方向擺，再退到外面看整棟樓；不可以再拍兩座塔並排上地震台（quake_braces 做過）", source: "維基 Tuned mass damper、Taipei 101", priority: 1, status: todo, note: "和地震台隔幾天再做"}
   # 2026-12-28 每週檢討：同類爆紅片的留言題材（觀眾在問的，數字和原理做的時候再查證）
   - {id: chalk_dashes, idea: 粉筆推著畫為什麼會自己變成虛線（黏住、滑開、再黏住）, hook: "Why does a pushed chalk draw a dotted line by itself?", how: "一支粉筆頂著粗糙黑板往前推，自寫彈簧＋靜摩擦／動摩擦的黏滑力學；只改角度或速度，慢動作看尖端跳起來，虛線間距由模擬量", source: "爆紅片留言 2026-12-28；維基 Stick–slip phenomenon", priority: 1, status: todo}
   - {id: seawall_shapes, idea: 同一道浪打三種海堤（直立、往海彎、反向彎），哪一種翻過去的水最少, hook: "Same wave, three sea walls: which one sends it back?", how: "二維切面的水體模擬算好存檔再拉成立體，量翻過牆的水量；不做城鎮受災畫面，標明是縮尺模擬", source: "爆紅片留言 2026-12-28；維基 Seawall", priority: 2, status: todo}
@@ -80,15 +81,15 @@ howitworks:   # Slicepedia：機器剖開＋看不見的系統（Blender 程式�
   - {id: image_ai_noise, kind: virtual, idea: AI 怎麼從雜訊畫出圖, hook: "This AI starts with pure static", how: "雜訊方塊牆一步一步去噪，文字提示像磁鐵影響每一步", source: "維基 Diffusion model、Latent diffusion model", priority: 2, status: todo}
   - {id: qr_code, kind: virtual, idea: QR code 破掉一塊為什麼還掃得到, hook: "Why does a torn QR code still work?", how: "3D 方塊地形：三個定位角、資料走蛇形、糾錯碼把缺的補回來", source: "維基 QR code、Reed–Solomon error correction", priority: 2, status: todo}
   - {id: search_engine, kind: virtual, idea: 搜尋引擎為什麼 0.5 秒就有答案, hook: "How do you search billions of pages in half a second?", how: "圖書館比喻：先抄好的索引卡→同時問很多台機器→排名", source: "維基 Search engine、Inverted index", priority: 2, status: todo}
-  - {id: vaccine_memory, kind: virtual, idea: 疫苗怎麼訓練免疫系統, hook: "How does your body remember a virus it never fought?", how: "無害的樣本→B 細胞配對→放大量產抗體→記憶細胞待命", source: "維基 Vaccine、B cell、Immunological memory；WHO How do vaccines work", priority: 2, status: todo, note: "只講機制，不給醫療建議"}
+  - {id: vaccine_memory, kind: virtual, idea: 疫苗怎麼訓練免疫系統, hook: "How does your body remember a virus it never fought?", how: "無害的樣本→B 細胞配對→放大量產抗體→記憶細胞待命", source: "維基 Vaccine、B cell、Immunological memory；WHO How do vaccines work", priority: 2, status: dropped, note: "重複：how_immune 做過免疫系統"}
   - {id: lightning_strike, kind: virtual, idea: 閃電怎麼找到路, hook: "Lightning goes up before it comes down", how: "雲內電荷分開→階梯先導往下探→地面向上先導→接通後回擊", source: "維基 Lightning；NOAA NSSL Lightning basics", priority: 2, status: todo}
   - {id: noise_cancelling, kind: virtual, idea: 降噪耳機怎麼用聲音消掉聲音, hook: "How can a speaker make silence?", how: "聲波做成 3D 波浪，反相波疊上去變平", source: "維基 Active noise control", priority: 2, status: todo}
   - {id: toilet_flush, idea: 馬桶怎麼沖水（虹吸）, hook: "How does a toilet flush without a pump?", how: "剖面：水箱、沖水閥、虹吸彎管；水用粒子或程式水位動畫", source: "維基 Flush toilet、Siphon", priority: 1, status: done, scene: how_toilet_siphon}
   # 2026-12-28 每週檢討：同類爆紅片的留言題材
   - {id: bridge_pier, idea: 水裡的橋墩到底站在什麼上面（圍堰抽水、樁打到岩盤、水下混凝土封底）, hook: "What is an underwater bridge pier actually standing on?", how: "河床剖面：鋼板樁圍起來→樁穿過泥層到岩盤→封底、抽水→蓋橋墩；重量用一條發光的路徑從橋面走到岩盤", source: "爆紅片留言 2026-12-25、趨勢 2026-12-28；維基 Cofferdam、Deep foundation", priority: 1, status: done, scene: how_bridge_pier}
-  - {id: jet_intake, idea: 噴射引擎前面多近會被吸進去（進氣的危險範圍）, hook: "How close is too close to a running jet engine?", how: "沿用 world_how_jet_engine.py 的風扇，氣流線加等風速殼層；只用帽子、紙張示範，不演人被吸入；距離用官方地勤安全文件的", source: "爆紅片留言 2026-12-25；FAA 地勤安全文件", priority: 2, status: todo}
+  - {id: jet_intake, idea: 噴射引擎前面多近會被吸進去（進氣的危險範圍）, hook: "How close is too close to a running jet engine?", how: "沿用 world_how_jet_engine.py 的風扇，氣流線加等風速殼層；只用帽子、紙張示範，不演人被吸入；距離用官方地勤安全文件的", source: "爆紅片留言 2026-12-25；FAA 地勤安全文件", priority: 2, status: dropped, note: "重複：how_jet_engine 做過噴射引擎"}
   - {id: revolver_fire, idea: 左輪手槍怎麼擊發（轉輪、擊錘、撞針）, hook: "What happens inside a revolver when you pull the trigger?", how: "通用造型（不像任何品牌），剖面看扳機→擊錘→轉輪轉一格→撞針；不畫彈藥內部製作", source: "維基 Revolver、Double-action", priority: 1, status: todo, note: "槍規定：一週最多 1 支"}
-  - {id: cartridge_fire, idea: 一顆子彈發射的 0.002 秒（底火→火藥→彈頭）, hook: "The 2 milliseconds inside a firing cartridge", how: "剖面慢動作：撞針、底火、燃氣壓力推彈頭、膛線讓它旋轉", source: "維基 Cartridge (firearms)、Rifling", priority: 2, status: todo, note: "槍規定：一週最多 1 支"}
+  - {id: cartridge_fire, idea: 一顆子彈發射的 0.002 秒（底火→火藥→彈頭）, hook: "The 2 milliseconds inside a firing cartridge", how: "剖面慢動作：撞針、底火、燃氣壓力推彈頭、膛線讓它旋轉", source: "維基 Cartridge (firearms)、Rifling", priority: 2, status: dropped, note: "重複：和 revolver_fire 重複，bullet_clash 也做過子彈"}
   - {id: zipper, idea: 拉鍊怎麼咬合, hook: "How a zipper locks hundreds of teeth", how: "拉頭的 Y 形通道把左右齒嵌合", source: "維基 Zipper", priority: 1, status: done, scene: how_zipper}
   - {id: airbag, idea: 安全氣囊 0.03 秒怎麼鼓起來, hook: "How does an airbag beat your head to the wheel?", how: "碰撞感測器→點火→充氣→袋子展開→從背面排氣孔洩氣；物理時間函數做慢動作（範本 world_how_elevator_brake.py），袋子用程式鼓起的曲面，碰撞測試假人", source: "trend（2026-12-23 掃描：airbag 1182 倍、347 萬觀看）；維基 Airbag", priority: 1, status: todo, note: "布料和假人碰撞較難，挑時間充裕的那次做"}
   - {id: click_pen, idea: 按壓原子筆怎麼一按出來一按回去, hook: "How does a click pen remember?", how: "旋轉凸輪＋彈簧，透明筆身", source: "維基 Retractable pen；專利 US3120837（六齒三槽）、US3205863", priority: 1, status: done, scene: how_click_pen}
@@ -96,21 +97,21 @@ howitworks:   # Slicepedia：機器剖開＋看不見的系統（Blender 程式�
   - {id: manual_gearbox, idea: 手排變速箱換檔, hook: "What actually moves when you shift gears", how: "同步器、撥叉、三根軸剖面", source: "維基 Manual transmission", priority: 2, status: todo}
   - {id: sewing_machine, idea: 縫紉機怎麼打出鎖式線跡, hook: "How a sewing machine ties a knot 1,000 times a minute", how: "針、梭子、勾線，慢動作；同類片常破百萬", source: "維基 Lockstitch", priority: 1, status: todo}
   - {id: jet_engine, idea: 渦輪扇噴射引擎, hook: "Inside a jet engine, stage by stage", how: "風扇、壓縮機、燃燒室、渦輪剖面，氣流顏色由冷到熱", source: "維基 Turbofan", priority: 1, status: done, scene: how_jet_engine}
-  - {id: wankel, idea: 轉子引擎, hook: "The engine with no pistons", how: "三角轉子＋偏心軸，四行程對照", source: "維基 Wankel engine", priority: 2, status: todo}
+  - {id: wankel, idea: 轉子引擎, hook: "The engine with no pistons", how: "三角轉子＋偏心軸，四行程對照", source: "維基 Wankel engine", priority: 2, status: dropped, note: "重複：how_4stroke_v2 做過汽車引擎"}
   - {id: elevator_brake, idea: 電梯斷纜時的安全煞車, hook: "What stops an elevator if the cable snaps?", how: "調速機、安全鉗夾住導軌", source: "維基 Elevator（Otis safety brake）", priority: 1, status: done, scene: how_elevator_brake}
   - {id: car_clutch, idea: 離合器（紅燈時輪子停、引擎不停）, hook: "How does a car stop if the engine never does?", how: "飛輪＋摩擦片＋膜片彈簧活切剖面，踏板連動撥叉，打滑發熱再咬緊", source: "trend（2026-12-23 掃描：How a Clutch Works… 602 倍）；維基 Clutch、x-engineer", priority: 1, status: done, scene: how_clutch}
   - {id: rice_cooker, idea: 電鍋怎麼知道飯煮好了（居里點磁鐵開關）, hook: "How does a rice cooker know when the rice is done?", how: "活切剖面：水還在就停在 100 度；水被吸乾後鍋底升溫，感溫磁鐵失去磁性，彈簧把開關桿彈開", source: "trend（2026-12-23 掃描：How does a rice cooker work 506 倍）；維基 Rice cooker、Curie temperature", priority: 1, status: done, scene: how_rice_cooker}
   - {id: escalator, idea: 手扶梯的階梯怎麼變平, hook: "How escalator steps flatten out", how: "兩條軌道讓階梯前後輪高度差變化", source: "維基 Escalator", priority: 2, status: todo}
   - {id: fridge_cycle, idea: 冰箱怎麼把熱搬走, hook: "Your fridge doesn't make cold, it moves heat", how: "壓縮機、冷凝器、膨脹閥、蒸發器循環，冷媒顏色", source: "維基 Vapor-compression refrigeration", priority: 2, status: todo}
-  - {id: combo_padlock, idea: 密碼錯一碼，保險箱為什麼打不開（三片轉輪、擋桿、鎖栓）, hook: "Why won't the wrong code open a safe?", how: "刻度盤轉角是唯一輸入，三片輪子由凸塊推到才動；擋桿高度由接觸算；錯的號碼差 6 格就卡在紅輪邊緣；從斜上方看，刻度盤和三個缺口同時入鏡", source: "Matt Blaze, Safecracking for the Computer Scientist 第 2 節；維基 Combination lock", priority: 1, status: done, follows: how_pin_lock_v2, scene: how_safe_lock}
+  - {id: combo_padlock, idea: 密碼錯一碼，保險箱為什麼打不開（三片轉輪、擋桿、鎖栓）, hook: "Why won't the wrong code open a safe?", how: "刻度盤轉角是唯一輸入，三片輪子由凸塊推到才動；擋桿高度由接觸算；錯的號碼差 6 格就卡在紅輪邊緣；從斜上方看，刻度盤和三個缺口同時入鏡", source: "Matt Blaze, Safecracking for the Computer Scientist 第 2 節；維基 Combination lock", priority: 1, status: done, scene: how_safe_lock}
   - {id: disc_brake_abs, idea: 碟煞與 ABS, hook: "How ABS stops your car from skidding", how: "卡鉗、碟盤、輪速感測，ABS 每秒放開夾緊", source: "維基 Anti-lock braking system", priority: 2, status: todo}
   - {id: mech_watch_retry, idea: 機械錶擒縱機構, hook: "What makes your mechanical watch tick?", how: "從錶盤那面看：綠輪被紅寶石擋住，擺輪撥叉、放開一齒、另一顆紅寶石擋住", source: "維基 Lever escapement、Escapement、Balance wheel", priority: 2, status: done, scene: how_watch_escapement}
   - {id: crossbow, idea: 十字弓的扳機怎麼扣住弦, hook: "How a crossbow holds 100 kg of tension", how: "扳機槓桿、勾弦爪", source: "維基 Crossbow", priority: 3, status: todo}
   - {id: bike_freewheel, idea: 腳踏車飛輪棘輪（滑行時喀喀聲）, hook: "Why your bike clicks when you coast", how: "棘爪＋棘輪剖面", source: "維基 Freewheel", priority: 2, status: todo}
   - {id: car_jack, idea: 千斤頂怎麼用一隻手舉起一台車, hook: "How one hand lifts a 1-ton car", how: "螺桿或油壓 Pascal 原理", source: "維基 Jack (device)", priority: 3, status: todo}
-  - {id: automatic_transmission, idea: 自排的行星齒輪, hook: "The gear set inside every automatic car", how: "太陽齒輪、行星齒輪、齒圈，固定不同件得到不同檔位", source: "維基 Epicyclic gearing", priority: 2, status: todo}
+  - {id: automatic_transmission, idea: 自排的行星齒輪, hook: "The gear set inside every automatic car", how: "太陽齒輪、行星齒輪、齒圈，固定不同件得到不同檔位", source: "維基 Epicyclic gearing", priority: 2, status: dropped, note: "重複：和 manual_gearbox 一樣是變速箱"}
   - {id: piano_action, idea: 鋼琴按一個鍵發生了什麼, hook: "What happens inside a piano when you press one key", how: "槌子、制音器、擒縱器", source: "維基 Action (piano)", priority: 2, status: todo}
   - {id: camera_shutter, idea: 相機快門 1/1000 秒, hook: "How a shutter opens for 1/1000 of a second", how: "焦平面快門兩片簾幕", source: "維基 Focal-plane shutter", priority: 3, status: todo}
   - {id: fire_extinguisher, idea: 滅火器壓下去發生什麼, hook: "What happens when you squeeze a fire extinguisher", how: "壓力罐、虹吸管、閥門", source: "維基 Fire extinguisher", priority: 3, status: todo}
-  - {id: door_latch, idea: 門把轉一下門閂怎麼縮回去, hook: "What's inside a door handle", how: "斜面門閂＋彈簧＋方軸", source: "維基 Latch", priority: 3, status: todo}
+  - {id: door_latch, idea: 門把轉一下門閂怎麼縮回去, hook: "What's inside a door handle", how: "斜面門閂＋彈簧＋方軸", source: "維基 Latch", priority: 3, status: dropped, note: "重複：how_pin_lock_v2 做過門鎖"}
   - {id: vending_coin, idea: 自動販賣機怎麼分辨硬幣, hook: "How a vending machine knows your coin is real", how: "尺寸、重量、磁性（渦流）檢測軌道", source: "維基 Coin acceptor", priority: 3, status: todo}

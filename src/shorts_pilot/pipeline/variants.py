@@ -1,7 +1,10 @@
-"""場景片「變化版」（2026-12-20）：同一個 AI 工作室場景腳本換參數＝一支新片，片庫才撐得住每頻道每天 2 支。
+"""場景片「變化版」（2026-12-20）：同一個 AI 工作室場景腳本換參數。
+
+**不再做新的**（2026-12-30 使用者：不要重複題材）：一個場景只上架一次（engine/channels.bank）。
+這裡留著是因為 12-21～12-30 上架過的破壞球變化版還要查標題、參數和量測結果。
 
 寫法（resources/scenes.yaml，在片型底下）：
-  variant_knobs:            # 這個片型允許改哪些參數、範圍多少（人寫的變化版和 Claude 提的都照這個驗證）
+  variant_knobs:            # 這個片型允許改哪些參數、範圍多少
     masses: {list: 3, min: 1, max: 2000, increasing: true}
     layers: {min: 30, max: 52, int: true}
   variants:
@@ -16,7 +19,6 @@
 - 有 expect 的片型（物理片）一定要先跑過模擬（render_scene.py --sim-only），stats.json 量出來的結果和 expect 一致才算 ready；
   沒跑過、或結果不同的不會被每晚排片挑到。正式渲染完會再比一次，對不上就不上傳（旁白不能講模擬沒發生的事）。
 - 有量測器的片型，音效時間點照量測結果自動排（撞擊、倒塌的那一格），不用手寫。
-- 片庫不夠時，Claude 可以提新的變化版（refill）：先提參數→模擬→看量測結果寫文案→驗證→存進 DATA/scene-variants.json。
 """
 import datetime as dt
 import importlib.util
@@ -27,7 +29,6 @@ import re
 from ..paths import DATA, OUTPUT
 
 SEP = ":"
-AUTO = os.path.join(DATA, "scene-variants.json")
 OVERRIDE = ("topic", "menu", "labels", "narration", "hook", "sfx", "cover_at", "instagram", "youtube", "label_style", "captions")
 BASE_ONLY = ("variants", "variant_knobs", "variant_defaults", "variant_max_params")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{1,30}$")
@@ -116,30 +117,9 @@ def merge(base, v):
     return out
 
 
-# ---------- Claude 提的變化版（DATA，不進 repo） ----------
-def load_auto():
-    try:
-        with open(AUTO, encoding="utf-8") as f:
-            d = json.load(f)
-        return d if isinstance(d, dict) else {}
-    except (OSError, ValueError):
-        return {}
-
-
-def save_auto(sid, v):
-    d = load_auto()
-    d.setdefault(sid, [])
-    d[sid] = [x for x in d[sid] if x.get("id") != v["id"]] + [v]
-    os.makedirs(DATA, exist_ok=True)
-    tmp = AUTO + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(d, f, ensure_ascii=False, indent=1)
-    os.replace(tmp, AUTO)
-
-
 def all_for(sid, base):
-    """這個片型的所有變化版：scenes.yaml 寫的在前，Claude 提的（DATA）在後。"""
-    return list(base.get("variants") or []) + [dict(v, source=v.get("source", "brain")) for v in load_auto().get(sid, [])]
+    """這個片型在 scenes.yaml 寫的變化版。"""
+    return list(base.get("variants") or [])
 
 
 # ---------- AI 工作室：指紋、模擬結果 ----------
@@ -290,128 +270,3 @@ def apply_measure(t, m):
 
 
 # ---------- 片庫不夠時：請 Claude 提變化版 ----------
-SCHEMA = "scene_variants.v1.json"
-COPY_SCHEMA = "scene_variant_copy.v1.json"
-
-
-def _summary(t):
-    return {"id": t["id"], "topic": t["topic"], "title": t["youtube"]["title"]}
-
-
-def propose_prompt(sid, base, existing, n):
-    knobs = json.dumps(base.get("variant_knobs") or {}, ensure_ascii=False)
-    have = json.dumps([{"id": v["id"], "params": v.get("params"), "expect": v.get("expect")} for v in existing], ensure_ascii=False)
-    return (
-        f"YouTube Shorts 物理模擬頻道，片型 {sid}：{base.get('menu')}。原片：{base['topic']}。\n"
-        f"每支片只比較一個變數（三輪只有球重不同，同擺長、同擊中點），其他參數是整支片的條件。\n"
-        f"可以改的參數和範圍（JSON）：{knobs}\n預設值：{json.dumps(base.get('variant_defaults') or {})}\n"
-        f"已經有的變化版（不能重複，也不要只差一點點）：{have}\n"
-        f"結果分類：{json.dumps(OUTCOMES, ensure_ascii=False)}\n"
-        f"每個變化版的 params 只能有 {base.get('variant_max_params', 1)} 個鍵（一次只改一個條件），不要放和預設值一樣的參數。\n"
-        f"請提 {n} 個新的變化版，每個要讓觀眾一眼看出和已有的不同（不同的球重組合、塔高、球大小、摩擦或彈性），"
-        f"而且有可能出現有趣的結果差異。只填參數和你的預測（預測錯沒關係，系統會先模擬再決定）。"
-    )
-
-
-def copy_prompt(sid, base, v, m):
-    from ..analytics.copylab import hint
-    learned = hint(base.get("channel"))
-    rounds = "；".join(f"第 {i + 1} 輪 {r['kg']:g} kg：{OUTCOMES[r['outcome']]}" for i, r in enumerate(m["rounds"]))
-    ex = {"topic": base["topic"], "title": base["youtube"]["title"], "notes": [l.get("note") for l in base.get("labels") or []]}
-    return (
-        f"YouTube Shorts 物理模擬頻道 Wrecktonic，片型 {sid}。這支的條件（和原片的差別）：{json.dumps(v['params'])}，"
-        f"原片預設：{json.dumps(base.get('variant_defaults') or {})}。\n"
-        f"Blender 模擬實際量到的結果（只能寫這些，不能誇大或寫沒發生的事）：{rounds}。\n"
-        f"原片文案當參考：{json.dumps(ex, ensure_ascii=False)}\n"
-        f"請寫英文文案：topic（影片主題，60 字元內）、title（標題含 1 個 emoji，球重數字要和參數一樣）、description（2–4 段，"
-        f"講清楚這次改了什麼、結果是什麼，結尾問觀眾問題，最後一行 hashtags）、tags（8–15 個）、"
-        f"notes（4 個標籤小字：前 3 個是每一輪的說明，第 4 個是慢動作重播的說明，每個 30 字元內）。"
-        + (f"\n這個頻道自己的數據說（每週更新，照做，但不能違反上面的規定）：\n{learned}" if learned else "")
-    )
-
-
-def _numbers_ok(text, params):
-    """標題／主題裡寫的公斤數要是這支片真的有的球重。"""
-    masses = set(float(x) for x in (params.get("masses") or []))
-    for num in re.findall(r"(\d[\d,]*(?:\.\d+)?)\s*(?:kg|KG|Kg)", text):
-        if masses and float(num.replace(",", "")) not in masses:
-            return False
-    return True
-
-
-def build_auto_variant(sid, base, v, m, copy):
-    """Claude 的文案＋量測結果 → 變化版（標籤大字由程式照球重產生）。"""
-    tl = base.get("labels") or []
-    labels = []
-    for i, lab in enumerate(tl):
-        big = lab["big"]
-        if i < len(m["rounds"]):
-            big = f"Round {i + 1} · {m['rounds'][i]['kg']:,g} kg"
-        labels.append({**lab, "big": big, "note": copy["notes"][i] if i < len(copy["notes"]) else lab.get("note", "")})
-    return {"id": v["id"], "params": v["params"], "expect": outcomes_of(m), "source": "brain",
-            "created": dt.datetime.now().isoformat(timespec="seconds"), "topic": copy["topic"],
-            "labels": labels, "youtube": {"title": copy["title"], "description": copy["description"], "tags": copy["tags"]},
-            "instagram": {"caption": copy["title"], "hashtags": (base.get("instagram") or {}).get("hashtags", [])}}
-
-
-def refill(code, need, log=print, simulate=None, ask=None):
-    """片庫缺 need 支時，請 Claude 為這個頻道有 variant_knobs 的片型提新的變化版。
-    流程：提參數 → 驗證範圍 → 模擬（--sim-only）→ 用量測結果請 Claude 寫文案 → 驗證 → 存 DATA/scene-variants.json。
-    回傳新增的片庫代號清單。simulate(sid, params, log)、ask(prompt, schema, purpose) 可替換（測試用）。"""
-    from . import scene
-    from ..providers import brain
-    ask = ask or (lambda p, s, purpose: brain.ask_json(p, brain.load_schema(s), log=log, purpose=purpose))
-    simulate = simulate or scene.simulate
-    mine = scene.load_yaml()
-    added = []
-    for sid, base in mine.items():
-        if need <= 0:
-            break
-        if base.get("channel") != code or not base.get("variant_knobs") or not base.get("variant_measure"):
-            continue
-        existing = all_for(sid, base)
-        try:
-            got = ask(propose_prompt(sid, base, existing, min(4, need + 1)), SCHEMA, "variants:propose")
-        except Exception as e:
-            log(f"變化版：Claude 提案失敗（{e}）")
-            continue
-        for cand in got.get("variants") or []:
-            if need <= 0:
-                break
-            dflt = base.get("variant_defaults") or {}
-            prm = {k: x for k, x in cand["params"].items() if dflt.get(k) != x}   # 和預設一樣的參數不算改
-            v = {"id": cand["id"], "params": prm, "expect": cand.get("predict") or ["stands"] * 3}
-            bad = problems(base, v, existing)
-            bad = [b for b in bad if "expect" not in b]
-            if bad:
-                log(f"變化版 {sid}:{v['id']} 不採用：" + "；".join(bad))
-                continue
-            try:
-                simulate(sid, v["params"], log)
-            except Exception as e:
-                log(f"變化版 {sid}:{v['id']} 模擬失敗：{e}")
-                continue
-            t = merge(dict(base, id=sid, base=sid), v)
-            t["base"] = sid
-            m = measured(t, scene.TOOL)
-            if not m:
-                log(f"變化版 {sid}:{v['id']} 沒有模擬結果，不採用")
-                continue
-            if all(x == "stands" for x in outcomes_of(m)):
-                log(f"變化版 {sid}:{v['id']} 三輪塔都沒倒，沒有看點，不採用")
-                continue
-            try:
-                copy = ask(copy_prompt(sid, base, v, m), COPY_SCHEMA, "variants:copy")
-            except Exception as e:
-                log(f"變化版 {sid}:{v['id']} 文案失敗：{e}")
-                continue
-            if not (_numbers_ok(copy["title"], v["params"]) and _numbers_ok(copy["topic"], v["params"])):
-                log(f"變化版 {sid}:{v['id']} 文案的公斤數和參數對不上，不採用")
-                continue
-            nv = build_auto_variant(sid, base, v, m, copy)
-            save_auto(sid, nv)
-            existing.append(nv)
-            added.append(f"{sid}{SEP}{nv['id']}")
-            need -= 1
-            log(f"變化版：新增 {sid}{SEP}{nv['id']}（{'、'.join(outcomes_of(m))}）")
-    return added

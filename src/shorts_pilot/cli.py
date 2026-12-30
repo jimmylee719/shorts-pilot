@@ -102,8 +102,6 @@ def main(argv=None):
     sub.add_parser("scenes", help="列出 Blender 程式場景片型（做片 --motion scene --scene 代號）")
     vp = sub.add_parser("variants", help="場景片變化版：列出每支能不能用（模擬結果和文案一致才進片庫）")
     vp.add_argument("--simulate", metavar="片型:變化版", help="只跑這個變化版的物理模擬（不渲染，約 3 分鐘），量完再列一次")
-    vp.add_argument("--refill", metavar="頻道", help="現在就請 Claude 為這個頻道提新的變化版（會跑模擬，每支約 3 分鐘）")
-    vp.add_argument("--count", type=int, default=1, help="--refill 要補幾支")
     sub.add_parser("quota", help="今天用了多少 YouTube API 配額（每天 10,000，太平洋時間午夜重置）")
     tr = sub.add_parser("taskrun", help="Claude App 排程任務跑完時記一筆（控制台「運作圖」用來判斷有沒有真的跑）")
     tr.add_argument("task", help="排程任務代號，例如 shorts-daily-new-scene")
@@ -127,7 +125,9 @@ def main(argv=None):
     sb = sub.add_parser("scene-bar", help="新場景的評審門檻：這個頻道以前最高幾分、哪一支（給評審當同一把尺）")
     sb.add_argument("channel", help="頻道代號，例如 impact")
     sub.add_parser("series", help="每週固定系列（例如「AI 學會一件事」）：手上幾集、這一場該不該做下一集、下一集是什麼")
-    dr = sub.add_parser("direction", help="題材方向：這一場做賣座題材的續作還是新題材、路線圖接下來先做什麼")
+    fr = sub.add_parser("fresh", help="不重複題材：列出做過的主角；加英文主角名稱就查做過沒有")
+    fr.add_argument("subject", nargs="?", help='例如 "hydraulic press"')
+    dr = sub.add_parser("direction", help="題材方向：哪種片最多人看、路線圖接下來先做什麼")
     dr.add_argument("--only", nargs="*", help="只看這些頻道代號")
     rp = sub.add_parser("repair", help="品管沒過的片：請 Claude 找原因修好，修好自動重做、照原排程上傳（引擎自動呼叫）")
     rp.add_argument("job", help="品管沒過的那件工作編號")
@@ -316,6 +316,12 @@ def main(argv=None):
             if s["next"]:
                 print(f"下一集：{s['next']['id']}：{s['next']['idea']}")
         return 0
+    if args.cmd == "fresh":
+        from .panel.overview import _yaml
+        from .pipeline import fresh, scene
+        out = fresh.text(scene.load_yaml(), _yaml("long_topics.yaml").get("topics") or [], args.subject)
+        print(out)
+        return 1 if out.startswith("❌") else 0
     if args.cmd == "direction":
         from .engine import channels as _chs, direction
         for code in args.only or _chs.active():
@@ -412,8 +418,6 @@ def main(argv=None):
                 print(f"沒有這個變化版：{args.simulate}（shorts-pilot variants 看有哪些）")
                 return 1
             scene.simulate(t["base"], t["params"])
-        if args.refill:
-            print("新增：", variants.refill(args.refill, args.count) or "沒有")
         bad = []
         for k, t in scene.templates(with_bad=bad).items():
             if t.get("variant"):

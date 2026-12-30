@@ -70,9 +70,9 @@ def templates(with_bad=None):
                 m = V.measured(t, TOOL)
                 t["ready"], t["check"] = V.verify(t, m)
                 out[key] = V.apply_measure(t, m)
-    from . import quality                       # 評審分數只能更高或相等：沒過的不能做片、不進片庫
+    from . import fresh, quality                # 題材重複、評審分數低於以前的：不能做片、不進片庫
     bases = {k: v for k, v in mine.items() if k in out}
-    why = {k: quality.problem(k, bases) for k in bases}
+    why = {k: quality.problem(k, bases) or fresh.problem(k, bases) for k in bases}
     for t in out.values():
         if why[t["base"]]:
             t["ready"], t["check"] = False, why[t["base"]]

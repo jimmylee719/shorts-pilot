@@ -38,7 +38,7 @@ description: >-
      標 [data] 和支數；推翻舊規則就刪舊的。樣本不夠只寫觀察。
    - 畫面、節奏、題目方向的建議 → 同一份紀錄的「給 AI 工作室」段；被使用者認可後才寫進 AI 工作室配方。
    - **三個頻道每週都要動手改文案**（使用者 2026-12-24：根據每週分析優化文案，包含標籤）：把片庫裡還沒上傳的片型
-     （`resources/scenes.yaml`、DATA/scene-variants.json 只改 youtube 欄）逐支看過，照 `copylab --show` 改標題、說明第一行、標籤；
+     （`resources/scenes.yaml` 只改 youtube 欄）逐支看過，照 `copylab --show` 改標題、說明第一行、標籤；
      沒有數據時只改這週在試的那一項，讓「有」和「沒有」的支數接近。數字、結果要和片子一致。已上架的不動。
      在紀錄寫：改了幾支、改之前和改之後的標題各一例。
    - 標題寫法有了結論（文案分析寫「有數據」）→ 寫進 `copy-playbook.en.md` 那個頻道，標 [data] 和支數；推翻舊規則就刪舊的。
@@ -62,8 +62,9 @@ description: >-
 最後一定要執行 `.venv/bin/shorts-pilot taskrun shorts-weekly-trend-review --note "<一句話>"`（沒做成加 `--ok no`），控制台「運作圖」靠這個判斷排程有沒有真的跑。
 
 - 每週跑一次 `python3 -I ~/ai-studio/tools/training/log.py brief blender-scene` 和 `brief game-video`：看哪些落差一再出現、首輪分數有沒有進步，寫一行進這週的「給 AI 工作室」段。
-- **題材方向**：跑 `.venv/bin/shorts-pilot direction`，把賣座題材、續作的觀看和原片並排寫進紀錄（續作有沒有守住中位數；推測為什麼好看，標推測）。
-  路線圖每個短片頻道一定要有一行「- 接下來先做：…」（格式固定，新場景排程用程式讀這一行）：放 1–3 個具體題目，做過的拿掉，每個都要在題庫有一題。
+- **題材方向**：跑 `.venv/bin/shorts-pilot direction`，把賣座的片為什麼好看寫進紀錄（標推測），給新題材學；**不排續作**（使用者 2026-12-30：不要重複題材）。
+  路線圖每個短片頻道一定要有一行「- 接下來先做：…」（格式固定，新場景排程用程式讀這一行）：放 1–3 個具體題目，做過的拿掉，每個都要在題庫有一題，而且 `shorts-pilot fresh "主角"` 要是 ✅。
+- **題庫不重複**：對照 `shorts-pilot fresh` 的清單看一遍 `todo`，和做過的、或彼此看起來一樣的改 `status: dropped`，`note` 寫和誰重複。
 - **公開時段**：引擎會自己換（`analytics/slots.py`），這裡只在紀錄寫這週有沒有換、換完的成績，不要手動改 `channels.yaml` 的 slots。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
 - **Colossal Versus（長片）**：看 `DATA/longform.json`（每支評審分數）和 `DATA/channel-stats.json` 的 `aibuilds`。每週寫一行：這週上架幾支（目標 2 支，少了要寫原因）、模型和動作分數有沒有比上一支高、觀看和留言。觀眾留言點名的比較題補進 `resources/long_topics.yaml`（`source: 留言`、`priority: 1`）；題庫剩不到 6 題（3 週份）就補到 12 題。

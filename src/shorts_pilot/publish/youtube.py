@@ -358,11 +358,13 @@ def make_private(vid, yt=None, channel=None):
     status = {k: cur[k] for k in keep if k in cur}
     status["privacyStatus"] = "private"
     quota.spend("videos.update", channel=channel)
-    r = yt.videos().update(part="status", body={"id": vid, "status": status}).execute()
-    got = r.get("status", {})
-    if got.get("privacyStatus") != "private" or got.get("publishAt"):
-        raise YouTubeError(f"改私人後回應是 {got.get('privacyStatus')}／排程 {got.get('publishAt')}")
-    return got["privacyStatus"]
+    yt.videos().update(part="status", body={"id": vid, "status": status}).execute()
+    for wait in (2, 5, 10):          # update 的回應可能還帶著舊的 publishAt（2026-12-30），要重新查才準
+        time.sleep(wait)
+        got = _check_owner(yt, vid, channel)["status"]
+        if got.get("privacyStatus") == "private" and not got.get("publishAt"):
+            return "private"
+    raise YouTubeError(f"改私人後查到的是 {got.get('privacyStatus')}／排程 {got.get('publishAt')}")
 
 
 def _check_owner(yt, vid, channel):

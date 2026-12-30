@@ -113,12 +113,6 @@ def test_upload_is_recorded_even_if_followup_fails(tmp_path, monkeypatch):
     assert json.loads((work / "youtube.json").read_text())["id"] == "VID"
 
 
-def test_bank_prefers_scene_not_shown_recently(monkeypatch):
-    tpl = {"a": {"channel": "impact", "base": "a"}, "a:x": {"channel": "impact", "base": "a"}, "b": {"channel": "impact", "base": "b"}}
-    monkeypatch.setattr(channels, "published", lambda: [{"channel": "impact", "scene": "a", "uploaded": "2026-12-21T00:00:00"}])
-    assert channels.bank("impact", tpl) == ["b", "a:x"]
-
-
 def test_same_search_is_shared_within_a_day(tmp_path, monkeypatch):
     from shorts_pilot.research import viral
     monkeypatch.setattr(viral, "DATA", str(tmp_path))

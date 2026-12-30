@@ -3003,6 +3003,7 @@ devlog_day2_v2:
   sources: []
 
 how_pin_lock_v2:
+  subject: [door lock]
   channel: howitworks          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   judge: {score: null, date: '2026-12-20'}
   menu: Slicepedia：彈子鎖新版（第二輪樣片）
@@ -3141,6 +3142,7 @@ how_pin_lock_v2:
     url: https://en.wikipedia.org/wiki/Pin_tumbler_lock
 
 phys_wrecking_v2:
+  subject: [wrecking ball, brick tower]
   channel: impact          # 自動上架到哪個頻道（resources/channels.yaml）；沒寫＝不自動上架
   judge: {score: null, date: '2026-12-20'}
   variant_measure: wrecking   # 量測器：stats.json → 每一輪 stands／chips／topple／smash（pipeline/variants.py）
@@ -3453,36 +3455,6 @@ phys_wrecking_v2:
         #physics #simulation #satisfying #blender #3danimation'
       tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
         oddly satisfying, toy bricks, 20kg vs 30kg, 3d animation, wrecktonic, slow collapse]
-  - id: times_ten
-    params: {masses: [1, 10, 100]}
-    expect: [stands, stands, smash]
-    note: 實測 1 kg 沒有積木在動；10 kg 最多 4 塊；100 kg 撞擊瞬間打穿（最多 1,078 塊在動）
-    menu: Wrecktonic：破壞球・1／10／100 kg
-    topic: '1 kg vs 10 kg vs 100 kg: Ten Times Heavier Each Round'
-    labels:
-    - {at: 0.0, until: 4.46, big: 'Round 1 · 1 kg', note: 'same swing, same spot'}
-    - {at: 4.5, until: 9.46, big: 'Round 2 · 10 kg', note: '10x heavier'}
-    - {at: 9.5, until: 14.46, big: 'Round 3 · 100 kg', note: '10x heavier again'}
-    - {at: 14.5, until: 17.96, big: 'Replay · 1/4 speed', note: 'low angle'}
-    cover_at: 15.46
-    youtube:
-      title: 1 kg vs 10 kg vs 100 kg 💥 ten times heavier each round
-      description: 'Three toy brick towers, 4,416 bricks. Same swing, same impact point. Each ball is ten times heavier
-        than the last: 1 kg, 10 kg, 100 kg.
-
-        1 kg: not a single brick moves. 10 kg: the tower holds. 100 kg: it punches straight through, with over 1,000 bricks
-        flying at once.
-
-        Somewhere between 10 and 100 kg everything changes. Where would you guess? 👇
-
-
-        Every brick is a real rigid body, simulated in Blender. The scene, the physics and the camera were all built
-        with code, written with Claude.
-
-
-        #physics #simulation #satisfying #blender #3danimation'
-      tags: [wrecking ball, physics simulation, blender simulation, destruction simulation, rigid body simulation, satisfying,
-        oddly satisfying, toy bricks, 1kg vs 100kg, 3d animation, wrecktonic, asmr]
 devlog_v020:
   menu: AI Builds a Game：遊戲 0.2.0 開發日誌（手感＋音效，實機錄影）
   topic: 'My Destruction Game Finally Has Sound and Weight'
@@ -4203,6 +4175,7 @@ build_v034:
 
 # 2026-12-20：四行程引擎 20 秒循環版（照彈子鎖 v2 的格式；模型沿用 v1，見 AI 工作室 world_how_4stroke_v2.py）
 how_4stroke_v2:
+  subject: [piston engine]
   channel: howitworks
   judge: {score: null, date: '2026-12-20'}
   menu: Slicepedia：四行程引擎（20 秒循環版）
@@ -4361,6 +4334,7 @@ how_4stroke_v2:
     url: https://en.wikipedia.org/wiki/Four-stroke_engine
 
 how_immune:
+  subject: [immune system]
   channel: howitworks
   judge: {score: 87, date: '2026-12-27'}
   menu: Slicepedia：手指被木刺刺到，免疫系統怎麼反應（20 秒循環版）
@@ -4435,6 +4409,7 @@ how_immune:
     - {claim: "Human macrophages are about 21 micrometers in diameter; IL-1beta and TNF-alpha from macrophages cause vasodilation", url: "https://en.wikipedia.org/wiki/Macrophage"}
 
 how_toilet_siphon:   # 2026-12-28 每日自動補新片型
+  subject: [toilet]
   channel: howitworks
   judge: {score: 87, date: '2026-12-28'}
   menu: Slicepedia：馬桶沒有幫浦，怎麼沖水（20 秒循環版）
@@ -4507,8 +4482,8 @@ how_toilet_siphon:   # 2026-12-28 每日自動補新片型
     - {claim: "Ordinary siphons operate through gravity: the liquid falling in the longer leg pulls the flow over the top of the bend", url: "https://en.wikipedia.org/wiki/Siphon"}
 
 how_safe_lock:   # 2026-12-28 每日自動補新片型；how_pin_lock_v2 的續作（留住「錯的為什麼打不開」，換成轉輪密碼鎖）
+  subject: [safe]
   channel: howitworks
-  follows: how_pin_lock_v2
   judge: {score: 87, date: '2026-12-28'}
   menu: Slicepedia：密碼錯一碼，保險箱為什麼打不開（20 秒循環版）
   topic: Why the Wrong Code Won't Open a Safe
@@ -4580,6 +4555,7 @@ how_safe_lock:   # 2026-12-28 每日自動補新片型；how_pin_lock_v2 的續�
     - {claim: "A single-dial combination lock turns several parallel discs whose notches must line up", url: "https://en.wikipedia.org/wiki/Combination_lock"}
 
 how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
+  subject: [mechanical watch]
   channel: howitworks
   judge: {score: 87, date: '2026-12-26'}
   menu: Slicepedia：機械錶為什麼會滴答（20 秒循環版）
@@ -4650,6 +4626,7 @@ how_watch_escapement:   # 2026-12-26 整支重做（12-21 舊版評審 55 分）
     - {claim: "8 beats per second (28,800 BPH) is one of the current rates; the balance turns about 270 degrees to each side of center", url: "https://en.wikipedia.org/wiki/Balance_wheel"}
 
 how_differential:
+  subject: [car differential]
   channel: howitworks
   judge: {score: 77, date: '2026-12-22'}
   menu: Slicepedia：汽車差速器（20 秒循環版）
@@ -4804,6 +4781,7 @@ how_differential:
   - claim: A differential lets the driven wheels turn at different speeds; the average of the two equals the cage speed
     url: https://en.wikipedia.org/wiki/Differential_(mechanical_device)
 how_jet_engine:
+  subject: [jet engine]
   channel: howitworks
   judge: {score: 77, date: '2026-12-22'}
   menu: Slicepedia：渦輪扇噴射引擎（20 秒循環版）
@@ -4963,6 +4941,7 @@ how_jet_engine:
   - claim: The BR725 business jet engine has a bypass ratio of 4.2 to 1 and a 24-blade fan
     url: https://en.wikipedia.org/wiki/Rolls-Royce_BR700
 phys_domino_growth:
+  subject: [domino]
   channel: impact
   judge: {score: 80, date: '2026-12-23'}
   menu: Wrecktonic：骨牌放大鏈（5 公分推倒 6.5 公尺，20 秒循環版）
@@ -5064,6 +5043,7 @@ phys_domino_growth:
     - '#blender3d'
     - '#simulation'
 how_elevator_brake:
+  subject: [elevator]
   channel: howitworks
   judge: {score: 83, date: '2026-12-23'}
   menu: Slicepedia：電梯斷纜煞車（20 秒循環版）
@@ -5240,6 +5220,7 @@ how_elevator_brake:
   - claim: Traditional car safeties are reset by moving the car upward
     url: https://patents.google.com/patent/US7575099B2
 how_clutch:
+  subject: [car clutch]
   channel: howitworks
   judge: {score: 79, date: '2026-12-23'}
   menu: Slicepedia：離合器（20 秒循環版）
@@ -5399,6 +5380,7 @@ how_clutch:
   - claim: In a push-type clutch, pressing the pedal makes the release bearing push on the diaphragm spring and the pressure plate releases the friction disc
     url: https://x-engineer.org/clutch/
 how_rice_cooker:
+  subject: [rice cooker]
   channel: howitworks
   judge: {score: 80, date: '2026-12-24'}
   menu: Slicepedia：電鍋（20 秒循環版）
@@ -5545,6 +5527,7 @@ how_rice_cooker:
   - claim: Above the Curie temperature a material loses its permanent magnetic properties
     url: https://en.wikipedia.org/wiki/Curie_temperature
 how_zipper:
+  subject: [zipper]
   channel: howitworks
   judge: {score: 82, date: '2026-12-24'}
   menu: Slicepedia：拉鍊（20 秒循環版）
@@ -5692,6 +5675,7 @@ how_zipper:
   - claim: When you pull a zipper open, the triangular wedge inside the slide pushes the teeth apart one by one
     url: https://sciencesundays.substack.com/p/how-zippers-work
 how_llm:
+  subject: [chatbot]
   channel: howitworks
   judge: {score: 83, date: '2026-12-24'}
   menu: Slicepedia：AI 怎麼一次接一塊字寫答案（20 秒循環版）
@@ -5837,6 +5821,7 @@ how_llm:
   - claim: Top-p sampling is a stochastic way to pick the next token from the model's probabilities, so repeated runs can differ
     url: https://en.wikipedia.org/wiki/Top-p_sampling
 phys_balloon_cabin:
+  subject: [party balloon]
   channel: impact
   judge: {score: 84, date: '2026-12-24'}
   menu: Wrecktonic：派對氣球吊起 1 公噸小木屋（20 秒循環版）
@@ -5910,6 +5895,7 @@ phys_balloon_cabin:
   - claim: Cluster ballooning lifts a person with many helium-filled rubber balloons tied to a harness
     url: https://en.wikipedia.org/wiki/Cluster_ballooning
 phys_boulder_cans:
+  subject: [boulder, soda can]
   channel: impact
   judge: {score: 86, date: '2026-12-25'}
   menu: Wrecktonic：1.4 公噸巨石滾過汽水罐海（20 秒循環版）
@@ -5988,6 +5974,7 @@ phys_boulder_cans:
   - claim: Granite has an average density between 2.65 and 2.75 g/cm3
     url: https://en.wikipedia.org/wiki/Granite
 phys_quake_braces:
+  subject: [earthquake tower]
   channel: impact
   judge: {score: 82, date: '2026-12-24'}
   menu: Wrecktonic：同一場地震，有斜撐和沒斜撐的塔（20 秒循環版）
@@ -6075,6 +6062,7 @@ phys_quake_braces:
     url: https://en.wikipedia.org/wiki/Earthquake_shaking_table
 
 how_click_pen:
+  subject: [click pen]
   channel: howitworks
   judge: {score: 86, date: '2026-12-25'}
   menu: Slicepedia：按壓原子筆（20 秒循環版）
@@ -6217,6 +6205,7 @@ how_click_pen:
   - claim: Pressing moves the cam body forward until its stop surfaces clear the stop members; on release the return spring turns the body to its next seat
     url: https://patents.google.com/patent/US3205863A/en
 phys_tube_drop:
+  subject: [steel tube]
   channel: impact
   judge: {score: 89, date: '2026-12-25'}
   menu: Wrecktonic：三角、方、圓鋼管各挨 1 公噸重錘（20 秒循環版）
@@ -6297,6 +6286,7 @@ phys_tube_drop:
   - claim: Crumple zones manage crash energy and increase the time over which the occupants decelerate
     url: https://en.wikipedia.org/wiki/Crumple_zone
 phys_stair_wheels:
+  subject: [stair wheel]
   channel: impact
   judge: {score: 89, date: '2026-12-26'}
   menu: Wrecktonic：圓輪、三連輪、螺線輪載水上樓，誰不會灑（20 秒循環版）
@@ -6373,6 +6363,7 @@ phys_stair_wheels:
   - claim: Slosh is the movement of liquid inside another object that is usually moving too
     url: https://en.wikipedia.org/wiki/Slosh_dynamics
 phys_rice_doubling:
+  subject: [rice pile]
   channel: impact
   judge: {score: 86, date: '2026-12-26'}
   menu: Wrecktonic：一粒米一直加倍，第 39 次埋掉一棟房子（20 秒循環版）
@@ -6451,6 +6442,7 @@ phys_rice_doubling:
   - claim: Whole milled rice has an angle of repose of about 30 degrees
     url: https://www.bioinfopublication.org/include/download.php?id=BIA0003329
 phys_bullet_clash:
+  subject: [bullet]
   channel: impact
   judge: {score: 88, date: '2026-12-27'}
   menu: Wrecktonic：兩顆鉛彈正面對撞，三種速度（20 秒循環版）
@@ -6532,6 +6524,7 @@ phys_bullet_clash:
     url: https://en.wikipedia.org/wiki/Material_point_method
 
 phys_moon_jump:
+  subject: [monster truck]
   channel: impact
   judge: {score: 87, date: '2026-12-27'}
   menu: Wrecktonic：同一台怪獸卡車在木星、地球、月球各飛過幾台校車（20 秒循環版）
@@ -6607,6 +6600,7 @@ phys_moon_jump:
   - claim: A school bus roof must withstand 1.5 times the unloaded vehicle weight with no more than 130 mm of downward movement
     url: https://www.law.cornell.edu/cfr/text/49/571.220
 phys_metal_press:
+  subject: [hydraulic press]
   channel: impact
   judge: {score: 89, date: '2026-12-28'}
   menu: Wrecktonic：同一股油壓、五種金屬，誰不肯扁（20 秒循環版）
@@ -6688,6 +6682,7 @@ phys_metal_press:
     url: https://en.wikipedia.org/wiki/Pascal%27s_law
 
 ai_walk:                      # 每週系列「AI 學會一件事」第 1 集
+  subject: [robot walking]
   channel: impact
   series: ai_learns
   judge: {score: 88, date: '2026-12-28'}
@@ -6775,6 +6770,7 @@ ai_walk:                      # 每週系列「AI 學會一件事」第 1 集
     url: https://en.wikipedia.org/wiki/Reinforcement_learning
 
 ai_get_up:                    # 每週系列「AI 學會一件事」第 2 集
+  subject: [robot get up]
   channel: impact
   series: ai_learns
   menu: Wrecktonic：AI 學會一件事 2，跌倒後自己爬起來（22.5 秒循環版）
@@ -6851,9 +6847,9 @@ ai_get_up:                    # 每週系列「AI 學會一件事」第 2 集
     url: https://en.wikipedia.org/wiki/Righting_reflex
 
 phys_drop_race:
+  subject: [ball track race]
   channel: impact
   judge: {score: 88, date: '2026-12-29'}
-  follows: phys_stair_wheels
   menu: Wrecktonic：同樣落差、三條滑道，哪顆保齡球先撞破玻璃（20 秒循環版）
   topic: Which Track Gets the Ball There First?
   label_style: callout
@@ -6910,6 +6906,7 @@ phys_drop_race:
     - {claim: "A cycloid is the curve of fastest descent under uniform gravity (the brachistochrone curve)", url: "https://en.wikipedia.org/wiki/Cycloid"}
 
 how_bridge_pier:   # 2026-12-30 每日自動補新片型；路線圖第一題（水下橋墩同類片 868 萬、288 萬觀看）
+  subject: [bridge pier]
   channel: howitworks
   judge: {score: 85, date: '2026-12-30'}
   menu: Slicepedia：水裡的橋墩站在什麼上面（20 秒循環版）
