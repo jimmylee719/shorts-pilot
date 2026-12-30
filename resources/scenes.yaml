@@ -6908,3 +6908,77 @@ phys_drop_race:
   sources:
     - {claim: "The brachistochrone is the curve of fastest descent under gravity between two points, and it is a cycloid", url: "https://en.wikipedia.org/wiki/Brachistochrone_curve"}
     - {claim: "A cycloid is the curve of fastest descent under uniform gravity (the brachistochrone curve)", url: "https://en.wikipedia.org/wiki/Cycloid"}
+
+how_bridge_pier:   # 2026-12-30 每日自動補新片型；路線圖第一題（水下橋墩同類片 868 萬、288 萬觀看）
+  channel: howitworks
+  judge: {score: 85, date: '2026-12-30'}
+  menu: Slicepedia：水裡的橋墩站在什麼上面（20 秒循環版）
+  topic: What Holds Up a Bridge in Deep Water
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.4, big: "Standing on mud?", note: look under the water}
+    - {at: 3.4, until: 5.3, big: Steel wall, note: a ring around the work}
+    - {at: 6.1, until: 7.9, big: Down to rock, note: steel piles go through the mud}
+    - {at: 8.7, until: 10.3, big: Poured underwater, note: the concrete pushes the water up}
+    - {at: 10.9, until: 12.4, big: Pump it out, note: a dry pit in the river}
+    - {at: 13.3, until: 14.8, big: Build it dry, note: "footing first, then the pier"}
+    - {at: 17.0, until: 18.3, big: "Rock, not mud", note: the load runs down the piles}
+  narration:
+    - {at: 0.04, text: "This bridge stands in a river. On top of what?", zh: 這座橋站在河裡，底下到底是什麼？}
+    - {at: 3.3, text: "Steel walls go in. The mud comes out.", zh: 先用鋼板圍起來，把裡面的泥挖掉。}
+    - {at: 6.1, text: "Piles are hammered down to rock.", zh: 把樁一路打到岩盤。}
+    - {at: 8.5, text: "Underwater concrete seals the floor.", zh: 在水裡灌混凝土，把底部封住。}
+    - {at: 10.8, text: "Now pump it dry.", zh: 現在把水抽乾。}
+    - {at: 12.6, text: "The pier gets built in the dry, below river level.", zh: 橋墩就在比河面還低的乾坑裡蓋起來。}
+    - {at: 15.9, text: "So the weight skips the mud, and lands on rock.", zh: 所以重量跳過泥巴，落在岩盤上。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted bass, light brushed drums, curious playful mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "big splash into water, then underwater muffled", volume: 0.45, at: [2.0]}
+    - {sound: "heavy steel plates sliding and clanking into place", volume: 0.45, at: [3.6]}
+    - {sound: "pile driver hammer strike, deep metal thud", volume: 0.6, at: [6.42, 6.68, 6.94]}
+    - {sound: "thick wet concrete pouring", volume: 0.45, at: [8.7]}
+    - {sound: "water gushing from a pump hose", volume: 0.5, at: [10.7]}
+    - {sound: "low deep thud, soft impact on stone", volume: 0.5, at: [17.0]}
+  cover_at: 12.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: What Holds Up a Bridge in Deep Water? 🌉
+    description: |-
+      What holds up a bridge in deep water? Not the mud on the riverbed. Steel piles carry the weight to the rock below.
+      Simplified 3D model, not to scale.
+
+      1. Steel sheets are driven into the riverbed to make a closed wall, called a cofferdam.
+      2. The mud inside is dug out while the wall is still full of water.
+      3. Long piles (orange) are hammered through the soft layers, down to rock.
+      4. Concrete is poured underwater through a pipe. The end of the pipe stays buried in the fresh concrete, so the concrete pushes the water up instead of mixing with it. This is the seal course.
+      5. Once the seal has hardened, the water is pumped out.
+      6. The footing and the pier are built in the dry. Then the steel wall is pulled out and the river comes back.
+
+      The orange parts carry the weight: deck, pier, footing, piles. The wall is temporary.
+
+      Not every bridge is built this way. Where rock is too deep, piles can hold by friction with the soil along their sides, and other bridges use drilled shafts or caissons. The weeks of hardening are skipped here, and the parts are fewer and thicker than real ones.
+
+      Sources:
+      https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/foundation/sc-foundation-chapt12-a11y.pdf
+      https://en.wikipedia.org/wiki/Cofferdam
+      https://en.wikipedia.org/wiki/Tremie
+      https://en.wikipedia.org/wiki/Piling
+
+      The 3D scene is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #3danimation #bridge
+    tags: [how bridges are built underwater, bridge pier, cofferdam, bridge foundation, underwater construction, pile driving, tremie concrete, deep foundation, civil engineering, bridge construction, how it works, 3d animation, cutaway]
+  instagram:
+    caption: The mud isn't holding this bridge up. Rock is. 🌉 What should we cut open next?
+    hashtags: ['#howitworks', '#3danimation', '#bridge', '#engineering']
+  sources:
+    - {claim: "After the cofferdam is installed and before dewatering, soil is excavated to the bottom of the seal course and the piles are driven; the seal course is poured under tremie and left to harden; then the cofferdam is dewatered so footings and columns can be built in the dry", url: "https://dot.ca.gov/-/media/dot-media/programs/engineering/documents/structureconstruction/foundation/sc-foundation-chapt12-a11y.pdf"}
+    - {claim: "Cofferdams are usually made of interlocking steel sheet piles with wales and cross braces, and are usually dismantled after the work is completed", url: "https://en.wikipedia.org/wiki/Cofferdam"}
+    - {claim: "The lower end of the tremie is kept immersed in fresh concrete so the rising concrete displaces the water", url: "https://en.wikipedia.org/wiki/Tremie"}
+    - {claim: "Piles transfer loads through weak ground to stronger soil or rock below; some get capacity from skin friction along their sides", url: "https://en.wikipedia.org/wiki/Piling"}
