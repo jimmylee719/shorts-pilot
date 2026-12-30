@@ -6905,6 +6905,78 @@ phys_drop_race:
     - {claim: "The brachistochrone is the curve of fastest descent under gravity between two points, and it is a cycloid", url: "https://en.wikipedia.org/wiki/Brachistochrone_curve"}
     - {claim: "A cycloid is the curve of fastest descent under uniform gravity (the brachistochrone curve)", url: "https://en.wikipedia.org/wiki/Cycloid"}
 
+how_gps:   # 2026-12-30 每日自動補新片型；路線圖第二題（GPS），虛擬題
+  subject: [gps satellite]
+  channel: howitworks
+  judge: {score: 86, date: '2026-12-30'}   # 成片盲評；改「HEARD」之前那版
+  menu: Slicepedia：手機怎麼知道你在哪（GPS，20 秒循環版）
+  topic: How Your Phone Knows Where You Are
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.2, big: "Where am I?", note: your phone sends space nothing}
+    - {at: 3.3, until: 5.5, big: Space clock, note: it broadcasts the time nonstop}
+    - {at: 6.4, until: 8.3, big: "Late = far", note: delay times the speed of light}
+    - {at: 8.9, until: 10.6, big: 1 satellite, note: you are on this ring}
+    - {at: 11.0, until: 12.4, big: 2 satellites, note: two possible spots}
+    - {at: 12.6, until: 13.6, big: 3 satellites, note: one spot left}
+    - {at: 13.9, until: 15.0, big: Clock error, note: "1 microsecond off = 300 m"}
+    - {at: 15.8, until: 16.9, big: 4 satellites, note: only one clock setting fits}
+  narration:
+    - {at: 0.04, text: "How does your phone know where you are? It listens.", zh: 手機怎麼知道你在哪？它在聽。}
+    - {at: 3.4, text: "GPS satellites broadcast the time.", zh: GPS 衛星一直在廣播時間。}
+    - {at: 5.85, text: "It arrives late, and late means far.", zh: 訊號到的時候晚了，越晚就越遠。}
+    - {at: 8.6, text: "So you're somewhere on this ring.", zh: 所以你就在這個圓上的某一點。}
+    - {at: 10.7, text: "Two leave two spots. Three leave one.", zh: 兩個圓剩兩點，三個圓剩一點。}
+    - {at: 13.3, text: "Your phone's clock is off, so they miss.", zh: 可是手機的時鐘不準，圓碰不到一起。}
+    - {at: 15.75, text: "A fourth satellite corrects the clock. Found you.", zh: 第四顆衛星把時鐘校正，找到你了。}
+  music:
+    tags: lofi chillhop, soft synth pads, warm electric piano, round muted bass, light brushed drums, calm wonder space mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "fast camera whoosh", volume: 0.4, at: [1.9, 17.3]}
+    - {sound: "soft radio sonar ping", volume: 0.45, at: [3.8]}
+    - {sound: "soft interface pop", volume: 0.45, at: [6.4, 11.05, 12.45]}
+    - {sound: "low wrong answer buzz, soft", volume: 0.35, at: [13.9]}
+    - {sound: "bright soft confirmation chime", volume: 0.5, at: [16.8]}
+  cover_at: 3.85
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: Your Phone Finds You by Listening to Clocks in Space 📍
+    description: |-
+      How does your phone know where you are? It listens to clocks on GPS satellites and measures how late their signals arrive.
+      Simplified 3D model, not to scale.
+
+      1. Every GPS satellite carries atomic clocks and keeps broadcasting the time. Your phone only listens. It sends the satellites nothing.
+      2. The signal travels at the speed of light, so a later arrival means a farther satellite. Delay times the speed of light gives the distance.
+      3. One distance puts you on a sphere around that satellite. Where the sphere meets the ground, it draws a ring.
+      4. Two rings cross at two spots. A third leaves one.
+      5. The clock in your phone is far less exact than the ones in space, so every ring is wrong by the same amount. With a fourth satellite there is only one clock correction that makes all the rings meet, so the phone can fix its own clock.
+
+      What is simplified: the satellites are drawn much closer and bigger than they are, the clock error is hugely exaggerated, and the signal is in extreme slow motion. The 0.07 seconds is our own example: 21,000 km divided by the speed of light. Without a map or the ground to help, three spheres really cross at two points, and one of them is far from Earth. Real phones usually combine more than four satellites with Wi-Fi and cell towers. The city map is made up.
+
+      Sources:
+      https://oceanservice.noaa.gov/education/tutorial_geodesy/geo09_gps.html
+      https://courses.ems.psu.edu/geog160/node/1923
+      https://en.wikipedia.org/wiki/Pseudorange
+      https://en.wikipedia.org/wiki/Global_Positioning_System
+
+      The 3D scene is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #gps #3danimation
+    tags: [how gps works, how does gps work, gps satellite, gps explained, how does my phone know where i am, trilateration, atomic clock, satellite navigation, phone location, speed of light, how it works, 3d animation]
+  instagram:
+    caption: Your phone never asks the satellites where you are. It just listens to their clocks. 📍 What should we open up next?
+    hashtags: ['#howitworks', '#gps', '#3danimation', '#space']
+  sources:
+    - {claim: "Four satellites are needed: three to determine a position and one to adjust for the error in the receiver's clock; distance is signal travel time multiplied by the speed of light", url: "https://oceanservice.noaa.gov/education/tutorial_geodesy/geo09_gps.html"}
+    - {claim: "One satellite puts the receiver on a sphere, two on the circle where the spheres meet, three leave two points and the one nearest Earth is chosen; satellites carry atomic clocks and receivers also have a clock", url: "https://courses.ems.psu.edu/geog160/node/1923"}
+    - {claim: "Receiver clocks are usually quartz; a one microsecond error times the speed of light is an error of about 300 meters; four satellites let the clock error be computed", url: "https://en.wikipedia.org/wiki/Pseudorange"}
+    - {claim: "GPS does not require the user to transmit any data; satellites orbit at about 20,200 km; the 0.07 s example is 21,000 km divided by 299,792 km/s (our own calculation)", url: "https://en.wikipedia.org/wiki/Global_Positioning_System"}
+
 how_bridge_pier:   # 2026-12-30 每日自動補新片型；路線圖第一題（水下橋墩同類片 868 萬、288 萬觀看）
   subject: [bridge pier]
   channel: howitworks
