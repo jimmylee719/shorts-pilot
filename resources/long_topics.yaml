@@ -8,7 +8,7 @@ topics:
   - {id: cmp_giants, idea: 巨人和巨獸有多大（藍鯨、泰坦巨龍、神話巨人、火星人三腳機、最高的樓）, ruler: 高度, priority: 1, status: done}
   - {id: cmp_ai_build_world, idea: 一個遊戲世界要做多久（一個人、一個團隊、100 台電腦的 AI 試算）, ruler: 時間, note: 標 SIMULATION，假設寫在畫面；不宣布哪家 AI 贏, priority: 1, status: todo}
   - {id: cmp_ship_sizes, idea: 船有多大（獨木舟、維京船、鐵達尼號、航空母艦、諾亞方舟、最大貨櫃船）, ruler: 長度, note: 鐵達尼號只講尺寸，不演沉船, priority: 2, status: todo}
-  - {id: cmp_energy, idea: 一口能量能做什麼（跳一下、閃電、火箭起飛、太陽一秒）, ruler: 能量, priority: 2, status: todo}
+  - {id: cmp_energy, idea: 一口能量能做什麼（跳一下、閃電、火箭起飛、太陽一秒）, ruler: 能量, twist: 凡爾納 1889 年推歪地球的大砲比全人類一年的能量還多，結果少寫三個零, priority: 2, status: doing}
   - {id: cmp_data_travel, idea: 一張照片傳到地球另一邊（信鴿、電報、衛星、海底光纖）, ruler: 時間, priority: 2, status: todo}
   - {id: cmp_drill_down, idea: 往地心鑽（地鐵、最深的礦坑、最深鑽孔、凡爾納地心之旅）, ruler: 深度, twist: 人類最深的洞只刮破蛋殼, priority: 2, status: todo}
   - {id: cmp_ai_brain, idea: 大腦和 AI 誰比較大（蜜蜂、貓、人、AI 模型的連結數）, ruler: 數量, note: 神經連結和模型參數不是同一種東西，要說明, priority: 2, status: todo}
