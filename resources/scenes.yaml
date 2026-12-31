@@ -6905,6 +6905,79 @@ phys_drop_race:
     - {claim: "The brachistochrone is the curve of fastest descent under gravity between two points, and it is a cycloid", url: "https://en.wikipedia.org/wiki/Brachistochrone_curve"}
     - {claim: "A cycloid is the curve of fastest descent under uniform gravity (the brachistochrone curve)", url: "https://en.wikipedia.org/wiki/Cycloid"}
 
+how_sewing:   # 2026-12-31 每日自動補新片型；路線圖第三題（縫紉機）
+  subject: [sewing machine]
+  channel: howitworks
+  judge: {score: 88, date: '2026-12-31'}   # 全新盲評 80→83→88（原評審 76→84→86）
+  menu: Slicepedia：縫紉機怎麼鎖住一針（20 秒循環版）
+  topic: How a Sewing Machine Locks a Stitch
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.3, big: "Same hole?", note: the needle goes in and comes back out}
+    - {at: 3.3, until: 5.3, big: Second thread, note: "red, wound on a bobbin"}
+    - {at: 6.2, until: 7.6, big: A tiny loop, note: the needle rises and the thread bulges}
+    - {at: 8.1, until: 10.4, big: Around the bobbin, note: "one side in front, one behind"}
+    - {at: 14.0, until: 15.8, big: Locked, note: they cross inside the fabric}
+  narration:
+    - {at: 0.04, text: "The needle leaves by the same hole. Why doesn't the thread?", zh: 針從同一個洞退出去，線怎麼沒跟著出來？}
+    - {at: 3.2, text: "Because a second thread hides underneath.", zh: 因為下面還藏著第二條線。}
+    - {at: 5.6, text: "The needle rises, and its thread makes a loop.", zh: 針往回升一點，線就鼓成一個圈。}
+    - {at: 8.1, text: "A hook grabs it and swings it around the whole bobbin.", zh: 旋轉鉤勾住線圈，拉著它繞過整顆梭子。}
+    - {at: 11.2, text: "Up top, a lever pulls it back.", zh: 上面的挑線桿再把它抽回去。}
+    - {at: 13.5, text: "Now the two threads hold each other.", zh: 現在兩條線互相勾住了。}
+    - {at: 16.2, text: "And that happens again for every single stitch.", zh: 每一針，都要重來一次。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft plucked guitar, round muted bass, light brushed drums, cozy craft room mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:   # 這週的內容測試：10 個以上對得上畫面的音效
+    - {sound: "sewing machine stitching fast, mechanical", volume: 0.4, at: [0.05, 16.3]}
+    - {sound: soft glassy whoosh, volume: 0.4, at: [0.15, 18.3]}
+    - {sound: "small metal clunk, dull", volume: 0.4, at: [3.0]}
+    - {sound: "needle punches through thick cloth, soft", volume: 0.5, at: [4.9, 14.8]}
+    - {sound: "soft interface pop", volume: 0.45, at: [6.6]}
+    - {sound: "small metal click", volume: 0.5, at: [7.6]}
+    - {sound: "thread sliding over metal, soft swish", volume: 0.45, at: [8.6, 10.6]}
+    - {sound: "bright soft confirmation chime", volume: 0.45, at: [14.0]}
+  cover_at: 9.3
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does a Sewing Machine Lock a Stitch? 🧵
+    description: |-
+      How does a sewing machine lock a stitch when the needle leaves by the same hole it came in? A second thread is waiting underneath.
+      Simplified 3D model, not to scale.
+
+      1. The yellow thread comes down with the needle. The red thread is wound on a bobbin below the fabric.
+      2. The needle reaches its lowest point and rises a little. Its thread can't follow, so it bulges into a loop.
+      3. The tip of a rotating hook enters the loop and carries it all the way around the bobbin case. One side of the loop passes in front, the other behind.
+      4. The loop slips off, and the take-up lever at the top pulls the slack back up.
+      5. The red thread is now caught by the yellow one. Ideally they cross in the middle of the fabric. This is called a lockstitch.
+
+      What is simplified: the threads, needle and stitches are drawn much bigger than real ones, and the slow part is in extreme slow motion. The small stop that keeps the bobbin case from spinning is not shown. The lever height is calculated from the length of thread the loop needs. Other machines use a hook that swings back and forth, or a bobbin that lies flat.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Lockstitch
+      https://en.wikipedia.org/wiki/Rotary_hook
+      https://en.wikipedia.org/wiki/Bobbin_driver
+      https://en.wikipedia.org/wiki/Sewing_machine_needle
+
+      The 3D sewing machine is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #sewing #3danimation
+    tags: [how a sewing machine works, sewing machine, lockstitch, how does a sewing machine work, rotary hook, bobbin, bobbin thread, sewing, stitch, take up lever, how it works, 3d animation, cutaway]
+  instagram:
+    caption: The needle leaves by the same hole, and the stitch still holds. A second thread is hiding underneath. 🧵 What should we open up next?
+    hashtags: ['#howitworks', '#sewing', '#3danimation', '#engineering']
+  sources:
+    - {claim: "The needle takes the upper thread through the cloth, a rotating hook catches it and carries it fully around the bobbin case, making one wrap of the bobbin thread; the take-up arm pulls the excess back; the feed dogs then move the fabric; ideally the threads interlock in the middle of the material", url: "https://en.wikipedia.org/wiki/Lockstitch"}
+    - {claim: "The rotary hook rotates continuously in place and hooks the upper thread as its point passes 12 o'clock; the bobbin case sits loosely inside", url: "https://en.wikipedia.org/wiki/Rotary_hook"}
+    - {claim: "Rotary hook machines hold the bobbin case stationary and rotate the hook around it; other designs oscillate", url: "https://en.wikipedia.org/wiki/Bobbin_driver"}
+    - {claim: "The scarf gives the hook room to pass close by the needle", url: "https://en.wikipedia.org/wiki/Sewing_machine_needle"}
+    - {claim: "The hook makes two revolutions during each needle bar cycle", url: "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4669401"}
+
 how_gps:   # 2026-12-30 每日自動補新片型；路線圖第二題（GPS），虛擬題
   subject: [gps satellite]
   channel: howitworks
