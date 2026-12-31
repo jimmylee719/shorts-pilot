@@ -33,7 +33,7 @@ impact:   # Wrecktonic：物理模擬（Blender rigid body / cell fracture / clo
   - {id: bridge_overload, idea: 卡車一台台開上積木橋直到垮, hook: "How many trucks until the bridge breaks?", how: "連結強度的積木橋＋逐台加重；量斷掉時的總重", source: "簡支梁受力", priority: 2, status: todo}
   - {id: gravity_x3, idea: 同一台怪獸卡車、同一個跳台、同樣時速 60 公里，在月球／地球／木星重力各飛過幾台巴士, hook: "How many buses can you jump on the Moon?", how: "原本是三種重力的倒塌，改成跳巴士才不會又是撞塔；拋體運動＋自寫懸吊與車頂壓潰；月球那一跳照真實時間飛 10 秒，中間切去看地球和木星", source: "NASA Planetary Fact Sheet（1.62／9.81／23.1）；維基 Projectile motion、Monster truck、School bus", priority: 1, status: done, scene: phys_moon_jump}
   - {id: cannonball_layers, idea: 砲彈穿過一層層牆（木、磚、混凝土）, hook: "How many walls can one cannonball punch through?", how: "不同強度的牆排成一列，量穿透層數", source: "材料強度量級", priority: 3, status: todo}
-  - {id: tornado_town, idea: 龍捲風 EF1／EF3／EF5 掃過積木小鎮, hook: "EF1 vs EF3 vs EF5 tornado on a toy town", how: "旋轉力場＋上升氣流，風速照 EF 級距", source: "增強藤田級數風速", priority: 2, status: todo}
+  - {id: tornado_town, idea: 龍捲風 EF1／EF3／EF5 掃過積木小鎮, hook: "EF1 vs EF3 vs EF5 tornado on a toy town", how: "旋轉力場＋上升氣流，風速照 EF 級距", source: "增強藤田級數風速", priority: 2, status: done, scene: phys_tornado_street}
   - {id: newton_cradle_giant, idea: 巨型牛頓擺（球越來越重）, hook: "A Newton's cradle where one ball is 100x heavier", how: "剛體擺，量傳遞後的速度", source: "動量守恆", priority: 3, status: todo}
   - {id: jenga_pull, idea: 疊疊樂一塊塊抽到倒, hook: "How many blocks can you pull before it falls?", how: "剛體疊疊樂，程式依序抽", source: "摩擦係數", priority: 3, status: todo}
   - {id: glass_drop_heights, idea: 玻璃球從 1／10／100 公尺掉下, hook: "Glass ball from 1 m vs 10 m vs 100 m", how: "cell fracture 玻璃，量碎片數", source: "自由落體速度", priority: 3, status: todo}

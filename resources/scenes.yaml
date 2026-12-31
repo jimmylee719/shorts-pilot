@@ -7112,3 +7112,69 @@ phys_chalk_dots:   # 2026-12-30 每日自動補新片型；路線圖第一題（
   sources:
     - {claim: "Stick-slip: a load held by a spring sticks until the force beats static friction, then slides with lower kinetic friction and stops again; the squeal of chalk on a chalkboard is one example", url: "https://en.wikipedia.org/wiki/Stick%E2%80%93slip_phenomenon"}
     - {claim: "A chalk on a blackboard shows the stick-slip effect", url: "https://en.wikipedia.org/wiki/Blackboard"}
+phys_tornado_street:   # 2026-12-31 每日自動補新片型；路線圖接下來先做的第二題
+  subject: [tornado]
+  channel: impact
+  judge: {score: 86, date: '2026-12-31'}
+  menu: Wrecktonic：龍捲風從 EF0 增強到 EF5 掃過一條街，只剩一間（20 秒循環版）
+  topic: One House Is Still There After an EF5 Tornado
+  label_style: callout
+  captions: punch
+  labels:                     # 這週內容測試：7 張以上短字卡
+    - {at: 0.0, until: 2.5, big: "One house survives", note: "the wind only gets stronger"}
+    - {at: 2.85, until: 5.0, big: "Up to 200 km/h", note: "EF1 to EF2: roofs go first"}
+    - {at: 5.35, until: 7.6, big: "EF3 · 230 km/h", note: "a 1.9-ton van goes flying"}
+    - {at: 7.95, until: 9.95, big: "EF4 · 290 km/h", note: "brick walls peel from the top"}
+    - {at: 10.25, until: 12.55, big: "Brick or dome?", note: "320 km/h and climbing"}
+    - {at: 12.8, until: 14.6, big: "EF5 · 330 km/h", note: "the strongest wind hits the dome"}
+    - {at: 14.9, until: 17.1, big: "Only the dome", note: "one 90-ton concrete shell"}
+    - {at: 17.35, until: 19.2, big: "Put it all back", note: "what should we test next?"}
+  narration: []
+  music:
+    tags: tense cinematic instrumental, driving low strings ostinato, deep taiko drums, pulsing bass, steady build, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 112
+    volume: 0.26
+  sfx:
+    - {sound: "huge tornado roaring wind, deep rumble", volume: 0.75, at: [0.0, 5.2, 10.1]}
+    - {sound: "wooden roof ripping apart, boards cracking", volume: 0.7, at: [2.9]}
+    - {sound: "metal van tumbling and crashing", volume: 0.75, at: [5.9]}
+    - {sound: "brick wall collapsing, bricks tumbling", volume: 0.8, at: [8.3, 11.0, 12.8]}
+    - {sound: "calm light wind after a storm", volume: 0.5, at: [14.7]}
+    - {sound: "fast tape rewind whoosh", volume: 0.6, at: [17.3]}
+  cover_at: 13.4
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: "An EF5 tornado takes every house except one 🌪️"
+    description: |-
+      One tornado, one street, and wind that climbs from 115 to 330 km/h. Which house is still there at the end?
+
+      EF1: sheds and bins go, and the first roofs start to lift.
+      EF2: light houses come apart, and a 1.9-ton van starts to move.
+      EF3: the van is in the air.
+      EF4: brick walls peel from the top down.
+      EF5: only the concrete dome is left.
+
+      Why the dome? In this simulation it is one piece of concrete, about 90 tons. The EF5 wind lifts with about 39 tons, so it stays put. There is no roof edge to grab and no joint to open. It would take about 424 km/h to slide it.
+
+      What should we test next? 👇
+
+      This is a simulation, not a real event. The weights, joint strengths and shell thickness (15 cm) are assumed values, flying pieces do not hit each other, and the wind model is simplified. Real damage depends on how a building is made. Some shots are slightly slowed down, and the clip skips ahead before the calm at the end.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Enhanced_Fujita_scale
+      https://en.wikipedia.org/wiki/Monolithic_dome
+      https://en.wikipedia.org/wiki/Tornado
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #tornado #satisfying #blender
+    tags: [tornado, tornado simulation, ef5 tornado, ef scale, enhanced fujita scale, tornado vs house, dome house, monolithic dome, physics simulation, blender simulation, destruction simulation, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: One street, one tornado, one house left. 🌪️
+    hashtags: ['#physics', '#tornado', '#simulation', '#blender3d', '#satisfying']
+  sources:
+    - {claim: "EF scale wind speeds: EF1 138-177, EF2 178-217, EF3 218-266, EF4 267-322, EF5 above 322 km/h", url: "https://en.wikipedia.org/wiki/Enhanced_Fujita_scale"}
+    - {claim: "Monolithic domes are one-piece reinforced concrete shells described as tornado and hurricane resistant", url: "https://en.wikipedia.org/wiki/Monolithic_dome"}
+    - {claim: "Dissipating tornadoes thin out into a rope shape", url: "https://en.wikipedia.org/wiki/Tornado"}
