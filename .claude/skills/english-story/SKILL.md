@@ -27,9 +27,10 @@ description: >-
 |---|---|---|
 | `script` | 複製 `example_story.py` 成 `story.py` 改寫，`F times` 看片長和小卡 | 第 2 節全部符合；請一位子代理當 A2 學生讀劇本，說得出誰是小偷、為什麼 |
 | `images` | `F images` → `python3 -I ~/ai-studio/scripts/gen-batch.py img.json` → 再 `F images` 收圖 | 每張都看過：人物長相、衣服一致，沒有多手、假字；不對就改提示詞或換 `SEEDS` |
+| `fire` | 每張看得到火的圖都填 `FIRE`（座標看圖填）→ `F fire` → `~/ai-studio/comfyui/.venv/bin/python -I ~/ai-studio/scripts/gen-wan-i2v.py fire.json` → 再 `F fire` 收片 | 抽格看：火在動、顏色和原圖接得起來、茶壺和人沒有殘影 |
 | `voice` | `F voices` → `AI_OUTPUT=<工作夾> ~/ai-studio/voxcpm-env/bin/python -I ~/ai-studio/scripts/gen-voice-vox.py vox.json`；配樂用 `gen-music-best.py` | `tools/audio/voice_steady.py` 差不超過 2 個半音（偏的刪掉那一個檔、換種子重錄） |
 | `prep` | `F prep`，看 `build/faces.jpg` | 每張臉的眼睛、嘴框對；不對就照 README 寫 hint |
-| `render` | `F mix` → `F sheet` 抽 12 格 → `python3 -I ~/ai-studio/tools/heavy.py <F> all 成片.mp4` | 小卡不蓋臉；嘴和字幕是同一個人 |
+| `render` | `F mix` → `F sheet` 抽 12 格 → `python3 -I ~/ai-studio/tools/heavy.py <F> all 成片.mp4` | 小卡不蓋臉；**每句台詞都看得到說話的人、嘴在動**（兩人同框用 `DUO` 並推近） |
 | `review` | 第 3 節 | 平均 75 以上，每項不比以前最高分低 |
 | `upload` | 第 4 節 | `longform upload` 成功 |
 

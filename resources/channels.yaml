@@ -111,9 +111,9 @@ channels:
         Tell us what to compare next!
   english:
     # 2027-01-01 使用者：第四個長片頻道，3D 動畫電影風的慢速英文懸疑故事（pipeline/story.py、.claude/skills/english-story）。
-    # hold: true＝還沒正式開始：可以做片、跑品管，但程式不准上傳。使用者看過試片第二版、換好頻道名稱後才拿掉。
+    # hold: true＝還沒正式開始：可以做片、跑品管，但程式不准上傳。使用者同意正式開始後才拿掉（頻道名稱 2027-01-01 已換）。
     longform: {enabled: true, format: story, hold: true}
-    name: AI 語通（英文故事）
+    name: Clue English Stories
     about: "Slow, easy English mystery stories (A2) in a 3D animated-film look: a retired postwoman solves small cases by listening to one small word; every episode teaches one grammar point that is also the clue."
     category: "27"
     per_day: 0
