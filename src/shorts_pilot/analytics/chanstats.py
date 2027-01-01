@@ -221,6 +221,11 @@ def daily_report():
                 tip = f"⚠️ 題材方向讀不到：{type(e).__name__}: {e}"
             if tip:
                 lines.append(tip)
+    try:
+        from ..engine import reels
+        lines += reels.report_lines()
+    except Exception as e:
+        lines.append(f"\n⚠️ IG 狀況讀不到：{type(e).__name__}: {e}")
     from . import copylab
     if copylab.summary():
         lines += ["", copylab.summary()]

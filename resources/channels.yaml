@@ -39,8 +39,20 @@ series:
     gap_days: 3
     due_days: 6
 
+# instagram（engine/reels.py）：一個頻道配一個 IG 帳號，只用已經在 YouTube 公開的成品，不另外生成。
+#   auto：true 才會自動排；slots／days：美東時間，各帳號分開（2027-01-01 使用者：排程都分開）。
+#   挑片：YouTube 公開滿 20 小時、還沒上過 IG 的，觀看數高的先發；同一個場景只發一支；skip 開頭的片型不發。
+#   about_line／question_line／follow_line：發文時自動加的固定句，每週拿「有／沒有」比觸及（analytics/iglab.py）；只能寫真的做得到的事。
+#   時段是起點（各家統計不一致，只有平日傍晚到晚上、中午較常被提到），累積數據後再調。
 channels:
   impact:
+    instagram:
+      auto: false
+      slots: ["19:00"]
+      skip: [phys_wrecking]            # 鐵球不上 IG（2027-01-01 使用者）
+      about_line: "A 3D physics simulation made in Blender."
+      question_line: "Did you guess right?"
+      follow_line: "Follow for a new physics test every day."
     trends: [satisfying destruction simulation, giant machine simulation, impossible physics experiment, physics simulation]
     name: Wrecktonic
     about: "Code-built Blender physics simulations: escalating X vs Y tests, impossible what-if matchups and collisions, every result simulated, never keyframed."
@@ -54,6 +66,12 @@ channels:
         It's 100% code: Blender's physics engine plus a Python script, no keyframes and no AI video.
         The full build recipe is in the description. Comment what we should test next!
   howitworks:
+    instagram:
+      auto: false
+      slots: ["12:00"]
+      about_line: "How it works, cut open in 3D."
+      question_line: "What should we cut open next?"
+      follow_line: "Follow to see inside something new every day."
     trends: [how it works 3d animation, how ai works animation, inside the human body 3d, inside engine animation]
     name: Slicepedia
     about: "How anything works, in 3D, no field off limits: machines and mechanisms cut open (locks, engines, zippers, gearboxes) and invisible systems you can fly into (AI models, the internet, encryption, the immune system, the brain), modelled in code from real public sources, one cause per beat."
@@ -67,6 +85,14 @@ channels:
         Every part is modeled in code in Blender (Python), then animated from the real mechanism.
         The build recipe is in the description. Tell us what to cut open next!
   aibuilds:
+    instagram:                         # 只發長片的直式預告，在 YouTube 預告（週三、日）的隔天
+      auto: false
+      slots: ["18:00"]
+      days: [mon, thu]
+      skip: [devlog, build_]
+      about_line: "An epic 3D comparison, every number sourced."
+      question_line: "What should we compare next?"
+      follow_line: "Follow for two new comparisons every week."
     # 2026-12-24 使用者看過「繞地球一圈」試片：「這種方向完全可以」→ 正式改做 3D 比較長片（真實＋公版故事＋虛擬對決）。代號仍是 aibuilds。
     # per_day 一定要維持 0：每晚排片會去拿片庫裡沒上傳過的舊遊戲片。長片走 longform（排程 shorts-daily-long-compare，見 .claude/skills/long-compare）。
     longform: {enabled: true}

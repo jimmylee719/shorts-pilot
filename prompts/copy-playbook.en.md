@@ -56,8 +56,13 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 ## IG caption
 
-- Since 2027-01 Reels go out through Buffer (testing); this caption is what gets posted.
-- Style: hook first line; 3–6 short lines ending with an easy question; max 5 hashtags. **[unverified]**
+- Reels go out through Buffer. The caption you write is the base; at posting time `analytics/iglab.py` adds or drops fixed lines (what it is, a question, a reason to follow) and tests one of them at a time per account. **So write only: line 1 the hook, then one or two lines of concrete facts from the video, and at most one closing question.** Do not write follow or topic lines yourself. **[policy]**
+- Line 1 is what people see before "more": a concrete claim or puzzle, 60 characters or fewer, naming the searchable thing (wheel, stairs, toilet), not just "Same hit, heavier ball". **[unverified]**
+- Line 2: what to watch for, e.g. "Watch the green cam: slot, ledge, slot, ledge." It gives a reason to watch to the end. **[unverified]**
+- Hashtags: 3–5, all about this video: 1 exact topic, 1–2 field (#physics, #engineering), 1 format (#3danimation, #blender3d). Instagram reportedly limits captions to 5 (since 2025-12) and its head said hashtags do not raise reach. No #viral, #fyp, #explore; a wrong-topic tag is an error. **[policy]**
+- Never ask people to tag a friend, like or share for the sake of it; do not write a YouTube @handle (on Instagram it may be someone else) or a URL (not clickable). **[policy]**
+- What Instagram says it ranks Reels on (official, 2023): how likely people are to reshare it, watch it through, like it, and open the audio page; most Reels viewers do not follow you. Shown less when low-resolution, watermarked, muted, with borders, or mostly text; reposts of other people's videos are not recommended.
+- So what earns reach is mainly the clip: a result people want to send someone, and no dead seconds. Judge a caption by reach, shares and saves, not likes. **[unverified]**
 
 ## Script voice
 
@@ -85,6 +90,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 - 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).
 - 2026-12-21: First weekly review with all three channels (Wrecktonic 99, Slicepedia 91, AI Builds 88 US Shorts). Added Wrecktonic notes (fewer digits and "vs" in the top quartile); AI Builds number signal weakened (did not repeat), question signal repeated; cross-channel question observation started (week 1 of 3). Our own videos have been public under a day, so no rule moved to [data].
 - 2026-12-20: Added "Shorts format" (classification is by format; #shorts showed no consistent effect across two niches) and "Three-channel notes" from the first weekly trend scan (89 + 87 US Shorts). Weekly scans now run automatically; history lives in `docs/爆款趨勢與最佳紀錄.md`.
+- 2027-01-01: IG caption section rewritten for live Reels (official ranking notes, 5-hashtag limit, fixed lines tested weekly by `iglab`). The style advice is still [unverified]: none of our own Reels has data yet.
 - 2026-12-18: Cleanup. Every rule tagged [data] / [unverified] / [policy]. Checked against the 2026-12-17 research (60 US Shorts): "not a question" and title length confirmed; "you/your" and "a number" made [unverified] (top-quartile titles rarely use them); IG marked paused; removed the claim that research and the weekly review rewrite this file automatically (they don't).
 - 2026-12-15: Title length tightened to 35–50 characters to match the QC lint (phones truncate longer titles).
 - 2026-12-15: First version. Research: 3 queries, 73 US Shorts (last 365 days, region US, language en). Non-English titles in the results (Indonesian, Hindi, Uzbek) were ignored for title rules.

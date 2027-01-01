@@ -19,9 +19,13 @@ def _ep(tmp_path, ok=True, caption='Say "hi"\nnow', tags=("#a", "#b")):
     return str(tmp_path)
 
 
+class Seen(list):
+    posts = ()
+
+
 @pytest.fixture
 def api(monkeypatch):
-    seen = []
+    seen = Seen()
 
     def gql(q, key=None):
         seen.append(q)
@@ -29,31 +33,34 @@ def api(monkeypatch):
             return {"account": {"organizations": [{"id": "o1"}]}}
         if "channels(" in q:
             return {"channels": [dict(CH), {**CH, "id": "yt", "service": "youtube"}]}
+        if "posts(" in q:
+            return {"posts": {"edges": [{"node": n} for n in seen.posts], "pageInfo": {"hasNextPage": False, "endCursor": None}}}
         if "createPost" in q:
             return {"createPost": {"post": {"id": "p1"}}}
         return {"post": {"id": "p1", "status": "scheduled", "dueAt": "T", "sentAt": None, "externalLink": None, "error": None}}
     monkeypatch.setattr(ig, "gql", gql)
     monkeypatch.setattr(ig, "upload_video", lambda *a, **k: "a1")
     monkeypatch.setattr(ig.settings, "public_allowed", lambda: True)
-    monkeypatch.setattr(ig.settings, "load", lambda: {"instagram": {"channel_id": "c1"}})
+    monkeypatch.setattr("shorts_pilot.analytics.iglab.compose", lambda code, text, tags: (text, tags))   # 固定句在 test_iglab.py 測
+    monkeypatch.setattr(ig.settings, "load", lambda: {"instagram": {"accounts": {"impact": {"channel_id": "c1", "username": "me"}}}})
     return seen
 
 
 def test_schedule_once_and_read_back(tmp_path, api):
     ep = _ep(tmp_path)
-    r = ig.schedule(ep, SOON, 1500)
+    r = ig.schedule(ep, SOON, "impact", 1500)
     assert r["status"] == "scheduled" and "post(" in api[-1]
     q = next(q for q in api if "createPost" in q)
     assert r'"Say \"hi\"\nnow\n\n#a #b"' in q and "type: reel" in q and "isAiGenerated: true" in q and "thumbnailOffset: 1500" in q
     with pytest.raises(ig.InstagramError, match="排過"):
-        ig.schedule(ep, SOON)
+        ig.schedule(ep, SOON, "impact")
     assert sum("createPost" in q for q in api) == 1
 
 
 @pytest.mark.parametrize("kw", [{"ok": False}, {"tags": ["#t"] * 6}, {"caption": "x" * 2300}])
 def test_bad_episode_never_posts(tmp_path, api, kw):
     with pytest.raises(ig.InstagramError):
-        ig.schedule(_ep(tmp_path, **kw), SOON)
+        ig.schedule(_ep(tmp_path, **kw), SOON, "impact")
     assert not api
 
 
@@ -61,22 +68,40 @@ def test_time_hold_and_account_gates(tmp_path, api, monkeypatch):
     ep = _ep(tmp_path)
     for due in (dt.datetime.now(), dt.datetime.now(dt.timezone.utc)):
         with pytest.raises(ig.InstagramError, match="時間"):
-            ig.schedule(ep, due)
-    monkeypatch.setattr(ig.settings, "load", lambda: {"instagram": {"channel_id": "other"}})
+            ig.schedule(ep, due, "impact")
+    monkeypatch.setattr(ig.settings, "load", lambda: {"instagram": {"accounts": {"impact": {"channel_id": "other"}}}})
     with pytest.raises(ig.InstagramError, match="綁定"):
-        ig.schedule(ep, SOON)
+        ig.schedule(ep, SOON, "impact")
     monkeypatch.setattr(ig.settings, "public_allowed", lambda: False)
     with pytest.raises(ig.InstagramError):
-        ig.schedule(ep, SOON)
+        ig.schedule(ep, SOON, "impact")
+    assert not any("createPost" in q for q in api)
+
+
+def test_lost_reply_is_adopted_not_posted_twice(tmp_path, api):
+    """上次 createPost 其實成功、但回應斷線：Buffer 已有同文案就記下來，不再傳、不再排。"""
+    api.posts = [{"id": "p1", "text": 'Say "hi"\nnow\n\n#a #b'}]
+    assert ig.schedule(_ep(tmp_path), SOON, "impact")["post_id"] == "p1"
     assert not any("createPost" in q for q in api)
 
 
 def test_auth_stores_key_only_when_it_works(monkeypatch, api):
-    put, saved = [], []
+    put, lines = [], []
     monkeypatch.setattr(ig.secrets, "put", lambda *a: put.append(a))
-    monkeypatch.setattr(ig.settings, "save", saved.append)
-    lines = []
     ig.auth(lines.append, lambda _: " k1 ")
-    assert put == [(ig.KEY, "k1")] and saved[0]["instagram"]["username"] == "me" and "k1" not in "".join(lines)
+    assert put == [(ig.KEY, "k1")] and "@me" in lines[0] and "k1" not in "".join(lines)
     with pytest.raises(ig.InstagramError):
         ig.auth(print, lambda _: "")
+
+
+def test_bind_one_account_per_channel(monkeypatch, api):
+    saved = []
+    monkeypatch.setattr(ig.settings, "save", saved.append)
+    ig.bind("impact", "@Me")
+    assert saved[0]["instagram"]["accounts"]["impact"]["organization_id"] == "o1"
+    with pytest.raises(ig.InstagramError, match="已經綁給"):
+        ig.bind("howitworks", "me")
+    with pytest.raises(ig.InstagramError, match="沒有"):
+        ig.bind("howitworks", "nobody")
+    with pytest.raises(ig.InstagramError, match="還沒綁定"):
+        ig.whoami("howitworks")

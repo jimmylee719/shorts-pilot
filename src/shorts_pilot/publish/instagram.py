@@ -4,8 +4,10 @@
 Buffer 用「Instagram 登入」連創作者／商業帳號，免費版可接 3 個帳號、每個最多同時排 10 支。
 
 - 授權：shorts-pilot auth instagram：在終端機貼上 Buffer 的 API 金鑰（畫面不顯示），存進鑰匙圈 buffer-key。
-- 綁定的帳號記在 settings.yaml 的 instagram.channel_id／username／organization_id；發佈時比對，不符就拒絕。
-- 每支片只排一次：結果寫在 工作檔/instagram.json，已經有就不再排。
+- 一個頻道配一個 IG 帳號：shorts-pilot instagram bind <頻道代號> <IG 帳號>，記在 settings.yaml 的
+  instagram.accounts.<代號>；發佈時用 channel_id 比對，不符就拒絕，不會發錯帳號。
+- 每支片只排一次：結果寫在 工作檔/instagram.json，已經有就不再排；送出前再查 Buffer 有沒有同文案的貼文（上次斷線其實已排進去）。
+- 每天自動挑片、排時段在 engine/reels.py。
 """
 import base64
 import datetime as dt
@@ -25,6 +27,10 @@ CAPTION_MAX, TAGS_MAX = 2200, 5     # 標籤上限照 copy-playbook.en.md
 
 class InstagramError(RuntimeError):
     pass
+
+
+class BadEpisode(InstagramError):
+    """這支片本身不能發（品管、文案、排過了）：換下一支，不是帳號或網路的問題。"""
 
 
 def _key():
@@ -64,28 +70,49 @@ def channels(key=None):
 
 
 def auth(log=print, prompt=getpass.getpass):
+    """存 Buffer 金鑰（一把管全部 IG 帳號），列出看得到的帳號；哪個頻道用哪個帳號由 bind 決定。"""
     key = prompt("貼上 Buffer 的 API 金鑰（畫面不會顯示），按 Enter：").strip()
     if not key or any(c.isspace() for c in key):
         raise InstagramError("金鑰是空的或格式不對，請重新複製")
     chans = channels(key)
-    if len(chans) != 1:
-        raise InstagramError(f"Buffer 裡要剛好連一個 IG 帳號，現在有 {len(chans)} 個")
-    c = chans[0]
+    if not chans:
+        raise InstagramError("Buffer 裡還沒有連任何 IG 帳號，先到 Buffer 的 Channels 連接")
     secrets.put(KEY, key)
+    log("✅ 金鑰已存進鑰匙圈。看得到的 IG 帳號：" + "、".join("@" + c["name"] for c in chans))
+    log("接著綁定：shorts-pilot instagram bind <頻道代號> <IG 帳號>")
+    return chans
+
+
+def accounts():
+    """{頻道代號: 綁定資料}。"""
+    return (settings.load().get("instagram") or {}).get("accounts") or {}
+
+
+def bind(code, username):
+    """把一個頻道綁到一個 IG 帳號；同一個帳號不能給兩個頻道。"""
+    username = username.lstrip("@").lower()
+    c = next((c for c in channels() if c["name"].lower() == username), None)
+    if not c:
+        raise InstagramError(f"Buffer 裡沒有 @{username}，先到 publish.buffer.com 的 Channels 連接")
+    other = next((k for k, v in accounts().items() if v["channel_id"] == c["id"] and k != code), None)
+    if other:
+        raise InstagramError(f"@{username} 已經綁給 {other} 了")
     cfg = settings.load()
-    cfg["instagram"] = {"channel_id": c["id"], "username": c["name"], "organization_id": c["organizationId"],
-                        "bound_at": dt.datetime.now().isoformat(timespec="seconds")}
+    cfg["instagram"] = {"accounts": {**accounts(), code: {
+        "channel_id": c["id"], "username": c["name"], "organization_id": c["organizationId"],
+        "bound_at": dt.datetime.now().isoformat(timespec="seconds")}}}
     settings.save(cfg)
-    log(f"✅ 已綁定 IG 帳號：@{c['name']}，金鑰已存進鑰匙圈")
     return c
 
 
-def whoami():
-    """綁定的帳號現在還連著嗎；不是同一個就拒絕。"""
-    b = settings.load().get("instagram") or {}
-    c = next((c for c in channels() if c["id"] == b.get("channel_id")), None)
+def whoami(code):
+    """這個頻道綁定的 IG 帳號現在還連著嗎；不是同一個就拒絕。"""
+    b = accounts().get(code)
+    if not b:
+        raise InstagramError(f"{code} 還沒綁定 IG 帳號：shorts-pilot instagram bind {code} <IG 帳號>")
+    c = next((c for c in channels() if c["id"] == b["channel_id"]), None)
     if not c:
-        raise InstagramError("設定裡綁定的 IG 帳號不在 Buffer 裡，重新執行 shorts-pilot auth instagram")
+        raise InstagramError(f"{code} 綁定的 IG 帳號不在 Buffer 裡，重新連接後再綁一次")
     if c["isDisconnected"] or c["isLocked"]:
         raise InstagramError(f"@{c['name']} 在 Buffer 斷線或被鎖住了：到 publish.buffer.com 的 Channels 重新連接")
     return c
@@ -124,50 +151,94 @@ def post(pid):
                "{ id status dueAt sentAt externalLink error { message } } }")["post"]
 
 
-def load_episode(ep):
-    """品管全過、沒排過、文案合格才回傳 (影片路徑, 文案)。"""
+def same_post(c, text):
+    """這個帳號在 Buffer 已經有同文案的貼文（排著或發過）就回傳它的 id。"""
+    after = ""
+    for _ in range(10):
+        d = gql(f"{{ posts(first: 50{after}, input: {{ organizationId: {_q(c['organizationId'])}, filter: {{ "
+                f"channelIds: [{_q(c['id'])}], status: [scheduled, sending, sent] }} }}) "
+                "{ edges { node { id text } } pageInfo { hasNextPage endCursor } } }")["posts"]
+        for e in d.get("edges") or []:
+            if (e["node"]["text"] or "").strip() == text.strip():
+                return e["node"]["id"]
+        if not d["pageInfo"]["hasNextPage"]:
+            return None
+        after = f", after: {_q(d['pageInfo']['endCursor'])}"
+    return None
+
+
+def _teaser_text(y, name):
+    """長片預告沒有另寫 IG 文案：標題＋說明第一段＋去哪看完整版（不寫 @帳號：YouTube 的帳號在 IG 可能是別人）。"""
+    first = y["description"].strip().split("\n\n")[0]
+    return {"caption": f"{y['title']}\n\n{first}\n\n▶️ Full film on YouTube: {name}",
+            "hashtags": ["#" + "".join(ch for ch in t if ch.isalnum()) for t in (y.get("tags") or [])[:4]]}
+
+
+def load_episode(ep, name="", code=None):
+    """品管全過、沒排過、文案合格才回傳 (影片路徑, 文案)。給 code 就照那個帳號的結論和這週測試整理文案（analytics/iglab.py）。"""
     work = os.path.join(ep, "工作檔")
-    with open(os.path.join(work, "qc.json"), encoding="utf-8") as f:
-        bad = [c["check"] for c in json.load(f) if not c["ok"]]
+    try:
+        with open(os.path.join(work, "qc.json"), encoding="utf-8") as f:
+            bad = [c["check"] for c in json.load(f) if not c["ok"]]
+        with open(os.path.join(work, "publish.json"), encoding="utf-8") as f:
+            pub = json.load(f)
+    except (OSError, ValueError) as e:
+        raise BadEpisode(f"讀不到品管或文案：{type(e).__name__}")
     if bad:
-        raise InstagramError(f"品管沒全過，不發：{bad}")
+        raise BadEpisode(f"品管沒全過，不發：{bad}")
     if os.path.exists(os.path.join(work, "instagram.json")):
-        raise InstagramError("這支已經排過 IG 了，避免重複")
-    with open(os.path.join(work, "publish.json"), encoding="utf-8") as f:
-        ig = json.load(f)["instagram"]
-    tags = " ".join(t if t.startswith("#") else "#" + t for t in ig.get("hashtags") or [])
-    text = ig["caption"].strip()
+        raise BadEpisode("這支已經排過 IG 了，避免重複")
+    video = os.path.join(ep, "final_9x16.mp4")
+    if not os.path.exists(video):
+        raise BadEpisode("沒有直式影片")
+    ig = pub.get("instagram") or _teaser_text(pub["youtube"], name)
+    text, tags = ig["caption"].strip(), list(ig.get("hashtags") or [])
+    if code:
+        from ..analytics import iglab
+        text, tags = iglab.compose(code, text, tags)
+    tags = " ".join(t if t.startswith("#") else "#" + t for t in tags)
     if tags and tags not in text:
         text += "\n\n" + tags
     if len(text) > CAPTION_MAX or text.count("#") > TAGS_MAX:
-        raise InstagramError(f"IG 文案不合格：{len(text)} 字、{text.count('#')} 個標籤（上限 {CAPTION_MAX}／{TAGS_MAX}）")
-    return os.path.join(ep, "final_9x16.mp4"), text
+        raise BadEpisode(f"IG 文案不合格：{len(text)} 字、{text.count('#')} 個標籤（上限 {CAPTION_MAX}／{TAGS_MAX}）")
+    return video, text
 
 
-def schedule(ep, due, cover_ms=None, log=print):
-    """排一支 Reel。due：有時區的 datetime，要在 10 分鐘以後。排完讀回確認狀態和時間。"""
+def schedule(ep, due, code, cover_ms=None, name="", log=print):
+    """排一支 Reel 到 code 這個頻道的 IG。due：有時區的 datetime，要在 10 分鐘以後。排完讀回確認狀態和時間。"""
     if not settings.public_allowed():
         raise InstagramError(settings.HOLD_MSG)
     if due.tzinfo is None or due < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=10):
         raise InstagramError("發佈時間要帶時區，而且至少在 10 分鐘以後")
-    video, text = load_episode(ep)
-    c = whoami()
-    asset = upload_video(video, c["organizationId"], log)
+    video, text = load_episode(ep, name, code)
+    c = whoami(code)
     at = due.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-    meta = f", metadata: {{ thumbnailOffset: {int(cover_ms)} }}" if cover_ms is not None else ""
-    r = gql(f"""mutation {{ createPost(input: {{
+    pid = same_post(c, text)
+    if pid:
+        log("  Buffer 已經有這支（上次其實排進去了），直接記錄")
+    else:
+        asset = upload_video(video, c["organizationId"], log)
+        meta = f", metadata: {{ thumbnailOffset: {int(cover_ms)} }}" if cover_ms is not None else ""
+        r = gql(f"""mutation {{ createPost(input: {{
       text: {_q(text)}, channelId: {_q(c['id'])}, schedulingType: automatic, mode: customScheduled, dueAt: {_q(at)},
       assets: [{{ video: {{ id: {_q(asset)}{meta} }} }}],
       metadata: {{ instagram: {{ type: reel, shouldShareToFeed: true, isAiGenerated: true }} }}
     }}) {{ ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}""")["createPost"]
-    if not r.get("post"):
-        raise InstagramError(f"Buffer 沒有接受這支：{r.get('message')}")
-    rec = {"post_id": r["post"]["id"], "username": c["name"], "due_at": at, "text": text,
+        if not r.get("post"):
+            raise InstagramError(f"Buffer 沒有接受這支：{r.get('message')}")
+        pid = r["post"]["id"]
+    rec = {"post_id": pid, "channel": code, "username": c["name"], "due_at": at, "text": text, "status": "scheduled",
            "created": dt.datetime.now().isoformat(timespec="seconds")}
     done = os.path.join(ep, "工作檔", "instagram.json")
     with open(done, "w", encoding="utf-8") as f:    # 已經排進去了：先記，後面出錯也不會再排一次
         json.dump(rec, f, ensure_ascii=False, indent=2)
     return refresh(ep)
+
+
+def metrics(pid):
+    """這支的數據 {reach, views, shares, saves, comments, averageTimeWatched…}；還沒有就是空的。"""
+    p = gql(f"{{ post(input: {{ id: {_q(pid)} }}) {{ metrics {{ type value }} }} }}")["post"]
+    return {m["type"]: m["value"] for m in p.get("metrics") or []}
 
 
 def refresh(ep):

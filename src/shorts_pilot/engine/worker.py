@@ -246,6 +246,7 @@ class Engine:
             self.check_copylab(now_)
             self.check_covers()
             self.check_teasers()
+            self.check_reels()
             self.check_storage(now_)
             from ..analytics import engage
             threading.Thread(target=engage.run, kwargs={"log": lambda m: self.log("互動：" + m)}, daemon=True).start()
@@ -291,6 +292,23 @@ class Engine:
                 self._teasing = False
         threading.Thread(target=go, daemon=True).start()
 
+    def check_reels(self):
+        """IG：每個綁定的帳號照自己的時段排 Reels，發出後讀回結果（每 30 分鐘看一次，見 engine/reels.py）。"""
+        if getattr(self, "_reeling", False):
+            return
+        self._reeling = True
+        from . import reels
+
+        def go():
+            try:
+                for t in reels.tick(log=self.log):
+                    jobs.add("notice", source="instagram", notify=["telegram"], text=t)
+            except Exception as e:
+                self.log(f"IG 排程失敗：{type(e).__name__}: {e}")
+            finally:
+                self._reeling = False
+        threading.Thread(target=go, daemon=True).start()
+
     def check_covers(self):
         """每小時補設一次被 403 擋下的長片封面（頻道做完手機驗證就會成功）。"""
         if time.time() < getattr(self, "_next_covers", 0):
@@ -317,6 +335,10 @@ class Engine:
             try:
                 copylab.run(log=lambda m: self.log(m))
                 jobs.add("notice", source="copylab", notify=["telegram"], text=copylab.telegram())
+                from ..analytics import iglab
+                from ..publish import instagram
+                if instagram.accounts():
+                    jobs.add("notice", source="copylab", notify=["telegram"], text=iglab.telegram(iglab.run(log=self.log)))
             except Exception as e:
                 self.log(f"文案分析失敗：{type(e).__name__}: {e}")
             finally:

@@ -39,10 +39,19 @@ def main(argv=None):
     v.add_argument("video_id")
     ig = sub.add_parser("instagram", help="Instagram Reels（透過 Buffer）：查綁定帳號、排一支、查狀態")
     igsub = ig.add_subparsers(dest="icmd", required=True)
-    igsub.add_parser("whoami", help="綁定的 IG 帳號還連著嗎")
+    igsub.add_parser("whoami", help="每個頻道綁定的 IG 帳號還連著嗎")
+    ib = igsub.add_parser("bind", help="哪個頻道用哪個 IG 帳號（要先在 Buffer 連好）")
+    ib.add_argument("channel", help="頻道代號（例如 howitworks）")
+    ib.add_argument("username", help="IG 帳號")
+    igsub.add_parser("weekly", help="每週 IG 分析：哪種寫法觸及比較多（引擎每週一和文案分析一起自動跑）")
+    iw = igsub.add_parser("followers", help="記下這個帳號現在的追蹤人數（API 沒有，每週檢討看個人頁後記）")
+    iw.add_argument("channel")
+    iw.add_argument("count", type=int)
+    igsub.add_parser("plan", help="每個帳號接下來會排哪幾支、什麼時候（只看，不會排）")
     ip = igsub.add_parser("schedule", help="把一支作品排到 IG（品管全過、沒排過才會排）")
     ip.add_argument("folder", help="社群經營/日期/主題 資料夾")
     ip.add_argument("--at", required=True, help="公開時間，要帶時區（例如 2027-01-02T08:00:00+08:00）")
+    ip.add_argument("--channel", required=True, help="頻道代號：發到這個頻道綁定的 IG 帳號")
     ip.add_argument("--cover-ms", type=int, help="封面用影片的第幾毫秒")
     ip.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
     iq = igsub.add_parser("status", help="查這支在 IG 的實際狀態")
@@ -229,17 +238,36 @@ def main(argv=None):
             if args.cmd == "auth":
                 ig.auth()
             elif args.icmd == "whoami":
-                print("@" + ig.whoami()["name"], "已連線")
+                if not ig.accounts():
+                    raise ig.InstagramError("還沒綁定任何 IG 帳號：shorts-pilot instagram bind <頻道代號> <IG 帳號>")
+                for code in ig.accounts():
+                    print(f"{code}：@{ig.whoami(code)['name']} 已連線")
+            elif args.icmd == "bind":
+                print(f"✅ {args.channel} → @{ig.bind(args.channel, args.username)['name']}")
+            elif args.icmd == "weekly":
+                from .analytics import iglab
+                print(iglab.report(iglab.run()))
+            elif args.icmd == "followers":
+                from .analytics import iglab
+                if args.channel not in ig.accounts():
+                    raise ig.InstagramError(f"{args.channel} 還沒綁定 IG 帳號")
+                iglab.note_followers(args.channel, args.count)
+                print(iglab.followers_text(args.channel))
+            elif args.icmd == "plan":
+                from .engine import reels
+                print(reels.plan_text())
             elif args.icmd == "status":
                 print(_json.dumps(ig.refresh(args.folder), ensure_ascii=False, indent=2))
             else:
                 import datetime as _dt
                 due = _dt.datetime.fromisoformat(args.at)
-                print(ig.load_episode(args.folder)[1], f"\n\n公開時間：{due}")
+                from .engine import channels
+                name = channels.channel(args.channel).get("name", args.channel)
+                print(ig.load_episode(args.folder, name, args.channel)[1], f"\n\n發到：{args.channel}\n公開時間：{due}")
                 if not args.yes and input("排到 Instagram？輸入 yes：").strip() != "yes":
                     print("沒有排")
                     return 1
-                print(_json.dumps(ig.schedule(args.folder, due, args.cover_ms), ensure_ascii=False, indent=2))
+                print(_json.dumps(ig.schedule(args.folder, due, args.channel, args.cover_ms, name), ensure_ascii=False, indent=2))
         except ig.InstagramError as e:
             print("❌", e)
             return 1
