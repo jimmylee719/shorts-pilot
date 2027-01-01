@@ -23,7 +23,6 @@ def main(argv=None):
     sub.add_parser("fonts", help="下載字幕字型 Noto Sans TC（OFL，可商用）")
     a = sub.add_parser("auth", help="授權平台帳號（瀏覽器登入，token 存鑰匙圈）")
     a.add_argument("platform", choices=["youtube", "instagram", "telegram"])
-    a.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
     a.add_argument("--client-file", help="Google Cloud 下載的 OAuth 用戶端 JSON（只有第一次要給）")
     a.add_argument("--channel", default=None, help="頻道代號（不填＝預設頻道，見控制台「系統」分頁）")
     a.add_argument("--no-browser", action="store_true", help="不自動開瀏覽器，只印出登入網址（遠端操作時用）")
@@ -38,11 +37,16 @@ def main(argv=None):
     u.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
     v = ysub.add_parser("status", help="用 videos.list 查一支影片的實際狀態")
     v.add_argument("video_id")
-    ig = sub.add_parser("instagram", help="Instagram：查綁定帳號、發佈額度")
-    ig.add_argument("--account", default="main", help="IG 帳號代號（預設 main）")
+    ig = sub.add_parser("instagram", help="Instagram Reels（透過 Buffer）：查綁定帳號、排一支、查狀態")
     igsub = ig.add_subparsers(dest="icmd", required=True)
-    igsub.add_parser("whoami", help="目前權杖對應的 IG 帳號")
-    igsub.add_parser("limit", help="24 小時內還能發幾則（content_publishing_limit）")
+    igsub.add_parser("whoami", help="綁定的 IG 帳號還連著嗎")
+    ip = igsub.add_parser("schedule", help="把一支作品排到 IG（品管全過、沒排過才會排）")
+    ip.add_argument("folder", help="社群經營/日期/主題 資料夾")
+    ip.add_argument("--at", required=True, help="公開時間，要帶時區（例如 2027-01-02T08:00:00+08:00）")
+    ip.add_argument("--cover-ms", type=int, help="封面用影片的第幾毫秒")
+    ip.add_argument("--yes", action="store_true", help="已經確認過，不再詢問")
+    iq = igsub.add_parser("status", help="查這支在 IG 的實際狀態")
+    iq.add_argument("folder")
     ysub.add_parser("list", help="列出這個頻道最近上傳的影片（含私人）")
     al = ysub.add_parser("ai-label", help="設定並確認 AI 標示（變造或合成內容＝是）；videos.list 讀不到，只能從寫入回應確認")
     al.add_argument("video_id", nargs="+")
@@ -223,11 +227,19 @@ def main(argv=None):
         from .publish import instagram as ig
         try:
             if args.cmd == "auth":
-                ig.auth(args.account)
+                ig.auth()
             elif args.icmd == "whoami":
-                print(_json.dumps(ig.whoami(args.account), ensure_ascii=False, indent=2))
-            elif args.icmd == "limit":
-                print(_json.dumps(ig.publishing_limit(args.account), ensure_ascii=False, indent=2))
+                print("@" + ig.whoami()["name"], "已連線")
+            elif args.icmd == "status":
+                print(_json.dumps(ig.refresh(args.folder), ensure_ascii=False, indent=2))
+            else:
+                import datetime as _dt
+                due = _dt.datetime.fromisoformat(args.at)
+                print(ig.load_episode(args.folder)[1], f"\n\n公開時間：{due}")
+                if not args.yes and input("排到 Instagram？輸入 yes：").strip() != "yes":
+                    print("沒有排")
+                    return 1
+                print(_json.dumps(ig.schedule(args.folder, due, args.cover_ms), ensure_ascii=False, indent=2))
         except ig.InstagramError as e:
             print("❌", e)
             return 1

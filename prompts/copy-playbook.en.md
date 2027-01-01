@@ -54,9 +54,9 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 - **[data]** 2026-12-24, last 28 days: about 97% of Wrecktonic and Slicepedia views came from the Shorts feed and about 2% from search, and most search phrases had nothing to do with us. Spend the effort on the title and the first second, not on tags.
 - No unrelated trending terms (against YouTube policy). Avoid kids-content tags — our videos are not made for kids. **[policy]**
 
-## IG caption (IG is paused)
+## IG caption
 
-- IG is paused since 2026-12 (the Meta account is restricted, so the official API can't be used). The pipeline still writes an IG caption into `文案.md`, but nothing is posted.
+- Since 2027-01 Reels go out through Buffer (testing); this caption is what gets posted.
 - Style: hook first line; 3–6 short lines ending with an easy question; max 5 hashtags. **[unverified]**
 
 ## Script voice

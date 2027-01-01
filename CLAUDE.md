@@ -1,6 +1,6 @@
 # 給 Claude：shorts-pilot
 
-這是在 Apple Silicon Mac 上全自動經營 YouTube Shorts 的系統（IG Reels 暫停中）。使用者通常不是工程師，請用繁體中文、白話回覆。
+這是在 Apple Silicon Mac 上全自動經營 YouTube Shorts 的系統（IG Reels 透過 Buffer 發，測試中）。使用者通常不是工程師，請用繁體中文、白話回覆。
 
 ## 使用者說「下載並啟用」「幫我安裝」時
 

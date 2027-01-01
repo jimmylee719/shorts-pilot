@@ -254,7 +254,7 @@ zsh scripts/install.sh --studio      # 安裝 AI 工作室（約 60GB，會先�
 ## 已知限制
 
 - YouTube 的「相關影片」沒有 API，只能選已公開的影片：由 Claude 排程用內建瀏覽器設，瀏覽器要保持登入 YouTube。Shorts 說明和留言裡的網址點不了，所以寫片名加 @帳號。
-- 目前只做 YouTube；Instagram Reels 的程式在，但暫停中（Meta 要求連結商家帳號）。
+- 以 YouTube 為主；Instagram Reels 透過 [Buffer](https://buffer.com) 的官方 API 排程（免費版就夠，不用 Facebook），目前是測試階段，還沒接進每晚自動排程。
 - AI 動態畫面一段約 4 秒，畫面裡的字會變亂碼，所以字幕都是後製燒上去。
 - AI 動態畫面一段要 10–14 分鐘（704×1280）；趕時間可在 `config/settings.yaml` 加 `content: {clip_size: "544x960"}`，快一倍但細節較少。
 - 全像、透明這類「畫上去的特效」影片模型撐不住，幾秒內會被擦掉；暗部很多的畫面鎖色後可能稍微偏灰。
