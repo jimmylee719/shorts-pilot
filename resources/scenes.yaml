@@ -7251,3 +7251,68 @@ phys_tornado_street:   # 2026-12-31 每日自動補新片型；路線圖接下�
     - {claim: "EF scale wind speeds: EF1 138-177, EF2 178-217, EF3 218-266, EF4 267-322, EF5 above 322 km/h", url: "https://en.wikipedia.org/wiki/Enhanced_Fujita_scale"}
     - {claim: "Monolithic domes are one-piece reinforced concrete shells described as tornado and hurricane resistant", url: "https://en.wikipedia.org/wiki/Monolithic_dome"}
     - {claim: "Dissipating tornadoes thin out into a rope shape", url: "https://en.wikipedia.org/wiki/Tornado"}
+
+phys_washer_brick:   # 2027-01-01 每日自動補新片型；題庫 washer_brick（12-23 趨勢 137 倍）
+  subject: [washing machine]
+  channel: impact
+  judge: {score: 85, date: '2027-01-01'}
+  menu: Wrecktonic：一塊磚頭能不能拆掉一台洗衣機（20 秒循環版）
+  topic: Can One Brick Destroy a Washing Machine?
+  label_style: callout
+  captions: punch
+  labels:                     # 這週內容測試：6 張以內；數字全部來自場景 stats.json（rpm_spring 197、rpm_front 512、kgf_max 717）
+    - {at: 0.0, until: 2.3, big: "One 5.5 lb brick", note: "what will the spin cycle do?"}
+    - {at: 3.7, until: 5.9, big: "X-ray at 200 RPM", note: "two springs jump off their hooks"}
+    - {at: 6.9, until: 8.6, big: "510 RPM", note: "the tub punches the panels off"}
+    - {at: 11.0, until: 13.1, big: "1,100 RPM", note: "that brick now pulls like 1,500 lb"}
+    - {at: 15.5, until: 16.95, big: "The brick is fine", note: "the washer is not"}
+    - {at: 17.15, until: 19.2, big: "Rewind", note: "what should go in next?"}
+  narration: []
+  music:
+    tags: quirky tense percussion instrumental, driving tight drums, rubbery synth bass, rising energy, playful and punchy, steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 124
+    volume: 0.28
+  sfx:                        # 磚頭進筒 0.45、翻滾 1.3–2.3、彈簧 4.4、側板 6.2、前板 6.9、上蓋 9.0、側板 9.85、面板 10.7、外筒撞地 12.9 起、倒帶 17.05
+    - {sound: "heavy brick dropping into an empty metal drum, clang", volume: 0.75, at: [0.42]}
+    - {sound: "brick tumbling inside a metal washing machine drum, banging", volume: 0.6, at: [1.2]}
+    - {sound: "washing machine spin cycle shaking violently, rattling", volume: 0.6, at: [3.0, 7.6]}
+    - {sound: "metal spring snapping with a twang", volume: 0.7, at: [4.38]}
+    - {sound: "sheet metal panel ripping off and crashing on concrete", volume: 0.8, at: [6.2, 6.95, 9.85]}
+    - {sound: "small screws and bolts scattering on concrete", volume: 0.5, at: [7.6, 11.3]}
+    - {sound: "heavy metal drum bouncing and rolling on concrete", volume: 0.8, at: [12.9, 14.1]}
+    - {sound: "fast tape rewind whoosh", volume: 0.6, at: [17.05]}
+  cover_at: 10.75
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: "Can one brick destroy a washing machine? 🧱"
+    description: |-
+      Can one brick destroy a washing machine? In this simulation, yes, and it takes less than 10 seconds.
+
+      200 RPM: the lopsided drum shakes in step with its own springs, and two of them jump off their hooks.
+      510 RPM: the tub is hitting the cabinet hard enough to knock the front panel off.
+      1,100 RPM: the 5.5 lb (2.5 kg) brick pulls on the drum like about 1,500 lb (700 kg). The tub leaves the cabinet.
+
+      Why does speed matter so much? The pull grows with the square of the spin speed: twice as fast, four times the force. Most home front-loaders spin at 1,000 to 1,400 RPM.
+
+      What should go in next? 👇
+
+      This is a simulation, not a real event. Please don't try it. The weights, springs and screw strengths are assumed values, and there is no safety cut-off; many real machines stop when the load is out of balance. Panels are rigid in the physics, so dents, dust, chips and loose screws are added for looks. Some shots are in slow motion.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Rotating_unbalance
+      https://en.wikipedia.org/wiki/Centrifugal_force
+      https://en.wikipedia.org/wiki/Washing_machine
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #washingmachine #satisfying #blender
+    tags: [washing machine, brick in washing machine, washing machine destruction, unbalanced load, spin cycle, washing machine shaking, centrifugal force, rotating unbalance, physics simulation, blender simulation, destruction simulation, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: One brick. One spin cycle. No more washing machine. 🧱
+    hashtags: ['#physics', '#washingmachine', '#simulation', '#blender3d', '#satisfying']
+  sources:
+    - {claim: "Rotating unbalance is an uneven distribution of mass around an axis of rotation; it causes wobbling, vibration and reduced machine life", url: "https://en.wikipedia.org/wiki/Rotating_unbalance"}
+    - {claim: "Centrifugal force equals mass times angular speed squared times radius", url: "https://en.wikipedia.org/wiki/Centrifugal_force"}
+    - {claim: "Home front-loading machines spin at about 1000 to 1400 RPM and typically carry a 25 kg concrete block to dampen vibration", url: "https://en.wikipedia.org/wiki/Washing_machine"}
