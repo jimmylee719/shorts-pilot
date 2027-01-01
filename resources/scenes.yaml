@@ -6846,6 +6846,89 @@ ai_get_up:                    # 每週系列「AI 學會一件事」第 2 集
   - claim: Animals have a righting reflex that brings the body back to its normal upright position
     url: https://en.wikipedia.org/wiki/Righting_reflex
 
+ai_stairs:                    # 每週系列「AI 學會一件事」第 3 集
+  subject: [robot stairs]
+  # channel: impact          # 2027-01-02：評審 79→83→84（門檻 85），還沒過、也還沒完整做過一支；過了才把這行打開並補 judge
+  series: ai_learns
+  menu: Wrecktonic：AI 學會一件事 3，從零學會上樓梯（20 秒循環版）
+  topic: This AI Had Never Seen Stairs
+  label_style: callout
+  labels:                     # 數字全部來自場景 stats.json（ai_stairs_sim.py 量的）
+  - {at: 0.0, until: 2.1, big: Try 1, note: it only knows flat ground}
+  - {at: 2.45, until: 4.3, big: '10,240 tries', note: it learned to stop and wait}
+  - {at: 4.65, until: 7.0, big: New rule, note: 'a point for every step · 20,480 tries'}
+  - {at: 7.35, until: 9.5, big: '71,680 tries', note: 2 of 20 reach the top}
+  - {at: 9.85, until: 12.1, big: '204,800 tries', note: all 6 steps}
+  - {at: 12.45, until: 14.7, big: 14 of 20, note: green light = made it to the top}
+  - {at: 15.05, until: 17.8, big: 'Pop quiz: go down', note: it never practiced this}
+  - {at: 18.15, until: 19.4, big: So close, note: 'what should it learn next?'}
+  narration: []
+  music:
+    tags: playful quirky electronic funk instrumental, bouncy synth bass, plucky marimba melody, tight dry drums, handclaps, cowbell accents,
+      determined and cheerful, steady even groove, consistent volume, no breakdown, instrumental
+    bpm: 114
+    volume: 0.30
+  sfx:                        # 全部是模擬裡真的發生的時間：倒下 1.32／6.72／18.01；腳步取自腳底接觸的那一格
+  - sound: plastic robot body thud on wooden stairs
+    volume: 0.9
+    at: [1.32, 6.72, 18.01]
+  - sound: small rubber boot footstep on wooden step
+    volume: 0.4
+    at: [0.38, 0.76, 0.96, 4.74, 5.0, 5.38, 5.78, 5.92, 6.32, 9.97, 10.17, 10.33, 10.57, 10.85, 11.07, 11.23, 11.49, 11.71, 11.87, 12.11,
+         14.95, 15.15, 15.35, 15.49, 15.79, 15.97, 16.17, 16.39, 16.67, 17.03, 17.21, 17.37, 17.65, 17.93]
+  - sound: small rubber boot shuffle on gym floor
+    volume: 0.3
+    at: [2.5, 3.06, 3.46, 4.12]
+  - sound: many plastic toys clattering onto floor
+    volume: 0.45
+    at: [8.1, 8.8, 13.2]
+  - sound: small servo motor whir
+    volume: 0.3
+    at: [2.4, 4.6, 9.75, 14.95]
+  - sound: cute robot happy chirp
+    volume: 0.4
+    at: [11.6]
+  cover_at: 10.6
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: This AI had never seen stairs 🤖
+    description: |-
+      This AI had never seen stairs. It could already walk on flat ground, and it tripped on the very first step. Then it practiced 204,800 times in a physics simulation.
+
+      Try 1: the walking brain meets a step and falls over it.
+      First we kept the same scoring as for walking. After 10,240 tries it had learned the safest answer: stop in front of the stairs and stay there.
+      So we changed one rule: a point for every step it climbs. After 20,480 tries it reached step 5 and fell back down.
+      71,680 tries: 20 slightly different copies try at once, and 2 of them reach the top.
+      204,800 tries: it climbs all 6 steps, and 14 of 20 copies reach the top. In 60 test runs, 57 made it up.
+      Then the pop quiz: walk down the other side. It never practiced going down. This run made it all the way down the steps and fell on the floor. In those 60 tests, 40 finished the whole course.
+
+      What should it learn next? 👇
+
+      This is a simulation, not a real robot. The learning and every move are real results from our own code: a small neural network trained with an evolution strategy. It started from a brain that had already learned to walk on flat ground (128,000 tries). For the second scoring rule we started again from that walking brain, and the practice steps began low and grew to full height. Each step is 10 cm, a normal 17 cm stair scaled to this robot's leg length. Try counts are tries on stairs. The physics is flat (side view only), so the robot cannot fall sideways. The arms, eyes, fingers and antenna are added for looks.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Evolution_strategy
+      https://en.wikipedia.org/wiki/Transfer_learning
+      https://en.wikipedia.org/wiki/Stairs
+
+      The training, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #ai #robot #simulation #machinelearning #blender
+    tags: [ai learns to climb stairs, ai learning, robot climbs stairs, robot falls, neural network, evolution strategy, machine learning,
+           reward function, physics simulation, robot simulation, ai experiment, blender simulation, 3d animation, wrecktonic]
+  instagram:
+    caption: 'It could walk. Then it met stairs. 204,800 tries later… 🤖'
+    hashtags: ['#ai', '#robot', '#simulation', '#machinelearning', '#blender3d']
+  sources:
+  - claim: An evolution strategy improves a solution by trying random variations and keeping what scores better
+    url: https://en.wikipedia.org/wiki/Evolution_strategy
+  - claim: Transfer learning reuses what was learned on one task as the starting point for a related task
+    url: https://en.wikipedia.org/wiki/Transfer_learning
+  - claim: A common stair riser height is about 17 cm
+    url: https://en.wikipedia.org/wiki/Stairs
+
 phys_drop_race:
   subject: [ball track race]
   channel: impact
