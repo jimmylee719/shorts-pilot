@@ -25,11 +25,12 @@ TASKS = {
     "shorts-daily-new-scene": {"at": "08:00", "more": ["16:00", "19:00"], "days": "每天 3 次"},
     "shorts-teaser-related": {"at": "07:10", "days": "週三、日"},
     "shorts-daily-long-compare": {"at": "04:00", "more": ["13:00", "21:00"], "days": "每天 3 次"},
+    "english-daily-story": {"at": "01:00", "days": "每天"},
     "shorts-weekly-trend-review": {"at": "18:00", "days": "每週一"},
 }
 
 
-TASK_ZH = {"shorts-daily-new-scene": "做新場景", "shorts-daily-long-compare": "做長片", "howitworks-reserve": "半夜備用片",
+TASK_ZH = {"shorts-daily-new-scene": "做新場景", "shorts-daily-long-compare": "做長片", "english-daily-story": "做英文故事", "howitworks-reserve": "半夜備用片",
            "shorts-teaser-related": "預告相關影片", "shorts-weekly-trend-review": "每週檢討", "ai-studio-weekly-upgrade-scan": "AI 工作室每週調查"}
 
 
@@ -158,6 +159,11 @@ def build(now=None):
                        lst, lt, min(_next_daily(now, h) for h in ("04:00", "13:00", "21:00")),
                        "每週固定 2 支（美東週二、六 14:00 公開），一支約 3 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審不能低於以前最高分、品管全過 → 排程公開。"
                        + longform_line() + "。" + lnote, True, now))
+
+    sst, sat, snote = _task_status("english-daily-story", now)
+    nodes.append(_node("story", "idea", "英文故事長片", "每天 01:00（Claude App 排程）", sst, sat, _next_daily(now, "01:00"),
+                       "第四個頻道，每週 2 支（台灣週二、五晚上 8 點）：劇本 → 分鏡圖 → 配音 → 對嘴與小卡 → 評審不能低於以前最高分、品管全過 → 排程公開。"
+                       + ("還沒正式開始，做好先不上傳。" if channels.on_hold("english") else "") + snote, True, now))
 
     hist = _load(os.path.join(DATA, "trends", "history.json"), [])
     tt = max((dt.datetime.fromisoformat(h["date"]) for h in hist if h.get("date")), default=None)

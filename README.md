@@ -72,6 +72,7 @@
 | 🌙 | 多頻道每晚自動做片、上傳，片庫不夠自動補題材 | `resources/channels.yaml` 設定，控制台「運作圖」看進度 |
 | 🧊 | Blender 程式場景：物理模擬、機械剖面、逐層搭建，60 格輸出 | `shorts-pilot scenes` 看有哪些、`make x --motion scene --scene <代號>` |
 | 🎞️ | 每支長片配一支直式預告 Shorts：同一個 3D 場景直式重算、數字等旁白唸到才揭曉、結尾並排結果，12 項品管全過自動上傳 | `shorts-pilot longform teaser <資料夾>` |
+| 📖 | 英文故事長片：3D 動畫電影風、角色對嘴、學習小卡、繁中字幕軌，逐句聽寫驗收，過了才上傳 | 技能 `english-story`、`shorts-pilot longform qc <資料夾>` |
 | 🎬 | 一句主題做成一支 9:16 短片（英文配音＋燒字幕，另附繁中可選字幕軌） | `shorts-pilot make "主題"`、Telegram `/make`、控制台「做片」 |
 | 🧪 | 自動品管（一般片 18 項、場景片 19 項），沒全過不上傳，並自動修 | 每支片自動跑 |
 | 📤 | 上傳 YouTube：私人或排程公開、封面、繁中字幕軌、AI 標示 | `shorts-pilot youtube upload`，或排程自動上傳 |

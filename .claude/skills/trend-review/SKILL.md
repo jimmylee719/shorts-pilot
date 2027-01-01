@@ -80,4 +80,5 @@ description: >-
 - **公開時段**：引擎會自己換（`analytics/slots.py`），這裡只在紀錄寫這週有沒有換、換完的成績，不要手動改 `channels.yaml` 的 slots。
 - 每週也看一次 `docs/百萬訂閱路線圖.md`：照這週的趨勢和我們自己的數據，更新各頻道「接下來要做的」，有數據的改【有數據】，被推翻的直接刪。
 - **Colossal Versus（長片）**：看 `DATA/longform.json`（每支評審分數）和 `DATA/channel-stats.json` 的 `aibuilds`。每週寫一行：這週上架幾支（目標 2 支，少了要寫原因）、模型和動作分數有沒有比上一支高、觀看和留言。觀眾留言點名的比較題補進 `resources/long_topics.yaml`（`source: 留言`、`priority: 1`）；題庫剩不到 6 題（3 週份）就補到 12 題。
+- **英文故事（`english`）**：看 `DATA/longform.json` 裡 `format: story` 的分數和 `channel-stats.json` 的 `english`。每週寫一行：上架幾支（目標 2 支）、哪一項分數最低、觀看與平均看完幾 %；留存掉得快就縮短片長。`resources/story_topics.yaml` 剩不到 4 題就補，文法線索不能重複。`channels.yaml` 還寫 `hold: true` 就只寫「還沒正式開始」，不要自己拿掉。
 - **建模功力**：`log.py brief 3d-model` 看哪種落差一再出現，加上 AI 工作室週報「Blender 本週練習題」的教學做法，挑一項寫成「本週練習題」（做法一句話＋來源網址），放進 `long-compare` 技能第 3 節「還欠的練習」；已經過關的刪掉。

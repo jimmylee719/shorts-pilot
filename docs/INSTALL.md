@@ -342,6 +342,8 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 
 要做長片頻道的話，再加一個 `shorts-daily-long-compare`：每天 04:00、13:00、21:00，照 `.claude/skills/long-compare/SKILL.md`。
 
+要做英文故事頻道的話，再加一個 `english-daily-story`：每天 01:00，照 `.claude/skills/english-story/SKILL.md`；正式上傳前把 `resources/channels.yaml` 的 `english` 改成你的頻道，並拿掉 `hold: true`。
+
 長片做完會自動配一支直式預告，隔天公開。要讓觀眾從預告一點就到長片，再加第四個任務，貼上這段：
 
 ```text

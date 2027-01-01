@@ -139,11 +139,23 @@ def active():
     return [c for c in shorts() if not channel(c).get("paused")]
 
 
-def longform():
-    """做長片的頻道（longform.enabled、已綁定）。每晚排片和保底不管它們：長片由 Claude App 排程做（pipeline/longform.py）。"""
+def longform(fmt=None):
+    """做長片的頻道（longform.enabled、已綁定）。每晚排片和保底不管它們：長片由 Claude App 排程做（pipeline/longform.py）。
+    fmt：只要某一種，compare＝3D 比較（預設）、story＝英文故事（pipeline/story.py）。"""
     from .. import settings
     bound = (settings.load().get("youtube") or {}).get("channels") or {}
-    return [c for c, v in (config().get("channels") or {}).items() if (v.get("longform") or {}).get("enabled") and c in bound]
+    return [c for c, v in (config().get("channels") or {}).items() if (v.get("longform") or {}).get("enabled") and c in bound
+            and fmt in (None, (v["longform"]).get("format", "compare"))]
+
+
+def film_format(code):
+    """這個頻道做哪一種長片：compare 或 story。"""
+    return (channel(code).get("longform") or {}).get("format", "compare")
+
+
+def on_hold(code):
+    """長片頻道還沒正式開始（longform.hold）：可以做片、跑品管，但不上傳，也不提醒公開時段空著。"""
+    return bool((channel(code).get("longform") or {}).get("hold"))
 
 
 def managed():

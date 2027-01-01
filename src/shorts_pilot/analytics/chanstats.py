@@ -240,7 +240,7 @@ def longform_line(now=None):
     h, cur = longform.history(), longform._load(longform.CURRENT) or {}
     last = f"已上架 {len(h)} 支長片，最近一支「{h[-1]['title'][:40]}」" if h else "還沒有上架的長片"
     from ..engine import channels
-    for code in channels.longform():
+    for code in channels.longform("compare"):
         n = len(channels.channel(code).get("slot_days") or [])
         at, _ = channels.next_slot(code)
         if n and at:
@@ -257,7 +257,7 @@ def task_alerts(now=None):
     import datetime as dt
     from ..panel import automap
     now, out, runs = now or dt.datetime.now(), [], automap.task_runs()
-    for task, zh in (("shorts-daily-new-scene", "做新場景"), ("shorts-daily-long-compare", "做長片")):
+    for task, zh in (("shorts-daily-new-scene", "做新場景"), ("shorts-daily-long-compare", "做長片"), ("english-daily-story", "做英文故事")):
         r = runs.get(task)
         if not r:
             out.append(f"⚠️ 「{zh}」還沒有跑完的紀錄：Claude App 要開著它才會跑")

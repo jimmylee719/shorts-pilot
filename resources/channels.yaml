@@ -109,6 +109,17 @@ channels:
       reply: >-
         Every model is built in code in Blender (Python), no AI video. Sources for every number are in the description.
         Tell us what to compare next!
+  english:
+    # 2027-01-01 使用者：第四個長片頻道，3D 動畫電影風的慢速英文懸疑故事（pipeline/story.py、.claude/skills/english-story）。
+    # hold: true＝還沒正式開始：可以做片、跑品管，但程式不准上傳。使用者看過試片第二版、換好頻道名稱後才拿掉。
+    longform: {enabled: true, format: story, hold: true}
+    name: AI 語通（英文故事）
+    about: "Slow, easy English mystery stories (A2) in a 3D animated-film look: a retired postwoman solves small cases by listening to one small word; every episode teaches one grammar point that is also the clue."
+    category: "27"
+    per_day: 0
+    slots: ["07:00"]           # 台灣晚上 8 點（夏令 7 點）：觀眾主要在亞洲、中東、歐洲，不是美國；起點，還沒有自己的數據
+    slot_days: [tue, fri]      # 每週 2 支，和 Colossal Versus（二、六美東下午）隔開
+    first_comment: "Did you hear the clue before the answer? Write the small word in one sentence 👇"
   test:
     name: shorts-pilot 測試
     category: "27"

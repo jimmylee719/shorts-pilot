@@ -1,0 +1,12 @@
+# 英文故事（頻道代號 english）題庫。一集一個文法線索，整個系列不重複（pipeline/story.py 會擋）。
+# status：todo / doing / done / dropped。剩不到 4 題就先想新的：線索要「聽得到、會洩漏說話的人知道什麼」，單純的生字不算。
+# 地點、不見的東西、配角每集都要換；Nora 固定。不寫死亡、暴力、真實案件。
+topics:
+  - {id: one-small-word, missing: 金錶, place: 山上旅館, focus: "is → was", status: doing, note: 試片第二版已做好，補原速重播、封面、評審就能上架}
+  - {id: the-letter, missing: 一封信, place: 火車臥鋪, focus: "a → the", twist: 沒人說過是哪一封信，他卻說 the letter, status: todo}
+  - {id: bakery-recipe, missing: 麵包店的祕方, place: 小鎮清晨, focus: "have been → went", twist: 說「去過」的人後來說出了是昨天, status: todo}
+  - {id: backstage-violin, missing: 小提琴, place: 音樂廳後台, focus: "he → she", twist: 沒人說過小偷是男是女, status: todo}
+  - {id: blue-key, missing: 藍色鑰匙, place: 燈塔, focus: "in → under", twist: 只有放的人知道它其實在盒子下面, status: todo}
+  - {id: museum-painting, missing: 一幅畫, place: 夜間美術館, focus: "some → any", status: todo}
+  - {id: wedding-cake, missing: 結婚蛋糕, place: 湖邊婚禮, focus: "will → was going to", twist: 計畫改變了才會這樣說, status: todo}
+  - {id: snow-station-camera, missing: 老照相機, place: 雪地車站, focus: "must → might", twist: 知道真相的人才會那麼肯定, status: todo}

@@ -127,6 +127,7 @@ def day_tracks(now=None, all_jobs=None):
         {"id": "idea", "tone": "idea", "title": "找題材", "clips": idea},
         {"id": "scene", "tone": "idea", "title": "做新場景", "clips": task("shorts-daily-new-scene", "新場景", "bank")},
         {"id": "long", "tone": "make", "title": "做長片", "clips": task("shorts-daily-long-compare", "長片", "long")},
+        {"id": "story", "tone": "make", "title": "做英文故事", "clips": task("english-daily-story", "故事", "map")},
         {"id": "make", "tone": "make", "title": "做短片", "clips": sorted(make, key=lambda c: c["from"])},
         {"id": "pub", "tone": "pub", "title": "公開", "clips": sorted(pubs, key=lambda c: c["from"])},
         {"id": "data", "tone": "data", "title": "看數據", "clips": data}]}
@@ -151,10 +152,10 @@ def _task_log():
 def channel_lanes(plan, now=None):
     from ..analytics import chanstats
     from ..engine import channels
-    from ..pipeline import teaser
+    from ..pipeline import longform, teaser
     now = now or dt.datetime.now()
     stats, pubs = chanstats.load()["channels"], channels.published()
-    films = {**{f["id"]: f["title"] for f in _long()["history"]}, **teaser.titles()}
+    films = {**{f["id"]: f["title"] for f in longform.history(None)}, **teaser.titles()}
     out = []
     for code in channels.managed():
         c, info = channels.channel(code), stats.get(code) or {}
@@ -189,6 +190,8 @@ def attention(lanes, now=None, all_jobs=None):
     for c in lanes:
         if c["paused"]:
             add("info", f"{c['name']} 暫停中", "每晚不會排它的片，已經排好公開的照常公開。", "chan")
+        elif c["longform"] and channels.on_hold(c["code"]):
+            add("info", f"{c['name']} 還沒正式開始", "排程會先把片做好，等你確認後才上傳公開。", "chan")
         elif c["longform"]:
             at, _ = channels.next_slot(c["code"])
             if at and (h := (_local(at) - now).total_seconds() / 3600) < 24:
@@ -246,7 +249,7 @@ def long_view():
     from ..engine import channels
     from ..pipeline import longform
     d, errors = _long(), []
-    codes = channels.longform()
+    codes = channels.longform("compare")
     slots = []
     for code in codes:
         busy = channels.taken(code)

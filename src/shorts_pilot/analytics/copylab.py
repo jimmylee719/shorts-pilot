@@ -114,7 +114,7 @@ def made(code):
     from ..pipeline import scene
     from . import contentlab
     long = code in channels.longform()
-    ts = list(contentlab.films().values()) if long else [t for t in scene.templates().values() if t.get("channel") == code]
+    ts = list(contentlab.films(channels.film_format(code)).values()) if long else [t for t in scene.templates().values() if t.get("channel") == code]
     return (tally([features(t["youtube"]["title"]) for t in ts], FEATURES),
             {} if long else tally([contentlab.features(t) for t in ts], contentlab.FEATURES))
 

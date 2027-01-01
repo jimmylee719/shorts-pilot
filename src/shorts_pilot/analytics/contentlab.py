@@ -59,13 +59,15 @@ def on_screen(t, at, until):
     return {"label": lab[-1] if lab else None, "line": nar[-1].get("text") if nar else None}
 
 
-def films():
+def films(fmt="compare"):
     """長片 → 和片型同樣的格式（旁白、片長）；長片不比做法，只看哪裡走掉人。"""
     out = {}
     for p in glob.glob(os.path.join(SOCIAL_HOME, "20*", "*", "工作檔", "longform.json")):
         try:
             with open(p, encoding="utf-8") as f:
                 m = json.load(f)
+            if m.get("format", "compare") != fmt:
+                continue
             out[m["id"]] = {"youtube": {"title": m["title"]}, "seconds": max(x["end"] for x in m["narration"]),
                             "narration": [{"at": x["start"], "text": x["text"]} for x in m["narration"]]}
         except (OSError, KeyError, ValueError):
@@ -80,7 +82,7 @@ def collect(code, today=None):
     from ..publish import youtube as yt
     from .review import _at, _retention
     long = code in channels.longform()
-    today, tpl = today or dt.date.today(), films() if long else scene.templates()
+    today, tpl = today or dt.date.today(), films(channels.film_format(code)) if long else scene.templates()
     mine = {}
     for p in channels.published():
         day = (p.get("publish_at") or p.get("uploaded") or "")[:10]

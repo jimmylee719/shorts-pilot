@@ -37,6 +37,7 @@
 - 流水線每一步的輸入輸出都是 JSON，格式在 `src/shorts_pilot/schemas/`。AI 只填 JSON，程式負責驗證與執行。
 - 使用者說「用 Blender 做動畫／3D」：用 `--motion blender`（控制台、排程、Telegram 都有），照 AI 工作室 `local-media-studio` 的 Blender 配方（SKILL.md §7c-2、references/blender.md）。新 3D 模型先找現成的 CC0，下載前列檔名、大小、授權給使用者核准，再加進 `resources/blender_models.yaml`。AI 工作室持續訓練的模型用 `*_v*.glb` 登記、標 `trained: true`，自動用最新版；每支 Blender 片檢討後，把教訓寫進 `prompts/blender_shots.md` 的 Lessons。
 - 不要重複題材（使用者 2026-12-30）：一個場景只上架一次，換參數的變化版也算同一個；每個場景寫 `subject`（畫面主角英文名），做過的主角程式會擋（`pipeline/fresh.py`）。挑題前跑 `shorts-pilot fresh`，看起來像做過的也不做；長片同一把尺加同一種問法算重複。物理片文案只寫模擬量到的事。
+- 英文故事頻道（代號 `english`，2027-01-01）：照 `.claude/skills/english-story`，品管在 `pipeline/story.py`；`longform.hold: true` 時程式不准上傳，只有使用者同意正式開始才拿掉。
 - 生成一律呼叫 AI 工作室（`~/ai-studio`，公開版 github.com/jimmylee719/local-aI-generated）的既有腳本，不重寫。用 `AI_OUTPUT` 環境變數把輸出導到每支片的資料夾。
 - 16GB 不能同時跑 ComfyUI 和 Ollama 的 9b：本機生成前要暫停 Argus gateway（設定開啟時）、`ollama stop`，並拿 `studio.lock`（見設計方案 14-4）。
 - 素材授權白名單在 `resources/registry.yaml`，不在名單內的一律拒用；每支片要寫 `provenance.json`。

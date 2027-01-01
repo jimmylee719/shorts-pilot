@@ -40,35 +40,36 @@ def _save(path, data):
     os.replace(path + ".tmp", path)
 
 
-def history():
-    return _load(HISTORY, [])
+def history(fmt="compare"):
+    """上架過的長片。英文故事（pipeline/story.py）另外算，分數不和 3D 比較片互比；fmt=None＝全部。"""
+    return [f for f in _load(HISTORY, []) if fmt in (None, f.get("format", "compare"))]
 
 
-def best_scores(films):
+def best_scores(films, scores=SCORES):
     """以前上架的長片，每一項的最高分（使用者 2026-12-24：分數只能更高或相等）。"""
-    return {"scores": {k: max(v) for k in SCORES
+    return {"scores": {k: max(v) for k in scores
                        if (v := [f["scores"][k] for f in films if isinstance((f.get("scores") or {}).get(k), (int, float))])}}
 
 
-def review_problems(review, last=None):
+def review_problems(review, last=None, scores=SCORES, better=BETTER, min_avg=MIN_AVG):
     """評審關卡：last＝best_scores(以前的長片)。回傳沒過的原因（空＝過）。使用者親自看過認可的直接過。"""
     if review.get("user_approved") is True:
         return []
     s = review.get("scores") or {}
-    miss = [SCORES[k] for k in SCORES if not isinstance(s.get(k), (int, float))]
+    miss = [scores[k] for k in scores if not isinstance(s.get(k), (int, float))]
     if miss:
         return [f"評審沒打分：{'、'.join(miss)}"]
-    out, avg = [], sum(s[k] for k in SCORES) / len(SCORES)
-    if avg < MIN_AVG:
-        out.append(f"評審平均 {avg:.0f}，要 {MIN_AVG} 以上")
-    for k in SCORES:
+    out, avg = [], sum(s[k] for k in scores) / len(scores)
+    if avg < min_avg:
+        out.append(f"評審平均 {avg:.0f}，要 {min_avg} 以上")
+    for k in scores:
         old = ((last or {}).get("scores") or {}).get(k)
         if old is None or (old >= CAP and s[k] >= CAP):
             continue
-        if k in BETTER and s[k] <= old:
-            out.append(f"{SCORES[k]} {s[k]}，沒有比以前最高（{old}）好")
+        if k in better and s[k] <= old:
+            out.append(f"{scores[k]} {s[k]}，沒有比以前最高（{old}）好")
         elif s[k] < old:
-            out.append(f"{SCORES[k]} {s[k]}，比以前最高（{old}）低")
+            out.append(f"{scores[k]} {s[k]}，比以前最高（{old}）低")
     return out
 
 
@@ -114,6 +115,9 @@ def _filters(path):
 def qc(ep):
     """回傳 [{check, ok, detail}] 並寫進 工作檔/qc.json。"""
     work = os.path.join(ep, "工作檔")
+    if _load(os.path.join(work, "longform.json"), {}).get("format") == "story":
+        from . import story
+        return story.qc(ep)
     video, cover = os.path.join(ep, "final_16x9.mp4"), os.path.join(ep, "cover.jpg")
     meta, review = _load(os.path.join(work, "longform.json"), {}), _load(os.path.join(work, "review.json"), {})
     rows = []
@@ -176,6 +180,8 @@ def upload(ep, channel, log=print):
     """品管全過 → 私人上傳、排到下一個公開時段 → 記進上架紀錄（第一則留言、數據都靠它）→ 通知。"""
     from ..engine import channels, jobs
     from ..publish import youtube as yt
+    if channels.on_hold(channel):
+        raise yt.YouTubeError(f"頻道 {channel} 還沒正式開始（resources/channels.yaml 的 longform.hold），先不上傳")
     rows = qc(ep)
     for r in rows:
         log(f"{'✅' if r['ok'] else '❌'} {r['check']}：{r['detail']}")
@@ -185,13 +191,16 @@ def upload(ep, channel, log=print):
     meta, review = _load(os.path.join(work, "longform.json")), _load(os.path.join(work, "review.json"), {})
     if any(p.get("channel") == channel and p.get("scene") == meta["id"] for p in channels.published()):
         raise yt.YouTubeError(f"「{meta['id']}」已經在這個頻道上架過了")
+    fmt = meta.get("format", "compare")
+    if fmt != channels.channel(channel).get("longform", {}).get("format", "compare"):
+        raise yt.YouTubeError(f"這支是 {fmt}，頻道 {channel} 不做這一種")
     at, slot = channels.next_slot(channel)
     if not at:
         raise yt.YouTubeError(f"頻道 {channel} 沒有設公開時段（resources/channels.yaml 的 slots）")
     _save(os.path.join(work, "publish.json"), publish_json(meta, channels.category(channel, "28")))
     rec = yt.upload(ep, at, channel, log)
     channels.record(channel, meta["id"], rec["id"], at, slot)
-    _save(HISTORY, history() + [{"id": meta["id"], "title": meta["title"], "scores": review.get("scores") or {},
+    _save(HISTORY, history(None) + [{"id": meta["id"], "title": meta["title"], "format": fmt, **({"focus": meta["focus"]} if meta.get("focus") else {}), "scores": review.get("scores") or {},
                                  "uploaded": dt.datetime.now().isoformat(timespec="seconds")}])
     jobs.add("notice", source="longform", notify=["telegram"],
              text=f"🎬 長片上傳好了：{meta['title']}\n{channels.channel(channel).get('name', channel)}，美東 {slot} 公開\n{rec['url']}")
