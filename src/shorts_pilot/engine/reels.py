@@ -100,7 +100,10 @@ def slots(code, now=None, days=10, c=None):
         day = now.date() + dt.timedelta(days=add)
         if c.get("days") and channels.WEEK[day.weekday()] not in c["days"]:
             continue
-        for s in c.get("slots") or []:
+        use = c.get("slots") or []
+        if c.get("one_a_day_until") and day.isoformat() < str(c["one_a_day_until"]):
+            use = use[-1:]                          # 新帳號先每天 1 支；另一個時段照樣留著，別的頻道不會搬過來
+        for s in use:
             t = dt.datetime.combine(day, dt.time(*map(int, s.split(":"))), tzinfo=channels.ET)
             if t >= now + LEAD:
                 out.append(t)

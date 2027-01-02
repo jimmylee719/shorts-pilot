@@ -8,6 +8,7 @@
 """
 import datetime as dt
 import os
+import re
 
 from ..paths import DATA, SOCIAL_HOME
 from . import copylab
@@ -77,6 +78,9 @@ def compose(code, caption, tags):
     """發文當下整理文案：第一行（hook）永遠不動。"""
     c, want = _conf(code), choose(code)
     body = [x for x in caption.strip().splitlines() if x.strip()]
+    tail = re.fullmatch(r"(.*[.!?]\W*)\s+([A-Z][^.!?]*\?)", body[0]) if len(body) == 1 else None
+    if tail:                                    # 整段寫成一行、最後一句是問題：拆成兩行，才不會再補一個同樣的問題
+        body = [tail[1].strip(), tail[2]]
     asks = len(body) > 1 and "?" in body[-1]
     if want["question"] and not asks and c.get("question_line"):
         body.append(c["question_line"])

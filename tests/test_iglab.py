@@ -35,6 +35,8 @@ def test_compose_keeps_hook_and_alternates_the_test(lab):
 
 def test_own_question_is_kept_not_doubled(lab):
     assert iglab.compose("impact", "Hook\nWhat next?", [])[0].count("?") == 1
+    one = iglab.compose("impact", "It just listens. 📍 What next?", [])[0]      # 問題寫在同一行的句尾
+    assert one.startswith("It just listens. 📍\n") and one.count("?") == 1
 
 
 def test_verdict_drives_next_caption(lab):

@@ -68,8 +68,9 @@ channels:
         The full build recipe is in the description. Comment what we should test next!
   howitworks:
     instagram:
-      auto: false
-      slots: ["12:00", "22:00"]          # 帳號開好後一樣每天 2 支補舊片
+      auto: false                        # 2027-01-03 接上 @slicepediahq；第一支（01-03 11:00）確認發出後打開
+      slots: ["12:00", "22:00"]
+      one_a_day_until: "2027-01-10"      # 帳號剛解除停用，先每天 1 支（22:00）；這天起自動變 2 支補舊片
       about_line: "How it works, cut open in 3D."
       question_line: "What should we cut open next?"
       follow_line: "Follow to see inside something new every day."
@@ -113,7 +114,7 @@ channels:
         Tell us what to compare next!
   english:
     instagram:                         # 2027-01-02 使用者：英文頻道也要 IG。只發每集的直式短片，在 YouTube 短片（週三、六）的隔天
-      auto: false                      # 帳號建好、bind、第一支確認正常後打開
+      auto: true                       # 2027-01-03 接上 @clueenglishstories；第一支最快 01-07，和 Wrecktonic 同一套流程，沒發成會自動重排並通知
       slots: ["08:00"]                 # 台灣晚上 9 點；觀眾在亞洲、中東、歐洲。起點，還沒有自己的數據
       days: [thu, sun]
       cards: {slots: ["08:00"], days: [mon, fri]}   # 每集一組文法小卡（多圖貼文），Reel 的隔天；那集長片公開了才發

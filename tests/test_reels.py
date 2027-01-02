@@ -105,3 +105,9 @@ def test_cards_wait_for_the_film_and_use_their_own_days(env, monkeypatch, tmp_pa
         (w / "cards.json").write_text(json.dumps({"channel": "aibuilds", "film": f}))
     reels.tick(NOW, lambda *_: 0)
     assert [(n, d.astimezone(channels.ET).strftime("%a")) for _, n, d in env.calls] == [("film-cards", "Tue")]
+
+
+def test_new_account_starts_with_one_a_day():
+    c = {"slots": ["12:00", "22:00"], "one_a_day_until": "2027-01-10"}
+    got = [t.strftime("%d %H") for t in reels.slots("x", dt.datetime(2027, 1, 8, 12, tzinfo=dt.timezone.utc), days=3, c=c)]
+    assert got == ["08 22", "09 22", "10 12", "10 22"]
