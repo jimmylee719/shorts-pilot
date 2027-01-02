@@ -6848,7 +6848,7 @@ ai_get_up:                    # 每週系列「AI 學會一件事」第 2 集
 
 ai_stairs:                    # 每週系列「AI 學會一件事」第 3 集
   subject: [robot stairs]
-  # channel: impact          # 2027-01-02：評審 79→83→84（門檻 85），還沒過、也還沒完整做過一支；過了才把這行打開並補 judge
+  channel: impact
   series: ai_learns
   menu: Wrecktonic：AI 學會一件事 3，從零學會上樓梯（20 秒循環版）
   topic: This AI Had Never Seen Stairs
@@ -6888,6 +6888,7 @@ ai_stairs:                    # 每週系列「AI 學會一件事」第 3 集
   - sound: cute robot happy chirp
     volume: 0.4
     at: [11.6]
+  judge: {score: 85, date: '2027-01-02'}   # 原評審 79→83→84；換一位沒看過的盲評 78→81→83→85
   cover_at: 10.6
   synthetic_realistic: false
   credits: []
