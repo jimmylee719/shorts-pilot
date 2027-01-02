@@ -54,3 +54,13 @@ def test_one_film_a_day_even_after_moving_the_hour(monkeypatch, tmp_path):
     monkeypatch.setattr(channels, "taken", lambda code: {"2027-01-05T19:00:00Z"})
     now = dt.datetime(2027, 1, 4, 12, tzinfo=dt.timezone.utc)
     assert channels.next_slot("aibuilds", now)[0][:10] == "2027-01-09"
+
+
+def test_stock_lists_neediest_first(monkeypatch):
+    """庫存：兩個短片頻道每天各 2 支＋存糧 2 支；不到 2 個場景就是快斷片。"""
+    from shorts_pilot.engine import channels
+    have = {"impact": ["a"], "howitworks": ["b", "c", "d", "e"]}
+    monkeypatch.setattr(channels, "active", lambda: list(have))
+    monkeypatch.setattr(channels, "bank", lambda code, t=None, busy=(): have[code])
+    rows = channels.stock(templates={})
+    assert [(r["channel"], r["need"], r["urgent"]) for r in rows] == [("impact", 3, True), ("howitworks", 0, False)]

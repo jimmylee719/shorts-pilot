@@ -194,6 +194,20 @@ def bank(code, templates=None, busy=()):
     return out
 
 
+def stock(templates=None):
+    """每個短片頻道的庫存：手上幾個不同場景、每天要幾支、還缺幾支才夠每天照量上又有存糧（每天 per_day 支＋reserve 支）。
+    urgent＝不到 2 個場景：今晚做完就可能斷片，13:00 的長片場也先讓給新場景。"""
+    if templates is None:
+        from ..pipeline import scene
+        templates = scene.templates()
+    keep, out = int(config().get("reserve", 0)), []
+    for code in active():
+        n, day = len(bank(code, templates)), int(channel(code)["per_day"])
+        out.append({"channel": code, "name": channel(code).get("name", code), "have": n, "per_day": day,
+                    "need": max(0, day + keep - n), "urgent": n < 2})
+    return sorted(out, key=lambda r: (r["have"] / r["per_day"], r["channel"] != "howitworks"))
+
+
 # ---------- 公開時段 ----------
 def slot_times(code, now=None, days=8):
     """接下來幾天這個頻道的每個時段（帶時區的 datetime，美東）。有設 slot_days 的頻道只算那幾天（星期看美東）。"""
