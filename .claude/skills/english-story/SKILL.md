@@ -78,7 +78,7 @@ PTE 和 GSE 同一把尺（Pearson 官方：A2＝30–42、B1＝43–58、B2＝5
 ## 4b. 直式 Short（每集一支，長片隔天自動公開，所以每週 2 支）
 
 1. `<工作夾>/short/`：把 `shots fire voice music` 連結進來，`story.py` 照 `storyfilm/example_short.py` 改：開頭 2 秒內說出出事了，放兩個人的關鍵句、讓觀眾猜 3 秒、教會一個用法，**不說出誰是小偷**，結尾帶去看完整版。15–50 秒。
-2. 一樣跑 `voices`（只有新台詞要錄）→ `prep` → `mix` → `sheet` → `all short.mp4`。看：臉沒有被裁掉、大字不蓋臉、字幕在按鈕上方。
+2. 一樣跑 `voices`（只有新台詞要錄）→ `prep` → `mix` → `sheet` → `all short/short.mp4`（路徑從工作夾算）。看：臉沒有被裁掉、大字不蓋臉、字幕在按鈕上方。
 3. 封面抽一格存 `cover.jpg`（1080×1920）。寫 `spec.json`（欄位見 `pipeline/story.py` 的 `build_short`），`description` 和 `comment` 都要有完整版片名和 `{handle}`；請評審看過，`score` 75 以上。
 4. `.venv/bin/shorts-pilot longform teaser <長片成品夾>` 全過就好，上傳由引擎做。
 
