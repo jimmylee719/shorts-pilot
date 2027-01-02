@@ -20,12 +20,12 @@ from ..paths import DATA
 TASK_LOG = os.path.join(DATA, "task-runs.jsonl")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-# Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑
+# Claude App 排程任務（~/.claude/scheduled-tasks/<id>）：要 Claude App 開著、Mac 沒睡才會跑。heavy＝吃資源的製作排程，號碼牌（engine/turn.py）照這些時間交棒
 TASKS = {
-    "shorts-daily-new-scene": {"at": "08:00", "more": ["16:00", "19:00"], "days": "每天 3 次"},
-    "shorts-teaser-related": {"at": "07:10", "days": "週三、日"},
-    "shorts-daily-long-compare": {"at": "04:00", "more": ["13:00", "21:00"], "days": "每天 3 次"},
-    "english-daily-story": {"at": "01:00", "days": "每天"},
+    "shorts-daily-new-scene": {"at": "08:00", "more": ["16:00", "19:00"], "days": "每天 3 次", "heavy": True},
+    "shorts-teaser-related": {"at": "07:10", "days": "週三、六、日"},
+    "shorts-daily-long-compare": {"at": "04:00", "more": ["13:00", "21:00"], "days": "每天 3 次", "heavy": True},
+    "english-daily-story": {"at": "01:00", "days": "每天", "heavy": True},
     "shorts-weekly-trend-review": {"at": "18:00", "days": "每週一"},
 }
 

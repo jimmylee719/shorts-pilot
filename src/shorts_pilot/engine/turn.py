@@ -2,7 +2,8 @@
 
 2026-12-25：Mac 重開後，漏掉的排程會在同一秒一起補跑，錯開時間擋不住，所以開工先領號碼牌。
 - 領到才做事；taskrun（收尾一定會跑）把號碼牌還掉。
-- 有效 3 小時：做的那個工作階段當掉也不會永遠卡住；電腦重開過，之前的號碼牌一律作廢。
+- 有效到「下一場開始」為止（2027-01-02：13:00 的長片做到 18:00，16:00 那場整場沒排到）：時間到要存進度、交棒，不能延到別人的時段。
+  做的那個工作階段當掉也不會永遠卡住；電腦重開過，之前的號碼牌一律作廢。
 - 這裡管「誰可以開工」；「誰可以用 Blender」由 AI 工作室 tools/heavy.py 管（全機、所有專案）。
 """
 import datetime as dt
@@ -16,7 +17,7 @@ import time
 from ..paths import DATA
 
 PATH = os.path.join(DATA, "task-turn.json")
-HOURS = 3
+SPARE = 20                    # 離下一場不到幾分鐘就不開工
 
 
 def booted():
@@ -51,8 +52,24 @@ def valid(cur, now=None):
         return False
 
 
+def starts():
+    """全天的開工時間 [(時:分, 排程)]：控制台 automap.TASKS 裡吃資源的排程，加上引擎每晚排片。"""
+    from ..panel.automap import TASKS
+    from .channels import config
+    out = [(t, k) for k, v in TASKS.items() if v.get("heavy") for t in [v["at"], *v.get("more", [])]]
+    return sorted(out + [(str(config().get("nightly_at", "00:00")), "引擎每晚排片")])
+
+
+def deadline(now=None):
+    """(這一場做到幾點, 下一場是誰)。"""
+    now = now or dt.datetime.now()
+    rows = [(dt.datetime.combine(now.date() + dt.timedelta(days=d), dt.time(*map(int, t.split(":")))), k) for d in (0, 1) for t, k in starts()]
+    return min(r for r in rows if r[0] > now)
+
+
 def take(task, extend=False):
-    """領號碼牌；別人（或同一個排程的另一次）還在做就回傳那一張，領到回傳 None。extend＝自己做超過了，再延 3 小時。"""
+    """領號碼牌；別人（或同一個排程的另一次）還在做就回傳那一張，領到回傳 None。
+    有效到下一場開始；離下一場不到 SPARE 分鐘就不開工（回傳下一場）。extend＝自己的牌過期了、後面也沒人領，再續到下一場。"""
     busy = {}
 
     def fn(cur):
@@ -60,8 +77,11 @@ def take(task, extend=False):
             busy.update(cur)
             return cur
         now = dt.datetime.now()
-        return {"task": task, "at": now.isoformat(timespec="seconds"),
-                "until": (now + dt.timedelta(hours=HOURS)).isoformat(timespec="seconds")}
+        end, nxt = deadline(now)
+        if end - now < dt.timedelta(minutes=SPARE):
+            busy.update({"task": nxt, "at": now.isoformat(timespec="seconds"), "until": end.isoformat(timespec="seconds")})
+            return cur
+        return {"task": task, "at": now.isoformat(timespec="seconds"), "until": end.isoformat(timespec="seconds")}
     _edit(fn)
     return busy or None
 

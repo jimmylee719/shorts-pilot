@@ -57,6 +57,36 @@ def queries(code):
     return [q for q in (channels.channel(code).get("trends") or []) if isinstance(q, str) and q.strip()][:MAX_QUERIES]
 
 
+def codes():
+    """要掃趨勢的頻道：在經營的（短片和長片都算）而且有寫 trends 關鍵字。"""
+    from ..engine import channels
+    return [c for c in channels.managed() if queries(c)]
+
+
+def is_long(code):
+    from ..engine import channels
+    return code in channels.longform()
+
+
+def keywords(code, limit=20):
+    """最近一次掃描裡，至少兩個不同頻道的爆款都在用的字詞（標籤和標題的兩字以上片語）。
+    寫文案時參考；上傳時只有「每個字本來就在這支片的標題或標籤裡」的才會補進標籤（copylab.tune_tags），不蹭無關的字。"""
+    from ..analytics.copylab import SPAM_TAGS
+    last = latest(code) or {}
+    an = (last.get("analysis") or {}) if last.get("queries") in (None, queries(code)) else {}      # 換過關鍵字：舊結果是別的題材，不用
+    who = {}
+    for v in (an.get("top") or []) + (an.get("rising") or []):
+        t = re.findall(r"[a-z0-9']+", _bare(v["title"]).lower())
+        phrases = {" ".join(t[i:i + n]) for n in (2, 3) for i in range(len(t) - n + 1)
+                   if t[i] not in _STOP and t[i + n - 1] not in _STOP}
+        phrases |= {" ".join(str(x).lower().split()) for x in v.get("tags") or []}
+        for p in phrases:
+            if p.isascii() and 2 <= len(p.split()) <= 4 and len(p) <= 40 and p not in SPAM_TAGS:
+                who.setdefault(p, set()).add(v.get("channel") or v["url"])
+    got = sorted((p for p in who if len(who[p]) >= 2), key=lambda p: (-len(who[p]), p))
+    return got[:limit]
+
+
 def estimate(n):
     return n * 150
 
@@ -151,8 +181,13 @@ def _entry(t, state):
 
 
 def our_titles(code):
-    """這個頻道已上架和片庫裡的標題（片型 → 標題）。"""
+    """這個頻道已上架和片庫裡的標題（片型 → 標題）。長片頻道看做好的長片。"""
     from ..engine import channels
+    if is_long(code):
+        from ..analytics import contentlab
+        up = {p["scene"] for p in channels.published() if p.get("channel") == code}
+        return {k: _entry({**t, "title": t["youtube"]["title"]}, "已上架" if k in up else "做好了")
+                for k, t in contentlab.films(channels.film_format(code)).items()}
     from ..pipeline import scene
     tpl = scene.templates()
     out = {}
@@ -173,7 +208,14 @@ def _advice(code, an, ours, ask=None):
     feats = "\n".join(f"- {k}: top quartile {f['top']:.0%}, all {f['all']:.0%}" for k, f in an["features"].items())
     facts = "\n".join(f"- {o['title']} → {o.get('facts', '')[:300]}" for o in ours.values()) or "- (none)"
     mine = "\n".join(f"- ({o['state']}, score {o.get('score')}) {o['title']}" for o in ours.values()) or "- (none)"
-    prompt = f"""You coach a YouTube Shorts channel named "{name}". Our videos are procedural 3D (Blender physics / cutaways) or real gameplay, 15–25 seconds, English.
+    from ..engine import channels
+    kind, size, how = "YouTube Shorts", "15–25 seconds", "procedural 3D (Blender physics / cutaways) or real gameplay, 15–25 seconds, English"
+    if is_long(code):
+        story = channels.film_format(code) == "story"
+        kind, size = "long-form YouTube", "3–5 minutes"
+        how = ("3–5 minute animated mystery stories that teach English at B1 level (learners and families watch together; never promise an exam result, never say official or for kids)"
+               if story else "3–5 minute 3D comparison films built in Blender, one ruler, every number sourced, English")
+    prompt = f"""You coach a {kind} channel named "{name}". Our videos are {how}.
 
 What is winning right now in our niche (US, last {DAYS} days; multiple = views / that channel's median):
 {top}
@@ -192,14 +234,14 @@ Our hard rules (never break them in a suggestion):
 - No ALL CAPS words, no "shocking"/"you won't believe", no clickbait the video doesn't deliver.
 - Only use numbers that are already in our title or listed below as facts of our videos; never invent a number.
 - "#shorts" does NOT decide whether YouTube treats a video as a Short (vertical + under 3 minutes does). Don't sell it as a fix.
-- Our videos are 15–25 seconds by design; suggest longer only if the data clearly shows it.
+- Our videos are {size} by design; suggest longer only if the data clearly shows it.
 Facts of our videos (title → description):
 {facts}
 
 Write advice in Traditional Chinese (zh-Hant), concrete and short. Learn patterns, never copy a title, never name a creator or brand.
 - summary: 2 sentences on what is winning now and what is rising.
 - title_tips: 3 changes for our titles (quote our title and the improved English title).
-- visual_tips: 3 directions for visuals/hook/length we could do with procedural 3D or gameplay.
+- visual_tips: 3 directions for visuals/hook/length we could do in our own format.
 - ideas: 3 new video ideas, each with an English title and a zh-Hant angle.
 Output JSON only."""
     return ask(prompt, load_schema("trend_advice.v1.json"), retries=1, timeout=300, model="sonnet", purpose="trends")
@@ -237,12 +279,13 @@ def scan(code, log=print, search=None, ask=None, today=None, advice=False):
         raise RuntimeError(f"{code} 沒有設定 trends 關鍵字（resources/channels.yaml）")
     if search is None:
         from .viral import cached
-        todo = [q for q in qs if not cached(q, DAYS, "US", "en")]
+        long = is_long(code)
+        todo = [q for q in qs if not cached(q, DAYS, "US", "en", long)]
         need = estimate(len(todo)) + quota.upload_cost() * 2
         if todo and quota.remaining(code) < need:
             raise RuntimeError(f"{code} 今天配額剩 {quota.remaining(code)}，要留給上傳，趨勢晚點再掃")
         from .viral import search as _search
-        search = lambda q: _search(q, max_results=PER_QUERY, days=DAYS, region="US", lang="en", channel=code, log=log, fresh=False)  # noqa: E731
+        search = lambda q: _search(q, max_results=PER_QUERY, days=DAYS, region="US", lang="en", channel=code, log=log, fresh=False, long=long)  # noqa: E731
     from .inspire import _lang_ok
     rows = []
     for q in qs:
@@ -280,7 +323,7 @@ def scan(code, log=print, search=None, ask=None, today=None, advice=False):
 def report_md(r):
     an, name = r["analysis"], (_cfg().get("channels") or {}).get(r["channel"], {}).get("name", r["channel"])
     L = [f"# {name} 爆款趨勢 {r['date']}", "",
-         f"關鍵字：{'、'.join(r['queries'])}（美國、近 {DAYS} 天，共 {an['n']} 支 Shorts）", "",
+         f"關鍵字：{'、'.join(r['queries'])}（美國、近 {DAYS} 天，共 {an['n']} 支{'長片' if is_long(r['channel']) else ' Shorts'}）", "",
          "## 現在最紅（倍數＝觀看 ÷ 該頻道平常中位數）", ""]
     L += [f"- {v.get('multiple') or '?'}x　{v['views']:,} 觀看　{v['seconds']} 秒　{v['title']}" for v in an["top"]]
     L += ["", f"## 正在起來（近 {RISING_DAYS} 天發的片，每天觀看）", ""]
@@ -309,7 +352,7 @@ def telegram_text(r):
     scores = [o for o in r["ours"].values() if o.get("score") is not None]
     lift = sorted(((k, f) for k, f in an["features"].items() if f["lift"] and f["lift"] >= 1.3 and f["top"] >= 0.3),
                   key=lambda x: -x[1]["lift"])
-    t = [f"📈 {name} 每週爆款趨勢（{an['n']} 支美國 Shorts）"]
+    t = [f"📈 {name} 每週爆款趨勢（{an['n']} 支美國{'長片' if is_long(r['channel']) else ' Shorts'}）"]
     if a.get("summary"):
         t.append(a["summary"])
     if lift:
@@ -326,11 +369,11 @@ def telegram_text(r):
 
 def due(code, now=None):
     """該掃了沒：台灣時間 trends_at 之後，距離上次掃 ≥ trends_every_days 天。
-    trends_every_days 沒寫或 ≥7 ＝每週一次，只在 trends_weekday 那天掃（舊行為）。"""
+    trends_every_days 沒寫或 ≥7 ＝每週一次，只在 trends_weekday 那天掃；一週只上 2 支的長片頻道也是每週一次。"""
     now = now or dt.datetime.now()
     cfg = _cfg()
     hh, mm = (int(x) for x in str(cfg.get("trends_at", "16:30")).split(":"))
-    every = int(cfg.get("trends_every_days", 7) or 7)
+    every = 7 if is_long(code) else int(cfg.get("trends_every_days", 7) or 7)
     if (now.hour, now.minute) < (hh, mm):
         return False
     if every >= 7 and now.weekday() != int(cfg.get("trends_weekday", 0)):

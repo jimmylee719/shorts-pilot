@@ -47,14 +47,14 @@ def _channel_median(yt, channel_id, n=15):
     return statistics.median(views), subs
 
 
-def _path(query):
-    safe = re.sub(r"[^\w]+", "_", query)[:40]
+def _path(query, long=False):
+    safe = re.sub(r"[^\w]+", "_", query)[:40] + ("-long" if long else "")
     return os.path.join(DATA, "research", f"viral-{dt.date.today().isoformat()}-{safe}.json")
 
 
-def cached(query, days, region, lang):
+def cached(query, days, region, lang, long=False):
     """今天已經用同樣條件抓過就回傳檔案路徑（靈感和趨勢共用，不重複花配額），沒有就 None。"""
-    p = _path(query)
+    p = _path(query, long)
     try:
         with open(p, encoding="utf-8") as f:
             d = json.load(f)
@@ -63,16 +63,16 @@ def cached(query, days, region, lang):
     return p if (d.get("query"), d.get("days"), d.get("region"), d.get("lang")) == (query, days, region, lang) else None
 
 
-def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel=None, log=print, fresh=True):
-    """fresh=False：今天同樣條件抓過就直接用。"""
-    hit = None if fresh else cached(query, days, region, lang)
+def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel=None, log=print, fresh=True, long=False):
+    """fresh=False：今天同樣條件抓過就直接用。long=True：找 4～20 分鐘的長片（長片頻道用），不是 Shorts。"""
+    hit = None if fresh else cached(query, days, region, lang, long)
     if hit:
         return hit
     from .. import settings
     channel = channel or settings.default_channel()
     yt = ytmod._client(channel)
     after = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    r = yt.search().list(part="id", q=query, type="video", videoDuration="short", order="viewCount",
+    r = yt.search().list(part="id", q=query, type="video", videoDuration="medium" if long else "short", order="viewCount",
                          regionCode=region, relevanceLanguage=lang, publishedAfter=after,
                          maxResults=max_results).execute()
     ids = [it["id"]["videoId"] for it in r.get("items", [])]
@@ -83,7 +83,7 @@ def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel
     for v in _videos(yt, ids):
         sn, st = v["snippet"], v["statistics"]
         secs = _secs(v["contentDetails"].get("duration"))
-        if secs is None or secs > 180:
+        if secs is None or (secs <= 180) == long:
             continue
         cid = sn["channelId"]
         if cid not in medians:
@@ -91,7 +91,7 @@ def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel
         med, subs = medians[cid]
         views = int(st.get("viewCount", 0))
         rows.append({
-            "url": f"https://youtube.com/shorts/{v['id']}", "channel": sn["channelTitle"], "subscribers": subs,
+            "url": f"https://youtube.com/{'watch?v=' if long else 'shorts/'}{v['id']}", "channel": sn["channelTitle"], "subscribers": subs,
             "title": sn["title"], "description": sn.get("description", ""), "tags": sn.get("tags", []),
             "published_at": sn["publishedAt"], "seconds": secs, "views": views,
             "likes": int(st.get("likeCount", 0) or 0), "comments": int(st.get("commentCount", 0) or 0),
@@ -101,10 +101,10 @@ def search(query, max_results=25, days=365, region="TW", lang="zh-Hant", channel
     rows.sort(key=lambda x: (x["multiple"] or 0, x["views"]), reverse=True)
     out_dir = os.path.join(DATA, "research")
     os.makedirs(out_dir, exist_ok=True)
-    path = _path(query)
+    path = _path(query, long)
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"query": query, "region": region, "lang": lang, "days": days,
                    "fetched_at": dt.datetime.now().isoformat(timespec="seconds"), "videos": rows},
                   f, ensure_ascii=False, indent=2)
-    log(f"✅ {query}：{len(rows)} 支 Shorts → {path}")
+    log(f"✅ {query}：{len(rows)} 支{"長片" if long else " Shorts"} → {path}")
     return path

@@ -5,7 +5,7 @@
 - 只比現在在用的時段、而且只比「每個時段都開始用以後」公開滿 48 小時的片，才不會拿放很久的片和新時段的片比。
 - 每個時段至少 MIN_N 支；最差的中位數低於最好的 RATIO 倍、隨機打散檢定 p ≤ P 才換。
   一次只換一個；新時段要重新累積到 MIN_N 支才可能再換。
-- 新時段從 2026 研究的強時段挑：沒用過、和自己其他時段隔 GAP 小時以上、不撞別的頻道。
+- 新時段從 2026 研究的強時段挑：沒用過、和自己其他時段隔 GAP 小時以上、不撞別的頻道和 IG 帳號。
 """
 import datetime as dt
 import statistics
@@ -52,7 +52,7 @@ def suggest(code, now=None):
     if med[worst] >= med[best] * RATIO or _p(data[best], data[worst]) > P:
         return None
     tried = {p.get("slot") for p in channels.published() if p.get("channel") == code} | set(data)
-    others = {s for c in channels.managed() if c != code for s in channels.channel(c).get("slots") or []}
+    others = {s for w, s in channels.hours() if w != code}          # 別的頻道和所有 IG 帳號用掉的時段
     keep = [s for s in data if s != worst]
     new = next((c for c in CANDIDATES if c not in tried | others and all(abs(_hour(c) - _hour(k)) >= GAP for k in keep)), None)
     if not new:

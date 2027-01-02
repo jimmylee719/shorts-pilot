@@ -349,7 +349,7 @@ class Engine:
         """照 channels.yaml 的 trends_every_days／trends_at 各頻道掃爆款趨勢（背景跑）；每週那天（trends_weekday）的結果發 Telegram。"""
         from . import channels
         from ..research import audience, trends
-        due = [c for c in channels.active() if trends.queries(c) and trends.due(c, now)]
+        due = [c for c in trends.codes() if trends.due(c, now)]
         # 每頻道 7 天一次、一天一個頻道：掃完趨勢接著讀爆紅片的留言找題材；沒做成 6 小時後再試
         talk = [c for c in audience.codes() if audience.due(c, now)][:1] if time.time() >= getattr(self, "_next_audience", 0) else []
         if not (due or talk) or getattr(self, "_trends_running", False):

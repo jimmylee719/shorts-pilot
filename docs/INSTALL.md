@@ -317,11 +317,14 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 | `name`、`about` | 頻道名稱和定位。Claude 選題時會照 `about` 判斷 |
 | `per_day` | 每晚最多幾支（1 或 2）。**還沒準備好先寫 0**，就不會自動做 |
 | `slots` | 公開時段，美東時間 |
-| `trends` | 找同類爆紅片的英文關鍵字，前 4 個 |
+| `trends` | 找同類爆紅片的英文關鍵字，前 4 個（長片頻道找同類長片，每週一一次） |
+| `instagram` | 這個頻道的 IG 帳號什麼時候發（見 8-7）；不發就不用寫 |
 | `category` | YouTube 分類編號（28 科學與科技） |
 | `first_comment`、`keyword_reply` | 上架後的第一則留言、關鍵字自動回覆 |
 
 > **不要直接上傳 repo 附的場景。** [`resources/scenes.yaml`](../resources/scenes.yaml) 是作者頻道的片庫，已經公開過。拿來當範本學寫法可以；同一支片很多人上傳，YouTube 會當成重複內容。把 `channel:` 是你代號的場景換成自己做的，再把 `per_day` 改成 1。
+
+> **時段不要重疊。** 每個頻道、每個 IG 帳號各用一個小時。改完跑 `.venv/bin/python -m pytest -q tests/test_schedule.py`，撞到會直接告訴你是哪一個（頻道代號改成你自己的之後，測試裡的代號也要一起換）。
 
 題目放在 [`resources/topic_bank.yaml`](../resources/topic_bank.yaml)，換成你頻道的題目。
 
@@ -342,12 +345,14 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 
 要做長片頻道的話，再加一個 `shorts-daily-long-compare`：每天 04:00、13:00、21:00，照 `.claude/skills/long-compare/SKILL.md`。
 
-要做英文故事頻道的話，再加一個 `english-daily-story`：每天 01:00，照 `.claude/skills/english-story/SKILL.md`；正式上傳前把 `resources/channels.yaml` 的 `english` 改成你的頻道，並拿掉 `hold: true`。
+要做英文故事頻道的話，再加一個 `english-daily-story`：每天 01:00，照 `.claude/skills/english-story/SKILL.md`；正式上傳前把 `resources/channels.yaml` 的 `english` 改成你的頻道，並拿掉 `hold: true`。每集配一支直式 Shorts，隔天自動公開。
+
+**製作排程的時間要錯開**：上面的時間是一棒接一棒的，每一場只做到下一場開始，做不完會存進度、下一場接著做。你改了時間，[`src/shorts_pilot/panel/automap.py`](../src/shorts_pilot/panel/automap.py) 的 `TASKS` 也要改成一樣，號碼牌才知道什麼時候該交棒。
 
 長片做完會自動配一支直式預告，隔天公開。要讓觀眾從預告一點就到長片，再加第四個任務，貼上這段：
 
 ```text
-請幫我建立排程任務 shorts-teaser-related，每週三、日 07:10，工作資料夾 ~/AI_Project/shorts-pilot。內容：
+請幫我建立排程任務 shorts-teaser-related，每週三、六、日 07:10，工作資料夾 ~/AI_Project/shorts-pilot。內容：
 1. 跑 .venv/bin/shorts-pilot related，列出「長片已公開、還沒設相關影片」的預告；只處理它列出的。
 2. 用內建瀏覽器開清單上的編輯頁，確認標題相符，在「相關影片」搜尋並選片名完全相符的長片，按儲存。只改這一欄；找不到就關掉，不可以選別支代替。
 3. 重新載入，看到選好的長片才跑 .venv/bin/shorts-pilot related --done <影片ID>。
@@ -355,14 +360,32 @@ open -e ~/AI_Project/shorts-pilot/resources/channels.yaml
 5. 最後一定要跑 .venv/bin/shorts-pilot taskrun shorts-teaser-related --note "結果"，沒做成加 --ok no。沒有要設的時候只確認 YouTube 工作室有登入。
 ```
 
-建好後先在 Claude App 的內建瀏覽器登入 YouTube 工作室，把任務權限改成 Auto，再按一次 Run now。Telegram 收到「沒有要設的，工作室登入正常」就對了。公開日不是美東週二、六的話，時間改成長片公開後幾小時。
+建好後先在 Claude App 的內建瀏覽器登入 YouTube 工作室，把任務權限改成 Auto，再按一次 Run now。Telegram 收到「沒有要設的，工作室登入正常」就對了。公開日和預設的不一樣的話，時間改成長片公開後、直式短片公開前。
 
 - 名稱要一樣，控制台「運作圖」才認得出有沒有跑過。
 - 每個任務第一次跑時會問權限。到任務設定（Edit）把權限模式改成 Auto，不然半夜會停在那裡等你。
 - App 要開著、Mac 不能睡眠，也會用掉 Claude 方案的用量。
 - 任務會改程式並 commit。要保留在自己的 GitHub，先 fork 這個 repo，再把 `origin` 改成你的。
 
-### 8-6. 確認真的會動
+### 8-6. 每週分析怎麼回頭改內容
+
+不用另外設定，8-5 的每週檢討會做：
+
+1. 引擎先用 YouTube、IG 的真實數據算出哪種標題、畫面、片長有效，再加上爆款在用的字詞。
+2. Claude 照結果改還沒上架的標題、說明、標籤、IG 文案和題庫，並寫進文案守則。
+3. 頻道介紹和頻道關鍵字缺了觀眾在搜的字就補上。想先看不想改，跑這行：
+
+```bash
+cd ~/AI_Project/shorts-pilot && .venv/bin/shorts-pilot brand
+```
+
+一個頻道 28 天最多改一次，改錯了可以還原：`.venv/bin/shorts-pilot brand <代號> --undo`。不想讓它改，就在排程任務的內容加一句「不要改頻道介紹和關鍵字，只寫建議」。
+
+### 8-7. 接 Instagram（選用）
+
+已公開的 Shorts 自動發成 Reels，透過 Buffer 的官方 API（免費方案可接 3 個帳號）。步驟在詳細版的 [IG（D 部分）](安裝與設定教學.md)：建帳號 → 切成專業帳號 → 連 Buffer → 存金鑰 → 綁定頻道。最後把 `channels.yaml` 那個頻道的 `instagram.auto` 改成 `true`。還沒建帳號的頻道，時段可以先寫好放著，`auto: false` 就不會發。
+
+### 8-8. 確認真的會動
 
 打開控制台：
 

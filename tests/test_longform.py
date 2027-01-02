@@ -37,13 +37,13 @@ def test_long_channel_never_in_nightly_plan(monkeypatch):
 
 
 def test_two_fixed_days_a_week(monkeypatch):
-    """每週固定 2 支：只排美東二、六 14:00，排滿就往後，不會擠到別天。"""
+    """每週固定 2 支：只排美東二、六 16:00，排滿就往後，不會擠到別天。"""
     import datetime as dt
     monkeypatch.setattr(channels, "taken", lambda code: {"2026-12-24T19:00:00Z"})
     now, got = dt.datetime(2026, 12, 24, 17, 0, tzinfo=dt.timezone.utc), []
     for _ in range(5):
         got.append(channels.next_slot("aibuilds", now, exclude=got)[0])
-    assert got == [f"{d}T19:00:00Z" for d in ("2026-12-26", "2026-12-29", "2027-01-02", "2027-01-05", "2027-01-09")]
+    assert got == [f"{d}T21:00:00Z" for d in ("2026-12-26", "2026-12-29", "2027-01-02", "2027-01-05", "2027-01-09")]
 
 
 def test_cover_retry_until_channel_is_verified(monkeypatch, tmp_path):
@@ -75,10 +75,10 @@ def test_teaser_goes_out_the_day_after_the_film():
     from shorts_pilot.pipeline import teaser
     utc = lambda *a: dt.datetime(*a, tzinfo=dt.timezone.utc)
     days = ["tue", "sat"]
-    assert teaser.pick_time("2026-12-29T19:00:00Z", set(), days, utc(2026, 12, 27)) == "2026-12-30T19:00:00Z"
-    assert teaser.pick_time("2027-01-02T19:00:00Z", set(), days, utc(2026, 12, 30)) == "2027-01-03T19:00:00Z"
-    assert teaser.pick_time("2026-12-29T19:00:00Z", {"2026-12-30T19:00:00Z"}, days, utc(2026, 12, 27)) == "2026-12-31T19:00:00Z"
-    assert teaser.pick_time("2026-12-29T19:00:00Z", set(), days, utc(2027, 1, 1, 18)) == "2027-01-03T19:00:00Z"   # 來不及就往後，跳過長片那天
+    assert teaser.pick_time("2026-12-29T21:00:00Z", set(), days, utc(2026, 12, 27)) == "2026-12-30T21:00:00Z"
+    assert teaser.pick_time("2027-01-02T21:00:00Z", set(), days, utc(2026, 12, 30)) == "2027-01-03T21:00:00Z"
+    assert teaser.pick_time("2026-12-29T21:00:00Z", {"2026-12-30T21:00:00Z"}, days, utc(2026, 12, 27)) == "2026-12-31T21:00:00Z"
+    assert teaser.pick_time("2026-12-29T21:00:00Z", set(), days, utc(2027, 1, 1, 20)) == "2027-01-03T21:00:00Z"   # 來不及就往後，跳過長片那天
 
 
 def test_teaser_captions_follow_the_cut():
@@ -115,12 +115,12 @@ def test_teaser_upload_one_per_film(monkeypatch, tmp_path):
     go = lambda up: teaser.upload_ready(log=lambda m: None, now=now, up=up, who=lambda c: {"handle": "@cv"})
     ok = lambda ep, at, code, log: sent.append((ep, at)) or {"id": "v", "url": "u"}
     assert go(ok) == [] and not sent                                  # 長片還沒上傳：不傳
-    pubs.append({"channel": "aibuilds", "scene": "f", "video_id": "F", "publish_at": "2026-12-29T19:00:00Z"})
+    pubs.append({"channel": "aibuilds", "scene": "f", "video_id": "F", "publish_at": "2026-12-29T21:00:00Z"})
 
     def cut(*a):
         raise ConnectionError("斷線")
     assert go(cut) == []                                              # 斷線：下次再傳
-    assert len(go(ok)) == 1 and [a for _, a in sent] == ["2026-12-30T19:00:00Z"]
+    assert len(go(ok)) == 1 and [a for _, a in sent] == ["2026-12-30T21:00:00Z"]
     assert pubs[-1]["scene"] == "f:teaser1" and pubs[-1]["comment"] == "see @cv" and pubs[-1]["slot"] == "teaser"
     assert "on @cv" in (tmp_path / "2026-12-29" / "t1" / "工作檔" / "publish.json").read_text()
     assert go(ok) == [] and len(sent) == 1                            # 同一支長片不傳第二支

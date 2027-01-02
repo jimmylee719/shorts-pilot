@@ -41,3 +41,56 @@ def test_hold_blocks_upload(monkeypatch, tmp_path):
     monkeypatch.setattr(channels, "channel", lambda c: {"longform": {"enabled": True, "format": "story", "hold": True}})
     with pytest.raises(YouTubeError, match="還沒正式開始"):
         longform.upload(str(tmp_path), "english", log=lambda *_: None)
+
+
+def test_level_needs_gse_and_enough_upper_cards():
+    c = lambda *g: [{"head": str(i), "kind": "grammar", "gse": x} for i, x in enumerate(g)]
+    assert story.level_problems(c(32, 46, 49, 52, 58) + [{"head": "clue", "kind": "word"}], "B1") == []      # 線索可以簡單
+    assert any("50 以上" in p for p in story.level_problems(c(44, 46, 46, 49), "B1"))
+    assert any("沒有 GSE" in p for p in story.level_problems(c(52, 58, 46, 46, None), "B1"))
+    assert any("A2" in p for p in story.level_problems(c(46, 49, 52, 58), "A2"))
+
+
+def test_language_must_be_checked_with_sources():
+    cards = [{"head": "a", "kind": "tense"}, {"head": "w", "kind": "word"}]
+    assert story.language_problems(cards, {"language": {"errors": [], "sources": {"a": "https://x"}}}) == []
+    assert story.language_problems(cards, {"language": {"errors": [], "sources": {}}})
+    assert story.language_problems(cards, {"language": {"errors": ["tense"], "sources": {"a": "https://x"}}})
+    assert story.language_problems(cards, {})
+
+
+def test_themes_rotate_and_no_promises():
+    past = [{"title": "A", "theme": "food"}, {"title": "B", "theme": "travel"}]
+    assert story.theme_problems("business", past) == []
+    assert story.theme_problems("food", past) and story.theme_problems("?", past)
+    assert story.PROMISE.search("This will guarantee a high score") and not story.PROMISE.search("Level B1, about PTE 43-58")
+
+
+def test_topics_have_theme_and_lesson():
+    import os
+    import yaml
+    rows = yaml.safe_load(open(os.path.join(os.path.dirname(__file__), "..", "resources", "story_topics.yaml"), encoding="utf-8"))["topics"]
+    assert len({r["id"] for r in rows}) == len({r["focus"] for r in rows}) == len(rows)
+    assert all(r["theme"] in story.THEMES and r["lesson"] for r in rows)
+    assert len({r["theme"] for r in rows}) >= 10
+    todo = [r["theme"] for r in rows]
+    assert all(t not in todo[max(0, i - 2):i] for i, t in enumerate(todo))      # 照順序做就不會連著同一種
+
+
+def test_story_short_uses_the_shared_uploader(monkeypatch, tmp_path):
+    import json
+    from shorts_pilot import paths
+    from shorts_pilot.pipeline import teaser
+    monkeypatch.setattr(paths, "SOCIAL_HOME", str(tmp_path))
+    monkeypatch.setattr(teaser, "qc", lambda ep: [{"check": "x", "ok": True}])
+    film, src = tmp_path / "2027-01-05" / "f", tmp_path / "長片製作" / "f" / "short"
+    (film / "工作檔").mkdir(parents=True)
+    src.mkdir(parents=True)
+    (film / "工作檔" / "longform.json").write_text(json.dumps({"id": "f", "title": "Film", "format": "story"}))
+    (src / "spec.json").write_text(json.dumps({"slug": "one-clue", "title": "T", "description": "Film", "comment": "Film"}))
+    for n in ("short.mp4", "cover.jpg", "subs.en.srt", "subs.zh-Hant.srt"):
+        (src / n).write_text("x")
+    (ep, rows), = teaser.build(str(film))
+    t = json.load(open(ep + "/工作檔/teaser.json"))
+    assert (t["film"], t["film_title"], t["format"], t["n"]) == ("f", "Film", "story", 1)
+    assert json.load(open(ep + "/工作檔/publish.json"))["youtube"]["categoryId"] == "27"

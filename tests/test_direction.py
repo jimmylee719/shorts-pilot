@@ -62,15 +62,15 @@ def test_slot_changes_itself_once(env, ctl):
     assert slots.apply(NOW) == []                                   # 差不多
     env(_films(6, 100))
     msg = slots.apply(NOW, log=lambda m: None)
-    assert len(msg) == 1 and "14:00 換成 12:00" in msg[0]           # 15、20 是別的頻道的，13 用不到
-    assert channels.channel("impact")["slots"] == ["12:00", "19:00"]
+    assert len(msg) == 1 and "14:00 換成 13:00" in msg[0]           # 12、15–18、20 是別的頻道或 IG 帳號的
+    assert channels.channel("impact")["slots"] == ["13:00", "19:00"]
     assert slots.apply(NOW) == []                                   # 新時段還沒有成績
     channels.set_control("impact", per_day=1)
-    assert channels.channel("impact")["slots"] == ["12:00", "19:00"] and channels.channel("impact")["per_day"] == 1
+    assert channels.channel("impact")["slots"] == ["13:00", "19:00"] and channels.channel("impact")["per_day"] == 1
 
 
 def test_yaml_slots_win_after_edit(ctl):
-    channels.set_slots("impact", ["12:00", "19:00"])
+    channels.set_slots("impact", ["13:00", "19:00"])
     d = channels._load(channels.CONTROL, {})
     d["impact"]["slots"]["from"] = ["10:00", "11:00"]
     channels._save(channels.CONTROL, d)

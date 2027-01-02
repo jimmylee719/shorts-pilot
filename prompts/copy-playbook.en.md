@@ -35,8 +35,10 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 - **Slicepedia [unverified]:** plain questions about the mechanism lean slightly to the top quartile (41% vs 38%, then 30% vs 26%); 43–62 characters in the 2026-12-28 scan; common words "inside", "works", "engine", "heart". Trying: title length, 45 characters or fewer vs 46–60; everything else stays the same.
 - **Slicepedia, invisible systems [policy]:** AI, internet, body topics are simplified models. Line 2 of the description says `Simplified 3D model, not to scale.`; never say an AI "understands" or "wants"; body topics explain the mechanism only, no health advice.
 - **Colossal Versus [policy]:** real numbers need a source in the description; label fiction as fiction and simulations as simulations (with the assumptions); no trademarked characters, no tragedies, never invent the winner of an AI-vs-AI matchup.
-- **Wrecktonic + Slicepedia [unverified], week 2 of 3:** questions were again more common in the top quartile (33% vs 25%, 30% vs 26%); the gaps are small and the two 30-day scan windows overlap. Colossal Versus is no longer scanned (long-form channel, no Shorts keywords). One more week in the same direction makes it a multi-week trend observation; still not [data] until our own videos show it.
-- **All three [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
+- **Wrecktonic + Slicepedia [unverified], week 2 of 3:** questions were again more common in the top quartile (33% vs 25%, 30% vs 26%); the gaps are small and the two 30-day scan windows overlap. Colossal Versus is scanned again from 2027-01-04, against long videos instead of Shorts. One more week in the same direction makes it a multi-week trend observation; still not [data] until our own videos show it.
+- **Clue English Stories [policy]:** title = conflict + clue + level, e.g. `Only the Thief Said "Was" | English Mystery (B1)`; never reveal the thief; never promise an exam result, never write "official PTE" or "for kids"; the description states the level and `Not affiliated with Pearson.`
+- **Clue English Stories [unverified]:** lead line 1 with what learners type into search ("learn English through story", "English listening practice", plus the grammar point). First trend scan of similar long videos: Monday 2027-01-04.
+- **All channels [policy]:** a number in the title must be in the video; no ALL CAPS words, even when the trend shows them.
 
 ## Description
 
@@ -85,6 +87,7 @@ Weekly numbers and history: `docs/爆款趨勢與最佳紀錄.md`.
 
 ## Changelog
 
+- 2027-01-02: added Clue English Stories; viral phrases shared by two or more channels are now listed in `copylab --show` and may be added to tags only when every word already fits the video.
 - 2026-12-28: Week 2 review. Dropped "fewer digits" for Wrecktonic (did not repeat); question signal repeated but small (week 2 of 3); removed the outdated "all our titles are N kg vs N kg" note. Nothing moved to [data]: only 3 videos per channel have 3-day numbers for the title comparison.
 - 2026-12-24: Weekly copy lab added for all three channels (one title test at a time, own data decides, automatic tag clean-up). First run had no video old enough to compare.
 - 2026-12-22: Removed the cat-channel title research (rules 1–3 and their evidence); title rules are now general plus per-channel notes. Added the trademark rule (no Lightsaber/LEGO/etc. in copy).

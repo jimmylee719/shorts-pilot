@@ -21,6 +21,8 @@ TRASH = os.path.expanduser("~/.Trash")
 LONG_DAYS = 2         # 長片公開滿幾天才清
 AUTO_DAYS = 7         # 每幾天自動清一次
 LONG_TMP = re.compile(r"^(v|c\d+)\.mp4$")
+FRAMES = re.compile(r"^frames(_?v?\d+)?$")      # frames、frames2、frames_v2：逐格圖，都能從腳本重算
+LOW_FREE = 40e9       # 剩不到 40GB 就改成每天清，並在 Telegram 提醒
 
 
 def _size(path):
@@ -37,10 +39,12 @@ def _size(path):
 def _long_targets(e, home, now):
     """一支公開滿 LONG_DAYS 天的長片，製作資料夾裡可以清的東西：[(作品, "long", 路徑, 大小)]。看不出公開時間就不清。"""
     from ..pipeline import longform
+    from ..engine.turn import DATA
+    busy = {(longform._load(p) or {}).get("id") for p in (longform.CURRENT, os.path.join(DATA, "story-current.json"))}
     ep = os.path.join(home, e["id"])
     sid = (library._json(os.path.join(ep, "工作檔", "longform.json")) or {}).get("id") or ""
     rec = library._json(os.path.join(ep, "工作檔", "youtube.json")) or {}
-    if not re.fullmatch(r"\w+", sid) or sid == (longform._load(longform.CURRENT) or {}).get("id"):
+    if not re.fullmatch(r"\w[\w-]*", sid) or sid in busy:
         return []
     try:
         public = dt.datetime.fromisoformat(rec["publishAt"].replace("Z", "+00:00")).timestamp()
@@ -54,10 +58,16 @@ def _long_targets(e, home, now):
         p = os.path.join(d, n)
         if os.path.islink(p):
             continue
-        if n == "frames" and os.path.isdir(p):
+        old = lambda f: now - os.path.getmtime(f) > LONG_DAYS * 86400
+        if FRAMES.match(n) and os.path.isdir(p):
             out.append((e, "long", p, _size(p)))
-        elif n == "teaser" and os.path.isdir(f := os.path.join(p, "frames")) and now - os.path.getmtime(f) > LONG_DAYS * 86400:
-            out.append((e, "long", f, _size(f)))          # 直式預告的逐格圖：做好的預告在自己的作品資料夾
+        elif n == "build" and os.path.isdir(p) and os.path.exists(os.path.join(d, "story.py")) and old(p):
+            out.append((e, "long", p, _size(p)))          # 英文故事的對嘴、混音暫存：film.py 會從圖和配音重做
+        elif n in ("teaser", "short") and os.path.isdir(p):   # 直式短片的暫存：做好的在自己的作品資料夾
+            for m in sorted(os.listdir(p)):
+                f = os.path.join(p, m)
+                if (FRAMES.match(m) or (n == "short" and m == "build")) and os.path.isdir(f) and not os.path.islink(f) and old(f):
+                    out.append((e, "long", f, _size(f)))
         elif os.path.isfile(p) and (LONG_TMP.match(n) or (n.endswith("_final.mp4") and os.path.getsize(p) == final)):
             out.append((e, "long", p, os.path.getsize(p)))
     return out
@@ -112,15 +122,18 @@ def clean(home=SOCIAL_HOME, days=7, busy=False, trash=TRASH):
     return {"moved": moved, "bytes": freed, "errors": errors}
 
 
-def auto(state, busy=False, now=None, **kw):
-    """每 AUTO_DAYS 天自動清一次（引擎每 30 分鐘問一次）。state＝存上次日期的 dict，會被改。回傳要發的通知，沒事回傳 None。"""
+def auto(state, busy=False, now=None, free=None, **kw):
+    """每 AUTO_DAYS 天自動清一次；硬碟剩不到 LOW_FREE 就每天清（引擎每 30 分鐘問一次）。state＝存上次日期的 dict，會被改。回傳要發的通知，沒事回傳 None。"""
     today = (now or dt.datetime.now()).date()
     last = state.get("clean")
-    if busy or (last and (today - dt.date.fromisoformat(last)).days < AUTO_DAYS):
+    free = shutil.disk_usage(os.path.expanduser("~")).free if free is None else free
+    low = free < LOW_FREE
+    if busy or (last and (today - dt.date.fromisoformat(last)).days < (1 if low else AUTO_DAYS)):
         return None
     r = clean(**kw)
     state["clean"] = today.isoformat()
+    warn = f"\n⚠️ 硬碟只剩 {free / 1e9:.0f} GB：請清空垃圾桶（Finder → 清空垃圾桶），空間才會回來。" if low else ""
     if not r["moved"] and not r["errors"]:
-        return None
+        return ("🧹 沒有可以再清的做片暫存。" + warn) if low else None
     return (f"🧹 每週清理：{r['moved']} 份做片暫存（{r['bytes'] / 1e9:.1f} GB）移到垃圾桶，成品、模型、文案都沒動。清空垃圾桶後空間才會真的空出來。"
-            + (f"\n⚠️ {len(r['errors'])} 份沒搬成：{r['errors'][0][:120]}" if r["errors"] else ""))
+            + (f"\n⚠️ {len(r['errors'])} 份沒搬成：{r['errors'][0][:120]}" if r["errors"] else "") + warn)

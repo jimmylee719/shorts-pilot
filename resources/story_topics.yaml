@@ -1,12 +1,22 @@
 # 英文故事（頻道代號 english）題庫。一集一個文法線索，整個系列不重複（pipeline/story.py 會擋）。
-# status：todo / doing / done / dropped。剩不到 4 題就先想新的：線索要「聽得到、會洩漏說話的人知道什麼」，單純的生字不算。
-# 地點、不見的東西、配角每集都要換；Nora 固定。不寫死亡、暴力、真實案件。
+# status：todo / doing / done / dropped。剩不到 6 題就先想新的：線索要「聽得到、會洩漏說話的人知道什麼」，單純的生字不算。
+# theme：主題要廣（使用者 2027-01-02：觀光、餐飲、商業、娛樂…各種面向），不能和前兩支一樣；種類在 pipeline/story.py 的 THEMES。
+# gse：線索文法在 GSE Teacher Toolkit 查到的分數（和 PTE 同一把尺）；沒寫的開工時先查。線索可以簡單，其他小卡要拉到 B1 以上。
+# lesson：給大人和小孩的一個道理，用劇情演，不說教。地點、不見的東西、配角每集都要換；Nora 固定。不寫死亡、暴力、真實案件。
 topics:
-  - {id: one-small-word, missing: 金錶, place: 山上旅館, focus: "is → was", status: doing, note: 試片第二版已做好，補原速重播、封面、評審就能上架}
-  - {id: the-letter, missing: 一封信, place: 火車臥鋪, focus: "a → the", twist: 沒人說過是哪一封信，他卻說 the letter, status: todo}
-  - {id: bakery-recipe, missing: 麵包店的祕方, place: 小鎮清晨, focus: "have been → went", twist: 說「去過」的人後來說出了是昨天, status: todo}
-  - {id: backstage-violin, missing: 小提琴, place: 音樂廳後台, focus: "he → she", twist: 沒人說過小偷是男是女, status: todo}
-  - {id: blue-key, missing: 藍色鑰匙, place: 燈塔, focus: "in → under", twist: 只有放的人知道它其實在盒子下面, status: todo}
-  - {id: museum-painting, missing: 一幅畫, place: 夜間美術館, focus: "some → any", status: todo}
-  - {id: wedding-cake, missing: 結婚蛋糕, place: 湖邊婚禮, focus: "will → was going to", twist: 計畫改變了才會這樣說, status: todo}
-  - {id: snow-station-camera, missing: 老照相機, place: 雪地車站, focus: "must → might", twist: 知道真相的人才會那麼肯定, status: todo}
+  - {id: one-small-word, theme: travel, missing: 金錶, place: 山上旅館, focus: "is → was", gse: 32, lesson: 想要就開口問, status: doing}
+  - {id: restaurant-secret-sauce, theme: food, missing: 主廚的祕密醬料, place: 餐廳廚房, focus: "have been → went", gse: 44, twist: 說「去過」的人後來說出了是昨天, lesson: 做錯了早點說, status: todo}
+  - {id: signed-contract, theme: business, missing: 一份合約, place: 小公司辦公室, focus: "has signed → has been signed", gse: 52, twist: 合約昨晚才簽好，只有看過的人知道它已經簽了, lesson: 信用比贏重要, status: todo}
+  - {id: backstage-violin, theme: entertainment, missing: 小提琴, place: 音樂廳後台, focus: "they → she", twist: 沒人說過拿琴的是男是女, lesson: 嫉妒時找人談, status: todo}
+  - {id: two-keys, theme: campus, missing: 考卷, place: 大學圖書館, focus: "if → unless", gse: 55, twist: 他說「沒有兩把鑰匙打不開」，沒人告訴過他要兩把, lesson: 靠自己準備, status: todo}
+  - {id: the-letter, theme: home, missing: 一封信, place: 老公寓, focus: "a → the", gse: 35, twist: 沒人說過是哪一封信，他卻說 the letter, lesson: 尊重別人的隱私, status: todo}
+  - {id: clinic-since-nine, theme: health, missing: 病人送的禮物, place: 小鎮診所, focus: "for → since", gse: 44, twist: 說得出東西是幾點開始不見的, lesson: 謝謝要當面說, status: todo}
+  - {id: missing-trophy, theme: sport, missing: 冠軍獎盃, place: 足球俱樂部, focus: "if I had → would have", gse: 58, twist: 「要不是我回來拿包包」說出了他回來過, lesson: 輸了也值得尊敬, status: todo}
+  - {id: robot-password, theme: tech, missing: 展示機器人的控制卡, place: 科技展, focus: "might → must", gse: 49, twist: 別人都在猜，只有知道真相的人很肯定, lesson: 不確定就說不確定, status: todo}
+  - {id: island-last-boat, theme: travel, missing: 遊客的相機, place: 小島碼頭, focus: "left → had left", gse: 54, twist: 先後順序只有在場的人知道, lesson: 撿到東西要還, status: todo}
+  - {id: bank-phone-call, theme: money, missing: 老先生的存款密碼, place: 銀行大廳, focus: "asked → told me to", gse: 48, twist: 轉述時說溜了電話裡的指示, lesson: 不把密碼告訴任何人, status: todo}
+  - {id: museum-other-shoe, theme: art, missing: 一隻古董舞鞋, place: 夜間美術館, focus: "another → the other", gse: 47, twist: 說 the other 的人知道只剩一隻, lesson: 歷史屬於大家, status: todo}
+  - {id: garden-rare-seeds, theme: nature, missing: 稀有種子, place: 植物園溫室, focus: "in → under", twist: 只有放的人知道它其實在盒子下面, lesson: 照顧大家共有的東西, status: todo}
+  - {id: wedding-cake, theme: food, missing: 結婚蛋糕, place: 湖邊婚禮, focus: "will → was going to", twist: 計畫改變了才會這樣說, lesson: 不同意可以好好說, status: todo}
+  - {id: film-set-hat, theme: entertainment, missing: 電影裡的帽子, place: 片場, focus: "I hope → I wish", gse: 54, twist: wish 說的是不可能的事，他知道帽子回不來了, lesson: 承認比遮掩輕鬆, status: todo}
+  - {id: job-interview-folder, theme: business, missing: 面試者的作品集, place: 面試等候室, focus: "although → because", gse: 56, twist: 連接詞說出了他真正的理由, lesson: 公平競爭, status: todo}

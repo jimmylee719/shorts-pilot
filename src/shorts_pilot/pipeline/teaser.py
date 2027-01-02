@@ -25,7 +25,7 @@ SECONDS = (15, 40)
 MIN_SCORE = 75
 FADE = 0                      # 兩段之間疊化幾格；0＝直接切（評審 2026-12-29：疊化會看到兩個主體的鬼影）
 CTA = 3.2                     # 最後幾秒換成「完整版在這個頻道」
-HOUR = 14                     # 美東幾點公開；日子避開長片的 slot_days
+HOUR = 16                     # 美東幾點公開（和長片同一個小時、別的頻道沒有用）；日子避開長片的 slot_days
 IMPACT, DIN = "/System/Library/Fonts/Supplemental/Impact.ttf", "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
 KIND_COLOR = {"FICTION": (255, 190, 70), "REAL MISSION": (140, 240, 170), "REAL, LOST": (140, 240, 170)}
 NUMPY_PY = os.path.expanduser("~/.local/share/video-skills/venv/bin/python")      # 長片的 comp.py 用這一套
@@ -284,6 +284,9 @@ def _find(slug):
 def build(film_ep, log=print):
     """照 spec.json 做每一支。上傳過的跳過；重跑會用同一個資料夾。回傳 [(資料夾, 品管)]。"""
     meta = _load(os.path.join(film_ep, "工作檔", "longform.json")) or {}
+    if meta.get("format") == "story":
+        from . import story
+        return story.build_short(film_ep, log)
     folder = os.path.join(paths.SOCIAL_HOME, "長片製作", meta.get("id") or "?")
     specs = (_load(os.path.join(folder, "teaser", "spec.json")) or {}).get("teasers") or []
     if not specs:
@@ -349,8 +352,10 @@ def qc(ep, hear=listen):
     p = _probe(video)
     vs = next((s for s in p.get("streams") or [] if s.get("codec_type") == "video"), {})
     sec = float((p.get("format") or {}).get("duration") or 0)
-    add("直式 1080×1920、60 fps", (vs.get("width"), vs.get("height"), vs.get("r_frame_rate")) == (W, H, "60/1"), f"{vs.get('width')}×{vs.get('height')} {vs.get('r_frame_rate')}")
-    add("片長", SECONDS[0] <= sec <= SECONDS[1], f"{sec:.1f} 秒（要 {SECONDS[0]}–{SECONDS[1]}）")
+    tale = spec.get("format") == "story"                      # 英文故事：對話片 30 fps、可以長一點
+    add("直式 1080×1920", (vs.get("width"), vs.get("height"), vs.get("r_frame_rate")) == (W, H, "30/1" if tale else "60/1"), f"{vs.get('width')}×{vs.get('height')} {vs.get('r_frame_rate')}")
+    top = 55 if tale else SECONDS[1]
+    add("片長", SECONDS[0] <= sec <= top, f"{sec:.1f} 秒（要 {SECONDS[0]}–{top}）")
     ve, ae = _filters(video)
     add("沒有停格", "freeze_start" not in ve, " ".join(re.findall(r"freeze_start: ([\d.]+)", ve)[:5]))
     add("沒有黑畫面", "black_start" not in ve, " ".join(re.findall(r"black_start:([\d.]+)", ve)[:5]))
@@ -375,14 +380,14 @@ def qc(ep, hear=listen):
 
 
 # ---------- 上傳（引擎呼叫） ----------
-def pick_time(film_at, used, long_days, now):
-    """長片公開後第一個空的日子，美東 HOUR 點；避開長片的公開日，至少 2 小時後。回傳 UTC ISO。"""
+def pick_time(film_at, used, long_days, now, hour=HOUR):
+    """長片公開後第一個空的日子，美東 hour 點；避開長片的公開日，至少 2 小時後。回傳 UTC ISO。"""
     from ..engine.channels import ET, WEEK
     film = dt.datetime.fromisoformat(film_at.replace("Z", "+00:00"))
     day = max(film, now).astimezone(ET).date()
     for add in range(30):
         x = day + dt.timedelta(days=add)
-        t = dt.datetime.combine(x, dt.time(HOUR), tzinfo=ET)
+        t = dt.datetime.combine(x, dt.time(hour), tzinfo=ET)
         iso = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         if WEEK[x.weekday()] not in long_days and t >= film + dt.timedelta(hours=12) and t >= now + dt.timedelta(hours=2) and iso not in used:
             return iso
@@ -416,7 +421,9 @@ def upload_ready(log=print, now=None, up=None, who=None):
             continue                                     # 一支長片固定配一支
         if quota.remaining(code) < quota.upload_cost() * 2:      # 長片優先：永遠留一支長片的份
             continue
-        at = pick_time(film["publish_at"], channels.taken(code), channels.channel(code).get("slot_days") or [], now)
+        conf = channels.channel(code)
+        hour = int(conf["slots"][0].split(":")[0]) if spec.get("format") == "story" else HOUR      # 英文故事的觀眾在亞洲、歐洲，跟長片同一個時間
+        at = pick_time(film["publish_at"], channels.taken(code), conf.get("slot_days") or [], now, hour)
         try:
             handle = (who or yt.whoami)(code).get("handle") or channels.channel(code).get("name", "")
             fill = lambda t: t.replace("{handle}", handle)
@@ -451,7 +458,7 @@ def missing(since="2026-12-27"):
     """上架了、但一支預告都還沒做的長片片名（日報用）。since：這個功能開始以後的長片才算。"""
     from . import longform
     have = {(_load(p) or {}).get("film") for p in glob.glob(os.path.join(paths.SOCIAL_HOME, "20*", "*", "工作檔", "teaser.json"))}
-    return [f["title"] for f in longform.history() if (f.get("uploaded") or "") >= since and f["id"] not in have]
+    return [f["title"] for f in longform.history(None) if (f.get("uploaded") or "") >= since and f["id"] not in have]
 
 
 # ---------- 相關影片（只能在 YouTube 工作室手動設，由 Claude 排程 shorts-teaser-related 用瀏覽器做） ----------

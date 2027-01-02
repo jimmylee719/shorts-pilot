@@ -209,6 +209,17 @@ def slot_times(code, now=None, days=8):
     return sorted(out)
 
 
+def hours():
+    """每個頻道、每個 IG 帳號固定用的公開時段 [(誰, 時:分)]，全部不能重疊（tests/test_schedule.py）。
+    長片的直式短片和長片同一個小時、不同天，不另外列。還沒綁定的 IG 帳號也先把位置留好。"""
+    out = []
+    for code in managed():
+        c = channel(code)
+        out += [(code, s) for s in c.get("slots") or []]
+        out += [(f"ig:{code}", s) for s in (c.get("instagram") or {}).get("slots") or []]
+    return out
+
+
 def taken(code):
     """已經排了公開的時間（UTC ISO）：上架紀錄＋工作清單裡已指定時段的。"""
     from . import jobs
@@ -224,9 +235,11 @@ def next_slot(code, now=None, exclude=()):
     """下一個空的公開時段（至少 30 分鐘後）。回傳 (UTC ISO, 時段字串)；沒設時段回傳 (None, None)。"""
     now = now or dt.datetime.now().astimezone()
     busy = taken(code) | set(exclude)
+    fixed = channel(code).get("slot_days")        # 每週固定幾天的長片：同一天只公開一支（改時段時，已經排好的那天也算）
+    days = {dt.datetime.fromisoformat(x.replace("Z", "+00:00")).astimezone(ET).date() for x in busy} if fixed else set()
     for t, s in slot_times(code, now, days=22 if channel(code).get("slot_days") else 8):
         iso = t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        if t >= now + LEAD and iso not in busy:
+        if t >= now + LEAD and iso not in busy and t.astimezone(ET).date() not in days:
             return iso, s
     return None, None
 

@@ -135,6 +135,10 @@ def main(argv=None):
     cl = sub.add_parser("copylab", help="每週文案與內容分析：標題寫法、題材、畫面、聲音照真實數據怎麼改（只讀；引擎每週一 17:30 自動跑）")
     cl.add_argument("--only", action="append", help="只做這個頻道代號（可重複）")
     cl.add_argument("--show", action="store_true", help="不重抓，只印出現在給寫文案用的指示")
+    bd = sub.add_parser("brand", help="頻道形象：看各頻道的介紹和頻道關鍵字還缺哪些觀眾在搜的字；每週檢討用它改（每頻道 28 天最多一次、可還原）")
+    bd.add_argument("code", nargs="?", help="頻道代號；不寫就列出全部（只讀）")
+    bd.add_argument("--set", metavar="JSON", help='要改成的內容：{"description", "keywords", "reason"}')
+    bd.add_argument("--undo", action="store_true", help="還原成上一版")
     sb = sub.add_parser("scene-bar", help="新場景的評審門檻：這個頻道以前最高幾分、哪一支（給評審當同一把尺）")
     sb.add_argument("channel", help="頻道代號，例如 impact")
     sub.add_parser("series", help="每週固定系列（例如「AI 學會一件事」）：手上幾集、這一場該不該做下一集、下一集是什麼")
@@ -163,7 +167,9 @@ def main(argv=None):
     if args.cmd == "turn":
         from .engine import turn
         busy = turn.wait(args.task, args.wait, args.extend)
-        print(f"還沒輪到：{busy['task']} 從 {busy['at'][11:16]} 開始在做" if busy else "輪到你了，開工（收尾跑 taskrun 就會還號碼牌）")
+        print(f"還沒輪到：{busy['task']} 從 {busy['at'][11:16]} 開始在做" if busy else
+              "輪到你了，開工。這一場做到 {} 為止（下一場：{}）：提早 10 分鐘存好進度、跑 taskrun 還號碼牌".format(
+                  turn.deadline()[0].strftime("%H:%M"), turn.deadline()[1]))
         return 3 if busy else 0
     if args.cmd == "taskrun":
         from .engine import turn
@@ -307,10 +313,9 @@ def main(argv=None):
             return 1
         return 0
     if args.cmd == "trends":
-        from .engine import channels as _chs
         from .research import trends
         ok = True
-        for code in args.only or _chs.active():
+        for code in args.only or trends.codes():
             try:
                 print(trends.telegram_text(trends.scan(code)))
             except Exception as e:
@@ -337,6 +342,24 @@ def main(argv=None):
             print("❌", e)
             return 1
         return 0
+    if args.cmd == "brand":
+        import json
+        from .analytics import brand
+        from .engine import channels as _chs
+        ok = True
+        for code in [args.code] if args.code else _chs.managed():
+            try:
+                if args.code and (args.set or args.undo):
+                    new = None
+                    if args.set:
+                        with open(args.set, encoding="utf-8") as f:
+                            new = json.load(f)
+                    brand.apply(code, new, undo=args.undo)
+                print(brand.report(code, brand.snapshot(code)) + "\n")
+            except Exception as e:
+                ok = False
+                print(f"❌ {code}：{type(e).__name__}: {e}")
+        return 0 if ok else 1
     if args.cmd == "copylab":
         from .analytics import copylab
         from .engine import channels as _chs

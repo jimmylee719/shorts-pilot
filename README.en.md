@@ -30,6 +30,9 @@ The author uses it to run English channels, produced and uploaded every night:
 | **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin, plus a weekly "AI learns one thing" episode (a small robot really trained from scratch) (music and effects only) | Blender physics; captions only state measured results | 2 |
 | **Slicepedia** | Machines cut open (locks, engines, zippers) and invisible systems such as AI models | Blender models built in code from public sources, one fixed male narrator | 2 |
 | **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | 2 long films per week, each followed the next day by a vertical teaser Short |
+| **Clue English Stories** (in preparation) | English mystery stories where one small word is both the clue and the grammar lesson; level B1 (about PTE 43–58), for learners and families | Local AI stills animated in code with phoneme lip sync, learning cards, Traditional Chinese caption track | 2 long films per week (under 5 minutes), each followed by a vertical Short |
+
+Public Shorts are also posted to **Instagram** as Reels through Buffer's official API, one account per channel, each at its own hour.
 
 A day, in Taiwan time:
 
@@ -37,14 +40,18 @@ A day, in Taiwan time:
 |---|---|---|
 | 00:00 | Pick videos from each channel's bank, make them, check them, upload as private with a scheduled publish time | background engine |
 | On failure | Re-voice the misread line; if that is not enough, Claude finds the cause, fixes it and the video is remade | engine + Claude Code |
+| 01:00 | Continue the current English story: script, grammar-level check, storyboard, voices, lip sync, review | Claude scheduled task |
 | Every 30 min | Retry failed uploads, check that each channel has uploaded today, first comment and keyword replies | engine |
 | 08:00, 16:00, 19:00 | Pick a topic from trends, comments or the topic bank and build one new 3D scene; it must score at least as high as the channel's best so far and pass every check to enter the bank | Claude scheduled task |
 | 04:00, 13:00, 21:00 | Continue the current 3D comparison film; its models and motion must beat the previous best scores; then make a vertical teaser Short that goes public the day after the film | Claude scheduled task |
-| Wed, Sun 07:10 | Once the film is public, set it as the teaser's "Related video" so viewers can tap through | Claude scheduled task + built-in browser |
+| Wed, Sat, Sun 07:10 | Once the film is public, set it as the teaser's "Related video" so viewers can tap through | Claude scheduled task + built-in browser |
 | 09:00 | Telegram report: last night's results, stats, bank level | engine |
 | 16:30 | Scan breakout Shorts for each channel | engine |
 | Mon 17:30 | Compare title styles and film traits on real YouTube data; test one title change and one film change per channel each week | engine |
-| Mon 18:00 | Review trends and own data, update the copy playbook | Claude scheduled task |
+| Weekly | Move rebuildable working files of published videos to the Trash; finished videos, voices and models are never touched | engine |
+| Mon 18:00 | Review trends plus own YouTube and Instagram data, update the copy playbook and unpublished titles; fill missing search phrases in a channel's description and keywords (at most once per 28 days, can be undone) | Claude scheduled task |
+
+Production tasks run one after another: each works until the next one starts, saves its progress and hands over. Every channel and Instagram account has its own publishing hour, enforced by a test.
 
 If a channel has not uploaded yet that day, another video from its bank is made instead. At least two videos are held back for the following days when the bank is thin. If the bank is empty, nothing is posted and you are told; substandard videos are never used as filler. Everything is set in [`resources/channels.yaml`](resources/channels.yaml); pausing a channel or choosing 1 or 2 videos per night is a button in the control panel and in Telegram (`/channels`).
 

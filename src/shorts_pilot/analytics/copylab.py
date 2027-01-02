@@ -50,7 +50,7 @@ def _save(d):
 
 
 def features(title):
-    t = re.sub(r"#\S+", "", title).strip()
+    t = re.sub(r"\(?\b[ABC][12]\b\+?\)?", "", re.sub(r"#\S+", "", title)).strip()     # 英文程度（B1）是固定要寫的，不算數字
     return {"question": "?" in t, "short": len(t) <= 45, "digit": bool(re.search(r"\d", re.sub(r"\b3D\b", "", t, flags=re.I))),
             "emoji": bool(re.search(r"[\U0001F000-\U0001FAFF\u2600-\u27BF]", t)), "versus": bool(re.search(r"\bvs\b", t, re.I)),
             "you": bool(re.search(r"\byou(r|'re)?\b", t, re.I))}
@@ -145,7 +145,9 @@ def tune_tags(tags, title, terms=(), limit=15):
 
 
 def tags_for(code, tags, title):
-    return tune_tags(tags, title, (_load().get("channels") or {}).get(code, {}).get("terms") or [])
+    from ..research import trends
+    mine = (_load().get("channels") or {}).get(code, {}).get("terms") or []          # 先補觀眾真的搜過的，再補這週爆款在用的
+    return tune_tags(tags, title, [*mine, *trends.keywords(code)])
 
 
 # ---------- 每週收集 ----------
@@ -214,7 +216,11 @@ def run(codes=None, log=print, collect=collect, content=None):
             titles, films = made(code)
             # 這次已經分析過的、這次不分析的頻道正在試的，都先讓開
             rest = [c for k, c in d["channels"].items() if k != code and (k in ok or k not in todo)]
-            new = analyse(code, collect(code), old, code in channels.longform(), titles, {c.get("experiment") for c in rest})
+            got, long = collect(code), code in channels.longform()
+            new = analyse(code, got, old, long, titles, {c.get("experiment") for c in rest})
+            if long:                                 # 長片頻道的直式短片另外看，不和長片混著比
+                s = analyse(code, got)
+                new["shorts"] = {k: s[k] for k in ("n", "median_3d", "covers", "best")}
             new["content"] = contentlab.analyse(content(code), old.get("content"),
                                                 {} if code in channels.longform() else contentlab.FEATURES,
                                                 films, {(c.get("content") or {}).get("experiment") for c in rest})
@@ -260,6 +266,10 @@ def hint(code):
         out.append(f"- This week's single title test: {arm}. Change nothing else on purpose; skip it if it would make the title untrue or awkward.")
     if c.get("terms"):
         out.append("- Real search phrases viewers used (use one in line 1 or the tags only if it truly fits this video): " + "; ".join(c["terms"][:8]) + ".")
+    from ..research import trends
+    hot = trends.keywords(code, 10)
+    if hot:
+        out.append("- Phrases several viral videos in our niche share right now (unverified for us; use at most one, only if this video really shows it): " + "; ".join(hot) + ".")
     return "\n".join(out)
 
 
@@ -283,6 +293,10 @@ def report(d):
         L += [f"| {FEATURES[k][0]} | {f['with']} 支 | {f['without']} 支 | {f.get('ratio', '—')} | {zh[f['verdict']]} |" for k, f in c["features"].items()]
         L += [""] + [f"- 前段班：{b['title']}（頭 3 天 {b['views']} 次、{b['multiple']}×）" for b in c["best"]]
         L += [f"- 封面點閱率 {v['ctr']}%（曝光 {v['impressions']} 次）：{v['title']}" for v in c.get("covers", [])]
+        s = c.get("shorts")
+        if s:
+            L += ["", f"直式短片 {s['n']} 支，頭 3 天觀看中位數 {s['median_3d']:.0f}"]
+            L += [f"- {b['title']}：{b['views']} 次、平均看完 {b['watched']:.0f}%" for b in s["best"]]
         L += contentlab.report(c.get("content"))
     return "\n".join(L) + "\n"
 

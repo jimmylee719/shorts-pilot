@@ -200,7 +200,7 @@ def upload(ep, channel, log=print):
     _save(os.path.join(work, "publish.json"), publish_json(meta, channels.category(channel, "28")))
     rec = yt.upload(ep, at, channel, log)
     channels.record(channel, meta["id"], rec["id"], at, slot)
-    _save(HISTORY, history(None) + [{"id": meta["id"], "title": meta["title"], "format": fmt, **({"focus": meta["focus"]} if meta.get("focus") else {}), "scores": review.get("scores") or {},
+    _save(HISTORY, history(None) + [{"id": meta["id"], "title": meta["title"], "format": fmt, **{k: meta[k] for k in ("focus", "theme") if meta.get(k)}, "scores": review.get("scores") or {},
                                  "uploaded": dt.datetime.now().isoformat(timespec="seconds")}])
     jobs.add("notice", source="longform", notify=["telegram"],
              text=f"🎬 長片上傳好了：{meta['title']}\n{channels.channel(channel).get('name', channel)}，美東 {slot} 公開\n{rec['url']}")

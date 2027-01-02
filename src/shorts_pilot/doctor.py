@@ -6,6 +6,15 @@ import subprocess
 from .paths import STUDIO, OUTPUT, FFMPEG_FULL, SOCIAL_HOME
 
 
+def _digest(path):
+    import hashlib
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return None
+
+
 def _check(label, ok, fix=""):
     print(("✅ " if ok else "❌ ") + label + ("" if ok or not fix else f"\n   → {fix}"))
     return ok
@@ -84,6 +93,11 @@ def run():
     _check(f"AI 工作室提示詞規則 {os.path.basename(rp)}（寫畫面、動作提示詞時照用）" if rp else
            "AI 工作室提示詞規則 shorts-prompt-rules.md 找不到：畫面與動作提示詞會少掉工作室訓練出來的規則",
            bool(rp), "在 AI 工作室 repo 資料夾執行 ln -s \"$PWD/skill/local-media-studio\" ~/.claude/skills/（AI 工作室 docs/INSTALL.md 3-5）")
+    from .pipeline import studio as _st
+    mine, theirs = (_digest(p) for p in (_st.NARRATOR, os.path.join(STUDIO, "voices/documentary_male.wav")))
+    _check("頻道旁白聲音和 AI 工作室的一樣" if mine == theirs or not theirs else
+           "頻道旁白聲音和 AI 工作室的不一樣：工作室換過版本，試聽比較後再決定要不要換", mine == theirs or not theirs,
+           "先用同一支片比較兩個版本；決定換就把 ~/ai-studio/voices/documentary_male.wav 複製到 resources/voices/")
     drift_tool = os.path.join(STUDIO, "tools/video/i2v_drift.py")
     _check("AI 動態漂移檢查 i2v_drift.py（重畫太多的段落改推鏡）" if os.path.exists(drift_tool) else
            "AI 動態漂移檢查 i2v_drift.py 找不到：AI 動態段落不會檢查有沒有重畫走樣",
