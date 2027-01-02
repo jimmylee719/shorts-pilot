@@ -8,6 +8,7 @@
    - 每則留言只回一次（DATA/engage.json 記著），每個頻道每天最多 MAX_PER_DAY 則（每則 50 單位配額）。
    - 只看 DATA/published.json 裡的影片（每晚排片上架的），每支最新 50 則。
    - 影片已從 YouTube 刪除（兩個 API 都查無此片）就記進 engage.json 的 gone，以後不再讀。
+   - 取消公開的影片（published.json 有 cancelled）不留言也不讀。
 """
 import datetime as dt
 import json
@@ -91,7 +92,7 @@ def run(log=print, client=None, today=None):
         day = d["days"].setdefault(today, {})
         out = {}
         gone = d.get("gone") or {}
-        pubs = [p for p in channels.published() if p.get("video_id") not in gone]  # 刪掉的片不再讀
+        pubs = [p for p in channels.published() if p.get("video_id") not in gone and not p.get("cancelled")]  # 刪掉、取消公開的不再讀
         now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         for p in pubs:  # 已經到公開時間、還沒留第一則留言的
             if p.get("video_id") and p["video_id"] not in d["first"] and (p.get("publish_at") or "") <= now:

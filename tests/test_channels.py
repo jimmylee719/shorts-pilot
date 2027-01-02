@@ -86,7 +86,8 @@ def test_deleted_video_is_read_only_once(tmp_path, monkeypatch):
     monkeypatch.setattr(engage.quota, "remaining", lambda code: 9999)
     monkeypatch.setattr(channels, "channel", lambda c: {"keyword_reply": {"words": ["code"], "reply": "hi"}})
     monkeypatch.setattr(channels, "published", lambda: [
-        {"channel": "aibuilds", "video_id": v, "publish_at": "2026-12-20T00:00:00Z"} for v in errs])
+        {"channel": "aibuilds", "video_id": v, "publish_at": "2026-12-20T00:00:00Z"} for v in errs]
+        + [{"channel": "aibuilds", "video_id": "CANCELLED", "publish_at": None, "cancelled": "取消公開"}])  # 2027-01-02：不該再碰
     engage.run(log=lambda m: None, client=lambda c: yt)
     assert sorted(read) == ["DEL", "ODD", "PRIV"] and list(engage._load()["gone"]) == ["DEL"]
     read.clear()
