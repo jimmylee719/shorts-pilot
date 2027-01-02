@@ -7268,6 +7268,66 @@ phys_chalk_dots:   # 2026-12-30 每日自動補新片型；路線圖第一題（
   sources:
     - {claim: "Stick-slip: a load held by a spring sticks until the force beats static friction, then slides with lower kinetic friction and stops again; the squeal of chalk on a chalkboard is one example", url: "https://en.wikipedia.org/wiki/Stick%E2%80%93slip_phenomenon"}
     - {claim: "A chalk on a blackboard shows the stick-slip effect", url: "https://en.wikipedia.org/wiki/Blackboard"}
+phys_hex_light:   # 2027-01-02 每日自動補新片型；題庫 hexagon_light（同類爆紅片留言在問光會不會填滿六邊形）
+  subject: [bouncing light beam]
+  channel: impact
+  judge: {score: 86, date: '2027-01-02'}   # 同一位評審 77→81→84→86
+  menu: Wrecktonic：一束光在六邊形鏡箱裡反彈，差 1 度就填不滿（20 秒循環版）
+  topic: One Degree Decides If Light Fills a Hexagon
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.0, until: 2.2, big: "Same box, 3 angles", note: "can one beam fill a hexagon?"}
+    - {at: 2.6, until: 4.8, big: "60°: a triangle", note: "3 bounces and it loops · 8%"}
+    - {at: 5.4, until: 8.0, big: "46°: 24 bounces", note: "then it loops too · 48%"}
+    - {at: 8.7, until: 12.2, big: "45°: no loop", note: "about 1° less, never the same path"}
+    - {at: 12.6, until: 16.4, big: "54 m of travel", note: "time-lapse · it ends at 96% lit"}
+    - {at: 17.5, until: 19.2, big: "8% · 48% · 96%", note: "which angle should we try next?"}
+  narration: []
+  music:
+    tags: curious minimal electronic instrumental, soft analog synth arpeggio, warm sub bass, light clicky percussion, glassy bell plucks, calm and hypnotic, steady even groove, consistent volume, smooth mix, no breakdown, instrumental
+    bpm: 104
+    volume: 0.30
+  sfx:
+    - {sound: "soft electronic switch click and low laser hum starting", volume: 0.6, at: [0.1]}
+    - {sound: "single short glass ping, clean and bright", volume: 0.55, at: [1.0, 3.0, 3.9, 5.7, 6.6, 9.0]}
+    - {sound: "fast shimmering sequence of tiny glass ticks speeding up", volume: 0.5, at: [10.6]}
+    - {sound: "power down synth sweep, soft and short", volume: 0.6, at: [18.5]}
+  cover_at: 15.8
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: "1° decides if this light fills the hexagon 💡"
+    description: |-
+      Can one bouncing beam of light fill a whole hexagon? It depends on the angle, and one degree is enough to change the answer.
+
+      Three identical mirror boxes, 30 cm per side. The beam enters at the middle of the bottom wall. Only the angle changes.
+
+      60°: after 3 bounces the beam is back on its own path. A triangle, 8% of the floor lit.
+      46.1°: it takes 24 bounces, then it loops too. 48% lit.
+      45°: in 54 m of travel it never returned to its starting path. 96% lit.
+
+      The number on the top left counts bounces and switches to LOOP when the path closes.
+
+      Which angle should we try next? 👇
+
+      This is a simulation, not a real event. The mirrors are ideal (no light is lost), the beam is drawn 1.5 cm wide and "lit" means the share of the floor that trail has covered. The last part of the 45° run is a time-lapse.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Dynamical_billiards
+      https://en.wikipedia.org/wiki/Specular_reflection
+
+      The physics, the scene and the camera were all built with code, rendered in Blender, written with Claude.
+
+      #physics #simulation #satisfying #light #blender
+    tags: [bouncing light, light in a hexagon, hexagon mirror, laser mirror box, dynamical billiards, billiards math, reflection, angle of reflection, physics simulation, blender simulation, oddly satisfying, satisfying, 3d animation, wrecktonic]
+  instagram:
+    caption: Same box, same light. One degree apart. 💡
+    hashtags: ['#physics', '#satisfying', '#simulation', '#blender3d', '#light']
+  sources:
+    - {claim: "A dynamical billiard is a point moving in straight lines inside a region and reflecting off its boundary with angle of incidence equal to angle of reflection; paths in polygons can be periodic or not", url: "https://en.wikipedia.org/wiki/Dynamical_billiards"}
+    - {claim: "Specular reflection: the reflected ray leaves the mirror at the same angle to the surface normal as the incoming ray", url: "https://en.wikipedia.org/wiki/Specular_reflection"}
 phys_tornado_street:   # 2026-12-31 每日自動補新片型；路線圖接下來先做的第二題
   subject: [tornado]
   channel: impact
