@@ -175,6 +175,7 @@ def test_one_scheduled_task_at_a_time(tmp_path, monkeypatch):
     from shorts_pilot.engine import turn
     monkeypatch.setattr(turn, "PATH", str(tmp_path / "turn.json"))
     monkeypatch.setattr(turn, "booted", lambda: dt.datetime.min)
+    monkeypatch.setattr(turn, "deadline", lambda now=None: (dt.datetime.now() + dt.timedelta(hours=2), "c"))   # 不看現在幾點（整點前 20 分鐘本來就不開工）
     assert turn.take("a") is None and turn.take("b")["task"] == "a" and turn.take("a")["task"] == "a"   # 同一個排程的另一次也要等
     assert turn.take("a", extend=True) is None
     turn.give_back("b")

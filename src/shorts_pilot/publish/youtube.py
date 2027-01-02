@@ -85,6 +85,11 @@ def auth(channel=None, client_file=None, no_browser=False, log=print):
 
 def _creds(channel=None):
     channel = channel or settings.default_channel()
+    with secrets.lock(_k_token(channel)):       # 同一個頻道一次一個人換憑證，後到的直接用剛換好的
+        return _load_creds(channel)
+
+
+def _load_creds(channel):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build

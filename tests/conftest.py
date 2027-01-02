@@ -8,6 +8,8 @@ def _isolated_data(tmp_path, monkeypatch):
     from shorts_pilot.engine import jobs, schedule, worker
     d = tmp_path / "data"
     d.mkdir()
+    from shorts_pilot import paths
+    monkeypatch.setattr(paths, "DATA", str(d))
     monkeypatch.setattr(jobs, "DIR", str(d / "jobs"))
     monkeypatch.setattr(schedule, "DATA", str(d))
     monkeypatch.setattr(schedule, "RULES", str(d / "schedule.json"))
