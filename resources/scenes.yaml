@@ -7399,3 +7399,81 @@ phys_washer_brick:   # 2027-01-01 每日自動補新片型；題庫 washer_brick
     - {claim: "Rotating unbalance is an uneven distribution of mass around an axis of rotation; it causes wobbling, vibration and reduced machine life", url: "https://en.wikipedia.org/wiki/Rotating_unbalance"}
     - {claim: "Centrifugal force equals mass times angular speed squared times radius", url: "https://en.wikipedia.org/wiki/Centrifugal_force"}
     - {claim: "Home front-loading machines spin at about 1000 to 1400 RPM and typically carry a 25 kg concrete block to dampen vibration", url: "https://en.wikipedia.org/wiki/Washing_machine"}
+
+
+how_packets:   # 2027-01-02 每日自動補新片型；路線圖「一則訊息怎麼跨過海洋（封包）」
+  subject: [internet packet, undersea cable]
+  # channel: howitworks     # 2027-01-02：評審同一位 72→77→80→82→83→84（門檻 85），六輪用完還沒過、也還沒完整做過一支；過了才把這行打開並補 judge
+  menu: Slicepedia：一張照片怎麼跨過海洋（封包，20 秒循環版）
+  topic: How One Photo Crosses the Ocean in 12 Pieces
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.3, until: 2.3, big: Cut into packets, note: each piece gets a number}
+    - {at: 3.0, until: 4.1, big: Routers, note: each packet is passed along on its own}
+    - {at: 4.25, until: 5.9, big: Router full, note: packet 5 is thrown away}
+    - {at: 7.0, until: 9.0, big: Undersea cable, note: light inside glass fibers}
+    - {at: 10.8, until: 12.8, big: Out of order, note: the numbers put them back}
+    - {at: 13.2, until: 15.1, big: 5 is missing, note: the phone keeps asking for it}
+    - {at: 16.2, until: 18.0, big: All 12 arrived, note: an ocean away}
+  narration:
+    - {at: 0.04, text: "Your photo never crosses the ocean in one piece.", zh: 你的照片從來不是整張過海的。}
+    - {at: 2.9, text: "It's cut into numbered packets, and each finds its own way.", zh: 它被切成有編號的封包，各走各的路。}
+    - {at: 6.4, text: "Undersea, they're flashes of light in a cable thin as a garden hose.", zh: 到了海底，它們是電纜裡一閃一閃的光，電纜只有水管那麼細。}
+    - {at: 10.6, text: "They land out of order, and one never shows up.", zh: 到的順序是亂的，還有一塊一直沒到。}
+    - {at: 13.5, text: "So the phone asks for it again.", zh: 所以手機再要一次。}
+    - {at: 16.0, text: "Only then does the photo appear.", zh: 全部到齊，照片才出現。}
+  music:
+    tags: lofi chillhop, soft synth pads, warm electric piano, round muted bass, light brushed drums, curious playful mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 92
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "soft interface pop", volume: 0.45, at: [0.3]}
+    - {sound: "fast camera whoosh", volume: 0.4, at: [1.9, 9.2]}
+    - {sound: "low wrong answer buzz, soft", volume: 0.35, at: [4.25]}
+    - {sound: "underwater deep muffled ambience, bubbles", volume: 0.4, at: [6.6]}
+    - {sound: "small metal click", volume: 0.4, at: [11.2, 12.2]}
+    - {sound: "soft radio sonar ping", volume: 0.4, at: [13.4]}
+    - {sound: "bright soft confirmation chime", volume: 0.5, at: [15.2]}
+  cover_at: 7.9
+  synthetic_realistic: false
+  credits: []
+  assets:   # 出處紀錄：畫面裡用到的現成素材
+    - {file: packets_photo.jpg, kind: image, license: Apache-2.0, source: "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+       attribution: "AI-generated photo, made locally with Z-Image-Turbo (seed 2102)"}
+  youtube:
+    title: How Does One Photo Cross the Ocean in 12 Pieces? 📸
+    description: |-
+      How does a photo cross the ocean? Not in one piece. It is cut into numbered packets, sent as light through an undersea cable, and put back together on the other side.
+      Simplified 3D model, not to scale.
+
+      1. Your phone cuts the photo into packets. Each one carries a sequence number.
+      2. Routers pass every packet along separately. Packets can take different routes, and a router that is too busy is allowed to simply drop one.
+      3. Under the ocean the packets travel as pulses of light in glass fibers. For most of the crossing the cable is about as wide as a garden hose.
+      4. Packets can arrive out of order. The receiving side uses the numbers to put them back.
+      5. The receiver keeps confirming what it has and which piece it is still waiting for. Anything that is not confirmed is sent again, and only then is the photo complete.
+
+      What is simplified: a real photo needs hundreds or thousands of packets, not 12 (a standard packet holds about 1,500 bytes). The internet usually sends packets of one transfer along the same path, so they are spread out here to make routing visible. The cable layers are reduced from a shore-end cable diagram and drawn far thicker than real fibers, which are as thin as a hair. The photo of the puppy is AI-generated.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Packet_switching
+      https://en.wikipedia.org/wiki/Transmission_Control_Protocol
+      https://en.wikipedia.org/wiki/Packet_loss
+      https://en.wikipedia.org/wiki/Maximum_transmission_unit
+      https://en.wikipedia.org/wiki/Submarine_communications_cable
+      https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions
+
+      The 3D scene is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #internet #3danimation
+    tags: [how the internet works, how does the internet work, packet switching, data packets, undersea cable, submarine cable, fiber optic cable, how data travels, tcp explained, router, packet loss, how it works, 3d animation]
+  instagram:
+    caption: Your photo never crosses the ocean in one piece. It goes as 12 numbered packets of light. 📸 What should we open up next?
+    hashtags: ['#howitworks', '#internet', '#3danimation', '#tech']
+  sources:
+    - {claim: "Consecutive packets between hosts can take differing routes; the Internet tries to route packets of the same data stream along the same path most of the time", url: "https://en.wikipedia.org/wiki/Packet_switching"}
+    - {claim: "TCP uses a sequence number to identify each byte of data; the destination host rearranges segments according to a sequence number; any cumulative stream not acknowledged is retransmitted; acknowledgments are sent by the receiver", url: "https://en.wikipedia.org/wiki/Transmission_Control_Protocol"}
+    - {claim: "The Internet Protocol allows routers to simply drop packets if the router or a network segment is too busy; a packet is dropped if the queue is full when it is received", url: "https://en.wikipedia.org/wiki/Packet_loss"}
+    - {claim: "Standard Ethernet supports an MTU of 1500 bytes", url: "https://en.wikipedia.org/wiki/Maximum_transmission_unit"}
+    - {claim: "Modern cables are typically about 25 mm (1 in) in diameter for the deep-sea sections; shore-end cross section layers: polyethylene, Mylar tape, stranded steel wires, aluminium water barrier, polycarbonate, copper or aluminium tube, petroleum jelly, optical fibers", url: "https://en.wikipedia.org/wiki/Submarine_communications_cable"}
+    - {claim: "For most of its journey across the ocean, a cable is typically as wide as a garden hose; the glass fibers are wrapped in layers of plastic and sometimes steel wire", url: "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"}
