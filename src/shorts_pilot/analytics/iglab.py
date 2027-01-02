@@ -45,12 +45,19 @@ def features(code, text):
 def rows(code):
     """已經有 72 小時數據的 Reels。"""
     from ..engine import reels
-    return [{"name": os.path.basename(ep), "features": features(code, r["text"]), **r["m72"]} for ep, r in reels.records(code) if r.get("m72")]
+    return [{"name": os.path.basename(ep), "features": features(code, r["text"]), **r["m72"]} for ep, r in reels.records(code)
+            if r.get("m72") and r.get("kind") != "cards"]           # 小卡是另一種貼文，不和 Reels 混著比
+
+
+def cards(code):
+    """文法小卡的成績：[(標題, 72 小時數據)]，只列出來看，不和 Reels 比。"""
+    from ..engine import reels
+    return [(os.path.basename(ep), r["m72"]) for ep, r in reels.records(code) if r.get("m72") and r.get("kind") == "cards"]
 
 
 def _counts(code):
     from ..engine import reels
-    return copylab.tally([features(code, r["text"]) for _, r in reels.records(code)], FEATURES)
+    return copylab.tally([features(code, r["text"]) for _, r in reels.records(code) if r.get("kind") != "cards"], FEATURES)
 
 
 def choose(code):
@@ -144,6 +151,7 @@ def report(d):
         L += [f"| {FEATURES[k][0]} | {f['with']} 支 | {f['without']} 支 | {f.get('ratio', '—')} | {zh[f['verdict']]} |" for k, f in c["features"].items()]
         L += [""] + [f"- 觸及 {t['reach']:.0f}｜分享 {t['shares']:.0f}｜收藏 {t['saves']:.0f}｜留言 {t['comments']:.0f}｜平均看 {t['averageTimeWatched']} 秒：{t['name']}"
                      for t in c["top"]]
+        L += [f"- 小卡｜觸及 {m.get('reach', 0):.0f}｜收藏 {m.get('saves', 0):.0f}｜分享 {m.get('shares', 0):.0f}：{n}" for n, m in cards(code)[-5:]]
     return "\n".join(L) + "\n"
 
 

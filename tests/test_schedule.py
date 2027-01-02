@@ -71,3 +71,11 @@ def test_film_short_caption_on_instagram_has_no_youtube_handle():
     from shorts_pilot.publish import instagram
     t = instagram._teaser_text({"title": "T", "description": "Did you hear it?\nFull story: X on @someone\n\nmore", "tags": ["learn english"]}, "Clue")
     assert "@" not in t["caption"] and "Did you hear it?" in t["caption"] and "YouTube: Clue" in t["caption"] and t["hashtags"] == ["#learnenglish"]
+
+
+def test_cards_and_reels_never_share_a_day():
+    """同一個 IG 帳號的小卡和 Reels 用不同天。"""
+    for code in channels.managed():
+        c = channels.channel(code).get("instagram") or {}
+        if c.get("cards"):
+            assert c["days"] and not set(c["days"]) & set(c["cards"]["days"])

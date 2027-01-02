@@ -94,3 +94,14 @@ def test_bad_episode_is_skipped_and_broken_account_alerts_once(env, monkeypatch)
     assert [c[1] for c in env.calls] == ["good"]
     assert len(first) == 1 and "CV" in first[0]
     assert reels.tick(NOW, lambda *_: 0) == []
+
+
+def test_cards_wait_for_the_film_and_use_their_own_days(env, monkeypatch, tmp_path):
+    monkeypatch.setitem(CFG["aibuilds"]["instagram"], "cards", {"slots": ["18:00"], "days": ["tue"]})
+    env("film", 1, "aibuilds", video=False), env("later", 1, "aibuilds", hours=-48, video=False)
+    for f in ("film", "later"):
+        w = tmp_path / "s" / "2027-01-02" / f"{f}-cards" / "工作檔"
+        w.mkdir(parents=True)
+        (w / "cards.json").write_text(json.dumps({"channel": "aibuilds", "film": f}))
+    reels.tick(NOW, lambda *_: 0)
+    assert [(n, d.astimezone(channels.ET).strftime("%a")) for _, n, d in env.calls] == [("film-cards", "Tue")]

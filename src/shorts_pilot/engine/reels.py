@@ -2,6 +2,7 @@
 
 - 設定在 channels.yaml 每個頻道的 instagram（auto、slots、days、skip）；帳號綁定在 settings.yaml（publish/instagram.py）。
 - 不另外生成影音：只挑已公開滿 LAG 的成品，觀看數高的先發，同一個場景只發一支。
+- instagram.cards（英文故事）：每集一組文法小卡（pipeline/storycards.py），長片公開後在自己的日子發，和 Reels 不同天。
 - 每個帳號只先排 AHEAD 支，讓後面的能用最新的觀看數來挑，也不會碰到 Buffer 免費版一次 10 支的上限。
 - 發送失敗自動重排，最多 TRIES 次；帳號斷線一天通知一次。
 """
@@ -79,10 +80,22 @@ def candidates(code, now=None):
     return [(s, ep) for _, s, ep in sorted(best.values(), key=lambda x: -x[0])]
 
 
-def slots(code, now=None, days=10):
+def card_candidates(code, now=None):
+    """還能發的小卡，舊的先：[(代號, 成品資料夾)]。那集長片公開了才發。"""
+    now, out = now or dt.datetime.now(dt.timezone.utc), []
+    live = {p["scene"] for p in channels.published() if p.get("channel") == code and p.get("publish_at") and _utc(p["publish_at"]) <= now}
+    for p in sorted(glob.glob(os.path.join(paths.SOCIAL_HOME, "20*", "*", "工作檔", "cards.json"))):
+        work, d = os.path.dirname(p), channels._load(p, {})
+        if (d.get("channel") == code and d.get("film") in live and not os.path.exists(os.path.join(work, "instagram.json"))
+                and channels._load(os.path.join(work, "ig-failed.json"), {}).get("count", 0) < TRIES):
+            out.append((f"{d['film']}:cards", os.path.dirname(work)))
+    return out
+
+
+def slots(code, now=None, days=10, c=None):
     """接下來的時段（美東時間寫、回傳帶時區的 datetime）。"""
     now = (now or dt.datetime.now(dt.timezone.utc)).astimezone(channels.ET)
-    c, out = conf(code), []
+    c, out = conf(code) if c is None else c, []
     for add in range(days):
         day = now.date() + dt.timedelta(days=add)
         if c.get("days") and channels.WEEK[day.weekday()] not in c["days"]:
@@ -94,16 +107,18 @@ def slots(code, now=None, days=10):
     return sorted(out)
 
 
-def open_slots(code, now=None):
+def open_slots(code, now=None, c=None):
     """接下來 AHEAD 個時段裡還空著的（前後 3 小時內已經排了一支就算有人）。"""
     due = [_utc(r["due_at"]) for _, r in records(code)]
-    return [t for t in slots(code, now)[:AHEAD] if all(abs(t - d) > dt.timedelta(hours=3) for d in due)]
+    return [t for t in slots(code, now, c=c)[:AHEAD] if all(abs(t - d) > dt.timedelta(hours=3) for d in due)]
 
 
 def cover_ms(scene):
     """封面用那支片自己的封面秒數。"""
     if ":teaser" in scene:
         return 1600
+    if scene.endswith(":cards"):
+        return None
     from ..pipeline import scene as sc
     at = (sc.templates().get(scene) or {}).get("cover_at")
     return None if at is None else int(float(at) * 1000)
@@ -160,9 +175,11 @@ def tick(now=None, log=print):
             snapshot(code, now)
             if not conf(code).get("auto") or channels.channel(code).get("paused") or not ig.settings.public_allowed():
                 continue
-            todo = open_slots(code, now)
-            pool = candidates(code, now) if todo else []
-            for t in todo:
+            todo = [(t, candidates) for t in open_slots(code, now)]
+            todo += [(t, card_candidates) for t in (open_slots(code, now, conf(code)["cards"]) if conf(code).get("cards") else [])]
+            pools = {f: f(code, now) for f in {f for _, f in todo}}
+            for t, f in todo:
+                pool = pools[f]
                 while pool:
                     sid, ep = pool.pop(0)
                     try:
@@ -196,6 +213,10 @@ def plan_text(now=None):
         for t, (sid, _) in zip(open_slots(code, now), pool):
             lines.append(f"  預計 {t.astimezone():%m-%d %H:%M} {sid}")
         lines.append(f"  可以發的還有 {len(pool)} 支")
+        if c["instagram"].get("cards"):
+            pool = card_candidates(code, now)
+            lines += [f"  預計 {t.astimezone():%m-%d %H:%M} {sid}" for t, (sid, _) in zip(open_slots(code, now, c["instagram"]["cards"]), pool)]
+            lines.append(f"  可以發的小卡還有 {len(pool)} 組")
     return "\n".join(lines).strip()
 
 

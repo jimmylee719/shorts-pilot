@@ -39,7 +39,7 @@ def api(monkeypatch):
             return {"createPost": {"post": {"id": "p1"}}}
         return {"post": {"id": "p1", "status": "scheduled", "dueAt": "T", "sentAt": None, "externalLink": None, "error": None}}
     monkeypatch.setattr(ig, "gql", gql)
-    monkeypatch.setattr(ig, "upload_video", lambda *a, **k: "a1")
+    monkeypatch.setattr(ig, "upload", lambda *a, **k: "a1")
     monkeypatch.setattr(ig.settings, "public_allowed", lambda: True)
     monkeypatch.setattr("shorts_pilot.analytics.iglab.compose", lambda code, text, tags: (text, tags))   # 固定句在 test_iglab.py 測
     monkeypatch.setattr(ig.settings, "load", lambda: {"instagram": {"accounts": {"impact": {"channel_id": "c1", "username": "me"}}}})
@@ -105,3 +105,20 @@ def test_bind_one_account_per_channel(monkeypatch, api):
         ig.bind("howitworks", "nobody")
     with pytest.raises(ig.InstagramError, match="還沒綁定"):
         ig.whoami("howitworks")
+
+
+def test_cards_post_as_one_carousel(tmp_path, api, monkeypatch):
+    """文法小卡：每張圖各自上傳、帶替代文字、合成一則；圖不齊不發；Buffer 不收 carousel 才改用 post。"""
+    ep = _ep(tmp_path)
+    (tmp_path / "工作檔" / "cards.json").write_text(json.dumps({"alt": ["one", 'say "two"']}))
+    (tmp_path / "card_1.jpg").write_bytes(b"1")
+    with pytest.raises(ig.BadEpisode, match="不齊"):
+        ig.schedule(ep, SOON, "impact")
+    (tmp_path / "card_2.jpg").write_bytes(b"2")
+    real = ig.gql
+    monkeypatch.setattr(ig, "gql", lambda q, key=None: (api.append(q), {"createPost": {"message": "no"}})[1] if "type: carousel" in q else real(q, key))
+    ig.schedule(ep, SOON, "impact")
+    made = [q for q in api if "createPost" in q]
+    assert ["type: carousel" in made[0], "type: post" in made[1], len(made)] == [True, True, 2]
+    assert made[1].count("image:") == 2 and "video:" not in made[1] and r'altText: "say \"two\""' in made[1]
+    assert json.loads((tmp_path / "工作檔" / "instagram.json").read_text())["kind"] == "cards"

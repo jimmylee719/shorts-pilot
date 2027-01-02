@@ -118,31 +118,32 @@ def whoami(code):
     return c
 
 
-def upload_video(path, org, log=print, sleep=time.sleep):
+def upload(path, org, log=print, sleep=time.sleep):
+    """影片或圖片傳到 Buffer，處理好才回傳素材 ID。"""
     import requests
     size = os.path.getsize(path)
     if size > SINGLE_MAX:
-        raise InstagramError(f"影片 {size / 1e6:.0f}MB 超過 100MB，IG 用的版本要先壓小")
+        raise InstagramError(f"檔案 {size / 1e6:.0f}MB 超過 100MB，IG 用的版本要先壓小")
     b64 = lambda s: base64.b64encode(s.encode()).decode()
     with open(path, "rb") as f:
         r = requests.post(UPLOADS, data=f, timeout=600, headers={
             "Authorization": f"Bearer {_key()}", "Tus-Resumable": "1.0.0",
             "Content-Type": "application/offset+octet-stream", "Upload-Length": str(size),
-            "Upload-Metadata": f"filename {b64('reel.mp4')},organizationId {b64(org)}"})
+            "Upload-Metadata": f"filename {b64('media' + os.path.splitext(path)[1])},organizationId {b64(org)}"})
     if r.status_code != 201:
-        raise InstagramError(f"影片傳到 Buffer 失敗：HTTP {r.status_code} {r.text[:200]}")
+        raise InstagramError(f"檔案傳到 Buffer 失敗：HTTP {r.status_code} {r.text[:200]}")
     a, wait = r.json(), 5
-    log(f"  影片已傳到 Buffer（{size / 1e6:.0f}MB），等它處理")
+    log(f"  已傳到 Buffer（{size / 1e6:.0f}MB），等它處理")
     while a["status"] == "processing":
         if wait > 300:
-            raise InstagramError("Buffer 處理影片太久，還沒排程；晚點再試")
+            raise InstagramError("Buffer 處理檔案太久，還沒排程；晚點再試")
         sleep(min(wait, 60))
         wait *= 2
         edges = gql(f"{{ assets(input: {{ organizationId: {_q(org)}, ids: [{_q(a['id'])}] }}) "
                     "{ edges { node { id status } } } }")["assets"]["edges"]
         a = next((e["node"] for e in edges if e["node"]["id"] == a["id"]), a)
     if a["status"] != "ready":
-        raise InstagramError("Buffer 說影片處理失敗，還沒排程")
+        raise InstagramError("Buffer 說檔案處理失敗，還沒排程")
     return a["id"]
 
 
@@ -175,7 +176,7 @@ def _teaser_text(y, name):
 
 
 def load_episode(ep, name="", code=None):
-    """品管全過、沒排過、文案合格才回傳 (影片路徑, 文案)。給 code 就照那個帳號的結論和這週測試整理文案（analytics/iglab.py）。"""
+    """品管全過、沒排過、文案合格才回傳 (影片路徑, 文案)；小卡（工作檔/cards.json）回傳 ([(圖, 替代文字)…], 文案)。給 code 就照那個帳號的結論和這週測試整理文案（analytics/iglab.py）。"""
     work = os.path.join(ep, "工作檔")
     try:
         with open(os.path.join(work, "qc.json"), encoding="utf-8") as f:
@@ -189,11 +190,17 @@ def load_episode(ep, name="", code=None):
     if os.path.exists(os.path.join(work, "instagram.json")):
         raise BadEpisode("這支已經排過 IG 了，避免重複")
     video = os.path.join(ep, "final_9x16.mp4")
-    if not os.path.exists(video):
+    if os.path.exists(os.path.join(work, "cards.json")):
+        with open(os.path.join(work, "cards.json"), encoding="utf-8") as f:
+            alts = json.load(f)["alt"]
+        video = [(os.path.join(ep, f"card_{n}.jpg"), a) for n, a in enumerate(alts, 1)]
+        if not 2 <= len(video) <= 10 or not all(os.path.exists(p) for p, _ in video):
+            raise BadEpisode(f"小卡圖不齊（{len(video)} 張，要 2–10 張）")
+    elif not os.path.exists(video):
         raise BadEpisode("沒有直式影片")
     ig = pub.get("instagram") or _teaser_text(pub["youtube"], name)
     text, tags = ig["caption"].strip(), list(ig.get("hashtags") or [])
-    if code:
+    if code and isinstance(video, str):        # 小卡的文案每組各寫，不加 Reels 的固定句
         from ..analytics import iglab
         text, tags = iglab.compose(code, text, tags)
     tags = " ".join(t if t.startswith("#") else "#" + t for t in tags)
@@ -205,7 +212,7 @@ def load_episode(ep, name="", code=None):
 
 
 def schedule(ep, due, code, cover_ms=None, name="", log=print):
-    """排一支 Reel 到 code 這個頻道的 IG。due：有時區的 datetime，要在 10 分鐘以後。排完讀回確認狀態和時間。"""
+    """排一支 Reel（或一組小卡）到 code 這個頻道的 IG。due：有時區的 datetime，要在 10 分鐘以後。排完讀回確認狀態和時間。"""
     if not settings.public_allowed():
         raise InstagramError(settings.HOLD_MSG)
     if due.tzinfo is None or due < dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=10):
@@ -217,17 +224,25 @@ def schedule(ep, due, code, cover_ms=None, name="", log=print):
     if pid:
         log("  Buffer 已經有這支（上次其實排進去了），直接記錄")
     else:
-        asset = upload_video(video, c["organizationId"], log)
-        meta = f", metadata: {{ thumbnailOffset: {int(cover_ms)} }}" if cover_ms is not None else ""
-        r = gql(f"""mutation {{ createPost(input: {{
+        if isinstance(video, str):
+            kinds, meta = ["reel"], f", metadata: {{ thumbnailOffset: {int(cover_ms)} }}" if cover_ms is not None else ""
+            assets = f"{{ video: {{ id: {_q(upload(video, c['organizationId'], log))}{meta} }} }}"
+        else:
+            kinds = ["carousel", "post"]        # API 兩種都有列，說明沒寫多圖用哪個：不收第一種才試第二種（沒收＝沒有建立，不會重複）
+            assets = ", ".join(f"{{ image: {{ id: {_q(upload(p, c['organizationId'], log))}, metadata: {{ altText: {_q(a)} }} }} }}" for p, a in video)
+        for kind in kinds:
+            r = gql(f"""mutation {{ createPost(input: {{
       text: {_q(text)}, channelId: {_q(c['id'])}, schedulingType: automatic, mode: customScheduled, dueAt: {_q(at)},
-      assets: [{{ video: {{ id: {_q(asset)}{meta} }} }}],
-      metadata: {{ instagram: {{ type: reel, shouldShareToFeed: true, isAiGenerated: true }} }}
+      assets: [{assets}],
+      metadata: {{ instagram: {{ type: {kind}, shouldShareToFeed: true, isAiGenerated: true }} }}
     }}) {{ ... on PostActionSuccess {{ post {{ id }} }} ... on MutationError {{ message }} }} }}""")["createPost"]
+            if r.get("post"):
+                break
         if not r.get("post"):
             raise InstagramError(f"Buffer 沒有接受這支：{r.get('message')}")
         pid = r["post"]["id"]
     rec = {"post_id": pid, "channel": code, "username": c["name"], "due_at": at, "text": text, "status": "scheduled",
+           "kind": "reel" if isinstance(video, str) else "cards",
            "created": dt.datetime.now().isoformat(timespec="seconds")}
     done = os.path.join(ep, "工作檔", "instagram.json")
     with open(done, "w", encoding="utf-8") as f:    # 已經排進去了：先記，後面出錯也不會再排一次

@@ -35,6 +35,7 @@ description: >-
 | `review` | 第 3 節 | 平均 75 以上，每項不比以前最高分低 |
 | `upload` | 第 4 節 | `longform upload` 成功 |
 | `short` | 第 4b 節 | `longform teaser` 品管全過（長片隔天由引擎自動公開） |
+| `cards` | 第 4c 節 | `longform cards` 品管全過（IG 由引擎自動發） |
 
 ## 2. 劇本
 
@@ -85,6 +86,15 @@ PTE 和 GSE 同一把尺（Pearson 官方：A2＝30–42、B1＝43–58、B2＝5
 2. 一樣跑 `voices`（只有新台詞要錄）→ `prep` → `mix` → `sheet` → `all short/short.mp4`（路徑從工作夾算）。看：臉沒有被裁掉、大字不蓋臉、字幕在按鈕上方。
 3. 封面抽一格存 `cover.jpg`（1080×1920）。寫 `spec.json`（欄位見 `pipeline/story.py` 的 `build_short`），`description` 和 `comment` 都要有完整版片名和 `{handle}`；請評審看過，`score` 75 以上。
 4. `.venv/bin/shorts-pilot longform teaser <長片成品夾>` 全過就好，上傳由引擎做。
+
+## 4c. IG 文法小卡（每集一組，使用者 2027-01-02：「做小卡」）
+
+不生成新素材，不用排 Blender，約 10 分鐘：用這集的畫面和查證過的小卡排成 8 張圖（封面、5 張文法、總整理、結尾問題）。
+
+1. 寫 `<工作夾>/cards/spec.json`，照第一集那份改（欄位在 `pipeline/storycards.py` 開頭）。挑 5 張**離開影片也有用**的卡，B1 以上優先；線索那張不能用，揭曉以後才出現的畫面不能用（程式會擋）。能讓人猜到小偷的搭配也不要：例句、圖片不要暗示是哪一位（第一集初版結尾圖裡小偷抱著藏東西的茶壺，被評審抓到；改成兩位嫌疑人各一張臉並排、一樣大）。封面先講出了什麼事，不要只寫「5 個片語」。
+2. 每張卡寫一句生活例句 `real`（跟故事無關、觀眾明天就用得到）；例句要看得出為什麼（`He must be sleeping. His light is off.`）。影片裡的解釋太短、單看不懂時用 `note` 改寫清楚，總整理用的短意思寫 `mean`。
+3. `.venv/bin/shorts-pilot longform cards <長片成品夾>` 先出圖，逐張看：臉沒被裁掉、字在手機上看得清楚。
+4. 請一位子代理同時當英文考試老師（逐字挑錯，有爭議的查 British Council 或 Cambridge）和 IG 觀眾（打分）：錯的全部改完，`language.errors` 寫 `[]`；分數寫 `score`，75 以上才會發，不可以自己改分數。改完重跑一次。
 
 ## 5. 收尾（每次）
 
