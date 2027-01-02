@@ -33,8 +33,6 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(watch, "STATE", str(d / "watch.json"))
     from shorts_pilot.bot import server as bot_server
     monkeypatch.setattr(bot_server, "LOG", str(d / "bot.log"))
-    from shorts_pilot.pipeline import argus
-    monkeypatch.setattr(argus, "FLAG", str(d / "openclaw_paused"))
     from shorts_pilot.panel import activity
     monkeypatch.setattr(activity, "PATH", str(d / "activity.jsonl"))
     monkeypatch.setattr(activity, "DATA", str(d))

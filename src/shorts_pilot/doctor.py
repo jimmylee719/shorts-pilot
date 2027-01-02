@@ -80,7 +80,7 @@ def run():
         _check("Ollama 目前沒有載入模型（本機生成前要卸載）" if not loaded else
                f"Ollama 載入中：{', '.join(loaded)}（生成時會自動卸載）", True)
     except (OSError, subprocess.TimeoutExpired):
-        _check("Ollama（選用）", True)
+        pass                                         # 沒裝 Ollama：不用提
     try:  # 選用：Blender 3D 動畫模式（--motion blender），不算進通過項數
         from .pipeline import blender
         ok, why = blender.ready()
@@ -110,15 +110,6 @@ def run():
         _check(f"YouTube 預設頻道「{ch}」已授權（共綁定 {n} 個頻道）" if r.returncode == 0 else
                f"YouTube 頻道「{ch}」還沒授權（選用）→ shorts-pilot auth youtube --channel {ch}", True)
     except (OSError, subprocess.TimeoutExpired):
-        pass
-    try:  # 選用：做片時暫停 Argus（OpenClaw）
-        from .pipeline import argus
-        if argus.available():
-            _check("做片時會暫停 Argus，做完開回來" if argus.enabled() else
-                   "做片時不會暫停 Argus（選用，夜間批次前建議打開）→ 控制台「系統」分頁", True)
-            if os.path.exists(argus.FLAG):
-                _check("Argus 目前被做片暫停中（做完或引擎一分鐘內會開回來）", True)
-    except Exception:
         pass
     try:  # 選用：Telegram 窗口（只看鑰匙圈有沒有這兩項，不讀內容）
         have = [subprocess.run(["security", "find-generic-password", "-s", "shorts-pilot", "-a", k],

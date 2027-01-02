@@ -1,4 +1,4 @@
-"""2026-12-18 整理：預設頻道、做片時暫停 Argus、素材空間清理。"""
+"""2026-12-18 整理：預設頻道、素材空間清理。"""
 import json
 import os
 import time
@@ -8,7 +8,6 @@ import pytest
 from shorts_pilot import settings
 from shorts_pilot.engine import schedule
 from shorts_pilot.panel import storage
-from shorts_pilot.pipeline import argus
 
 YAML = ("youtube:\n  channels:\n    test:\n      channel_id: X1\n    main:\n      channel_id: X2\n\n"
         "# 公開\npublish:\n  allow_public: false\n")
@@ -45,61 +44,6 @@ def test_schedule_rule_uses_default_channel(cfg):
     settings.set_default_channel("main")
     rule, _, err = schedule.rule_from_intent({"time": "02:00", "publish": "private"})
     assert not err and rule["publish"]["channel"] == "main"
-
-
-def test_set_pause_openclaw(cfg):
-    assert argus.enabled() is False
-    settings.set_pause_openclaw(True)
-    assert argus.enabled() is True and cfg.read_text(encoding="utf-8").startswith(YAML.rstrip("\n"))
-    settings.set_pause_openclaw(False)
-    assert argus.enabled() is False and cfg.read_text(encoding="utf-8").count("pause_openclaw") == 1
-
-
-class FakeOC:
-    def __init__(self, running=True):
-        self.state, self.calls = running, []
-
-    def __call__(self, *args, timeout=60):
-        self.calls.append(args)
-        if args[0] == "stop":
-            self.state = False
-        if args[0] == "start":
-            self.state = True
-        return type("R", (), {"returncode": 0, "stdout": ""})()
-
-
-@pytest.fixture
-def oc(monkeypatch):
-    f = FakeOC()
-    monkeypatch.setattr(argus, "_oc", f)
-    monkeypatch.setattr(argus, "running", lambda: f.state)
-    monkeypatch.setattr(argus, "available", lambda: True)
-    monkeypatch.setattr(argus, "enabled", lambda: True)
-    return f
-
-
-def test_argus_pause_resume(oc):
-    log = []
-    assert argus.pause(log.append) is True and os.path.exists(argus.FLAG)
-    assert oc.calls[0] == ("stop", "--disable", "--force")
-    assert argus.pause(log.append) is False  # 已經停了，不重複停
-    assert argus.resume(log.append) is True and not os.path.exists(argus.FLAG) and oc.state
-
-
-def test_argus_skips_when_off_or_not_running(oc, monkeypatch):
-    oc.state = False
-    assert argus.pause(print) is False and oc.calls == []  # 原本就沒開的不動
-    oc.state = True
-    monkeypatch.setattr(argus, "enabled", lambda: False)
-    assert argus.pause(print) is False and oc.calls == []
-
-
-def test_argus_guard_restarts_after_crash(oc):
-    argus.pause(print)
-    assert argus.guard(print) is False  # 停它的行程（這個測試）還在
-    with open(argus.FLAG, "w") as f:
-        f.write('{"pid": 999999999}')
-    assert argus.guard(print) is True and oc.state and not os.path.exists(argus.FLAG)
 
 
 def _episode(home, day, slug, age_days, build_mb=1):

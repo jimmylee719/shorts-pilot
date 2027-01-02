@@ -500,10 +500,6 @@
       <div class="pubrow"><div id="ch-state" class="pubstate"></div><select id="ch-default" aria-label="預設頻道"></select></div>
       <div class="msg" id="ch-out"></div>
     </div>
-    <div class="card"><h2>做片時暫停 Argus<i class="tip" tabindex="0" data-tip="AI 工作室做圖、做影片時很吃記憶體。打開後，做片前會先暫停 Argus（OpenClaw），做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。萬一做片程式當掉，引擎一分鐘內也會把它開回來。"></i></h2>
-      <div class="pubrow"><div id="ar-state" class="pubstate"></div><button class="btn" id="ar-toggle"></button></div>
-      <div class="msg" id="ar-out"></div>
-    </div>
     <div class="card"><h2>素材空間<i class="tip" tabindex="0" data-tip="每支片剪接時會留下中間檔（約 100–200 MB），重做也會留下舊版片段。這些重做時都會重新產生，可以清掉。成品、封面、文案、圖、配音、配樂、AI 片段都不會動。清掉的東西會先放進垃圾桶。"></i></h2>
       <div class="pubrow"><div id="sp-state" class="pubstate"></div><button class="btn" id="sp-clean">清理中間檔</button></div>
       <div class="msg" id="sp-out"></div>
@@ -1431,7 +1427,7 @@ $("#cm-refresh").onclick = async () => {
   }
 };
 
-// ---------- 系統：預設頻道、暫停 Argus、素材空間 ----------
+// ---------- 系統：預設頻道、素材空間 ----------
 const MB = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.round(b / 1e6) + " MB";
 let SYS = null;
 async function loadSys() {
@@ -1442,14 +1438,6 @@ async function loadSys() {
   $("#ch-state").innerHTML = chs.length
     ? `<span class="led on"></span><b>預設頻道：${esc(chName(d.default_channel))}</b><span class="mute">已綁定 ${chs.length} 個頻道。${chs.length < 2 ? "要加正式頻道：終端機執行 <code>shorts-pilot auth youtube --channel main</code>。" : "沒指定頻道的上傳、數據、靈感都用它。"}</span>`
     : `<span class="led off"></span><b>還沒綁定頻道</b><span class="mute">終端機執行 <code>shorts-pilot auth youtube --channel test</code>，先綁測試頻道。</span>`;
-  const a = d.argus;
-  $("#ar-state").innerHTML = !a.available
-    ? `<span class="led off"></span><b>這台沒有 OpenClaw</b><span class="mute">不用設定，做片時會直接卸載 Ollama。</span>`
-    : a.enabled
-      ? `<span class="led on"></span><b>打開</b><span class="mute">${a.paused_now ? "Argus 現在暫停中（做片中），做完會開回來。" : "做片前暫停 Argus，做完開回來。"}</span>`
-      : `<span class="led off"></span><b>關閉</b><span class="mute">做片時 Argus 照常運作，只會卸載 Ollama 模型。夜間批次前建議打開。</span>`;
-  $("#ar-toggle").textContent = a.enabled ? "關閉" : "打開"; $("#ar-toggle").disabled = !a.available;
-  $("#ar-toggle").className = "btn " + (a.enabled ? "" : "go");
   const st = d.storage;
   $("#sp-state").innerHTML = `<span class="led ${st.free < 15e9 ? "off" : "on"}"></span><b>作品共 ${MB(st.total)}，硬碟剩 ${MB(st.free)}</b><span class="mute">${st.cleanable ? `${st.episodes} 支片有 ${MB(st.cleanable)} 中間檔可以清，每週會自動清一次。` : `現在沒有可以清的中間檔。`}</span>`;
   $("#sp-clean").disabled = !st.cleanable;
@@ -1457,12 +1445,6 @@ async function loadSys() {
 $("#ch-default").onchange = async () => {
   const r = await post("/api/settings", {action: "default_channel", channel: $("#ch-default").value});
   say($("#ch-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys(); tick();
-};
-$("#ar-toggle").onclick = async () => {
-  const on = !SYS.argus.enabled;
-  if (on && !confirm("打開後，每次做片前會暫停 Argus（OpenClaw），做完自動開回來。這段時間傳給 Argus 的訊息會晚點才回。要打開嗎？")) return;
-  const r = await post("/api/settings", {action: "argus", on});
-  say($("#ar-out"), r.msg || r.error, r.ok ? "ok" : "bad"); loadSys();
 };
 $("#sp-clean").onclick = async () => {
   const st = SYS.storage;
@@ -1544,7 +1526,6 @@ const HELP = {
   '#p-save': "存下每週自動選題的設定：每週這個時間請 Claude 想主題補進清單。",
   '#pub-toggle': "公開發文總開關。關著時所有影片一律私人；打開後排程才能選「排程公開」。已經上傳的私人片不會自動變公開。",
   '#ch-default': "手動上傳沒指定頻道時用這個頻道。每晚自動做的片照各自的頻道上傳，不受影響。",
-  '#ar-toggle': "打開：做片前先暫停 Argus（OpenClaw）讓出記憶體，做完自動開回來；這段時間傳給 Argus 的訊息會晚點回。",
   '#sp-clean': "把超過 7 天的片的剪接中間檔、重做留下的舊版，和公開滿 2 天的長片逐格圖移到垃圾桶。引擎每週也會自動清一次。成品、封面、文案、素材都不動；清空垃圾桶前救得回來。",
   '#health-run': "重新檢查 AI 工作室、模型、授權、Telegram、空間等。只檢查，不會改任何東西。",
   '#tour-replay': "一頁一頁介紹每個分頁，約一分鐘，隨時可以跳過。",

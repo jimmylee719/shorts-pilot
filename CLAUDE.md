@@ -23,7 +23,7 @@
 ## 使用者的規則（全程遵守）
 
 - 繁體中文，先講結論。
-- 不要直接代改 OpenClaw 設定或系統設定：給指令讓使用者自己貼，你負責驗證。寫程式、改 repo、commit、push 由你做。
+- 不要直接代改系統設定：給指令讓使用者自己貼，你負責驗證。寫程式、改 repo、commit、push 由你做。
 - 金鑰、token、密碼、OAuth 授權由使用者自己輸入，不經過你、不印出來。讀設定檔要遮掉這些欄位。金鑰一律放 macOS 鑰匙圈。
 - 使用者的個人資料（信箱、自己的 GitHub Pages 網址、頻道 ID、OAuth 用戶端 ID、Google Cloud 專案 ID）永遠不進 repo。教學一律用「你的GitHub帳號」這類佔位字，請讀者自己申請。提交前的 hook（`scripts/check-private.sh`）會比對 `config/private-patterns.txt` 擋下。
 - 刪除或覆蓋既有檔案、任何對外動作（上傳、發文、發訊息、把 repo 改成公開），先問。系統上線後的發佈改由自動品管閘門決定（使用者 2026-12-15 決定要全自動，不做人工審核關卡）；但開發測試期間由 Claude 手動執行的上傳、發文、改影片設定仍要先問。
@@ -39,7 +39,7 @@
 - 不要重複題材（使用者 2026-12-30）：一個場景只上架一次，換參數的變化版也算同一個；每個場景寫 `subject`（畫面主角英文名），做過的主角程式會擋（`pipeline/fresh.py`）。挑題前跑 `shorts-pilot fresh`，看起來像做過的也不做；長片同一把尺加同一種問法算重複。物理片文案只寫模擬量到的事。
 - 英文故事頻道（代號 `english`，2027-01-01）：照 `.claude/skills/english-story`，品管在 `pipeline/story.py`；`longform.hold: true` 時程式不准上傳，只有使用者同意才拿掉（2027-01-02 已同意，正式開始）。
 - 生成一律呼叫 AI 工作室（`~/ai-studio`，公開版 github.com/jimmylee719/local-aI-generated）的既有腳本，不重寫。用 `AI_OUTPUT` 環境變數把輸出導到每支片的資料夾。
-- 16GB 不能同時跑 ComfyUI 和 Ollama 的 9b：本機生成前要暫停 Argus gateway（設定開啟時）、`ollama stop`，並拿 `studio.lock`（見設計方案 14-4）。
+- 16GB 一次只能跑一個吃記憶體的程式：本機生成前要拿 `studio.lock`（見設計方案 14-4）。龍蝦（OpenClaw）和 Ollama 已於 2027-01-02 從這台移除，流程裡沒有它們的步驟，不要加回來。
 - 素材授權白名單在 `resources/registry.yaml`，不在名單內的一律拒用；每支片要寫 `provenance.json`。
 - 不用任何非官方 API（例如 instagrapi）。不抓 Dcard、不下載別人的影片。
 - 不把 GPL／AGPL／fair-code 的程式碼複製進來（Postiz、n8n、RedditVideoMakerBot 等），本 repo 維持 MIT。

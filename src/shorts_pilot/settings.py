@@ -87,35 +87,6 @@ def set_default_channel(code):
     return code
 
 
-def set_pause_openclaw(on):
-    """控制台的「做片時暫停 Argus」開關：只改 studio.pause_openclaw 那一行（沒有就加），改完讀回。"""
-    import re
-    on = bool(on)
-    val = "true" if on else "false"
-    text = open(PATH, encoding="utf-8").read() if os.path.exists(PATH) else ""
-    pat = re.compile(r"^(  pause_openclaw:[ \t]*).*$", re.M)
-    block = re.search(r"^studio:[ \t]*\n((?:[ \t]+.*\n?|\n)*)", text, re.M)
-    if block and pat.search(block.group(1)):
-        text = text[:block.start(1)] + pat.sub(lambda m: m.group(1) + val, block.group(1), count=1) + text[block.end(1):]
-    elif block:
-        text = text[:block.start(1)] + f"  pause_openclaw: {val}\n" + text[block.start(1):]
-    elif not re.search(r"^studio:", text, re.M):
-        text = (text.rstrip("\n") + "\n\n" if text else "") + \
-            f"# 做片時暫停 Argus（OpenClaw gateway），做完開回來，避免 9b 和 ComfyUI 搶記憶體\nstudio:\n  pause_openclaw: {val}\n"
-    else:
-        cfg = load()
-        cfg.setdefault("studio", {})["pause_openclaw"] = on
-        save(cfg)
-        text = None
-    if text is not None:
-        os.makedirs(os.path.dirname(PATH), exist_ok=True)
-        with open(PATH, "w", encoding="utf-8") as f:
-            f.write(text)
-    if bool((load().get("studio") or {}).get("pause_openclaw", False)) != on:
-        raise RuntimeError("設定檔寫了但讀回來不對，請檢查 config/settings.yaml 的 studio 區塊")
-    return on
-
-
 def save(cfg):
     os.makedirs(os.path.dirname(PATH), exist_ok=True)
     with open(PATH, "w", encoding="utf-8") as f:

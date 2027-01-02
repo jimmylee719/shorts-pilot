@@ -294,19 +294,17 @@ def comments_action(body):
 
 
 def system_view():
-    """系統分頁：預設頻道、做片時暫停 Argus、素材空間。"""
-    from ..pipeline import argus
+    """系統分頁：預設頻道、素材空間。"""
     from . import overview, storage
     return {"channels": [{"code": c, "title": (settings.load().get("youtube", {}).get("channels", {}).get(c) or {}).get("channel_title")}
                          for c in _channels()],
             "default_channel": settings.default_channel(),
             "voice": overview.voice(),
-            "argus": {"enabled": argus.enabled(), "available": argus.available(), "paused_now": os.path.exists(argus.FLAG)},
             "storage": storage.usage()}
 
 
 def settings_action(body):
-    """控制台「系統」分頁的開關：公開發文（打開要帶 confirm="公開"）、預設頻道、做片時暫停 Argus、清理素材空間。"""
+    """控制台「系統」分頁的開關：公開發文（打開要帶 confirm="公開"）、預設頻道、清理素材空間。"""
     act = body.get("action")
     if act == "default_channel":
         try:
@@ -314,12 +312,6 @@ def settings_action(body):
         except (OSError, ValueError, RuntimeError) as e:
             return {"error": str(e)}
         return {"ok": True, "msg": f"預設頻道改成「{code}」：之後沒指定頻道的上傳、數據、靈感都用它。"}
-    if act == "argus":
-        try:
-            on = settings.set_pause_openclaw(body.get("on"))
-        except (OSError, RuntimeError) as e:
-            return {"error": str(e)}
-        return {"ok": True, "msg": "已打開：之後做片會先暫停 Argus，做完開回來。" if on else "已關閉：做片時 Argus 照常運作。"}
     if act == "clean":
         from . import storage
         busy = bool(jobs.running())
@@ -841,7 +833,7 @@ ACT_ZH = {"feedback": "評分", "redo": "重做一段", "still": "改成推鏡",
           "on": "啟用", "off": "暫停", "topic_add": "加主題", "topic_rm": "刪主題", "plan": "請 Claude 想主題",
           "planner": "改每週選題", "refresh": "重新抓", "add_topic": "加進主題清單", "topic": "加進主題清單",
           "review": "做週檢討", "dismiss": "刪掉規則", "distill": "重新整理規則", "default_channel": "改預設頻道",
-          "argus": "做片時暫停 Argus", "clean": "清理中間檔", "public": "公開發文開關"}
+          "clean": "清理中間檔", "public": "公開發文開關"}
 DETAIL_KEYS = ("topic", "motion", "seconds", "id", "beat", "stars", "comment", "channel", "on", "text", "index", "days", "paused", "per_day")
 
 

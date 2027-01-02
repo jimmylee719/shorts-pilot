@@ -176,7 +176,6 @@ class Engine:
             threading.Thread(target=self.weekly, daemon=True).start()
         self.check_stats()
         self.check_inspire(now)
-        self.check_argus()
         self.check_channels(now)
         for r in schedule.due(now):
             for _ in range(int(r.get("count", 1))):
@@ -406,15 +405,6 @@ class Engine:
             finally:
                 self._trends_running = False
         threading.Thread(target=go, daemon=True).start()
-
-    def check_argus(self):
-        """保險：做片暫停了 Argus 卻沒開回來（做片的程式當掉、被取消），每分鐘檢查一次幫它開回來。"""
-        if time.time() < getattr(self, "_next_argus", 0):
-            return
-        self._next_argus = time.time() + 60
-        from ..pipeline import argus
-        if os.path.exists(argus.FLAG):
-            threading.Thread(target=argus.guard, args=(lambda m: self.log("Argus：" + m),), daemon=True).start()
 
     def check_stats(self):
         """每 10 分鐘看一次，數據超過 6 小時沒更新就在背景抓（只讀，videos.list 每 50 支 1 單位）。"""
