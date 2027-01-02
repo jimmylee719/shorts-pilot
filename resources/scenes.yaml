@@ -7477,3 +7477,74 @@ how_packets:   # 2027-01-02 每日自動補新片型；路線圖「一則訊息�
     - {claim: "Standard Ethernet supports an MTU of 1500 bytes", url: "https://en.wikipedia.org/wiki/Maximum_transmission_unit"}
     - {claim: "Modern cables are typically about 25 mm (1 in) in diameter for the deep-sea sections; shore-end cross section layers: polyethylene, Mylar tape, stranded steel wires, aluminium water barrier, polycarbonate, copper or aluminium tube, petroleum jelly, optical fibers", url: "https://en.wikipedia.org/wiki/Submarine_communications_cable"}
     - {claim: "For most of its journey across the ocean, a cable is typically as wide as a garden hose; the glass fibers are wrapped in layers of plastic and sometimes steel wire", url: "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"}
+
+how_car_jack:   # 2027-01-02 每日自動補新片型（13:00 長片場讓給短片）；實體題：剪式千斤頂
+  subject: [car jack]
+  # channel: howitworks   # 評審和品管過了才打開
+  menu: Slicepedia：千斤頂怎麼用一隻手舉起車（20 秒循環版）
+  topic: How One Hand Lifts a Car With a Scissor Jack
+  label_style: callout
+  captions: punch
+  labels:
+    - {at: 0.04, until: 2.6, big: "One hand?", note: it is lifting a whole car}
+    - {at: 3.6, until: 4.8, big: One long screw, note: cut open down the middle}
+    - {at: 5.0, until: 7.3, big: 4 mm per turn, note: the thread pulls the gold nut in}
+    - {at: 8.3, until: 10.3, big: Narrower = taller, note: white outline is where it started}
+    - {at: 11.0, until: 13.0, big: It can't slip back, note: friction holds the thread}
+    - {at: 14.6, until: 17.4, big: 21 turns, note: 12 cm up and the wheel is off the ground}
+  narration:
+    - {at: 0.04, text: "One hand is lifting this whole car. How?", zh: 一隻手就把整台車舉起來，怎麼辦到的？}
+    - {at: 3.1, text: "Inside is one long screw.", zh: 裡面是一根長螺桿。}
+    - {at: 5.0, text: "Each turn pulls this nut just four millimetres.", zh: 每轉一圈，只把這顆螺帽拉近四公釐。}
+    - {at: 8.0, text: "The sides pull in, so the top rises.", zh: 兩邊被拉近，頂端只能往上升。}
+    - {at: 10.8, text: "Let go, and it stays. Friction locks the thread.", zh: 放手也不會掉：摩擦力把螺紋鎖住了。}
+    - {at: 14.2, text: "Twenty-one turns later, the wheel leaves the ground.", zh: 搖了二十一圈，輪胎離地了。}
+    - {at: 17.3, text: "Small push, long way.", zh: 小小的力，走很長的路。}
+  music:
+    tags: lofi chillhop, warm electric piano, soft muted guitar, round bass, light brushed drums, calm evening roadside mood, steady even groove, consistent volume, smooth mellow mix, no breakdown, instrumental
+    bpm: 90
+    volume: 0.22
+  sfx:   # 這週的內容測試：少於 10 個音效
+    - {sound: "metal ratchet crank turning, slow squeak", volume: 0.4, at: [0.1, 14.3]}
+    - {sound: soft glassy whoosh, volume: 0.4, at: [3.3, 18.3]}
+    - {sound: "small metal click", volume: 0.45, at: [5.2]}
+    - {sound: "metal creak under load, short", volume: 0.4, at: [8.4, 11.0]}
+    - {sound: "bright soft confirmation chime", volume: 0.45, at: [16.6]}
+  cover_at: 9.0
+  synthetic_realistic: false
+  credits: []
+  assets: []
+  youtube:
+    title: How Does One Hand Lift a Whole Car With a Jack? 🚗
+    description: |-
+      How does one hand lift a whole car with a scissor jack? A long screw trades many easy turns for a tiny, strong lift.
+      Simplified 3D model, not to scale.
+
+      1. A scissor jack is a screw plus four linked arms. Turning the handle turns the screw.
+      2. One end of the screw runs through a threaded nut. In this model every full turn pulls the two sides 4 mm closer.
+      3. The arms cannot change length, so when the diamond gets narrower it has to get taller, and the top pushes the car up.
+      4. Your hand travels a long way around the handle while the car rises only a few millimetres. That trade is what multiplies the force.
+      5. When you let go, the car does not drop. The thread is so shallow that friction stops the screw from turning backward (it is "self-locking").
+      6. In this model it takes about 21 turns to raise the car 12 cm, enough for the front wheel to leave the ground.
+
+      What is simplified: the 4 mm lead, the 13 cm handle, the 21 turns and the 12 cm lift are the values of this model, not of one specific jack. The car is a generic hatchback and only tilts slightly. Real jack screws lose most of the effort to friction, which is also what keeps them from slipping. The fast part is sped up and the lowering at the end is a rewind.
+      This is an explanation, not a repair guide. Follow your car's manual when using a jack.
+
+      Sources:
+      https://en.wikipedia.org/wiki/Jack_(device)
+      https://en.wikipedia.org/wiki/Screw_mechanism
+      https://en.wikipedia.org/wiki/Leadscrew
+
+      The 3D jack and car are modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
+
+      #howitworks #engineering #3danimation
+    tags: [how a car jack works, scissor jack, car jack, how does a jack work, leadscrew, screw mechanism, mechanical advantage, self locking screw, simple machines, how things work, mechanical engineering, 3d animation, cutaway]
+  instagram:
+    caption: One hand, one whole car. The trick is a long screw that trades many easy turns for a tiny, strong lift. 🚗 What should we open up next?
+    hashtags: ['#howitworks', '#engineering', '#3danimation', '#mechanicalengineering']
+  sources:
+    - {claim: "A scissor jack uses the mechanical advantage of a leadscrew and 4-bar linkage to allow a human to lift a vehicle by manual force alone", url: "https://en.wikipedia.org/wiki/Jack_(device)"}
+    - {claim: "A screw converts rotational motion to linear motion; a small torque on the shaft can exert a large axial force; ideal mechanical advantage equals the distance ratio 2πr/l; the smaller the lead, the higher the mechanical advantage", url: "https://en.wikipedia.org/wiki/Screw_mechanism"}
+    - {claim: "Large frictional forces cause most screws in practical use to be self-locking: no amount of axial load will cause them to turn back; even well-lubricated jack screws have efficiencies of only 15%-20%", url: "https://en.wikipedia.org/wiki/Screw_mechanism"}
+    - {claim: "Leadscrews are commonly used in jacks; the screw is self-locking when the coefficient of friction is greater than the tangent of the lead angle", url: "https://en.wikipedia.org/wiki/Leadscrew"}
+    - {claim: "4 mm lead, 13 cm handle radius, 21.3 turns, 12 cm lift: values of this model (world_how_car_jack.py stats.json), stated as model values", url: "https://en.wikipedia.org/wiki/Leadscrew"}
