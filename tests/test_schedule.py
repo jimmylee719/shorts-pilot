@@ -15,7 +15,7 @@ def test_every_channel_and_ig_account_has_its_own_hour(monkeypatch, tmp_path):
     used = [s for _, s in channels.hours()]
     assert len(used) == len(set(used)), sorted(channels.hours(), key=lambda x: x[1])
     who = {w for w, _ in channels.hours()}
-    assert {"impact", "howitworks", "aibuilds", "english", "ig:impact", "ig:howitworks", "ig:aibuilds"} <= who   # 還沒綁的 IG 也先留位置
+    assert {"impact", "howitworks", "aibuilds", "english", "ig:impact", "ig:howitworks", "ig:aibuilds", "ig:english"} <= who   # 還沒綁的 IG 也先留位置
 
 
 def test_long_films_and_their_shorts_never_share_a_day(monkeypatch, tmp_path):
@@ -64,3 +64,10 @@ def test_stock_lists_neediest_first(monkeypatch):
     monkeypatch.setattr(channels, "bank", lambda code, t=None, busy=(): have[code])
     rows = channels.stock(templates={})
     assert [(r["channel"], r["need"], r["urgent"]) for r in rows] == [("impact", 3, True), ("howitworks", 0, False)]
+
+
+def test_film_short_caption_on_instagram_has_no_youtube_handle():
+    """YouTube 的 @帳號在 IG 可能是別人，長片直式短片的 IG 文案要拿掉那一行。"""
+    from shorts_pilot.publish import instagram
+    t = instagram._teaser_text({"title": "T", "description": "Did you hear it?\nFull story: X on @someone\n\nmore", "tags": ["learn english"]}, "Clue")
+    assert "@" not in t["caption"] and "Did you hear it?" in t["caption"] and "YouTube: Clue" in t["caption"] and t["hashtags"] == ["#learnenglish"]

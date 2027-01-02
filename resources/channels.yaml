@@ -111,6 +111,13 @@ channels:
         Every model is built in code in Blender (Python), no AI video. Sources for every number are in the description.
         Tell us what to compare next!
   english:
+    instagram:                         # 2027-01-02 使用者：英文頻道也要 IG。只發每集的直式短片，在 YouTube 短片（週三、六）的隔天
+      auto: false                      # 帳號建好、bind、第一支確認正常後打開
+      slots: ["08:00"]                 # 台灣晚上 9 點；觀眾在亞洲、中東、歐洲。起點，還沒有自己的數據
+      days: [thu, sun]
+      about_line: "Learn English with short 3D mystery stories (level B1)."
+      question_line: "Which word was the clue?"
+      follow_line: "Follow for two new English mysteries every week."
     # 2027-01-01 使用者：第四個長片頻道，3D 動畫電影風的慢速英文懸疑故事（pipeline/story.py、.claude/skills/english-story）。
     # 2027-01-02 使用者看過第一集第四版：「可以，開始公開」→ 拿掉 hold，正式開始。（加回 hold: true 就會變成只做片、不上傳）
     longform: {enabled: true, format: story}

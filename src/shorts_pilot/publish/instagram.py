@@ -169,7 +169,7 @@ def same_post(c, text):
 
 def _teaser_text(y, name):
     """長片預告沒有另寫 IG 文案：標題＋說明第一段＋去哪看完整版（不寫 @帳號：YouTube 的帳號在 IG 可能是別人）。"""
-    first = y["description"].strip().split("\n\n")[0]
+    first = "\n".join(x for x in y["description"].strip().split("\n\n")[0].splitlines() if "@" not in x)
     return {"caption": f"{y['title']}\n\n{first}\n\n▶️ Full film on YouTube: {name}",
             "hashtags": ["#" + "".join(ch for ch in t if ch.isalnum()) for t in (y.get("tags") or [])[:4]]}
 
