@@ -47,7 +47,7 @@ series:
 channels:
   impact:
     instagram:
-      auto: false
+      auto: true                         # 2027-01-02 第一支測試 Reel 確認發出、畫面正常後打開
       slots: ["19:00"]
       skip: [phys_wrecking]            # 鐵球不上 IG（2027-01-01 使用者）
       about_line: "A 3D physics simulation made in Blender."
