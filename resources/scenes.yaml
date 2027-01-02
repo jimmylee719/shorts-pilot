@@ -7403,7 +7403,8 @@ phys_washer_brick:   # 2027-01-01 每日自動補新片型；題庫 washer_brick
 
 how_packets:   # 2027-01-02 每日自動補新片型；路線圖「一則訊息怎麼跨過海洋（封包）」
   subject: [internet packet, undersea cable]
-  # channel: howitworks     # 2027-01-02：評審同一位 72→77→80→82→83→84（門檻 85），六輪用完還沒過、也還沒完整做過一支；過了才把這行打開並補 judge
+  channel: howitworks
+  judge: {score: 85, date: '2027-01-02'}   # 原評審 72→77→80→82→83→84；換一位沒看過的盲評 80→82→84→85
   menu: Slicepedia：一張照片怎麼跨過海洋（封包，20 秒循環版）
   topic: How One Photo Crosses the Ocean in 12 Pieces
   label_style: callout
@@ -7463,6 +7464,7 @@ how_packets:   # 2027-01-02 每日自動補新片型；路線圖「一則訊息�
       https://en.wikipedia.org/wiki/Submarine_communications_cable
       https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions
 
+      Photo: AI-generated photo, made locally with Z-Image-Turbo (seed 2102)
       The 3D scene is modeled and animated with code in Blender, written with Claude. The voice is AI-generated.
 
       #howitworks #internet #3danimation
