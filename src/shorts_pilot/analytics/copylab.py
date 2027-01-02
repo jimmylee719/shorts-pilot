@@ -252,12 +252,10 @@ def due(now=None):
 # ---------- 給寫文案的人看 ----------
 def hint(code):
     """英文的一段指示，直接放進寫文案的提示詞。沒有資料就回空字串。"""
-    c = (_load().get("channels") or {}).get(code)
-    if not c:
-        return ""
+    c = (_load().get("channels") or {}).get(code) or {}        # 新頻道還沒有自己的數據，也要看得到爆款字詞
     out = []
     for k, (_, yes, no) in FEATURES.items():
-        v = c["features"].get(k, {}).get("verdict")
+        v = (c.get("features") or {}).get(k, {}).get("verdict")
         if v in ("yes", "no"):
             out.append(f"- Proven on this channel: {yes if v == 'yes' else no}.")
     k = c.get("experiment")

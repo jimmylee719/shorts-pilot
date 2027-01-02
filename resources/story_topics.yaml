@@ -4,7 +4,7 @@
 # gse：線索文法在 GSE Teacher Toolkit 查到的分數（和 PTE 同一把尺）；沒寫的開工時先查。線索可以簡單，其他小卡要拉到 B1 以上。
 # lesson：給大人和小孩的一個道理，用劇情演，不說教。地點、不見的東西、配角每集都要換；Nora 固定。不寫死亡、暴力、真實案件。
 topics:
-  - {id: one-small-word, theme: travel, missing: 金錶, place: 山上旅館, focus: "is → was", gse: 32, lesson: 想要就開口問, status: doing}
+  - {id: one-small-word, theme: travel, missing: 金錶, place: 山上旅館, focus: "is → was", gse: 32, lesson: 想要就開口問, status: done}
   - {id: restaurant-secret-sauce, theme: food, missing: 主廚的祕密醬料, place: 餐廳廚房, focus: "have been → went", gse: 44, twist: 說「去過」的人後來說出了是昨天, lesson: 做錯了早點說, status: todo}
   - {id: signed-contract, theme: business, missing: 一份合約, place: 小公司辦公室, focus: "has signed → has been signed", gse: 52, twist: 合約昨晚才簽好，只有看過的人知道它已經簽了, lesson: 信用比贏重要, status: todo}
   - {id: backstage-violin, theme: entertainment, missing: 小提琴, place: 音樂廳後台, focus: "they → she", twist: 沒人說過拿琴的是男是女, lesson: 嫉妒時找人談, status: todo}

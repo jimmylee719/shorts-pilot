@@ -30,7 +30,7 @@ The author uses it to run English channels, produced and uploaded every night:
 | **Wrecktonic** | Physics simulations: wrecking balls, growing dominoes, balloons lifting a cabin, plus a weekly "AI learns one thing" episode (a small robot really trained from scratch) (music and effects only) | Blender physics; captions only state measured results | 2 |
 | **Slicepedia** | Machines cut open (locks, engines, zippers) and invisible systems such as AI models | Blender models built in code from public sources, one fixed male narrator | 2 |
 | **Colossal Versus** | Epic 3D comparison films: real, public-domain fiction and virtual things on one ruler | Blender models built in code, 16:9, 1080p60 | 2 long films per week, each followed the next day by a vertical teaser Short |
-| **Clue English Stories** (in preparation) | English mystery stories where one small word is both the clue and the grammar lesson; level B1 (about PTE 43–58), for learners and families | Local AI stills animated in code with phoneme lip sync, learning cards, Traditional Chinese caption track | 2 long films per week (under 5 minutes), each followed by a vertical Short |
+| **Clue English Stories** | English mystery stories where one small word is both the clue and the grammar lesson; level B1 (about PTE 43–58), for learners and families | Local AI stills animated in code with phoneme lip sync, learning cards, Traditional Chinese caption track | 2 long films per week (under 5 minutes), each followed by a vertical Short |
 
 Public Shorts are also posted to **Instagram** as Reels through Buffer's official API, one account per channel, each at its own hour.
 

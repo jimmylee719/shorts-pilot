@@ -99,7 +99,7 @@ description: >-
 1. 成品資料夾放 `final_16x9.mp4`、`cover.jpg`（見第 6 節「封面」）、`工作檔/longform.json`、`review.json`、`subs.zh-Hant.srt`。欄位見 `src/shorts_pilot/pipeline/longform.py` 開頭。
    `narration` 的 `heard` 要從**成片**的聲音逐段聽寫，不是從旁白檔。
 2. 說明欄：前兩句講清楚比什麼、章節（第一章 0:00、每章至少 10 秒）、每位選手的來源、尺的算法和簡化、FICTION／VIRTUAL 說明、AI 配音與配樂。標題照 `prompts/copy-playbook.en.md`，≤ 70 字，最重要的字放前 40 字。**動筆前先跑 `.venv/bin/shorts-pilot copylab --show --only aibuilds`**，照它說的寫（有數據的一定照做，這週的測試只改那一項）。先寫 5 個標題，挑最具體、和封面互補（不重複同一句話）的。標籤 8–15 個，全部要和片子內容有關。
-3. `.venv/bin/shorts-pilot longform qc <資料夾>` 全過 → `.venv/bin/shorts-pilot longform upload <資料夾>`。它會私人上傳並排到下一個美東 14:00 自動公開、記帳、發 Telegram、之後自動貼第一則留言。
+3. `.venv/bin/shorts-pilot longform qc <資料夾>` 全過 → `.venv/bin/shorts-pilot longform upload <資料夾>`。它會私人上傳並排到下一個公開日美東 16:00 自動公開、記帳、發 Telegram、之後自動貼第一則留言。
 4. 讀回 `工作檔/youtube.json`：AI 標示是 true、字幕有、排程時間對。封面寫「失敗 403」代表頻道還沒做手機驗證，不算上傳失敗：引擎每小時自動補設，驗證完就會換上；回報提醒使用者一次。
 5. 做完直式預告（下面那節）才刪掉 `longform-current.json`、把題庫那一題改 `done`、新片的評審圖和分數加進評審基準、`log.py add` 記一筆。
 
@@ -112,7 +112,7 @@ description: >-
    第 1 支的評審 66 → 76，差在四件事，每支都要做到：標題寫出**在比什麼**（FIRST TO THE MOON?，沒看過長片的人也懂）；數字等旁白唸到才出現（`value_at`），之前用 `count` 數上去；結尾兩個結果一樣大並排，而且回答標題的問題（`verdict`）；主體不要被左右切到（協和號 zoom .8 會切到機頭，.71 剛好）。還沒做到：畫面看得到月球（目的地）。
    主體的頭被標題蓋住：不用整段重算，JSON 加 `keys`（[[格, zoom, shift_y], …]，寫法見 `world_cmp_giants.py`）讓那幾秒先退遠、往下，再平滑接回原本構圖；甩鏡進場的前 0.2 秒不要收進來。頭要低於畫面高度的 23%。
 4. `.venv/bin/shorts-pilot longform teaser <長片成品資料夾>`。看每支的 `工作檔/檢查圖.jpg`：字有沒有壓到主體、數字對不對；請評審（子代理，先盲看）打分，寫進 spec 的 `score`，75 以上才過，再跑一次。沒過就改好重跑，不要留著不管。
-5. **不用自己上傳**：品管全過後引擎 30 分鐘內會傳，排在長片公開的隔天美東 14:00，並發 Telegram。沒做的話日報會一直提醒。
+5. **不用自己上傳**：品管全過後引擎 30 分鐘內會傳，排在長片公開的隔天美東 16:00，並發 Telegram。沒做的話日報會一直提醒。
 
 ### 封面
 

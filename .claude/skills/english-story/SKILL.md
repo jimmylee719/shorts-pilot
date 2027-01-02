@@ -62,6 +62,8 @@ PTE 和 GSE 同一把尺（Pearson 官方：A2＝30–42、B1＝43–58、B2＝5
 
 ## 3. 評審
 
+送評審前自己先逐張看圖（第一集評審抓到的，都是圖一生出來就該看到的）：背景有沒有多出來的人（說「只有兩位客人」就只能有兩位）；頭髮、耳朵、手有沒有長怪東西；兇手第一次出場的表情有沒有先露餡（要平靜有禮貌，慌張留到說溜嘴之後）；小卡的字和台詞一模一樣；封面上的鐘錶數字（AI 寫不好，用程式重畫）。圖有小地方要改：用 `~/ai-studio/scripts/gen-inpaint.py` 只重畫那一塊，存成 `<圖名>_00002_.png`，臉的位置沒動就複製原本的 `.face.json`（改 `image` 欄），不用重新對嘴。
+
 開一個子代理，給它：12 格總覽、4 組對話連續 6 格、字幕全文、封面，以及上一支的同一組圖和分數（`~/Desktop/社群經營/英文故事_評審基準/`，第一支沒有就先建）。六項各 0–100：`story` 故事抓人、`acting` 角色自然、`picture` 畫面、`learning` 學得到、`clarity` 聽得懂、`family` 大人小孩都適合、有教育意義。不告訴它幾分才過。
 沒過就修它排第一的問題再評，最多 6 輪；還沒過就把 `next` 寫清楚換什麼做法，下一場接著修。**不可以改分數、改門檻、寫 `user_approved`。** 聽不到聲音這件事要講明，聲音只用聽寫、音高、響度判斷。
 
@@ -69,13 +71,15 @@ PTE 和 GSE 同一把尺（Pearson 官方：A2＝30–42、B1＝43–58、B2＝5
 
 1. 成品夾：`final_16x9.mp4`、`cover.jpg`、`工作檔/`（`longform.json`、`review.json`、`subs.zh-Hant.srt`、`cover-spec.json`）。
    `F meta 工作檔/longform.json` → `F heard final_16x9.mp4 工作檔/longform.json` → 再補 `id`、`format`（已填 story）、`level`、`title`、`description`、`tags`。
-2. 標題：衝突＋線索＋程度，70 字內，例 `Only the Thief Said "Was" | English Mystery (B1)`。說明：前兩句講案子和這集學什麼、章節（第一章 0:00）、單字表、寫明「Made with AI: pictures, voices and music」。標題不能先說出誰是小偷。
+2. 標題：衝突＋線索＋程度，70 字內，例 `One Small Word Caught the Thief | English Mystery Story (B1)`（不要把線索那個字寫進標題，觀眾會提早知道答案）。說明：前兩句講案子和這集學什麼、章節（第一章 0:00）、單字表、寫明「Made with AI: pictures, voices and music」。標題不能先說出誰是小偷。
 3. 封面照 long-compare 技能「封面」做 3 個不同想法：一張臉的強烈表情＋不見的東西，最多 3 個英文字，不洩漏答案；評審 70 以上。
 4. `.venv/bin/shorts-pilot longform qc <成品夾>` 全過 → `.venv/bin/shorts-pilot longform upload <成品夾> --channel english`。
-   印「還沒正式開始」＝`resources/channels.yaml` 的 `hold` 還開著：**不要自己拿掉**，把片留著、進度改 `ready`，開下一集。使用者同意後 `hold` 會拿掉，下一場先把 `ready` 的依序上傳。
+   2027-01-02 起正式開始，品管全過就直接上傳。印「還沒正式開始」＝有人把 `hold` 加回去了：**不要自己拿掉**，把片留著、進度改 `ready`，開下一集。
 5. 上傳後：題庫改 `done`，評審圖和分數加進基準，刪掉 `story-current.json`。
 
 ## 4b. 直式 Short（每集一支，長片隔天自動公開，所以每週 2 支）
+
+- 開頭、二選一、結尾都要同時看到兩個嫌疑人：用 `STACK` 上下並排兩張特寫，不要用橫的遠景硬裁（第一集第一版開頭只裁到壁爐，評審 62 分）。大字壓在兩張臉中間，倒數放下面字幕區，不要蓋到臉。兩個人的表情要一樣可疑（一個笑、一個愁，答案就猜到了）；要比較的兩句話各放在說話的人那一格（`quotes`）。封面另外存一張沒有字幕的。開頭鉤子後面的問話要短（3 秒內）或切到聽的人的反應，不要同一個畫面停 6 秒。結尾也不能拍到藏東西的地方。
 
 1. `<工作夾>/short/`：把 `shots fire voice music` 連結進來，`story.py` 照 `storyfilm/example_short.py` 改：開頭 2 秒內說出出事了，放兩個人的關鍵句、讓觀眾猜 3 秒、教會一個用法，**不說出誰是小偷**，結尾帶去看完整版。15–50 秒。
 2. 一樣跑 `voices`（只有新台詞要錄）→ `prep` → `mix` → `sheet` → `all short/short.mp4`（路徑從工作夾算）。看：臉沒有被裁掉、大字不蓋臉、字幕在按鈕上方。
