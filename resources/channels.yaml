@@ -48,7 +48,8 @@ channels:
   impact:
     instagram:
       auto: true                         # 2027-01-02 第一支測試 Reel 確認發出、畫面正常後打開
-      slots: ["17:00"]                   # 每個帳號、每個頻道各用一個小時，全部不重疊（tests/test_schedule.py 會檢查）
+      slots: ["10:00", "17:00"]         # 2027-01-02 使用者要把以前的片都補上 IG：每天 2 支，補完後新片不夠兩支時自然變回 1 支
+                                       # 每個帳號、每個頻道各用一個小時，全部不重疊（tests/test_schedule.py 會檢查）
       skip: [phys_wrecking]            # 鐵球不上 IG（2027-01-01 使用者）
       about_line: "A 3D physics simulation made in Blender."
       question_line: "Did you guess right?"
@@ -68,7 +69,7 @@ channels:
   howitworks:
     instagram:
       auto: false
-      slots: ["12:00"]
+      slots: ["12:00", "22:00"]          # 帳號開好後一樣每天 2 支補舊片
       about_line: "How it works, cut open in 3D."
       question_line: "What should we cut open next?"
       follow_line: "Follow to see inside something new every day."
