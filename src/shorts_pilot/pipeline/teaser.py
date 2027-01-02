@@ -25,6 +25,7 @@ SECONDS = (15, 40)
 MIN_SCORE = 75
 FADE = 0                      # 兩段之間疊化幾格；0＝直接切（評審 2026-12-29：疊化會看到兩個主體的鬼影）
 CTA = 3.2                     # 最後幾秒換成「完整版在這個頻道」
+TELL_AFTER = 4                                   # 斷線連續幾次（每 30 分鐘一次）才通知
 HOUR = 16                     # 美東幾點公開（和長片同一個小時、別的頻道沒有用）；日子避開長片的 slot_days
 IMPACT, DIN = "/System/Library/Fonts/Supplemental/Impact.ttf", "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
 KIND_COLOR = {"FICTION": (255, 190, 70), "REAL MISSION": (140, 240, 170), "REAL, LOST": (140, 240, 170)}
@@ -435,6 +436,10 @@ def upload_ready(log=print, now=None, up=None, who=None):
         except Exception as e:
             if yt.is_transient(e):
                 log(f"預告 {sid} 這次沒傳成（{type(e).__name__}），下次再傳")
+                n = spec.get("fails", 0) + 1
+                _save(os.path.join(ep, "工作檔", "teaser.json"), {**spec, "fails": n})
+                if n == TELL_AFTER:
+                    texts.append(f"⚠️ 直式短片連續 {n} 次沒傳成（約 2 小時）：{spec['title']}\n{type(e).__name__}: {str(e)[:200]}\n會繼續自動重試，傳好了再通知你。")
                 continue
             _save(os.path.join(ep, "工作檔", "teaser.json"), {**spec, "stopped": f"{type(e).__name__}: {e}"[:300]})
             texts.append(f"⚠️ 長片預告沒有上傳：{spec['title']}\n{type(e).__name__}: {str(e)[:200]}")

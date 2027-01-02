@@ -193,6 +193,7 @@ def daily_report():
         lines += night_summary()
     except Exception as e:  # 日報其他部分照樣要發
         lines.append(f"\n⚠️ 昨晚做片結果讀不到：{type(e).__name__}: {e}")
+    longs = [c["code"] for c in v["channels"] if c["longform"]]
     for c in v["channels"]:
         s = c["stats"]
         lines.append(f"\n【{c['name']}】訂閱 {s.get('subs', '?')}、總觀看 {s.get('views', '?')}、"
@@ -204,8 +205,10 @@ def daily_report():
                 lines.append(f"⚠️ 「{r['title'][:40]}」沒有被當成 Shorts（檢查是不是直式、3 分鐘內）")
         fams = len({b.split(":")[0] for b in c["bank"]})   # 同一個場景一晚只排 1 支，看的是不同場景數
         if c["longform"]:
-            lines.append("🎬 " + longform_line())
+            lines.append("🎬 " + longform_line(c["code"]))
             from ..pipeline import teaser
+            if c["code"] != longs[0]:
+                continue                                 # 預告的提醒包含所有長片頻道，只講一次
             if teaser.missing():
                 lines.append(f"⚠️ 還沒做直式預告的長片：{'、'.join(t[:40] for t in teaser.missing())}")
             if teaser.related():
@@ -222,6 +225,11 @@ def daily_report():
             if tip:
                 lines.append(tip)
     try:
+        from ..engine import watch
+        lines += watch.report_lines()
+    except Exception as e:
+        lines.append(f"\n⚠️ 公開確認讀不到：{type(e).__name__}: {e}")
+    try:
         from ..engine import reels
         lines += reels.report_lines()
     except Exception as e:
@@ -233,14 +241,16 @@ def daily_report():
     return "\n".join(lines)
 
 
-def longform_line(now=None):
+def longform_line(code, now=None):
     """日報的長片進度：上一支、下一個空的公開時段（不到一天還沒片就警告）、現在做到哪一步。"""
     import datetime as dt
     from ..pipeline import longform
-    h, cur = longform.history(), longform._load(longform.CURRENT) or {}
-    last = f"已上架 {len(h)} 支長片，最近一支「{h[-1]['title'][:40]}」" if h else "還沒有上架的長片"
     from ..engine import channels
-    for code in channels.longform("compare"):
+    fmt = (channels.channel(code).get("longform") or {}).get("format", "compare")
+    path = longform.CURRENT if fmt == "compare" else os.path.join(longform.DATA, "story-current.json")
+    h, cur = longform.history(fmt), longform._load(path) or {}
+    last = f"已上架 {len(h)} 支長片，最近一支「{h[-1]['title'][:40]}」" if h else "還沒有上架的長片"
+    if not channels.on_hold(code):
         n = len(channels.channel(code).get("slot_days") or [])
         at, _ = channels.next_slot(code)
         if n and at:

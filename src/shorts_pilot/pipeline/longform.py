@@ -19,6 +19,7 @@ from ..paths import DATA
 
 HISTORY = os.path.join(DATA, "longform.json")     # 上架過的長片和評審分數
 CURRENT = os.path.join(DATA, "longform-current.json")   # 製作中的那一支做到哪一步（排程每天接著做）
+PENDING = "upload-pending.json"                   # 工作檔/ 裡：沒傳成功的紀錄，引擎看它重試
 SCORES = {"model": "模型精細度", "motion": "動作流暢", "light": "材質與光", "framing": "構圖", "clarity": "看得懂"}
 BETTER = ("model", "motion")                      # 這兩項每一支都要更高（使用者 2026-12-24）；其他項不能退步
 MIN_AVG, CAP = 70, 85                             # 平均門檻（和新場景一樣 70）；上一支已經到 85 分的項目，只要維持 85 以上
@@ -176,7 +177,58 @@ def publish_json(meta, category):
             "sources": [s["source"] for s in meta.get("subjects") or []]}
 
 
+def pending():
+    """沒傳成功的長片 [(資料夾, 紀錄)]；retry＝斷線或配額不夠，引擎會自動重試。"""
+    import glob
+    from ..paths import SOCIAL_HOME
+    out = []
+    for path in sorted(glob.glob(os.path.join(SOCIAL_HOME, "20*", "*", "工作檔", PENDING))):
+        ep = os.path.dirname(os.path.dirname(path))
+        if not os.path.exists(os.path.join(ep, "工作檔", "youtube.json")) and (d := _load(path)):
+            out.append((ep, d))
+    return out
+
+
+def _failed(ep, channel, title, e):
+    """記下來並用 Telegram 通知。斷線、配額不夠的引擎會自動重試：只在第一次講，原因變了才再講。"""
+    from ..engine import channels, jobs
+    from ..publish import youtube as yt
+    path = os.path.join(ep, "工作檔", PENDING)
+    old, text = _load(path, {}), f"{type(e).__name__}: {e}"[:300]
+    retry = yt.is_transient(e) or "配額" in str(e)
+    _save(path, {"channel": channel, "title": title, "error": text, "retry": retry, "count": old.get("count", 0) + 1,
+                 "at": dt.datetime.now().isoformat(timespec="seconds")})
+    e.noted = True
+    if not old or old.get("retry") != retry:
+        jobs.add("notice", source="longform", notify=["telegram"],
+                 text=f"⚠️ 長片沒有上傳成功：{title}\n{channels.channel(channel).get('name', channel)}\n{text}\n"
+                      + ("會自動重試，傳好了再通知你。" if retry else "不會自動重試，需要處理。"))
+
+
+def retry_uploads(log=print):
+    """引擎每 30 分鐘呼叫：斷線或配額不夠沒傳成的長片再傳一次。傳成功的通知由 upload() 發。"""
+    from ..analytics import quota
+    for ep, d in pending():
+        if not d.get("retry") or quota.remaining(d["channel"]) < quota.upload_cost():
+            continue
+        try:
+            upload(ep, d["channel"], log)
+        except Exception as e:
+            log(f"長片重傳沒成功：{d['title']}：{type(e).__name__}: {e}")
+            if not getattr(e, "noted", False):        # 上傳前就被擋（例如品管）：也要講
+                _failed(ep, d["channel"], d["title"], e)
+
+
 def upload(ep, channel, log=print):
+    """同一時間只准一個上傳（排程場次和引擎重試可能撞在一起，會傳兩支一樣的）。"""
+    import fcntl
+    os.makedirs(DATA, exist_ok=True)
+    with open(os.path.join(DATA, "longform-upload.lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        return _upload(ep, channel, log)
+
+
+def _upload(ep, channel, log):
     """品管全過 → 私人上傳、排到下一個公開時段 → 記進上架紀錄（第一則留言、數據都靠它）→ 通知。"""
     from ..engine import channels, jobs
     from ..publish import youtube as yt
@@ -198,7 +250,13 @@ def upload(ep, channel, log=print):
     if not at:
         raise yt.YouTubeError(f"頻道 {channel} 沒有設公開時段（resources/channels.yaml 的 slots）")
     _save(os.path.join(work, "publish.json"), publish_json(meta, channels.category(channel, "28")))
-    rec = yt.upload(ep, at, channel, log)
+    try:
+        rec = yt.upload(ep, at, channel, log)
+    except Exception as e:
+        _failed(ep, channel, meta["title"], e)
+        raise
+    if os.path.exists(os.path.join(work, PENDING)):
+        os.remove(os.path.join(work, PENDING))
     channels.record(channel, meta["id"], rec["id"], at, slot)
     _save(HISTORY, history(None) + [{"id": meta["id"], "title": meta["title"], "format": fmt, **{k: meta[k] for k in ("focus", "theme") if meta.get(k)}, "scores": review.get("scores") or {},
                                  "uploaded": dt.datetime.now().isoformat(timespec="seconds")}])

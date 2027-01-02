@@ -246,6 +246,7 @@ class Engine:
             self.check_copylab(now_)
             self.check_covers()
             self.check_teasers()
+            self.check_uploads()
             self.check_reels()
             self.check_storage(now_)
             from ..analytics import engage
@@ -288,8 +289,36 @@ class Engine:
                     jobs.add("notice", source="longform", notify=["telegram"], text=t)
             except Exception as e:
                 self.log(f"長片預告上傳失敗：{type(e).__name__}: {e}")
+                self.tell_once("teaser", f"⚠️ 直式短片的上傳出錯：{type(e).__name__}: {str(e)[:200]}")
             finally:
                 self._teasing = False
+        threading.Thread(target=go, daemon=True).start()
+
+    def tell_once(self, key, text):
+        """同一類錯誤一天只通知一次。"""
+        said = getattr(self, "_told", {})
+        if said.get(key) != dt.date.today():
+            self._told = {**said, key: dt.date.today()}
+            jobs.add("notice", source="watch", notify=["telegram"], text=text)
+
+    def check_uploads(self):
+        """沒傳成的長片再傳；到 YouTube 確認每支片真的處理好、時間到真的公開（engine/watch.py）。"""
+        if getattr(self, "_watching", False):
+            return
+        self._watching = True
+        from . import watch
+        from ..pipeline import longform
+
+        def go():
+            try:
+                longform.retry_uploads(log=self.log)
+                for t in watch.tick(log=self.log):
+                    jobs.add("notice", source="watch", notify=["telegram"], text=t)
+            except Exception as e:
+                self.log(f"上傳確認失敗：{type(e).__name__}: {e}")
+                self.tell_once("watch", f"⚠️ 上傳確認沒跑成：{type(e).__name__}: {str(e)[:200]}")
+            finally:
+                self._watching = False
         threading.Thread(target=go, daemon=True).start()
 
     def check_reels(self):

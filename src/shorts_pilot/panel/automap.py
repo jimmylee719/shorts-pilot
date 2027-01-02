@@ -157,8 +157,8 @@ def build(now=None):
     from ..analytics.chanstats import longform_line
     nodes.append(_node("longform", "idea", "Colossal Versus 長片", "每天 04:00、13:00、21:00（Claude App 排程）",
                        lst, lt, min(_next_daily(now, h) for h in ("04:00", "13:00", "21:00")),
-                       "每週固定 2 支（美東週二、六 14:00 公開），一支約 3 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審不能低於以前最高分、品管全過 → 排程公開。"
-                       + longform_line() + "。" + lnote, True, now))
+                       "每週固定 2 支（美東週二、六 16:00 公開），一支約 3 天：題目與查證 → 模型 → 動作 → 渲染合成 → 評審不能低於以前最高分、品管全過 → 排程公開。"
+                       + longform_line("aibuilds") + "。" + lnote, True, now))
 
     sst, sat, snote = _task_status("english-daily-story", now)
     nodes.append(_node("story", "idea", "英文故事長片", "每天 01:00（Claude App 排程）", sst, sat, _next_daily(now, "01:00"),

@@ -29,6 +29,8 @@ def _isolated_data(tmp_path, monkeypatch):
     monkeypatch.setattr(iglab, "FOLLOWERS", str(d / "ig-followers.json"))
     from shorts_pilot.engine import channels
     monkeypatch.setattr(channels, "CONTROL", str(d / "channel-control.json"))
+    from shorts_pilot.engine import watch
+    monkeypatch.setattr(watch, "STATE", str(d / "watch.json"))
     from shorts_pilot.bot import server as bot_server
     monkeypatch.setattr(bot_server, "LOG", str(d / "bot.log"))
     from shorts_pilot.pipeline import argus
